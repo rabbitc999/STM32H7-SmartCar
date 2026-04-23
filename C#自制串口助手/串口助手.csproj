@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>SerialControlApp</RootNamespace>
+    <ApplicationIcon>uart.ico</ApplicationIcon>
+    <NuGetAudit>True</NuGetAudit>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="uart.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.IO.Ports" Version="9.0.7" />
+    <PackageReference Include="System.Management" Version="9.0.7" />
+  </ItemGroup>
+
+</Project>

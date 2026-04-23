@@ -1,0 +1,212 @@
+#include "bsp_timer.h"
+#include "bsp_periph.h"
+#include "bsp_system.h"
+#include <stdlib.h>
+
+void Delay_Init(uint16_t sysclk);
+
+/* 全局变量定义 */
+static uint32_t s_OverflowCount1, s_OverflowCount2;
+extern volatile uint32_t g_RunTimerTicks;
+
+/**
+ * @brief 初始化定时器
+ */
+void Timer_Init(void)
+{
+    BSP_TIM_Base_Init(TIM6, 1000, 6, 0);
+    BSP_TIM_Base_Init(TIM7, 20000, 6, 0);
+    BSP_TIM_Base_Init(TIM16, 0xFFFF, 6, 0);
+    BSP_TIM_Base_Init(TIM17, 0xFFFF, 6, 0);
+}
+
+/**
+  * @brief  计算两个时刻计数值的时间差（处理溢出）
+  * @param  startTick-起始计数值（HAL_GetTick()返回值）
+  * @param  endTick-结束计数值（HAL_GetTick()返回值）
+  * @retval 时间差（单位：ms）
+  * @note   自动处理计数器溢出情况，适用于测量时间间隔
+  */
+uint32_t Timer_GetDiffTick(uint32_t startTick, uint32_t endTick)
+{
+    uint32_t diffTicks = 0U;
+
+    /* 计算计数值差（处理溢出） */
+    if (endTick >= startTick)
+    {
+        diffTicks = endTick - startTick;
+    }
+    else
+    {
+        /* 溢出情况：diff = (0xFFFFFFFF - startTick + 1) + endTick */
+        diffTicks = (0xFFFFFFFF - startTick + 1U) + endTick;
+    }
+
+    /* 转换为毫秒 */
+    return diffTicks;
+}
+
+/**
+  * @brief  计算此时刻与当前时刻计数值的时间差（处理溢出）
+  * @param  startTick-起始计数值（HAL_GetTick()返回值）
+  * @retval 时间差（单位：ms）
+  * @note   自动处理计数器溢出情况，适用于测量时间间隔
+  */
+uint32_t Timer_GetDiffMs(uint32_t startTick)
+{
+    uint32_t diffTicks = 0U, endTick = HAL_GetTick();
+
+    /* 计算计数值差（处理溢出） */
+    if (endTick >= startTick)
+    {
+        diffTicks = endTick - startTick;
+    }
+    else
+    {
+        /* 溢出情况：diff = (0xFFFFFFFF - startTick + 1) + endTick */
+        diffTicks = (0xFFFFFFFF - startTick + 1U) + endTick;
+    }
+
+    /* 转换为毫秒 */
+    return diffTicks;
+}
+
+/**
+  * @brief  计算此时刻与当前时刻计数值的时间差（处理溢出）
+  * @param  startTick-起始计数值（HAL_GetTick()返回值）
+  * @retval 时间差（单位：ms）
+  * @note   自动处理计数器溢出情况，适用于测量时间间隔
+  */
+uint64_t Timer_GetDiffUs(uint64_t startTick)
+{
+    uint64_t diffTicks = 0U, endTick = Timer_GetTicks();
+
+    /* 转换为微秒 */
+    return endTick - startTick;
+}
+
+/**
+  * @brief 获取计数器2的当前计时值（微秒）
+  * @note 结合溢出计数和当前计数器值计算总微秒数
+  * @param 无
+  * @retval 当前微秒计数值
+  */
+uint64_t Timer_GetUsTicks(void)
+{
+    uint32_t overflow, counter;
+    uint64_t ticks;
+    
+    /* 为了避免在读取过程中发生中断导致数据不一致，禁用中断来原子地读取这些值 */
+    __disable_irq();
+    overflow = s_OverflowCount2;
+    counter = LL_TIM_GetCounter(TIM17);
+    __enable_irq();
+    
+    /* 计算总计数 = 溢出次数 * 65536 + 当前计数值 */
+    ticks = (uint64_t)overflow * 65536ULL + counter;
+    
+    /* 转换为微秒（因为每个计数是1微秒） */
+    return ticks;
+}
+
+/**
+  * @brief 清空计数器2的当前计时值（微秒）
+  * @note 结合溢出计数和当前计数器值计算总微秒数
+  * @param 无
+  * @retval 当前微秒计数值
+  */
+void Timer_ClearUsTicks(void)
+{
+    s_OverflowCount2 = 0;
+    LL_TIM_SetCounter(TIM17, 0);
+}
+
+/**
+  * @brief 获取计数器1的当前计时值（微秒）
+  * @note 结合溢出计数和当前计数器值计算总微秒数
+  * @param 无
+  * @retval 当前微秒计数值
+  */
+uint64_t Timer_GetTicks(void)
+{
+    uint32_t overflow, counter;
+    uint64_t ticks;
+    
+    /* 为了避免在读取过程中发生中断导致数据不一致，禁用中断来原子地读取这些值 */
+    __disable_irq();
+    overflow = s_OverflowCount1;
+    counter = LL_TIM_GetCounter(TIM16);
+    __enable_irq();
+    
+    /* 计算总计数 = 溢出次数 * 65536 + 当前计数值 */
+    ticks = (uint64_t)overflow * 65536ULL + counter;
+    
+    /* 转换为微秒（因为每个计数是1微秒） */
+    return ticks;
+}
+
+/**
+  * @brief  重定向毫秒延迟函数。替换HAL中的函数
+  * @param  Delay-延时时长（单位：ms）
+  */
+void HAL_Delay(uint32_t Delay)
+{
+    // 假设每次循环迭代需要一定时钟周期，这里需要校准
+    if (xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED)
+    {
+        vTaskDelay(pdMS_TO_TICKS(Delay));
+    }
+    else
+    {
+        DWT_DelayMs(Delay);
+    }
+}
+
+/**
+  * @brief  重定向毫秒初始化函数。替换HAL中的函数
+  * @param  TickPriority-优先级
+  */
+HAL_StatusTypeDef HAL_InitTick(uint32_t TickPriority)
+{
+	return HAL_OK;
+}
+
+/**
+  * @brief  重定向毫秒获取函数。替换HAL中的函数
+  * @retrun 毫秒数（单位：ms）
+  */
+uint32_t HAL_GetTick(void) 
+{
+	return g_RunTimerTicks;
+}
+
+/**
+  * @brief TIM15定时器中断处理函数
+  */
+void TIM16_IRQHandler(void)
+{
+    if (LL_TIM_IsActiveFlag_UPDATE(TIM16))
+    {
+        s_OverflowCount1++;
+        LL_TIM_ClearFlag_UPDATE(TIM16);
+    }
+}
+
+/**
+  * @brief TIM15定时器中断处理函数
+  */
+void TIM17_IRQHandler(void)
+{
+    if (LL_TIM_IsActiveFlag_UPDATE(TIM17))
+    {
+        s_OverflowCount2++;
+        LL_TIM_ClearFlag_UPDATE(TIM17);
+    }
+}
+
+/* 以下为定时器6中断回调函数模板
+void TIM6_DAC_IRQHandler(void)
+{
+    LL_TIM_ClearFlag_UPDATE(TIM6);
+}
+*/

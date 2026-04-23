@@ -1,0 +1,100 @@
+#include "uart_task.h"
+#include "store.h"
+
+extern MedianFilt_T g_FrontFilt, g_BackFilt;
+extern volatile float g_FrontUltraSonicDistance, g_BackUltraSonicDistance;
+
+/**
+ * @brief 读取蓝牙配置信息
+ */
+void Bluetooth_ReadInfo(void)
+{
+    /* 读取蓝牙配置参数 */
+    uint32_t baudRate = g_ParamData.cmd_baudRate[COM4]; /* 从存储数据获取波特率 */
+
+    /* 设置蓝牙配置 */
+    Bluetooth_SetConfig((char*)g_ParamData.bluetooth_name, (char*)g_ParamData.bluetooth_pin, (char*)g_ParamData.bluetooth_role, baudRate);
+}
+
+/**
+ * @brief 读取ESP8266配置信息
+ */
+void ESP8266_ReadInfo(void)
+{
+    /* 设置WiFi配置 */
+    ESP8266_SetWifiConfig(g_ParamData.esp8266_wifiSsid, g_ParamData.esp8266_wifiPassword);
+
+    /* 根据协议类型设置网络配置 */
+    if (strcmp(g_ParamData.esp8266_protocol, "TCP") == 0)
+    {
+        ESP8266_SetTcpConfig(g_ParamData.esp8266_serverIp, g_ParamData.esp8266_serverPort);
+    }
+    else if (strcmp(g_ParamData.esp8266_protocol, "UDP") == 0)
+    {
+        ESP8266_SetUdpConfig(g_ParamData.esp8266_serverIp, g_ParamData.esp8266_serverPort, g_ParamData.esp8266_serverLocalPort);
+    }
+    else if (strcmp(g_ParamData.esp8266_protocol, "MQTT") == 0)
+    {
+        ESP8266_SetMqttConfig(g_ParamData.esp8266_serverIp, g_ParamData.esp8266_serverPort, g_ParamData.esp8266_clientId, g_ParamData.esp8266_mqttUser, g_ParamData.esp8266_mqttPass);
+    }
+    else if (strcmp(g_ParamData.esp8266_protocol, "SSL") == 0)
+    {
+        ESP8266_SetSslConfig(g_ParamData.esp8266_serverIp, g_ParamData.esp8266_serverPort);
+    }
+}
+
+/**
+ * @brief 蓝牙初始化任务
+ */
+void BluetoothInit_Task(void *pvParameters)
+{
+    while (1)
+    {
+        Bluetooth_StateMachine();
+
+        /* 检测蓝牙初始化是否完成 */
+        if (Bluetooth_IsInitComplete())
+        {
+            vTaskDelete(NULL);
+        }
+        
+        vTaskDelay(100);
+    }
+}
+
+/**
+ * @brief ESP8266初始化任务
+ */
+void ESP8266Init_Task(void *pvParameters)
+{
+    while (1)
+    {
+        ESP8266_StateMachine();
+
+        /* 检测ESP8266初始化是否完成 */
+        if (ESP8266_IsInitComplete())
+        {
+            vTaskDelete(NULL);
+        }
+        
+        vTaskDelay(100);
+    }
+}
+
+/**
+ * @brief 数据输出任务
+ */
+void CS200A_Task(void *pvParameters)
+{
+    while (1)
+    {
+        /* 开始新的测量 */
+        CS100A_SendTrigger();
+
+        /* 滤波得到新的测量距离 */
+        g_FrontUltraSonicDistance = MedianFilt_Update(&g_FrontFilt, g_CS100A_FrontDistance);
+        g_BackUltraSonicDistance = MedianFilt_Update(&g_BackFilt, g_CS100A_BackDistance);
+
+        vTaskDelay(20);
+    }
+}
