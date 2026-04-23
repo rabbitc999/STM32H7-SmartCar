@@ -75,7 +75,7 @@ uint8_t Touch_IIC_WaitACK(void);                //	等待应答信号
 uint8_t Touch_IIC_WriteByte(uint8_t IIC_Data);  // 写字节函数
 uint8_t Touch_IIC_ReadByte(uint8_t ACK_Mode);   // 读字节函数
 
-volatile TouchStructure touchInfo;        //	触摸信息结构体，在函数 Touch_Scan() 里被调用，存储触摸数据
+volatile TouchStructure g_TouchInfo;        //	触摸信息结构体，在函数 Touch_Scan() 里被调用，存储触摸数据
 volatile static uint8_t Modify_Flag = 0;  // 触摸坐标修改标志位
 
 /*************************************************************************************************************************************
@@ -341,7 +341,7 @@ uint8_t Touch_Init(void)
  *	入口参数: 无
  *	返 回 值: 无
  *	函数功能: 触摸扫描
- *	说    明: 在程序里周期性的调用该函数，用以检测触摸操作，触摸信息存储在 touchInfo 结构体
+ *	说    明: 在程序里周期性的调用该函数，用以检测触摸操作，触摸信息存储在 g_TouchInfo 结构体
  ************************************************************************************************************************************/
 
 void Touch_Scan(void)
@@ -351,14 +351,14 @@ void Touch_Scan(void)
 
     GT9XX_ReadReg(GT9XX_READ_ADDR, 2 + 8 * TOUCH_MAX, touchData);  // 读数据
     GT9XX_WriteData(GT9XX_READ_ADDR, 0);                           //	清除触摸芯片的寄存器标志位
-    touchInfo.num = touchData[0] & 0x0f;                           // 取当前的触摸点数
+    g_TouchInfo.number = touchData[0] & 0x0f;                           // 取当前的触摸点数
 
-    if ((touchInfo.num >= 1) && (touchInfo.num <= 5))  //	当触摸数在 1-5 之间时
+    if ((g_TouchInfo.number >= 1) && (g_TouchInfo.number <= 5))  //	当触摸数在 1-5 之间时
     {
-        for (i = 0; i < touchInfo.num; i++)  // 取相应的触摸坐标
+        for (i = 0; i < g_TouchInfo.number; i++)  // 取相应的触摸坐标
         {
-            touchInfo.y[i] = (touchData[5 + 8 * i] << 8) | touchData[4 + 8 * i];  // 获取Y坐标
-            touchInfo.x[i] = (touchData[3 + 8 * i] << 8) | touchData[2 + 8 * i];  //	获取X坐标
+            g_TouchInfo.y[i] = (touchData[5 + 8 * i] << 8) | touchData[4 + 8 * i];  // 获取Y坐标
+            g_TouchInfo.x[i] = (touchData[3 + 8 * i] << 8) | touchData[2 + 8 * i];  //	获取X坐标
 
             /*---------版本识别，RGB070M1-800*480 V1.1以及之后的硬件版本或者其它尺寸的屏幕，无需理会此段代码-----*/
 
@@ -366,16 +366,16 @@ void Touch_Scan(void)
             //	该变量标志主要用于判断是否需要软件修改采集到的触摸坐标
             if (Modify_Flag == 1)
             {
-                touchInfo.y[i] *= 0.8;   // 将1024*600分辨率的触摸坐标换算成800*480的分辨率
-                touchInfo.x[i] *= 0.78;  // 将1024*600分辨率的触摸坐标换算成800*480的分辨率
+                g_TouchInfo.y[i] *= 0.8;   // 将1024*600分辨率的触摸坐标换算成800*480的分辨率
+                g_TouchInfo.x[i] *= 0.78;  // 将1024*600分辨率的触摸坐标换算成800*480的分辨率
             }
             /*-------------------------------------------------------------------------------------------------*/
         }
-        touchInfo.flag = 1;  // 触摸标志位置1，代表有触摸动作发生
+        g_TouchInfo.flag = 1;  // 触摸标志位置1，代表有触摸动作发生
     }
     else
     {
-        touchInfo.flag = 0;  // 触摸标志位置0，无触摸动作
+        g_TouchInfo.flag = 0;  // 触摸标志位置0，无触摸动作
     }
 }
 /*****************************************************************************************

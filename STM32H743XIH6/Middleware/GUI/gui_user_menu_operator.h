@@ -159,6 +159,7 @@ static void StartShowLidarOperator(GUI_BaseItem_T *sender)
 
     /* 在图像区域显示提示信息 */
     GUI_LCD_ShowString(0, 0, "正在初始化激光雷达点云...", GUI_WHITE, GUI_BLACK);
+    g_GUI_User.dragonClicked = 0;
 }
 
 /**
@@ -181,6 +182,7 @@ static void StopShowLidarOperator(GUI_BaseItem_T *sender)
     g_GUI_User.device.menuPainter.StartY = 0;
     g_GUI_User.device.updateAllFlag = TRUE;
     g_GUI_User.showPlotIndex = 0;
+    g_GUI_User.dragonClicked = 1;
 }
 
 /**
@@ -212,6 +214,7 @@ void StartRemoteDebugOperator(GUI_BaseItem_T *sender)
 
     /* 在图像区域显示提示信息 */
     GUI_LCD_ShowString(0, 0, "正在初始化小车遥控曲线...", GUI_WHITE, GUI_BLACK);
+    g_GUI_User.dragonClicked = 0;
 }
 
 /**
@@ -234,6 +237,7 @@ void StopRemoteDebugOperator(GUI_BaseItem_T *sender)
     g_GUI_User.device.menuPainter.StartY = 0;
     g_GUI_User.device.updateAllFlag = TRUE;
     g_GUI_User.showPlotIndex = 0;
+    g_GUI_User.dragonClicked = 1;
 }
 
 /**
@@ -367,7 +371,8 @@ static void StartImuDebugOperator(GUI_BaseItem_T *sender)
     GUI_LCD_FillColor(0, 0, g_LCD.Width, g_LCD.Height, GUI_BLACK);
 
     /* 在图像区域显示提示信息 */
-    GUI_LCD_ShowString(0, 0, "正在初始化电机曲线...", GUI_WHITE, GUI_BLACK);
+    GUI_LCD_ShowString(0, 0, "正在初始化陀螺仪曲线...", GUI_WHITE, GUI_BLACK);
+    g_GUI_User.dragonClicked = 0;
 }
 
 /**
@@ -387,10 +392,11 @@ static void StopImuDebugOperator(GUI_BaseItem_T *sender)
     /* 清空整个屏幕 */
     GUI_LCD_FillColor(0, 0, g_LCD.Width, g_LCD.Height, GUI_BLACK);
     GUI_LCD_DrawBuffer(360, 0, 440, 480, (uint16_t*)gImage_image);
+    g_GUI_User.dragonClicked = 1;
 }
 
 /**
- * @brief 开始陀螺仪调试
+ * @brief 详情界面调试
  */
 static void StartDetailOperator(GUI_BaseItem_T *sender)
 {
@@ -413,10 +419,11 @@ static void StartDetailOperator(GUI_BaseItem_T *sender)
 
     /* 在图像区域显示提示信息 */
     GUI_LCD_ShowString(0, 0, "正在初始化电机曲线...", GUI_WHITE, GUI_BLACK);
+    g_GUI_User.dragonClicked = 0;
 }
 
 /**
- * @brief 结束陀螺仪调试
+ * @brief 详情界面调试
  */
 static void StopDetailOperator(GUI_BaseItem_T *sender)
 {
@@ -432,6 +439,7 @@ static void StopDetailOperator(GUI_BaseItem_T *sender)
     /* 清空整个屏幕 */
     GUI_LCD_FillColor(0, 0, g_LCD.Width, g_LCD.Height, GUI_BLACK);
     GUI_LCD_DrawBuffer(360, 0, 440, 480, (uint16_t*)gImage_image);
+    g_GUI_User.dragonClicked = 1;
 }
 
 #ifdef __cplusplus

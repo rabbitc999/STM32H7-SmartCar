@@ -79,6 +79,8 @@ void Beep_Tick(void)
  */
 void Beep_Play(uint32_t onTime, uint32_t offTime, uint32_t cycles)
 {
+    if (s_Beep.cycles > 0) { return; }
+    
     /* 设置新命令参数 */
     s_Beep.onTime = onTime;
     s_Beep.offTime = offTime;

@@ -316,6 +316,7 @@ void GUI_Init(void)
     g_LCD_DeviceInfo.Height = g_LCD.Height;
     g_GUI_User.device.menuPainter.Width = 360;
     g_GUI_User.device.menuPainter.Height = g_LCD.Height;
+    g_GUI_User.dragonClicked = 1;
 
     /* 读取变量数据 */
     GUI_ReadData();
@@ -342,6 +343,18 @@ void GUI_Task(void *pvParameters)
             LED1_Turn();
             counter = 0;
         }
+        
+		Touch_Scan();	// 触摸扫描
+        
+        /* 检测新华的龙脉的点击 */
+		if(g_TouchInfo.flag && g_GUI_User.dragonClicked)
+		{
+            if (g_TouchInfo.x[0] > 360 && g_TouchInfo.x[0] <= 800)
+            {
+                Beep_Play(100, 400, 2);
+            }
+		}
+        
 
         GUI_Loop();
         vTaskDelay(20);

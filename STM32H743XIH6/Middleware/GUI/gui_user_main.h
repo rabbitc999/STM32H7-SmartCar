@@ -27,6 +27,7 @@ extern struct tagGUI_User_T
     uint8_t batteryPencent;
     uint8_t lastBatteryPencent;
     uint32_t standbyTime;
+    uint8_t dragonClicked;
 } g_GUI_User;
 
 extern GUI_CoordinateGraph_T g_MotorMapperGraph;

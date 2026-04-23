@@ -9,13 +9,13 @@
 
 typedef struct 
 {
-	uint8_t  flag;			//	触摸标志位，为1时表示有触摸操作
-	uint8_t  num;				//	触摸点数
+	uint8_t flag;			//	触摸标志位，为1时表示有触摸操作
+	uint8_t number;			//	触摸点数
 	uint16_t x[TOUCH_MAX];	//	x坐标
 	uint16_t y[TOUCH_MAX];	//	y坐标
 }TouchStructure;
 
-extern volatile TouchStructure touchInfo;	// 触摸数据结构体声明	
+extern volatile TouchStructure g_TouchInfo;	// 触摸数据结构体声明	
 
 /*------------------------------------ 寄存定义 -----------------------------------*/  		
 
