@@ -4,7 +4,6 @@
 #include "bsp_system.h"
 #include "car.h"
 #include "imu.h"
-#include "gui.h"
 #include "freertos_task.h"
 
 #ifdef __cplusplus

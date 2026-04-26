@@ -83,6 +83,8 @@ uint32_t FatFS_ReadFile(const char *fileName, uint8_t *buffer, uint32_t size);
 uint32_t FatFS_WriteFile(const char *fileName, uint8_t *buffer, uint32_t size);
 uint32_t FatFS_AppendFile(const char *filePath, uint8_t *buffer, uint32_t size);
 uint32_t FatFS_ReadFileAll(MemorySource_T source, const char *fileName, uint8_t **buffer);
+uint32_t FatFS_ReadFileAtOffset(const char *fileName, uint8_t *buffer, uint32_t size, uint32_t offset);
+uint32_t FatFS_WriteFileAtOffset(const char *fileName, uint8_t *buffer, uint32_t size, uint32_t offset);
 
 typedef unsigned short WCHAR_T;
 

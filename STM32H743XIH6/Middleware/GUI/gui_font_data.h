@@ -7,10 +7,7 @@
 extern "C" {
 #endif
 
-extern const uint8_t g_AsciiFont12x6[][12];
-extern const uint8_t g_AsciiFont16x8[][16];
-extern const uint8_t g_AsciiFont24x12[][48];
-extern const uint8_t g_AsciiFont32x16[][64];
+extern const uint8_t LCD_F24X12[][48];
 
 typedef struct tagGUI_GB2312Font_T
 {
@@ -24,10 +21,7 @@ typedef struct tagGUI_GB2312Font_T
     uint8_t *buffer;          /* 字符缓存 */
 } GUI_GB2312Font_T;
 
-extern GUI_GB2312Font_T g_GUI_Font12;  /* 1212字体 */
-extern GUI_GB2312Font_T g_GUI_Font16;  /* 1616字体 */
-extern GUI_GB2312Font_T g_GUI_Font24;  /* 1616字体 */
-extern GUI_GB2312Font_T g_GUI_Font32;  /* 1616字体 */
+extern GUI_GB2312Font_T g_GUI_Font24;  /* 2424字体 */
 
 #ifdef __cplusplus
 }

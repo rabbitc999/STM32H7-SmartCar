@@ -21,10 +21,19 @@
 /* 内存管理表类型定义,需保证(((1 << (sizeof(MT_TYPE) * 8)) - 1) * MEMx_BLOCK_SIZE) >= MEMx_MAX_SIZE */
 #define MT_TYPE                   uint32_t
 
-/* mem1内存参数设定.mem1是H7外部的SDRAM */
-#define MEM1_BLOCK_SIZE           (64)                                                                                          /* 内存块大小为64字节 */
-#define MEM1_MAX_SIZE             (((0x02000000 - (5UL * 1024 * 1024)) / (MEM1_BLOCK_SIZE + sizeof(MT_TYPE))) * MEM1_BLOCK_SIZE) /* AHB-SRAM1~2空闲30MB */
-#define MEM1_ALLOC_TABLE_SIZE     (MEM1_MAX_SIZE / MEM1_BLOCK_SIZE)                                                             /* 内存表大小 */
+/* LTDC 显存预留大小 (5MB) - 根据你的实际屏幕分辨率调整，这里给足余量 */
+#define LTDC_RESERVED_SIZE        (5 * 1024 * 1024)
+#define LTDC_END_ADDR             (SDRAM_BASE_ADDR + LTDC_RESERVED_SIZE) 
+
+/* LVGL 内存池 (mem1) 配置 */
+#define MEM1_BLOCK_SIZE           (64)                                    /* 内存块大小 64 字节 (Cache Line 对齐) */
+#define MEM1_START_ADDR           (LTDC_END_ADDR)                         /* 起始地址: 0xC0500000 */
+#define MEM1_MAX_SIZE             (24 * 1024 * 1024)                      /* 分配 24MB 给 LVGL */
+#define MEM1_ALLOC_TABLE_SIZE     (MEM1_MAX_SIZE / MEM1_BLOCK_SIZE)       /* 内存表大小: 393216 */
+
+/* 内存管理表 (Map) 配置 */
+/* 放在 SDRAM 的尾部，预留 2MB 空间 (0xC1E00000 - 0xC2000000) */
+#define MEM1_MAP_START_ADDR        0xC1E00000
 
 /* mem2内存参数设定.mem2是H7内部的AHB-SRAM1~2 */
 #define MEM2_BLOCK_SIZE           (64)                                                                     /* 内存块大小为64字节 */

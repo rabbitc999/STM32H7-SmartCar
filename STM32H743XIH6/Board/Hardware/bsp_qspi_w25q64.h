@@ -37,9 +37,14 @@
 #define W25QXX_CHIP_ERASE_TIMEOUT_MAX      100000U    /* 超时等待时间，W25Q64整片擦除所需最大时间是100S */
 #define W25QXX_MEM_ADDR                    0x90000000 /* 内存映射模式的地址 */
 #define QSPI_SECTOR_SIZE                   (1 << 12)  /* 扇区大小 */
-#define QSPI_DISK_START_ADDRESS            0x00300000 /* FATFS文件系统开始内存地址 */
+#define QSPI_DISK_START_ADDRESS            0x00449000 /* FATFS文件系统开始内存地址 */
 #define QSPI_DISK_SIZE                     (W25QXX_FLASH_SIZE - QSPI_DISK_START_ADDRESS)
 #define QSPI_DISK_SECTOR_COUNT             ((QSPI_DISK_SIZE) / (QSPI_SECTOR_SIZE))
+#define QSPI_ADDR_FONT_12                  0x00100000
+#define QSPI_ADDR_FONT_16                  0x00246000
+#define QSPI_ADDR_PARAM                    0x00447000
+#define QSPI_ADDR_OLD_FONT_24              0x00000000
+#define QSPI_ADDR_OLD_BACK_IMG             0x00090000
 
 /*----------------------------------------------- 函数声明 ---------------------------------------------------*/
 #ifdef __cplusplus

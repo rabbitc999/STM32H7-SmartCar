@@ -1,7 +1,6 @@
 #include <string.h>
 #include "file.h"
 #include "bsp_system.h"
-#include "gui.h"
 #include "ff.h"
 
 #define FATFS_COPY_BUFFER_SIZE 4096 /* 文件复制缓冲区大小 */
@@ -53,14 +52,6 @@ FatFsStatus_T FatFS_Init(void)
     else
     {
         g_FileMountFlag = 1;
-    }
-    
-    if (f_stat("0:/font/GB2312_12.FON", &fileInfo) != FR_OK || f_stat("0:/font/GB2312_16.FON", &fileInfo) != FR_OK
-        || f_stat("0:/font/GB2312_24.FON", &fileInfo) != FR_OK || f_stat("0:/font/GB2312_32.FON", &fileInfo) != FR_OK)
-    {
-        RTC_WriteBKP(0x22221234);
-        HAL_Delay(500);
-        NVIC_SystemReset();
     }
     
     /* 创建互斥锁 */
@@ -943,6 +934,141 @@ void FatFS_ShowInfo(void)
     DEBUG_PRINTF("文件系统挂载成功：\r\n");
     DEBUG_PRINTF("文件系统容量：%.2f MB\r\n", totSect / 256.0f);
     DEBUG_PRINTF("文件系统剩余：%.2f MB\r\n", freSect / 256.0f);
+}
+
+/* --- 新增函数：带偏移量的读写操作 --- */
+
+/**
+ * @brief 从文件指定偏移位置读取数据
+ * @param fileName 文件路径
+ * @param buffer 读取缓冲区
+ * @param size 要读取的字节数
+ * @param offset 从文件开头的偏移量（字节）
+ * @return 实际读取的字节数（0表示失败）
+ */
+uint32_t FatFS_ReadFileAtOffset(const char *fileName, uint8_t *buffer, uint32_t size, uint32_t offset)
+{
+    FIL *file = NULL;
+    FRESULT res;
+    UINT bytesRead = 0;
+
+    /* 参数检查 */
+    if (fileName == NULL || buffer == NULL || size == 0) {
+        return 0;
+    }
+
+    /* 上锁 */
+    FatFS_Lock();
+
+    /* 动态分配文件对象 */
+    if ((file = (FIL *)Memory_Malloc(MP_RAM_IN, sizeof(FIL))) == NULL) {
+        DEBUG_PRINTF("文件对象分配失败\r\n");
+        file = NULL;
+        goto finish;
+    }
+
+    /* 打开文件 */
+    if ((res = f_open(file, fileName, FA_READ)) != FR_OK) {
+        DEBUG_PRINTF("文件打开失败: %s\r\n", g_FrTable[res]);
+        goto finish;
+    }
+
+    /* 移动文件指针到指定偏移量 */
+    if ((res = f_lseek(file, offset)) != FR_OK) {
+        DEBUG_PRINTF("文件指针定位失败: %s\r\n", g_FrTable[res]);
+        goto finish;
+    }
+
+    /* 读取文件内容 */
+    if ((res = f_read(file, buffer, size, &bytesRead)) != FR_OK) {
+        DEBUG_PRINTF("文件读取失败: %s\r\n", g_FrTable[res]);
+        goto finish;
+    }
+
+finish:
+    /* 关闭文件并释放内存 */
+    if (file != NULL) {
+        f_close(file);
+    }
+    if (file != NULL) {
+        Memory_Free(MP_RAM_IN, file);
+    }
+    FatFS_UnLock();
+    return bytesRead;
+}
+
+/**
+ * @brief 向文件指定偏移位置写入数据
+ * @param fileName 文件路径
+ * @param buffer 写入数据缓冲区
+ * @param size 要写入的字节数
+ * @param offset 从文件开头的偏移量（字节）
+ * @return 实际写入的字节数（0表示失败）
+ * @note 此函数为覆盖写。如果需要扩展文件，请确保 offset + size 不超过文件系统限制。
+ *       如果 offset 大于当前文件大小，中间部分可能产生空洞（填充0）。
+ */
+uint32_t FatFS_WriteFileAtOffset(const char *fileName, uint8_t *buffer, uint32_t size, uint32_t offset)
+{
+    FIL *file = NULL;
+    FRESULT res;
+    UINT bytesWritten = 0;
+
+    /* 参数检查 */
+    if (fileName == NULL || buffer == NULL || size == 0) {
+        return 0;
+    }
+
+    /* 上锁 */
+    FatFS_Lock();
+
+    /* 动态分配文件对象 */
+    if ((file = (FIL *)Memory_Malloc(MP_RAM_IN, sizeof(FIL))) == NULL) {
+        DEBUG_PRINTF("文件对象分配失败\r\n");
+        file = NULL;
+        goto finish;
+    }
+
+    /* 打开文件（读写模式） */
+    if ((res = f_open(file, fileName, FA_READ | FA_WRITE)) != FR_OK) {
+        /* 如果文件不存在，尝试创建它 */
+        if (res == FR_NO_FILE) {
+            if ((res = f_open(file, fileName, FA_CREATE_ALWAYS | FA_READ | FA_WRITE)) != FR_OK) {
+                DEBUG_PRINTF("文件创建失败: %s\r\n", g_FrTable[res]);
+                goto finish;
+            }
+        } else {
+            DEBUG_PRINTF("文件打开失败: %s\r\n", g_FrTable[res]);
+            goto finish;
+        }
+    }
+
+    /* 移动文件指针到指定偏移量 */
+    if ((res = f_lseek(file, offset)) != FR_OK) {
+        DEBUG_PRINTF("文件指针定位失败: %s\r\n", g_FrTable[res]);
+        goto finish;
+    }
+
+    /* 写入数据到文件 */
+    if ((res = f_write(file, buffer, size, &bytesWritten)) != FR_OK) {
+        DEBUG_PRINTF("文件写入失败: %s\r\n", g_FrTable[res]);
+        goto finish;
+    }
+
+    /* 如果写入位置在文件末尾之后，需要更新文件大小 */
+    if (f_size(file) < offset + bytesWritten) {
+        f_truncate(file); // 截断或扩展文件到当前指针位置
+    }
+
+finish:
+    /* 关闭文件并释放内存 */
+    FatFS_UnLock();
+    if (file != NULL) {
+        f_close(file);
+    }
+    if (file != NULL) {
+        Memory_Free(MP_RAM_IN, file);
+    }
+    return bytesWritten;
 }
 
 /* UTF-16 字符串转本地编码字符串 */

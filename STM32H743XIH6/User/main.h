@@ -5,7 +5,6 @@
 
 #include "bsp_system.h"
 #include "file.h"
-#include "gui.h"
 #include "cmd.h"
 #include "imu.h"
 #include "car.h"
@@ -31,7 +30,7 @@ void Start_Task(void *pvParameters);
 void USB_DetectMode(void);
 
 #define INIT_TITLE(TITLE)   LCD_ShowString(0, 0, TITLE " Init", LCD_CYAN, LCD_BLACK)
-#define INIT_INFO(INFO)     LCD_ShowString(0, 30 * (line++) + 3, INFO " Init...", LCD_YELLOW, LCD_BLACK)
+#define INIT_INFO(INFO)     LCD_ShowString(0, 24 * (line++), INFO " Init...", LCD_YELLOW, LCD_BLACK)
 
 #ifdef __cplusplus
 extern "C" {

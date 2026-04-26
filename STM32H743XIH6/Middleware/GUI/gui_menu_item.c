@@ -151,45 +151,6 @@ static void funcItemEnter(GUI_BaseItem_T *pThis)
 }
 
 /**
- * @brief 保存值修改菜单的当前值到存储位置
- * @param pThis 指向当前值修改菜单项的指针
- * @return void 无返回值
- */
-static void valueItemSave(GUI_ValueItem_T *pThis)
-{
-    switch (pThis->valueType)
-    {
-    case GUI_MENU_VALUE_TYPE_FLOAT:
-        pThis->pStore->floatValue = pThis->pValue->floatValue;
-        break;
-    case GUI_MENU_VALUE_TYPE_INT32:
-        pThis->pStore->int32Value = pThis->pValue->int32Value;
-        break;
-    case GUI_MENU_VALUE_TYPE_INT16:
-        pThis->pStore->int16Value = pThis->pValue->int16Value;
-        break;
-    case GUI_MENU_VALUE_TYPE_INT8:
-        pThis->pStore->int8Value = pThis->pValue->int8Value;
-        break;
-    case GUI_MENU_VALUE_TYPE_UINT32:
-        pThis->pStore->uint32Value = pThis->pValue->uint32Value;
-        break;
-    case GUI_MENU_VALUE_TYPE_UINT16:
-        pThis->pStore->uint16Value = pThis->pValue->uint16Value;
-        break;
-    case GUI_MENU_VALUE_TYPE_UINT8:
-        pThis->pStore->uint8Value = pThis->pValue->uint8Value;
-        break;
-    case GUI_MENU_VALUE_TYPE_DOUBLE:
-        pThis->pStore->doubleValue = pThis->pValue->doubleValue;
-        break;
-    default:
-        return;
-    }
-    GUI_SaveData();
-}
-
-/**
  * @brief 项目详情函数 (值修改菜单)
  * @param pThis 指向当前菜单项的指针
  * @param object 指向操作对象的指针，通常包含行号信息
@@ -278,12 +239,6 @@ static void valueItemExit(GUI_BaseItem_T *pThis)
 
     if (baseUI->valueFlag)
     {
-        /* 保存修改的值 */
-        if (pItem->hasStore)
-        {
-            valueItemSave(pItem);
-        }
-
         baseUI->valueFlag = FALSE;
         GUI_MenuShowUnitMode(baseUI);
     }
@@ -434,12 +389,6 @@ static void valueItemEnter(GUI_BaseItem_T *pThis)
 
             /* 仅显示修改值 */
             valueItemDrawDetail(pThis, showLine);
-
-            /* 保存修改的值 */
-            if (pItem->hasStore)
-            {
-                valueItemSave(pItem);
-            }
         }
     }
     else
@@ -579,13 +528,6 @@ static void checkItemEnter(GUI_BaseItem_T *pThis)
 
     /* 根据当前选中状态，切换选项 */
     *pItem->pValue ^= GUI_MENU_CHECK_BIT(pItem->equivalent);
-
-    /* 保存修改的值 */
-    if (pItem->hasStore)
-    {
-        *pItem->pStore = *pItem->pValue;
-        GUI_SaveData();
-    }
 }
 
 /**
@@ -740,13 +682,6 @@ static void modeItemExit(GUI_BaseItem_T *pThis)
     if (baseUI->valueFlag)
     {
         baseUI->valueFlag = FALSE;
-        
-        /* 退出时自动保存 */
-        if (pItem->hasStore && pItem->storePtr != NULL)
-        {
-            *pItem->storePtr = *pItem->valuePtr;
-            GUI_SaveData();
-        }
         
         /* 重新绘制当前项 */
         currentMenu->firstUpdate = TRUE;
@@ -1007,35 +942,6 @@ GUI_CheckItem_T *GUI_CreateCheckItem(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, co
     pItem->parent.itemType = GUI_MENU_ITEM_TYPE_CHECK;
     pItem->pValue = pVal;
     pItem->equivalent = eq;
-    pItem->hasStore = FALSE;
-    pItem->selectShowString = baseUI->menuPainter.checkItemSelectString;
-    pItem->unSelectShowString = baseUI->menuPainter.checkItemNotSelectString;
-
-    return (GUI_CheckItem_T *)newItem;
-}
-
-/**
- * @brief 添加多选菜单项(带存储功能)
- * @param pMenu 目标菜单指针
- * @param title 菜单标题
- * @param pVal 指向整数值变量的指针
- * @param eq 等效位(当等效位置1时该菜单项将被选中，范围0-7)
- * @return GUI_BaseItem_T* 返回新创建的菜单项指针
- */
-GUI_CheckItem_T *GUI_CreateCheckItemS(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint8_t *pVal, uint8_t eq, uint8_t *storePtr)
-{
-    GUI_BaseItem_T *newItem = GUI_CreateBaseItem(baseUI, pMenu, (char *)title, sizeof(GUI_CheckItem_T));
-    GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
-    GUI_CheckItem_T *pItem = (GUI_CheckItem_T *)newItem; /* 将基础菜单项转换为多选菜单项指针 */
-
-    pItem->parent.drawDetail = checkItemDrawDetail;
-    pItem->parent.enter = checkItemEnter;
-    pItem->parent.itemType = GUI_MENU_ITEM_TYPE_CHECK;
-    pItem->pValue = pVal;
-    pItem->pStore = storePtr;
-    *pItem->pValue = *pItem->pStore;
-    pItem->equivalent = eq;
-    pItem->hasStore = TRUE;
     pItem->selectShowString = baseUI->menuPainter.checkItemSelectString;
     pItem->unSelectShowString = baseUI->menuPainter.checkItemNotSelectString;
 
@@ -1061,40 +967,10 @@ GUI_CheckItem_T *GUI_CreateCheckItemF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, c
     pItem->parent.itemType = GUI_MENU_ITEM_TYPE_CHECK;
     pItem->pValue = pVal;
     pItem->equivalent = eq;
-    pItem->hasStore = FALSE;
     pItem->selectShowString = baseUI->menuPainter.checkItemSelectString;
     pItem->unSelectShowString = baseUI->menuPainter.checkItemNotSelectString;
 
     newItem->customEnter = pFunc;
-
-    return (GUI_CheckItem_T *)newItem;
-}
-
-/**
- * @brief 添加多选菜单项(带存储和回调函数)
- * @param pMenu 目标菜单指针
- * @param title 菜单标题
- * @param pVal 指向整数值变量的指针
- * @param eq 等效位(当等效位置1时该菜单项将被选中，范围0-7)
- * @return GUI_BaseItem_T* 返回新创建的菜单项指针
- */
-GUI_CheckItem_T *GUI_CreateCheckItemSF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint8_t *pVal, uint8_t eq, uint8_t *storePtr, GUI_MenuDefaultEventCallback_T pFunc)
-{
-    GUI_BaseItem_T *newItem = (GUI_BaseItem_T *)GUI_CreateBaseItem(baseUI, pMenu, (char *)title, sizeof(GUI_CheckItem_T));
-    GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
-    GUI_CheckItem_T *pItem = (GUI_CheckItem_T *)newItem; /* 将基础菜单项转换为多选菜单项指针 */
-
-    pItem->parent.drawDetail = checkItemDrawDetail;
-    pItem->parent.enter = checkItemEnter;
-    pItem->parent.itemType = GUI_MENU_ITEM_TYPE_CHECK;
-    pItem->pValue = pVal;
-    pItem->equivalent = eq;
-    pItem->pStore = storePtr;
-    *pItem->pValue = *pItem->pStore;
-    pItem->hasStore = TRUE;
-    newItem->customEnter = pFunc;
-    pItem->selectShowString = baseUI->menuPainter.checkItemSelectString;
-    pItem->unSelectShowString = baseUI->menuPainter.checkItemNotSelectString;
 
     return (GUI_CheckItem_T *)newItem;
 }
@@ -1117,54 +993,6 @@ GUI_ValueItem_T *GUI_CreateFloatItemF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, c
     GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
     newItem->customEnter = enter;
     newItem->customExit = exit;
-    return (GUI_ValueItem_T *)newItem;
-}
-
-/**
- * @brief 添加浮点数值菜单项(带存储功能)
- * @param baseUI 指向菜单设备的指针
- * @param pMenu 目标菜单指针
- * @param title 菜单标题
- * @param pValue 指向浮点数值变量的指针
- * @param Min 最小值
- * @param Max 最大值
- * @param index 存储索引
- * @return GUI_BaseItem_T* 返回新创建的菜单项指针
- */
-GUI_ValueItem_T *GUI_CreateFloatItemS(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, float *pValue, float Min, float Max, float *storePtr)
-{
-    GUI_BaseItem_T *newItem = (GUI_BaseItem_T *)GUI_CreateFloatItem(baseUI, pMenu, title, pValue, Min, Max);
-    GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
-    GUI_ValueItem_T *pItem = (GUI_ValueItem_T *)newItem;
-
-    /* 从存储索引获取存储值 */
-    pItem->pStore = (GUI_StoreValue_T *)storePtr;
-    pItem->pValue->floatValue = pItem->pStore->floatValue;
-    pItem->hasStore = TRUE;
-
-    return (GUI_ValueItem_T *)newItem;
-}
-
-/**
- * @brief 添加浮点值菜单项(带存储功能，回调函数)
- * @param baseUI 指向菜单设备的指针
- * @param pMenu 目标菜单指针
- * @param title 菜单标题
- * @param pValue 指向整数值变量的指针
- * @param Min 最小值
- * @param Max 最大值
- * @param index 存储索引
- * @param enter 自定义进入函数
- * @param exit 自定义退出函数
- * @return GUI_BaseItem_T* 返回新创建的菜单项指针
- */
-GUI_ValueItem_T *GUI_CreateFloatItemSF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, float *pValue, float Min, float Max, float *storePtr, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit)
-{
-    GUI_BaseItem_T *newItem = (GUI_BaseItem_T *)GUI_CreateFloatItemS(baseUI, pMenu, title, pValue, Min, Max, storePtr);
-    GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
-    newItem->customEnter = enter;
-    newItem->customExit = exit;
-
     return (GUI_ValueItem_T *)newItem;
 }
 
@@ -1279,52 +1107,6 @@ GUI_ValueItem_T *GUI_CreateDoubleItemF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, 
 }
 
 /**
- * @brief 添加双精度浮点值菜单项(带存储功能)
- * @param baseUI 指向菜单设备的指针
- * @param pMenu 目标菜单指针
- * @param title 菜单标题
- * @param pValue 指向整数值变量的指针
- * @param Min 最小值
- * @param Max 最大值
- * @param storePtr 指向存储变量的指针
- * @return GUI_BaseItem_T* 返回新创建的菜单项指针
- */
-GUI_ValueItem_T *GUI_CreateDoubleItemS(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, double *pValue, double Min, double Max, double *storePtr)
-{
-    GUI_BaseItem_T *newItem = (GUI_BaseItem_T *)GUI_CreateDoubleItem(baseUI, pMenu, title, pValue, Min, Max);
-    GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
-    GUI_ValueItem_T *pItem = (GUI_ValueItem_T *)newItem;
-
-    pItem->pStore = (GUI_StoreValue_T *)storePtr;
-    pItem->pValue->doubleValue = pItem->pStore->doubleValue;
-    pItem->hasStore = TRUE;
-
-    return (GUI_ValueItem_T *)newItem;
-}
-
-/**
- * @brief 添加双精度浮点值菜单项(带存储和回调)
- * @param baseUI 指向菜单设备的指针
- * @param pMenu 目标菜单指针
- * @param title 菜单标题
- * @param pValue 指向整数值变量的指针
- * @param Min 最小值
- * @param Max 最大值
- * @param storePtr 指向存储变量的指针
- * @param enter 自定义进入函数
- * @param exit 自定义退出函数
- * @return GUI_BaseItem_T* 返回新创建的菜单项指针
- */
-GUI_ValueItem_T *GUI_CreateDoubleItemSF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, double *pValue, double Min, double Max, double *storePtr, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit)
-{
-    GUI_BaseItem_T *newItem = (GUI_BaseItem_T *)GUI_CreateDoubleItemS(baseUI, pMenu, title, pValue, Min, Max, storePtr);
-    GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
-    newItem->customEnter = enter;
-    newItem->customExit = exit;
-    return (GUI_ValueItem_T *)newItem;
-}
-
-/**
  * @brief 添加双精度浮点只读菜单项
  * @param baseUI 指向菜单设备的指针
  * @param pMenu 目标菜单指针
@@ -1431,54 +1213,6 @@ GUI_ValueItem_T *GUI_CreateUintItem32F(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, 
 }
 
 /**
- * @brief 添加无符号32位整数值菜单项(有存储功能)
- * @param baseUI 指向菜单设备的指针
- * @param pMenu 目标菜单指针
- * @param title 菜单标题
- * @param pValue 指向整数值变量的指针
- * @param Min 最小值
- * @param Max 最大值
- * @param storePtr 指向存储值的指针
- * @return GUI_BaseItem_T* 返回新创建的菜单项指针
- */
-GUI_ValueItem_T *GUI_CreateUintItem32S(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint32_t *pValue, uint32_t Min, uint32_t Max, uint32_t *storePtr)
-{
-    GUI_BaseItem_T *newItem = (GUI_BaseItem_T *)GUI_CreateUintItem32(baseUI, pMenu, title, pValue, Min, Max);
-    GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
-    GUI_ValueItem_T *pItem = (GUI_ValueItem_T *)newItem;
-
-    /* 从存储索引获取存储值 */
-    pItem->pStore = (GUI_StoreValue_T *)storePtr;
-    pItem->pValue->uint32Value = pItem->pStore->uint32Value;
-    pItem->hasStore = TRUE;
-
-    return (GUI_ValueItem_T *)newItem;
-}
-
-/**
- * @brief 添加无符号32位整数值菜单项(有存储功能)
- * @param baseUI 指向菜单设备的指针
- * @param pMenu 目标菜单指针
- * @param title 菜单标题
- * @param pValue 指向整数值变量的指针
- * @param Min 最小值
- * @param Max 最大值
- * @param storePtr 指向存储值的指针
- * @param enter 自定义进入函数
- * @param exit 自定义退出函数
- * @return GUI_BaseItem_T* 返回新创建的菜单项指针
- */
-GUI_ValueItem_T *GUI_CreateUintItem32SF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint32_t *pValue, uint32_t Min, uint32_t Max, uint32_t *storePtr, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit)
-{
-    GUI_BaseItem_T *newItem = (GUI_BaseItem_T *)GUI_CreateUintItem32S(baseUI, pMenu, title, pValue, Min, Max, storePtr);
-    GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
-    newItem->customEnter = enter;
-    newItem->customExit = exit;
-
-    return (GUI_ValueItem_T *)newItem;
-}
-
-/**
  * @brief 添加无符号32位整数值菜单项(只读)
  * @param baseUI 指向菜单设备的指针
  * @param pMenu 目标菜单指针
@@ -1569,29 +1303,6 @@ GUI_ValueItem_T *GUI_CreateUintItem16(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, c
 }
 
 /**
- * @brief 添加无符号16位整数值菜单项(有存储功能)
- * @param baseUI 指向菜单设备的指针
- * @param pMenu 目标菜单指针
- * @param title 菜单标题
- * @param pValue 指向整数值变量的指针
- * @param Min 最小值
- * @param Max 最大值
- * @param storePtr 指向存储值的指针
- * @return GUI_BaseItem_T* 返回新创建的菜单项指针
- */
-GUI_ValueItem_T *GUI_CreateUintItem16S(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint16_t *pValue, uint16_t Min, uint16_t Max, uint16_t *storePtr)
-{
-    GUI_BaseItem_T *newItem = (GUI_BaseItem_T *)GUI_CreateUintItem16(baseUI, pMenu, title, pValue, Min, Max);
-    GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
-    GUI_ValueItem_T *pItem = (GUI_ValueItem_T *)newItem;
-    pItem->pStore = (GUI_StoreValue_T *)storePtr;
-    pItem->pValue->uint16Value = pItem->pStore->uint16Value;
-    pItem->hasStore = TRUE;
-
-    return (GUI_ValueItem_T *)newItem;
-}
-
-/**
  * @brief 为无符号 16 位值项添加带自定义回调的简易包装（F）。
  *
  * 基于 GUI_CreateUintItem16 创建项并设置 customEnter 与 customExit 回调。
@@ -1609,31 +1320,6 @@ GUI_ValueItem_T *GUI_CreateUintItem16S(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, 
 GUI_ValueItem_T *GUI_CreateUintItem16F(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint16_t *pValue, uint16_t Min, uint16_t Max, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit)
 {
     GUI_BaseItem_T *newItem = (GUI_BaseItem_T *)GUI_CreateUintItem16(baseUI, pMenu, title, pValue, Min, Max);
-    GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
-    newItem->customEnter = enter;
-    newItem->customExit = exit;
-    return (GUI_ValueItem_T *)newItem;
-}
-
-/**
- * @brief 为无符号 16 位值项添加同时绑定存储与自定义回调的简易包装（SF）。
- *
- * 基于 GUI_CreateUintItem16S 创建项并设置 customEnter、customExit。
- *
- * @param baseUI 指向 GUI 设备/上下文的指针。
- * @param pMenu 指向要添加项的菜单结构指针。
- * @param title 项显示标题。
- * @param pValue 指向要显示/编辑的 uint16_t 值的指针。
- * @param Min 可接受的最小值（包含）。
- * @param Max 可接受的最大值（包含）。
- * @param storePtr 指向存储值的 uint16_t 指针。
- * @param enter 进入事件的自定义回调（可为 NULL）。
- * @param exit 退出事件的自定义回调（可为 NULL）。
- * @return 成功返回新创建的 GUI_BaseItem_T*，失败返回 NULL。
- */
-GUI_ValueItem_T *GUI_CreateUintItem16SF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint16_t *pValue, uint16_t Min, uint16_t Max, uint16_t *storePtr, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit)
-{
-    GUI_BaseItem_T *newItem = (GUI_BaseItem_T *)GUI_CreateUintItem16S(baseUI, pMenu, title, pValue, Min, Max, storePtr);
     GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
     newItem->customEnter = enter;
     newItem->customExit = exit;
@@ -1753,58 +1439,6 @@ GUI_ValueItem_T *GUI_CreateUintItem8(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, co
 GUI_ValueItem_T *GUI_CreateUintItem8F(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint8_t *pValue, uint8_t Min, uint8_t Max, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit)
 {
     GUI_BaseItem_T *newItem = (GUI_BaseItem_T *)GUI_CreateUintItem8(baseUI, pMenu, title, pValue, Min, Max);
-    GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
-    newItem->customEnter = enter;
-    newItem->customExit = exit;
-    return (GUI_ValueItem_T *)newItem;
-}
-
-/**
- * @brief 添加一个 8 位无符号整型值项并绑定存储指针。
- *
- * 在 GUI_CreateUintItem8 的基础上设置 pUint8Store，将显示值初始化为存储值，并设置 hasStore。
- *
- * @param baseUI 指向 GUI 设备/上下文的指针。
- * @param pMenu 指向要添加项的菜单结构指针。
- * @param title 项显示标题。
- * @param pValue 指向要显示/编辑的 uint8_t 值的指针（缓冲）。
- * @param Min 可接受的最小值（包含）。
- * @param Max 可接受的最大值（包含）。
- * @param storePtr 指向存储值的 uint8_t 指针。
- * @return 成功返回新创建的 GUI_BaseItem_T*，失败返回 NULL。
- */
-GUI_ValueItem_T *GUI_CreateUintItem8S(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint8_t *pValue, uint8_t Min, uint8_t Max, uint8_t *storePtr)
-{
-    GUI_BaseItem_T *newItem = (GUI_BaseItem_T *)GUI_CreateUintItem8(baseUI, pMenu, title, pValue, Min, Max);
-    GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
-    GUI_ValueItem_T *pItem = (GUI_ValueItem_T *)newItem;
-
-    pItem->pStore = (GUI_StoreValue_T *)storePtr;
-    pItem->pValue->uint8Value = pItem->pStore->uint8Value;
-    pItem->hasStore = TRUE;
-
-    return (GUI_ValueItem_T *)newItem;
-}
-
-/**
- * @brief 添加一个 8 位无符号整型值项，绑定存储指针并指定自定义进入/退出回调。
- *
- * 等价于同时调用 GUI_CreateUintItem8S 并设置 customEnter、customExit。
- *
- * @param baseUI 指向 GUI 设备/上下文的指针。
- * @param pMenu 指向要添加项的菜单结构指针。
- * @param title 项显示标题。
- * @param pValue 指向要显示/编辑的 uint8_t 值的指针。
- * @param Min 可接受的最小值（包含）。
- * @param Max 可接受的最大值（包含）。
- * @param storePtr 指向存储值的 uint8_t 指针。
- * @param enter 进入事件的自定义回调（可为 NULL）。
- * @param exit 退出事件的自定义回调（可为 NULL）。
- * @return 成功返回新创建的 GUI_BaseItem_T*，失败返回 NULL。
- */
-GUI_ValueItem_T *GUI_CreateUintItem8SF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint8_t *pValue, uint8_t Min, uint8_t Max, uint8_t *storePtr, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit)
-{
-    GUI_BaseItem_T *newItem = (GUI_BaseItem_T *)GUI_CreateUintItem8S(baseUI, pMenu, title, pValue, Min, Max, storePtr);
     GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
     newItem->customEnter = enter;
     newItem->customExit = exit;
@@ -1934,60 +1568,6 @@ GUI_ValueItem_T *GUI_CreateIntItem32F(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, c
 }
 
 /**
- * @brief 添加一个 32 位有符号整型值项并绑定存储指针。
- *
- * 在 GUI_CreateIntItem32 的基础上设置 pInt32Store，将当前显示/编辑值初始化为存储值，
- * 并将 hasStore 标志置为 TRUE。用于支持临时值与存储值的同步/回退。
- *
- * @param baseUI 指向 GUI 设备/上下文的指针。
- * @param pMenu 指向要添加项的菜单结构指针。
- * @param title 项显示标题。
- * @param pValue 指向要显示/编辑的 int32_t 值的指针（实际显示的缓冲区）。
- * @param Min 可接受的最小值（包含）。
- * @param Max 可接受的最大值（包含）。
- * @param storePtr 指向存储值的 int32_t 指针，用于初始化并保存最终值。
- * @return 成功返回新创建的 GUI_BaseItem_T*，失败返回 NULL。
- */
-GUI_ValueItem_T *GUI_CreateIntItem32S(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int32_t *pValue, int32_t Min, int32_t Max, int32_t *storePtr)
-{
-    GUI_BaseItem_T *newItem = (GUI_BaseItem_T *)GUI_CreateIntItem32(baseUI, pMenu, title, pValue, Min, Max);
-    GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
-    GUI_ValueItem_T *pItem = (GUI_ValueItem_T *)newItem;
-
-    pItem->pStore = (GUI_StoreValue_T *)storePtr;
-    pItem->pValue->int32Value = pItem->pStore->int32Value;
-    pItem->hasStore = TRUE;
-
-    return (GUI_ValueItem_T *)newItem;
-}
-
-/**
- * @brief 添加一个 32 位有符号整型值项，绑定存储指针并指定自定义进入/退出回调。
- *
- * 等价于同时调用 GUI_CreateIntItem32S 和设置 customEnter、customExit。
- *
- * @param baseUI 指向 GUI 设备/上下文的指针。
- * @param pMenu 指向要添加项的菜单结构指针。
- * @param title 项显示标题。
- * @param pValue 指向要显示/编辑的 int32_t 值的指针（实际显示的缓冲区）。
- * @param Min 可接受的最小值（包含）。
- * @param Max 可接受的最大值（包含）。
- * @param storePtr 指向存储值的 int32_t 指针。
- * @param enter 进入事件的自定义回调（可为 NULL）。
- * @param exit 退出事件的自定义回调（可为 NULL）。
- * @return 成功返回新创建的 GUI_BaseItem_T*，失败返回 NULL。
- */
-
-GUI_ValueItem_T *GUI_CreateIntItem32SF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int32_t *pValue, int32_t Min, int32_t Max, int32_t *storePtr, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit)
-{
-    GUI_BaseItem_T *newItem = (GUI_BaseItem_T *)GUI_CreateIntItem32S(baseUI, pMenu, title, pValue, Min, Max, storePtr);
-    GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
-    newItem->customEnter = enter;
-    newItem->customExit = exit;
-    return (GUI_ValueItem_T *)newItem;
-}
-
-/**
  * @brief 添加一个 32 位有符号整型只读值项。
  *
  * 创建项并将 updateType 设置为 GUI_MENU_VALUE_UPDATE_READONLY，禁止在 UI 中修改该值。
@@ -2103,58 +1683,6 @@ GUI_ValueItem_T *GUI_CreateIntItem16(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, co
 GUI_ValueItem_T *GUI_CreateIntItem16F(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int16_t *pValue, int16_t Min, int16_t Max, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit)
 {
     GUI_BaseItem_T *newItem = (GUI_BaseItem_T *)GUI_CreateIntItem16(baseUI, pMenu, title, pValue, Min, Max);
-    GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
-    newItem->customEnter = enter;
-    newItem->customExit = exit;
-    return (GUI_ValueItem_T *)newItem;
-}
-
-/**
- * @brief 添加一个 16 位有符号整型值项并绑定存储指针。
- *
- * 在 GUI_CreateIntItem16 的基础上设置 pInt16Store，将显示值初始化为存储值，并设置 hasStore。
- *
- * @param baseUI 指向 GUI 设备/上下文的指针。
- * @param pMenu 指向要添加项的菜单结构指针。
- * @param title 项显示标题。
- * @param pValue 指向要显示/编辑的 int16_t 值的指针（缓冲）。
- * @param Min 可接受的最小值（包含）。
- * @param Max 可接受的最大值（包含）。
- * @param storePtr 指向存储值的 int16_t 指针。
- * @return 成功返回新创建的 GUI_BaseItem_T*，失败返回 NULL。
- */
-GUI_ValueItem_T *GUI_CreateIntItem16S(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int16_t *pValue, int16_t Min, int16_t Max, int16_t *storePtr)
-{
-    GUI_BaseItem_T *newItem = (GUI_BaseItem_T *)GUI_CreateIntItem16(baseUI, pMenu, title, pValue, Min, Max);
-    GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
-    GUI_ValueItem_T *pItem = (GUI_ValueItem_T *)newItem;
-
-    pItem->pStore = (GUI_StoreValue_T *)storePtr;
-    pItem->pValue->int16Value = pItem->pStore->int16Value;
-    pItem->hasStore = TRUE;
-
-    return (GUI_ValueItem_T *)newItem;
-}
-
-/**
- * @brief 添加一个 16 位有符号整型值项，绑定存储指针并指定自定义进入/退出回调。
- *
- * 等价于同时调用 GUI_CreateIntItem16S 并设置 customEnter、customExit。
- *
- * @param baseUI 指向 GUI 设备/上下文的指针。
- * @param pMenu 指向要添加项的菜单结构指针。
- * @param title 项显示标题。
- * @param pValue 指向要显示/编辑的 int16_t 值的指针。
- * @param Min 可接受的最小值（包含）。
- * @param Max 可接受的最大值（包含）。
- * @param storePtr 指向存储值的 int16_t 指针。
- * @param enter 进入事件的自定义回调（可为 NULL）。
- * @param exit 退出事件的自定义回调（可为 NULL）。
- * @return 成功返回新创建的 GUI_BaseItem_T*，失败返回 NULL。
- */
-GUI_ValueItem_T *GUI_CreateIntItem16SF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int16_t *pValue, int16_t Min, int16_t Max, int16_t *storePtr, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit)
-{
-    GUI_BaseItem_T *newItem = (GUI_BaseItem_T *)GUI_CreateIntItem16S(baseUI, pMenu, title, pValue, Min, Max, storePtr);
     GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
     newItem->customEnter = enter;
     newItem->customExit = exit;
@@ -2283,58 +1811,6 @@ GUI_ValueItem_T *GUI_CreateIntItem8F(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, co
 }
 
 /**
- * @brief 添加一个 8 位有符号整型值项并绑定存储指针。
- *
- * 在 GUI_CreateIntItem8 的基础上设置 pInt8Store，将显示值初始化为存储值，并设置 hasStore。
- *
- * @param baseUI 指向 GUI 设备/上下文的指针。
- * @param pMenu 指向要添加项的菜单结构指针。
- * @param title 项显示标题。
- * @param pValue 指向要显示/编辑的 int8_t 值的指针（缓冲）。
- * @param Min 可接受的最小值（包含）。
- * @param Max 可接受的最大值（包含）。
- * @param storePtr 指向存储值的 int8_t 指针。
- * @return 成功返回新创建的 GUI_BaseItem_T*，失败返回 NULL。
- */
-GUI_ValueItem_T *GUI_CreateIntItem8S(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int8_t *pValue, int8_t Min, int8_t Max, int8_t *storePtr)
-{
-    GUI_BaseItem_T *newItem = (GUI_BaseItem_T *)GUI_CreateIntItem8(baseUI, pMenu, title, pValue, Min, Max);
-    GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
-    GUI_ValueItem_T *pItem = (GUI_ValueItem_T *)newItem;
-
-    pItem->pStore = (GUI_StoreValue_T *)storePtr;
-    pItem->pValue->int8Value = pItem->pStore->int8Value;
-    pItem->hasStore = TRUE;
-
-    return (GUI_ValueItem_T *)newItem;
-}
-
-/**
- * @brief 添加一个 8 位有符号整型值项，绑定存储指针并指定自定义进入/退出回调。
- *
- * 等价于同时调用 GUI_CreateIntItem8S 并设置 customEnter、customExit。
- *
- * @param baseUI 指向 GUI 设备/上下文的指针。
- * @param pMenu 指向要添加项的菜单结构指针。
- * @param title 项显示标题。
- * @param pValue 指向要显示/编辑的 int8_t 值的指针。
- * @param Min 可接受的最小值（包含）。
- * @param Max 可接受的最大值（包含）。
- * @param storePtr 指向存储值的 int8_t 指针。
- * @param enter 进入事件的自定义回调（可为 NULL）。
- * @param exit 退出事件的自定义回调（可为 NULL）。
- * @return 成功返回新创建的 GUI_BaseItem_T*，失败返回 NULL。
- */
-GUI_ValueItem_T *GUI_CreateIntItem8SF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int8_t *pValue, int8_t Min, int8_t Max, int8_t *storePtr, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit)
-{
-    GUI_BaseItem_T *newItem = (GUI_BaseItem_T *)GUI_CreateIntItem8S(baseUI, pMenu, title, pValue, Min, Max, storePtr);
-    GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
-    newItem->customEnter = enter;
-    newItem->customExit = exit;
-    return (GUI_ValueItem_T *)newItem;
-}
-
-/**
  * @brief 添加一个 8 位有符号整型只读值项。
  *
  * 创建项并将 updateType 设置为 GUI_MENU_VALUE_UPDATE_READONLY，禁止 UI 修改。
@@ -2425,8 +1901,6 @@ GUI_ModeItem_T *GUI_CreateModeItem(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, cons
     pItem->elements = elements;
     pItem->modeIndex = 0;
     pItem->valuePtr = value;
-    pItem->storePtr = NULL;
-    pItem->hasStore = FALSE;
     pItem->readOnly = FALSE;
     pItem->isShortValue = FALSE;
     
@@ -2436,58 +1910,6 @@ GUI_ModeItem_T *GUI_CreateModeItem(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, cons
     {
         pItem->modeCount++;
     }
-    
-    return (GUI_ModeItem_T *)newItem;
-}
-
-/**
- * @brief 创建带存储的模式菜单项
- * @param baseUI GUI设备指针
- * @param pMenu 目标菜单
- * @param title 菜单标题
- * @param elements 模式元素数组
- * @param modeCount 模式数量
- * @param value 当前模式指针
- * @param storeMode 存储模式指针
- * @return 菜单项指针
- */
-GUI_ModeItem_T *GUI_CreateModeItemS(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, const GUI_ModeItemElement_T *elements, uint32_t *value, uint32_t *store)
-{
-    GUI_BaseItem_T *newItem = (GUI_BaseItem_T *)GUI_CreateModeItem(baseUI, pMenu, title, elements, value);
-    GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
-    
-    GUI_ModeItem_T *pItem = (GUI_ModeItem_T *)newItem;
-    
-    /* 从存储初始化当前模式 */
-    if (store != NULL)
-    {
-        pItem->storePtr = store;
-        *pItem->valuePtr = *store;
-        pItem->hasStore = TRUE;
-    }
-    
-    return (GUI_ModeItem_T *)newItem;
-}
-
-/**
- * @brief 创建带存储和自定义回调的模式菜单项
- * @param baseUI GUI设备指针
- * @param pMenu 目标菜单
- * @param title 菜单标题
- * @param elements 模式元素数组
- * @param modeCount 模式数量
- * @param value 当前模式指针
- * @param storeMode 存储模式指针
- * @param pFunc 自定义进入回调函数
- * @return 菜单项指针
- */
-GUI_ModeItem_T *GUI_CreateModeItemSF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, const GUI_ModeItemElement_T *elements, uint32_t *value, uint32_t *store, GUI_MenuDefaultEventCallback_T pFunc)
-{
-    GUI_BaseItem_T *newItem = (GUI_BaseItem_T *)GUI_CreateModeItemS(baseUI, pMenu, title, elements, value, store);
-    GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
-    
-    /* 设置自定义进入回调 */
-    newItem->customExit = pFunc;
     
     return (GUI_ModeItem_T *)newItem;
 }
@@ -2562,8 +1984,6 @@ GUI_ModeItem_T *GUI_CreateModeItem8(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, con
     pItem->elements = elements;
     pItem->modeIndex = 0;
     pItem->valuePtr = (uint32_t*)value;
-    pItem->storePtr = NULL;
-    pItem->hasStore = FALSE;
     pItem->readOnly = FALSE;
     pItem->isShortValue = TRUE;
     
@@ -2573,58 +1993,6 @@ GUI_ModeItem_T *GUI_CreateModeItem8(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, con
     {
         pItem->modeCount++;
     }
-    
-    return (GUI_ModeItem_T *)newItem;
-}
-
-/**
- * @brief 创建带存储的模式菜单项
- * @param baseUI GUI设备指针
- * @param pMenu 目标菜单
- * @param title 菜单标题
- * @param elements 模式元素数组
- * @param modeCount 模式数量
- * @param value 当前模式指针
- * @param storeMode 存储模式指针
- * @return 菜单项指针
- */
-GUI_ModeItem_T *GUI_CreateModeItem8S(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, const GUI_ModeItemElement_T *elements, uint8_t *value, uint8_t *store)
-{
-    GUI_BaseItem_T *newItem = (GUI_BaseItem_T *)GUI_CreateModeItem8(baseUI, pMenu, title, elements, value);
-    GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
-    
-    GUI_ModeItem_T *pItem = (GUI_ModeItem_T *)newItem;
-    
-    /* 从存储初始化当前模式 */
-    if (store != NULL)
-    {
-        pItem->storePtr = (uint32_t*)store;
-        *(uint8_t*)pItem->valuePtr = *(uint8_t*)store;
-        pItem->hasStore = TRUE;
-    }
-    
-    return (GUI_ModeItem_T *)newItem;
-}
-
-/**
- * @brief 创建带存储和自定义回调的模式菜单项
- * @param baseUI GUI设备指针
- * @param pMenu 目标菜单
- * @param title 菜单标题
- * @param elements 模式元素数组
- * @param modeCount 模式数量
- * @param value 当前模式指针
- * @param storeMode 存储模式指针
- * @param pFunc 自定义进入回调函数
- * @return 菜单项指针
- */
-GUI_ModeItem_T *GUI_CreateModeItem8SF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, const GUI_ModeItemElement_T *elements, uint8_t *value, uint8_t *store, GUI_MenuDefaultEventCallback_T pFunc)
-{
-    GUI_BaseItem_T *newItem = (GUI_BaseItem_T *)GUI_CreateModeItem8S(baseUI, pMenu, title, elements, value, store);
-    GUI_ASSERT_WITH_RETURN(newItem != NULL, NULL);
-    
-    /* 设置自定义进入回调 */
-    newItem->customExit = pFunc;
     
     return (GUI_ModeItem_T *)newItem;
 }

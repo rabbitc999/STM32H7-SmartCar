@@ -58,7 +58,6 @@
 extern "C" {
 #endif
 
-void GUI_DrawString(uint16_t x, uint16_t y, const char *string, uint16_t fontSize, uint16_t fontColor, uint16_t BlackColor);
 void GUI_DrawPoint(uint16_t x, uint16_t y, uint16_t color);
 void GUI_DrawLine(uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2, uint16_t color);
 void GUI_DrawCircle(uint16_t x, uint16_t y, uint16_t radius, uint16_t color);
@@ -78,8 +77,6 @@ void GUI_MenuFree(void *block);
 uint32_t GUI_MenuGetMallocUsed(void);
 uint32_t GUI_MenuGetMallocTotal(void);
 
-void GUI_SaveData(void);
-void GUI_ReadData(void);
 uint32_t GUI_GetTick(void);
 uint32_t GUI_GetDiffMs(uint32_t current);
 

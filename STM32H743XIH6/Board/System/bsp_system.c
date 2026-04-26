@@ -185,7 +185,7 @@ void Board_Init(void)
     CS100A_Init();
     
     /* 等待W25QXX初始化完成 */
-    INIT_INFO("W25QXX");
+    INIT_INFO("W25QXX/SDRAM");
     while (W25QXX_Init() != W25QXX_OK)
     {
         LED1_Turn();

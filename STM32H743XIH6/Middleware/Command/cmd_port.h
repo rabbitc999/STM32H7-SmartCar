@@ -10,14 +10,6 @@
 extern "C" {
 #endif
 
-/* 串口配置结构体 */
-typedef struct tagUartConfig_T
-{
-    uint32_t baudRate;  /* 波特率 */
-    uint32_t parity;    /* 奇偶校验 */
-    uint32_t stopBits;  /* 停止位 */
-} UartConfig_T;
-
 /* 命令模式控制块 */
 typedef struct tagCMD_T
 {
@@ -28,7 +20,6 @@ typedef struct tagCMD_T
     uint8_t hexStrictMode;                                      /* HEX严格模式标志位 */
     uint8_t receiveMode;                                        /* 命令接收模式标志位 */
     uint8_t lidarReceiveCom;                                    /* 雷达接收串口（默认为255） */
-    UartConfig_T uartConfig[COM_COUNT];
 } CMD_T;
 
 extern CMD_T g_CMD;

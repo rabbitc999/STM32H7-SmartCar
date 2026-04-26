@@ -13,22 +13,6 @@ uint16_t GUI_MenuGetScrollBarWidth(GUI_Device_T *baseUi);
 /* ==================== 基础绘图函数实现 ==================== */
 
 /**
- * @brief 绘制小字体
- * @param x X坐标
- * @param y Y坐标
- * @param string 字符串内容
- * @param fontColor 字体颜色
- * @param BlackColor 背景颜色
- * @return None
- */
-void GUI_DrawString(uint16_t x, uint16_t y, const char *string, uint16_t fontSize, uint16_t fontColor, uint16_t BlackColor)
-{
-    GUI_LCD_SetShowFont(fontSize);
-    GUI_LCD_ShowString(x, y, string, fontColor, BlackColor);
-    GUI_LCD_SetShowFont(GUI_FONT_TYPE_GB2312_16);  /* 恢复默认大小 */
-}
-
-/**
  * @brief 在LCD上绘制一个点
  * @details 通过适配器函数调用底层LCD驱动
  *
@@ -99,7 +83,7 @@ void GUI_LCD_DrawBuffer(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height,
  */
 void GUI_MenuShowString(GUI_Device_T *baseUi, uint16_t x, uint16_t line, const char *string, uint16_t fontColor, uint16_t BlackColor)
 {
-    GUI_LCD_SetShowFont(GUI_FONT_TYPE_GB2312_24);
+    GUI_LCD_SetShowFont(GUI_FONT_TYPE_GB2312);
     uint16_t StartX, StartY, Width, Height;
     StartX = baseUi->menuPainter.StartX + x;
     StartY = baseUi->menuPainter.StartY + GUI_MenuGetStringLineUp(baseUi, line) + GUI_MenuGetCharOffset(baseUi);

@@ -16,7 +16,7 @@
 #endif
 
 /* 缓存大小设置 */
-#define UART_BUFFER_SIZE    2048
+#define UART_BUFFER_SIZE    256
 #define UART_TX_USE_BUFFER  1
 
 /* 超时时间设置 */

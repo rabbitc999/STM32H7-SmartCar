@@ -3,7 +3,6 @@
 #include "bsp_system.h"
 #include "imu.h"
 #include "car.h"
-#include "gui.h"
 
 /* 命令类型枚举 */
 typedef enum tagLuaCmdType_T
@@ -82,44 +81,6 @@ void CMD_OutputData(uint8_t comX)
         .funcId = 0x00,
         .dataLength = 0
     };
-
-    /* 陀螺仪欧拉角数据 */
-    if (g_CMD.dataOutputShowFlag[comX] != 0)
-    {
-        UART_Printf(comX, "RUN_TIME:%.2f,", HAL_GetTick() / 1000.0f);
-    }
-
-    /* 陀螺仪欧拉角数据 */
-    if ((g_CMD.dataOutputShowFlag[comX] & 0x01) != 0)
-    {
-        UART_Printf(comX, "IMU_P:%.5f, IMU_R:%.5f, IMU_Y:%.5f",
-                    g_IMU.Pitch, g_IMU.Roll, g_IMU.Yaw);
-        showLineFlag = 1;
-    }
-
-    /* 小车速度数据 */
-    if ((g_CMD.dataOutputShowFlag[comX] & 0x04) != 0)
-    {
-        if ((g_CMD.dataOutputShowFlag[comX] & 0x03) != 0) { UART_SendString(comX, ", "); }
-        UART_Printf(comX, "VX:%.2f, SX:%.2f, SY:%.2f, CAR_Y:%.2f",
-                    g_Car.remote.actualSpeedX, g_IMU.LocationX, g_IMU.LocationY, g_IMU.Yaw);
-        showLineFlag = 1;
-    }
-    
-    /* 小车电池数据 */
-    if ((g_CMD.dataOutputShowFlag[comX] & 0x08) != 0)
-    {
-        if ((g_CMD.dataOutputShowFlag[comX] & 0x7F) != 0) { UART_SendString(comX, ", "); }
-        UART_Printf(comX, "BAT_VOL:%.1f, BEEP_VOL:%.1f, BEEP_FLAG:%d",
-                    g_GUI_User.batteryVoltage, g_GUI_User.beepVoltage, g_GUI_User.beepEnableFlag);
-        showLineFlag = 1;
-    }
-
-    /* 换行判断 */
-    if (showLineFlag != 0)
-    {
-        UART_SendString(comX, "\r\n");
-    }
 
     /* 状态数据广播 */
     if (((g_CMD.comBoardCast & (0x01 << comX)) != 0))

@@ -10,13 +10,10 @@
 #include "queue.h"
 #include "semphr.h"
 
-void Screenshot_BufferDrawBuffer(uint16_t x, uint16_t y, const uint8_t *buffer, uint16_t Width, uint16_t Height);
-void Screenshot_BufferFillColor(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, uint32_t color);
-void Screenshot_BufferDrawPoint(uint16_t x, uint16_t y, uint32_t color);
-
-void LuaRunner_CheckAndRunAutoBoot(void);
-
-SemaphoreHandle_t xGuiMutex = NULL;
+#include "gui_guider.h"
+#include "events_init.h"
+#include "lv_port_disp.h"
+#include "lv_port_indev.h"
 
 /**
  * @brief LCD设备信息结构体实例
@@ -91,20 +88,7 @@ void GUI_MenuKeyBasicOperator(GUI_Device_T *baseUi)
  */
 void GUI_LCD_DrawPointAdapter(GUI_DeviceInfo_T *deviceInfo, uint16_t x, uint16_t y, uint32_t color)
 {
-    if (xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED) /* OS开始跑了,才执行正常的调度处理 */
-    {
-        if (xSemaphoreTake(xGuiMutex, portMAX_DELAY) != pdTRUE)
-        {
-            return;
-        }
-    }
     LCD_DrawPoint(x, y, color);
-    Screenshot_BufferDrawPoint(x, y, color);
-    
-    if (xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED) /* OS开始跑了,才执行正常的调度处理 */
-    {
-        xSemaphoreGive(xGuiMutex);
-    }
 }
 
 /**
@@ -120,21 +104,7 @@ void GUI_LCD_DrawPointAdapter(GUI_DeviceInfo_T *deviceInfo, uint16_t x, uint16_t
  */
 void GUI_LCD_FillAdapter(GUI_DeviceInfo_T *deviceInfo, uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, uint32_t color)
 {
-    if (xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED) /* OS开始跑了,才执行正常的调度处理 */
-    {
-        if (xSemaphoreTake(xGuiMutex, portMAX_DELAY) != pdTRUE)
-        {
-            return;
-        }
-    }
-    
     LCD_Fill(x, y, Width, Height, color);
-    Screenshot_BufferFillColor(x, y, Width, Height, color);
-    
-    if (xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED) /* OS开始跑了,才执行正常的调度处理 */
-    {
-        xSemaphoreGive(xGuiMutex);
-    }
 }
 
 /**
@@ -150,21 +120,7 @@ void GUI_LCD_FillAdapter(GUI_DeviceInfo_T *deviceInfo, uint16_t x, uint16_t y, u
  */
 void GUI_LCD_DrawBufferAdapter(GUI_DeviceInfo_T *deviceInfo, uint16_t x, uint16_t y, const uint8_t *buffer, uint16_t Width, uint16_t Height)
 {
-    if (xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED) /* OS开始跑了,才执行正常的调度处理 */
-    {
-        if (xSemaphoreTake(xGuiMutex, portMAX_DELAY) != pdTRUE)
-        {
-            return;
-        }
-    }
-    
     LCD_ShowImage(x, y, Width, Height, buffer);
-    Screenshot_BufferDrawBuffer(x, y, buffer, Width, Height);
-    
-    if (xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED) /* OS开始跑了,才执行正常的调度处理 */
-    {
-        xSemaphoreGive(xGuiMutex);
-    }
 }
 
 /**
@@ -221,24 +177,6 @@ uint32_t GUI_MenuGetMallocUsed(void)
     return (uint32_t)(used * 1024);
 }
 
-/**
- * @brief 保存数据
- * @return None
- */
-void GUI_SaveData(void)
-{
-    Param_Save();
-}
-
-/**
- * @brief 读取数据
- * @return None
- */
-void GUI_ReadData(void)
-{
-    /* 保留实现... */
-}
-
 extern LidarDataList_T g_LidarDataList;
 
 /**
@@ -246,8 +184,17 @@ extern LidarDataList_T g_LidarDataList;
  */
 void GUI_Loop(void)
 {
+    /* 检测新华的龙脉的点击 */
+    if (g_TouchInfo.flag && g_GUI_User.dragonClicked)
+    {
+        if (g_TouchInfo.x[0] > 360 && g_TouchInfo.x[0] <= 800)
+        {
+            Beep_Play(100, 400, 2);
+        }
+    }
+        
     /* 绘制图像 */
-    if (g_GUI_User.showPlotIndex == 1 && g_GUI_User.showPlotMotorPidIndex < REMOTE_MAX_INDEX)
+    if (g_GUI_User.showPlotIndex == 1 && g_GUI_User.showPlotMotorPidIndex < CAR_MAX_INDEX)
     {
         GUI_CoordinateGraphAddData(&g_SlipGraph, g_Car.remote.slipAlpha, g_Car.remote.slipBeta, g_Car.remote.slipGamma);
         GUI_CoordinateGraphDraw(&g_SlipGraph);
@@ -273,10 +220,10 @@ void GUI_Loop(void)
     }
     if (g_GUI_User.showPlotIndex == 5)
     {
-        GUI_CoordinateGraphAddData(&g_MotorMapperGraph, (double)g_Car.stopMotorSpeed[REMOTE_INDEX_M1], (double)g_Car.stopMotorEncoder[REMOTE_INDEX_M1], 
-                                               (double)g_Car.stopMotorSpeed[REMOTE_INDEX_M2], (double)g_Car.stopMotorEncoder[REMOTE_INDEX_M2],
-                                               (double)g_Car.stopMotorSpeed[REMOTE_INDEX_M3], (double)g_Car.stopMotorEncoder[REMOTE_INDEX_M3],
-                                               (double)g_Car.stopMotorSpeed[REMOTE_INDEX_M4], (double)g_Car.stopMotorEncoder[REMOTE_INDEX_M4]);
+        GUI_CoordinateGraphAddData(&g_MotorMapperGraph, (double)g_Car.stopMotorSpeed[CAR_INDEX_M1], (double)g_Car.stopMotorEncoder[CAR_INDEX_M1], 
+                                               (double)g_Car.stopMotorSpeed[CAR_INDEX_M2], (double)g_Car.stopMotorEncoder[CAR_INDEX_M2],
+                                               (double)g_Car.stopMotorSpeed[CAR_INDEX_M3], (double)g_Car.stopMotorEncoder[CAR_INDEX_M3],
+                                               (double)g_Car.stopMotorSpeed[CAR_INDEX_M4], (double)g_Car.stopMotorEncoder[CAR_INDEX_M4]);
         GUI_CoordinateGraphDraw(&g_MotorMapperGraph);
     }
     if (g_GUI_User.showPlotIndex == 6)
@@ -309,7 +256,8 @@ void GUI_Loop(void)
 void GUI_Init(void)
 {
     /* 初始化字库 */
-    GUI_LCD_SetShowFont(GUI_FONT_TYPE_GB2312_16);
+    GUI_FontInitAll();
+    GUI_LCD_SetShowFont(GUI_FONT_TYPE_GB2312);
 
     /* 设置菜单显示区域 */
     g_LCD_DeviceInfo.Width = g_LCD.Width;
@@ -318,45 +266,60 @@ void GUI_Init(void)
     g_GUI_User.device.menuPainter.Height = g_LCD.Height;
     g_GUI_User.dragonClicked = 1;
 
-    /* 读取变量数据 */
-    GUI_ReadData();
-
     /* 菜单初始化 */
     GUI_MenuInit();
-    
-    /* 互斥量初始化 */
-    xGuiMutex = xSemaphoreCreateMutex();
 }
 
-/**
- * @brief GUI循环任务
- */
 void GUI_Task(void *pvParameters)
 {
     uint8_t counter = 0;
-    LuaRunner_CheckAndRunAutoBoot();
     
+    if (g_ParamData.gui_useNewUI)
+    {
+        lv_init();				// LVGL初始化
+        lv_port_disp_init();    // LVGL显示接口初始化
+        lv_port_indev_init();   // LVGL触摸接口初始化		
+        
+        /* 初始化UI界面 */
+        setup_ui(&guider_ui);
+        events_init(&guider_ui);
+        goto new_ui;
+    }
+    else
+    {
+        GUI_Init();
+        goto old_ui;
+    }
+    
+new_ui:
     while (1)
     {
+        /* 触摸扫描 */
+        Touch_Scan();
         if (++counter >= 10)
         {
             LED1_Turn();
             counter = 0;
         }
         
-		Touch_Scan();	// 触摸扫描
+        lv_task_handler();  // LVGL进程
         
-        /* 检测新华的龙脉的点击 */
-		if(g_TouchInfo.flag && g_GUI_User.dragonClicked)
-		{
-            if (g_TouchInfo.x[0] > 360 && g_TouchInfo.x[0] <= 800)
-            {
-                Beep_Play(100, 400, 2);
-            }
-		}
+        vTaskDelay(20);
+    }
+    
+old_ui:
+    while (1)
+    {
+        /* 触摸扫描 */
+        Touch_Scan();
+        if (++counter >= 10)
+        {
+            LED1_Turn();
+            counter = 0;
+        }
         
-
         GUI_Loop();
+        
         vTaskDelay(20);
     }
 }

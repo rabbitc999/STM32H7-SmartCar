@@ -3,11 +3,9 @@
 #include "bsp_system.h"
 #include "file.h"
 #include "car.h"
-#include "gui.h"
 #include "imu.h"
 #include "expression.h"
 #include "condition_task.h"
-#include "screenshot.h"
 
 #include "FreeRTOS.h"
 #include "task.h"
@@ -187,22 +185,22 @@ static uint16_t CMD_Mode(uint8_t comX, CmdStringDataPacket_T *packet)
 
     if (CMD_COMPARE_WITHOUT_CASE(mode, "stop") == 0)
     {
-        Car_SetState(CAR_STATE_STOP);
+        Car_SetMode(CAR_MODE_STOP);
         UART_Printf(comX, "已切换到停止模式\r\n");
     }
     else if (CMD_COMPARE_WITHOUT_CASE(mode, "remote") == 0)
     {
-        Car_SetState(CAR_STATE_REMOTE);
+        Car_SetMode(CAR_MODE_REMOTE);
         UART_Printf(comX, "已切换到遥控模式\r\n");
     }
     else if (CMD_COMPARE_WITHOUT_CASE(mode, "avoidance") == 0)
     {
-        Car_SetState(CAR_STATE_REMOTE);
+        Car_SetMode(CAR_MODE_REMOTE);
         UART_Printf(comX, "已切换到避障模式\r\n");
     }
     else if (CMD_COMPARE_WITHOUT_CASE(mode, "line") == 0)
     {
-        Car_SetState(CAR_STATE_REMOTE);
+        Car_SetMode(CAR_MODE_REMOTE);
         UART_Printf(comX, "已切换到巡线模式\r\n");
     }
     else
@@ -256,10 +254,10 @@ static uint16_t CMD_Show(uint8_t comX, CmdStringDataPacket_T *packet)
         const char *modeStr = "未知";
         switch (g_Car.state)
         {
-        case CAR_STATE_STOP: modeStr = "停止模式"; break;
-        case CAR_STATE_REMOTE: modeStr = "遥控模式"; break;
-        case CAR_STATE_AVOIDANCE: modeStr = "避障模式"; break;
-        case CAR_STATE_LINE: modeStr = "巡线模式"; break;
+        case CAR_MODE_STOP: modeStr = "停止模式"; break;
+        case CAR_MODE_REMOTE: modeStr = "遥控模式"; break;
+        case CAR_MODE_AVOIDANCE: modeStr = "避障模式"; break;
+        case CAR_MODE_LINE: modeStr = "巡线模式"; break;
         }
 
         UART_Printf(comX, "当前模式: %s\r\n", modeStr);
@@ -288,14 +286,14 @@ static uint16_t CMD_Remote(uint8_t comX, CmdStringDataPacket_T *packet)
         return CMD_ERROR_PARAMENER_FORMAT;
     }
 
-    if (g_Car.state != CAR_STATE_REMOTE)
+    if (g_Car.state != CAR_MODE_REMOTE)
     {
-        Car_SetState(CAR_STATE_REMOTE);
+        Car_SetMode(CAR_MODE_REMOTE);
     }
 
     if (CMD_COMPARE_WITHOUT_CASE(packet->varList[0].string, "stop") == 0)
     {
-        RemoteControl_Stop(&g_Car.remote);
+        CarControl_Stop(&g_Car.remote);
         UART_Printf(comX, "遥控小车已停止\r\n");
         return CMD_NO_ERROR;
     }
@@ -318,7 +316,7 @@ static uint16_t CMD_Remote(uint8_t comX, CmdStringDataPacket_T *packet)
  */
 static uint16_t CMD_Stop(uint8_t comX, CmdStringDataPacket_T *packet)
 {
-    Car_SetState(CAR_STATE_STOP);
+    Car_SetMode(CAR_MODE_STOP);
     UART_Printf(comX, "小车已停止\r\n");
     return CMD_NO_ERROR;
 }
@@ -1317,62 +1315,6 @@ static uint16_t CMD_SetConditionCancelFlag(uint8_t comX, CmdStringDataPacket_T *
 }
 
 /**
- * @brief 小车屏幕截取命令
- * @param comX: 串口号
- * @param vars: 变量参数
- * @param count: 变量数量
- * @return 命令执行结果
- */
-static uint16_t CMD_Screenshot(uint8_t comX, CmdStringDataPacket_T *packet)
-{
-    const uint32_t TASK_STRING_LEN = 256;
-    uint8_t tempFlag = 0, selectGUI = SCREEN_SELECT_MAIN_WINDOWS;
-    char* tempBuffer = Memory_Malloc(MP_RAM_EX, TASK_STRING_LEN);
-    
-    if (tempBuffer == NULL)
-    {
-        UART_SendString(comX, "错误: 内存分配失败，无法截屏\r\n");
-        return CMD_ERROR_EXCUTE;
-    }
-    
-    if (packet->count > 0)
-    {
-        if (CMD_COMPARE_WITHOUT_CASE(packet->varList[0].string, "lcd") == 0)
-        {
-            selectGUI = SCREEN_SELECT_MAIN_WINDOWS;
-        }
-        else if (CMD_COMPARE_WITHOUT_CASE(packet->varList[0].string, "remote1") == 0)
-        {
-            selectGUI = SCREEN_SELECT_OLED_WINDOWS_1;
-        }
-        else if (CMD_COMPARE_WITHOUT_CASE(packet->varList[0].string, "remote2") == 0)
-        {
-            selectGUI = SCREEN_SELECT_OLED_WINDOWS_2;
-        }
-        else
-        {
-            UART_Printf(comX, "错误: 非法屏幕来源 %s\r\n", packet->varList[0].string);
-            return CMD_ERROR_EXCUTE;
-        }
-    }
-    
-    uint32_t size = Screenshot_Run(tempBuffer, TASK_STRING_LEN, selectGUI);
-    
-    if (size == 0)
-    {
-        UART_SendString(comX, "错误: 截屏失败\r\n");
-        return CMD_ERROR_EXCUTE;
-    }
-    
-    UART_SendString(comX, "截屏成功\r\n");
-    UART_Printf(comX, "文件保存至: %s\r\n", tempBuffer);
-    UART_Printf(comX, "文件大小: %.2f KB\r\n", size / 1024.0f);
-    
-    Memory_Free(MP_RAM_EX, tempBuffer);
-    return CMD_NO_ERROR;
-}
-
-/**
  * @brief 初始化字符串命令
  */
 void CMD_StringProcInit(void)
@@ -1408,6 +1350,4 @@ void CMD_StringProcInit(void)
     CMD_STR_ADD("rmdir", Cmd_FileRmdir, 1, "rmdir [目录路径] - 删除目录");
     CMD_STR_ADD("ls", Cmd_FileLs, 1, "ls [路径] - 列出目录内容");
     CMD_STR_ADD("ls", Cmd_FileLs, 2, "ls [路径] [匹配模式] - 列出匹配模式的文件");
-    CMD_STR_ADD("screenshot", CMD_Screenshot, 0, "screenshot - LCD屏幕截取");
-    CMD_STR_ADD("screenshot", CMD_Screenshot, 1, "screenshot [屏幕来源] - 屏幕截取，可以截取遥控器的OLED虚拟屏幕\r\n用法: screenshot [lcd|remote1|remote2]");
 }

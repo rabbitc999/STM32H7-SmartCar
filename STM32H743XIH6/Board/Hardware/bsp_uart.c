@@ -12,10 +12,10 @@
 
 /* 串口信息定义 */
 #if defined(UART1_ENABLE) && UART1_ENABLE != 0
-#define UART1_RX_BUFFER_SIZE      8 * 1024   /* 缓冲区大小 */
-#define UART1_RX_TEMP_BUFFER_SIZE 4 * 1024   /* 临时缓冲区大小 */
-#define UART1_TX_BUFFER_SIZE      8 * 1024   /* 缓冲区大小 */
-#define UART1_TX_TEMP_BUFFER_SIZE 4 * 1024   /* 临时缓冲区大小 */
+#define UART1_RX_BUFFER_SIZE      2 * 1024   /* 缓冲区大小 */
+#define UART1_RX_TEMP_BUFFER_SIZE 1 * 1024   /* 临时缓冲区大小 */
+#define UART1_TX_BUFFER_SIZE      2 * 1024   /* 缓冲区大小 */
+#define UART1_TX_TEMP_BUFFER_SIZE 1 * 1024   /* 临时缓冲区大小 */
 #define UART1_TX_PORT             GPIOA
 #define UART1_TX_PIN              GPIO_PIN_9
 #define UART1_RX_PORT             GPIOA
@@ -23,10 +23,10 @@
 #endif
 
 #if defined(UART2_ENABLE) && UART2_ENABLE != 0
-#define UART2_RX_BUFFER_SIZE      32 * 1024 /* 缓冲区大小 */
-#define UART2_RX_TEMP_BUFFER_SIZE 16 * 1024 /* 临时缓冲区大小 */
-#define UART2_TX_BUFFER_SIZE      8 * 1024  /* 缓冲区大小 */
-#define UART2_TX_TEMP_BUFFER_SIZE 4 * 1024  /* 临时缓冲区大小 */
+#define UART2_RX_BUFFER_SIZE      2 * 1024 /* 缓冲区大小 */
+#define UART2_RX_TEMP_BUFFER_SIZE 1 * 1024 /* 临时缓冲区大小 */
+#define UART2_TX_BUFFER_SIZE      2 * 1024  /* 缓冲区大小 */
+#define UART2_TX_TEMP_BUFFER_SIZE 1 * 1024  /* 临时缓冲区大小 */
 #define UART2_TX_PORT             GPIOD
 #define UART2_TX_PIN              GPIO_PIN_5
 #define UART2_RX_PORT             GPIOD
@@ -36,8 +36,8 @@
 #if defined(UART3_ENABLE) && UART3_ENABLE != 0
 #define UART3_RX_BUFFER_SIZE      32 * 1024  /* 缓冲区大小 */
 #define UART3_RX_TEMP_BUFFER_SIZE 16 * 1024  /* 临时缓冲区大小 */
-#define UART3_TX_BUFFER_SIZE      8 * 1024   /* 缓冲区大小 */
-#define UART3_TX_TEMP_BUFFER_SIZE 4 * 1024   /* 临时缓冲区大小 */
+#define UART3_TX_BUFFER_SIZE      256        /* 缓冲区大小 */
+#define UART3_TX_TEMP_BUFFER_SIZE 256        /* 临时缓冲区大小 */
 #define UART3_TX_PORT             GPIOB
 #define UART3_TX_PIN              GPIO_PIN_10
 #define UART3_RX_PORT             GPIOB
@@ -45,10 +45,10 @@
 #endif
 
 #if defined(UART4_ENABLE) && UART4_ENABLE != 0
-#define UART4_RX_BUFFER_SIZE      4 * 1024   /* 缓冲区大小 */
-#define UART4_RX_TEMP_BUFFER_SIZE 2 * 1024   /* 临时缓冲区大小 */
+#define UART4_RX_BUFFER_SIZE      2 * 1024   /* 缓冲区大小 */
+#define UART4_RX_TEMP_BUFFER_SIZE 1 * 1024   /* 临时缓冲区大小 */
 #define UART4_TX_BUFFER_SIZE      2 * 1024   /* 缓冲区大小 */
-#define UART4_TX_TEMP_BUFFER_SIZE 4 * 1024   /* 临时缓冲区大小 */
+#define UART4_TX_TEMP_BUFFER_SIZE 1 * 1024   /* 临时缓冲区大小 */
 #define UART4_TX_PORT             GPIOH
 #define UART4_TX_PIN              GPIO_PIN_13
 #define UART4_RX_PORT             GPIOH
@@ -67,8 +67,8 @@
 #endif
 
 #if defined(UART6_ENABLE) && UART6_ENABLE != 0
-#define UART6_RX_BUFFER_SIZE      4 * 1024  /* 缓冲区大小 */
-#define UART6_RX_TEMP_BUFFER_SIZE 2 * 1024  /* 临时缓冲区大小 */
+#define UART6_RX_BUFFER_SIZE      2 * 1024  /* 缓冲区大小 */
+#define UART6_RX_TEMP_BUFFER_SIZE 1 * 1024  /* 临时缓冲区大小 */
 #define UART6_TX_BUFFER_SIZE      0         /* 缓冲区大小 */
 #define UART6_TX_TEMP_BUFFER_SIZE 0         /* 临时缓冲区大小 */
 #define UART6_RX_PORT             GPIOG
@@ -76,8 +76,8 @@
 #endif
 
 #if defined(UART7_ENABLE) && UART7_ENABLE != 0
-#define UART7_RX_BUFFER_SIZE      4 * 1024   /* 缓冲区大小 */
-#define UART7_RX_TEMP_BUFFER_SIZE 2 * 1024   /* 临时缓冲区大小 */
+#define UART7_RX_BUFFER_SIZE      2 * 1024   /* 缓冲区大小 */
+#define UART7_RX_TEMP_BUFFER_SIZE 1 * 1024   /* 临时缓冲区大小 */
 #define UART7_TX_BUFFER_SIZE      0          /* 缓冲区大小 */
 #define UART7_TX_TEMP_BUFFER_SIZE 0          /* 临时缓冲区大小 */
 #define UART7_RX_PORT             GPIOA
@@ -86,7 +86,7 @@
 
 #if defined(UART1_ENABLE) && UART1_ENABLE != 0
 static uint8_t s_Uart1RxBuffer[UART1_RX_BUFFER_SIZE];
-static uint8_t s_Uart1RxTempBuffer1[UART1_RX_TEMP_BUFFER_SIZE];
+static uint8_t s_Uart1RxTempBuffer[UART1_RX_TEMP_BUFFER_SIZE];
 #if UART_TX_USE_BUFFER
 static uint8_t s_Uart1TxBuffer[UART1_TX_BUFFER_SIZE];
 static uint8_t s_Uart1TxTempBuffer[UART1_TX_TEMP_BUFFER_SIZE];
@@ -97,7 +97,7 @@ static UartBlock_T s_Uart1Block = {
     .PortNumber = COM1,
     .RxFIFO.buffer = s_Uart1RxBuffer,
     .RxFIFO.size = UART1_RX_BUFFER_SIZE,
-    .RxTempBuffer = s_Uart1RxTempBuffer1,
+    .RxTempBuffer = s_Uart1RxTempBuffer,
     .RxTempBufferSize = UART1_RX_TEMP_BUFFER_SIZE,
 #if UART_TX_USE_BUFFER
     .TxTempBuffer = s_Uart1TxTempBuffer,
@@ -115,7 +115,7 @@ static UartBlock_T s_Uart1Block = {
 
 #if defined(UART2_ENABLE) && UART2_ENABLE != 0
 static uint8_t s_Uart2RxBuffer[UART2_RX_BUFFER_SIZE];
-static uint8_t s_Uart2RxTempBuffer1[UART2_RX_TEMP_BUFFER_SIZE];
+static uint8_t s_Uart2RxTempBuffer[UART2_RX_TEMP_BUFFER_SIZE];
 #if UART_TX_USE_BUFFER
 static uint8_t s_Uart2TxBuffer[UART2_TX_BUFFER_SIZE];
 static uint8_t s_Uart2TxTempBuffer[UART2_TX_TEMP_BUFFER_SIZE];
@@ -126,7 +126,7 @@ static UartBlock_T s_Uart2Block = {
     .PortNumber = COM2,
     .RxFIFO.buffer = s_Uart2RxBuffer,
     .RxFIFO.size = UART2_RX_BUFFER_SIZE,
-    .RxTempBuffer = s_Uart2RxTempBuffer1,
+    .RxTempBuffer = s_Uart2RxTempBuffer,
     .RxTempBufferSize = UART2_RX_TEMP_BUFFER_SIZE,
 #if UART_TX_USE_BUFFER
     .TxTempBuffer = s_Uart2TxTempBuffer,
@@ -144,7 +144,7 @@ static UartBlock_T s_Uart2Block = {
 
 #if defined(UART3_ENABLE) && UART3_ENABLE != 0
 static uint8_t s_Uart3RxBuffer[UART3_RX_BUFFER_SIZE];
-static uint8_t s_Uart3RxTempBuffer1[UART3_RX_TEMP_BUFFER_SIZE];
+static uint8_t s_Uart3RxTempBuffer[UART3_RX_TEMP_BUFFER_SIZE];
 #if UART_TX_USE_BUFFER
 static uint8_t s_Uart3TxBuffer[UART3_TX_BUFFER_SIZE];
 static uint8_t s_Uart3TxTempBuffer[UART3_TX_TEMP_BUFFER_SIZE];
@@ -156,7 +156,7 @@ UartBlock_T s_Uart3Block = {
     .PortNumber = COM3,
     .RxFIFO.buffer = s_Uart3RxBuffer,
     .RxFIFO.size = UART3_RX_BUFFER_SIZE,
-    .RxTempBuffer = s_Uart3RxTempBuffer1,
+    .RxTempBuffer = s_Uart3RxTempBuffer,
     .RxTempBufferSize = UART3_RX_TEMP_BUFFER_SIZE,
 #if UART_TX_USE_BUFFER
     .TxTempBuffer = s_Uart3TxTempBuffer,
@@ -174,7 +174,7 @@ UartBlock_T s_Uart3Block = {
 
 #if defined(UART4_ENABLE) && UART4_ENABLE != 0
 static uint8_t s_Uart4RxBuffer[UART4_RX_BUFFER_SIZE];
-static uint8_t s_Uart4RxTempBuffer1[UART4_RX_TEMP_BUFFER_SIZE];
+static uint8_t s_Uart4RxTempBuffer[UART4_RX_TEMP_BUFFER_SIZE];
 #if UART_TX_USE_BUFFER
 static uint8_t s_Uart4TxBuffer[UART4_TX_BUFFER_SIZE];
 static uint8_t s_Uart4TxTempBuffer[UART4_TX_TEMP_BUFFER_SIZE];
@@ -185,7 +185,7 @@ static UartBlock_T s_Uart4Block = {
     .PortNumber = COM4,
     .RxFIFO.buffer = s_Uart4RxBuffer,
     .RxFIFO.size = UART4_RX_BUFFER_SIZE,
-    .RxTempBuffer = s_Uart4RxTempBuffer1,
+    .RxTempBuffer = s_Uart4RxTempBuffer,
     .RxTempBufferSize = UART4_RX_TEMP_BUFFER_SIZE,
 #if UART_TX_USE_BUFFER
     .TxTempBuffer = s_Uart4TxTempBuffer,
@@ -203,7 +203,7 @@ static UartBlock_T s_Uart4Block = {
 
 #if defined(UART5_ENABLE) && UART5_ENABLE != 0
 static uint8_t s_Uart5RxBuffer[UART5_RX_BUFFER_SIZE];
-static uint8_t s_Uart5RxTempBuffer1[UART5_RX_TEMP_BUFFER_SIZE];
+static uint8_t s_Uart5RxTempBuffer[UART5_RX_TEMP_BUFFER_SIZE];
 #if UART_TX_USE_BUFFER
 static uint8_t s_Uart5TxBuffer[UART5_TX_BUFFER_SIZE];
 static uint8_t s_Uart5TxTempBuffer[UART5_TX_TEMP_BUFFER_SIZE];
@@ -215,7 +215,7 @@ UartBlock_T s_Uart5Block = {
     .PortNumber = COM5,
     .RxFIFO.buffer = s_Uart5RxBuffer,
     .RxFIFO.size = UART5_RX_BUFFER_SIZE,
-    .RxTempBuffer = s_Uart5RxTempBuffer1,
+    .RxTempBuffer = s_Uart5RxTempBuffer,
     .RxTempBufferSize = UART5_RX_TEMP_BUFFER_SIZE,
 #if UART_TX_USE_BUFFER
     .TxTempBuffer = s_Uart5TxTempBuffer,
@@ -233,7 +233,7 @@ UartBlock_T s_Uart5Block = {
 
 #if defined(UART6_ENABLE) && UART6_ENABLE != 0
 static uint8_t s_Uart6RxBuffer[UART6_RX_BUFFER_SIZE];
-static uint8_t s_Uart6RxTempBuffer1[UART6_RX_TEMP_BUFFER_SIZE];
+static uint8_t s_Uart6RxTempBuffer[UART6_RX_TEMP_BUFFER_SIZE];
 #if UART_TX_USE_BUFFER
 static uint8_t s_Uart6TxBuffer[UART6_TX_BUFFER_SIZE];
 static uint8_t s_Uart6TxTempBuffer[UART5_TX_TEMP_BUFFER_SIZE];
@@ -244,7 +244,7 @@ static UartBlock_T s_Uart6Block = {
     .PortNumber = COM6,
     .RxFIFO.buffer = s_Uart6RxBuffer,
     .RxFIFO.size = UART6_RX_BUFFER_SIZE,
-    .RxTempBuffer = s_Uart6RxTempBuffer1,
+    .RxTempBuffer = s_Uart6RxTempBuffer,
     .RxTempBufferSize = UART6_RX_TEMP_BUFFER_SIZE,
 #if UART_TX_USE_BUFFER
     .TxTempBuffer = s_Uart6TxTempBuffer,
@@ -262,7 +262,7 @@ static UartBlock_T s_Uart6Block = {
 
 #if defined(UART7_ENABLE) && UART7_ENABLE != 0
 static uint8_t s_Uart7RxBuffer[UART7_RX_BUFFER_SIZE];
-static uint8_t s_Uart7RxTempBuffer1[UART7_RX_TEMP_BUFFER_SIZE];
+static uint8_t s_Uart7RxTempBuffer[UART7_RX_TEMP_BUFFER_SIZE];
 #if UART_TX_USE_BUFFER
 static uint8_t s_Uart7TxBuffer[UART7_TX_BUFFER_SIZE];
 static uint8_t s_Uart7TxTempBuffer[UART5_TX_TEMP_BUFFER_SIZE];
@@ -273,7 +273,7 @@ static UartBlock_T s_Uart7Block = {
     .PortNumber = COM7,
     .RxFIFO.buffer = s_Uart7RxBuffer,
     .RxFIFO.size = UART7_RX_BUFFER_SIZE,
-    .RxTempBuffer = s_Uart7RxTempBuffer1,
+    .RxTempBuffer = s_Uart7RxTempBuffer,
     .RxTempBufferSize = UART7_RX_TEMP_BUFFER_SIZE,
 #if UART_TX_USE_BUFFER
     .TxTempBuffer = s_Uart7TxTempBuffer,

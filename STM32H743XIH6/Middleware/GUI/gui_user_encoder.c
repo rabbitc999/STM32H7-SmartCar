@@ -19,10 +19,10 @@ uint16_t EncoderView_Function(GUI_FuncItem_T* sender, GUI_MenuParam_T *param)
     /* 首次调用时启动编码器读取 */
     if (param->InitFlag)
     {
-        GUI_LCD_SetShowFont(GUI_FONT_TYPE_GB2312_24);
+        GUI_LCD_SetShowFont(GUI_FONT_TYPE_GB2312);
         StopRemoteDebugOperator((GUI_BaseItem_T*)sender);
         
-        for (uint8_t i = REMOTE_INDEX_M1; i < REMOTE_MAX_INDEX; i++)
+        for (uint8_t i = CAR_INDEX_M1; i < CAR_MAX_INDEX; i++)
         {
             Encoder[i] = 0;
         }
@@ -50,7 +50,7 @@ uint16_t EncoderView_Function(GUI_FuncItem_T* sender, GUI_MenuParam_T *param)
     /* 检查进入按键 */
     if (Key_IsAction(KEY_ENTER))
     {
-        for (uint8_t i = REMOTE_INDEX_M1; i < REMOTE_MAX_INDEX; i++)
+        for (uint8_t i = CAR_INDEX_M1; i < CAR_MAX_INDEX; i++)
         {
             Encoder[i] = 0;
         }
@@ -58,9 +58,9 @@ uint16_t EncoderView_Function(GUI_FuncItem_T* sender, GUI_MenuParam_T *param)
         return 0;
     }
     
-    for (uint8_t i = REMOTE_INDEX_M1; i < REMOTE_MAX_INDEX; i++)
+    for (uint8_t i = CAR_INDEX_M1; i < CAR_MAX_INDEX; i++)
     {
-        Encoder[i] += RemoteControl_EncoderGetCount(&g_Car.remote, i);
+        Encoder[i] += CarControl_EncoderGetCount(&g_Car.remote, i);
     }
         
     GUI_LCD_ShowNumber(96, 33, Encoder[ENCODER_A], 5, GUI_YELLOW, GUI_BLACK, TRUE);

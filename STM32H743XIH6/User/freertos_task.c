@@ -1,5 +1,4 @@
 #include "freertos_task.h"
-#include "lua_task.h"
 
 /******************************************************************************************************/
 /* FreeRTOS相关全局变量 */
@@ -7,10 +6,9 @@ TaskHandle_t MainTask_Handler, LidarTask_Handler, UartRxTask_Handler, UartTxTask
 TaskHandle_t DataOutput_Handler, IMUTask_Handler, BluetoothInitTask_Handler, ESP8266InitTask_Handler;
 TaskHandle_t CS200ATask_Handler, NRF24L01Task_Handler, GUITask_Handler, ConditionTask_Handler;
 TaskHandle_t LuaTask_Handler;
-SemaphoreHandle_t xRxSemaphore, xTxSemaphore, xDataOutputSemaphore, xLuaSemaphore;
+SemaphoreHandle_t xRxSemaphore, xTxSemaphore, xDataOutputSemaphore;
 SemaphoreHandle_t xLidarDataSemaphore, xAtkRecevieSemaphore, xLcdSemaphore;
-SemaphoreHandle_t xLidarMutex, xSoftI2cMutex;
-QueueHandle_t xLuaMsgQueue;
+SemaphoreHandle_t xLidarMutex, xSoftI2cMutex, xLcdMutex;
 
 /* 全局变量 */
 LidarDataList_T g_LidarDataList = { 0 };
@@ -18,6 +16,7 @@ uint8_t g_LidarDataReadyFlag = 0, g_ConditionBeepFlag = 0, g_ConditionCancelFlag
 uint8_t g_LidarStart = 0, g_LidarKdTreeUpdateFlag = 1;
 MedianFilt_T g_FrontFilt, g_BackFilt;
 volatile float g_FrontUltraSonicDistance = 0, g_BackUltraSonicDistance = 0;
+float g_BatteryVoltage = 0;
 
 /******************************************************************************************************/
 /* 函数定义 */
@@ -35,27 +34,18 @@ void Main_Task(void *pvParameters)
     while (1)
     {
         /* 电池电压获取 = 读取电压值 * 修正系数 */
-        g_GUI_User.batteryVoltage = Battery_GetVoltage() * g_GUI_User.voltageCoff / 100.0f;
-
-        /* 电池电压百分比计算（在10%以内，取最低值） */
-        g_GUI_User.batteryPencent = Battery_GetPercent(g_GUI_User.batteryVoltage);
-        if (abs(g_GUI_User.batteryPencent - g_GUI_User.lastBatteryPencent) < 10)
-        {
-            g_GUI_User.batteryPencent = GUI_MIN(g_GUI_User.lastBatteryPencent, g_GUI_User.batteryPencent);
-        }
-        g_GUI_User.lastBatteryPencent = g_GUI_User.batteryPencent;
-
+        g_BatteryVoltage = Battery_GetVoltage() * g_ParamData.system_VoltageCoff / 100.0f;
+        
         /* 低压报警判断 */
-        if (g_GUI_User.batteryVoltage < g_GUI_User.beepVoltage && g_GUI_User.voltageBeepFlag) { Beep_Play(200, 300, 1); }
-        if (g_GUI_User.rtcSetFlag == 0) { RTC_ReadTime(); }
+        if (g_BatteryVoltage < g_ParamData.system_BeepVoltage && g_ParamData.system_VoltageBeepFlag) { Beep_Play(200, 300, 1); }
+//        if (g_GUI_User.rtcSetFlag == 0) { RTC_ReadTime(); }
 
         /* 蜂鸣器状态判断 */
-        if (g_GUI_User.beepEnableFlag != 0) { Beep_Enable(); }
-        else {  Beep_Disable(); }
+        if (g_ParamData.system_BeepEnableFlag != 0) { Beep_Enable(); }
         
         /* 待机时间设置 */
-        if (g_GUI_User.standbyTime < 30) { g_GUI_User.standbyTime = 30; }
-        PWR_SetPowerDownTime(g_GUI_User.standbyTime);
+        if (g_ParamData.pwr_standbyTime < 30) { g_ParamData.pwr_standbyTime = 30; }
+        PWR_SetPowerDownTime(g_ParamData.pwr_standbyTime);
 
         /* 数据输出状态处理 */
         uint8_t hasDataOutputPort = FALSE;
@@ -205,13 +195,6 @@ void ProgramTask_Init(void)
                 (UBaseType_t)NRF24L01_TASK_PRIO,
                 (TaskHandle_t *)&NRF24L01Task_Handler);
                 
-    xTaskCreate((TaskFunction_t)Lua_Task,
-                (const char *)"Lua_Task",
-                (uint16_t)LUA_STK_SIZE,
-                (void *)NULL,
-                (UBaseType_t)LUA_TASK_PRIO,
-                (TaskHandle_t *)&LuaTask_Handler);
-                
     xTaskCreate((TaskFunction_t)DataOutput_Task,
                 (const char *)"DataOutput_Task",
                 (uint16_t)DATA_OUTPUT_STK_SIZE,
@@ -223,15 +206,12 @@ void ProgramTask_Init(void)
     xRxSemaphore = xSemaphoreCreateBinary();
     xTxSemaphore = xSemaphoreCreateBinary();
     xDataOutputSemaphore = xSemaphoreCreateBinary();
-    xLuaSemaphore = xSemaphoreCreateBinary();
     xLidarDataSemaphore = xSemaphoreCreateBinary();
     xAtkRecevieSemaphore = xSemaphoreCreateBinary();
     xLcdSemaphore = xSemaphoreCreateBinary();
     xLidarMutex = xSemaphoreCreateMutex();
     xSoftI2cMutex = xSemaphoreCreateMutex();
-
-    /* 创建队列 */
-    xLuaMsgQueue = xQueueCreate(10, sizeof(LuaMsg_T));
+    xLcdMutex = xSemaphoreCreateMutex();
     
     /* 添加串口处理任务 */
     for (UartPort_T port = COM1; port < COM_COUNT; port++)

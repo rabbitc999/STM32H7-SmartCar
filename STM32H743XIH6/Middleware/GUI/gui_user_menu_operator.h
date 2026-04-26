@@ -19,7 +19,7 @@ float s_SpeedX, s_SpeedT;
  */
 static void SetSpeedOperator(GUI_BaseItem_T *sender)
 {
-    RemoteControl_SetSpeed(&g_Car.remote, s_SpeedX, s_SpeedT);
+    CarControl_SetSpeed(&g_Car.remote, s_SpeedX, s_SpeedT);
 }
 
 /**
@@ -37,7 +37,7 @@ static void USB_FileOperator(GUI_BaseItem_T *sender)
 static void MapperMotorOperator(GUI_BaseItem_T *sender)
 {
     /* 寻找对应电机，并给一定初速度方便调试 */
-    uint8_t index = sender->title[5] - '1' + REMOTE_INDEX_M1;
+    uint8_t index = sender->title[5] - '1' + CAR_INDEX_M1;
     g_Car.stopMotorSpeed[index] = 200;
 }
 
@@ -47,7 +47,7 @@ static void MapperMotorOperator(GUI_BaseItem_T *sender)
 static void BaudRateSetOperator(GUI_BaseItem_T *sender)
 {
     uint8_t comX = sender->baseMenu->title[7] - '1' + COM1;
-    UART_SetBaudRate(comX, g_CMD.uartConfig[comX].baudRate);
+    UART_SetBaudRate(comX, g_ParamData.uart_baudRate[comX]);
 }
 
 /**
@@ -56,7 +56,7 @@ static void BaudRateSetOperator(GUI_BaseItem_T *sender)
 static void ParitySetOperator(GUI_BaseItem_T *sender)
 {
     uint8_t comX = sender->baseMenu->title[7] - '1' + COM1;
-    UART_SetParity(comX, g_CMD.uartConfig[comX].parity);
+    UART_SetParity(comX, g_ParamData.uart_parity[comX]);
 }
 
 /**
@@ -65,7 +65,7 @@ static void ParitySetOperator(GUI_BaseItem_T *sender)
 static void StopBitsSetOperator(GUI_BaseItem_T *sender)
 {
     uint8_t comX = sender->baseMenu->title[7] - '1' + COM1;
-    UART_SetStopBits(comX, g_CMD.uartConfig[comX].stopBits);
+    UART_SetStopBits(comX, g_ParamData.uart_stopBits[comX]);
 }
 
 /**
@@ -155,7 +155,7 @@ static void StartShowLidarOperator(GUI_BaseItem_T *sender)
     GUI_LCD_FillColor(0, 0, g_LCD.Width, g_LCD.Height, GUI_BLACK);
     
     /* 设置为避障模式 */
-    Car_SetState(CAR_STATE_AVOIDANCE);
+    Car_SetMode(CAR_MODE_AVOIDANCE);
 
     /* 在图像区域显示提示信息 */
     GUI_LCD_ShowString(0, 0, "正在初始化激光雷达点云...", GUI_WHITE, GUI_BLACK);
@@ -172,10 +172,10 @@ static void StopShowLidarOperator(GUI_BaseItem_T *sender)
 
     /* 清空整个屏幕 */
     GUI_LCD_FillColor(0, 0, g_LCD.Width, g_LCD.Height, GUI_BLACK);
-    GUI_LCD_DrawBuffer(360, 0, 440, 480, (uint16_t*)gImage_image);
+        GUI_ShowDragonImage();
     
     /* 设置为停止模式 */
-    Car_SetState(CAR_STATE_STOP);
+    Car_SetMode(CAR_MODE_STOP);
     
     /* 恢复设置 */
     g_GUI_User.device.menuPainter.Height = g_LCD.Height;
@@ -191,7 +191,7 @@ static void StopShowLidarOperator(GUI_BaseItem_T *sender)
 void StartRemoteDebugOperator(GUI_BaseItem_T *sender)
 {
     /* 设置小车状态 */
-    Car_SetState(CAR_STATE_REMOTE);
+    Car_SetMode(CAR_MODE_REMOTE);
     
     /* 绘图设置 */
     g_GUI_User.device.menuPainter.Height = g_LCD.Height;
@@ -227,10 +227,10 @@ void StopRemoteDebugOperator(GUI_BaseItem_T *sender)
 
     /* 清空整个屏幕 */
     GUI_LCD_FillColor(0, 0, g_LCD.Width, g_LCD.Height, GUI_BLACK);
-    GUI_LCD_DrawBuffer(360, 0, 440, 480, (uint16_t*)gImage_image);
+    GUI_ShowDragonImage();
     
     /* 设置小车状态 */
-    Car_SetState(CAR_STATE_STOP);
+    Car_SetMode(CAR_MODE_STOP);
     
     /* 恢复设置 */
     g_GUI_User.device.menuPainter.Height = g_LCD.Height;
@@ -254,7 +254,7 @@ static void StartShowMapperPlotDebugOperator(GUI_BaseItem_T *sender)
     g_Car.readMotorEncoderFlag = 1;
     
     /* 设置小车状态 */
-    Car_SetState(CAR_STATE_STOP);
+    Car_SetMode(CAR_MODE_STOP);
     
     /* 初始化电机图表缓冲区 */
     GUI_CoordinateGraphDeinit(&g_CarGraph);
@@ -277,7 +277,7 @@ static void StopShowMapperPlotDebugOperator(GUI_BaseItem_T *sender)
     GUI_CoordinateGraphInit(&g_CarGraph);
     
     /* 设置小车状态 */
-    Car_SetState(CAR_STATE_REMOTE);
+    Car_SetMode(CAR_MODE_REMOTE);
     
     /* 绘图设置 */
     g_CarGraph.StartX = 360;
@@ -288,7 +288,7 @@ static void StopShowMapperPlotDebugOperator(GUI_BaseItem_T *sender)
     g_Car.readMotorEncoderFlag = 0;
     
     /* 清空速度 */
-    for (uint8_t i = 0; i < REMOTE_MAX_INDEX; i++)
+    for (uint8_t i = 0; i < CAR_MAX_INDEX; i++)
     {
         g_Car.stopMotorSpeed[i] = 0;
     }
@@ -339,7 +339,7 @@ static void StopShowSilpPlotDebugOperator(GUI_BaseItem_T *sender)
     g_Car.readMotorEncoderFlag = 0;
     
     /* 清空速度 */
-    for (uint8_t i = 0; i < REMOTE_MAX_INDEX; i++)
+    for (uint8_t i = 0; i < CAR_MAX_INDEX; i++)
     {
         g_Car.stopMotorSpeed[i] = 0;
     }
@@ -391,7 +391,7 @@ static void StopImuDebugOperator(GUI_BaseItem_T *sender)
 
     /* 清空整个屏幕 */
     GUI_LCD_FillColor(0, 0, g_LCD.Width, g_LCD.Height, GUI_BLACK);
-    GUI_LCD_DrawBuffer(360, 0, 440, 480, (uint16_t*)gImage_image);
+        GUI_ShowDragonImage();
     g_GUI_User.dragonClicked = 1;
 }
 
@@ -438,7 +438,7 @@ static void StopDetailOperator(GUI_BaseItem_T *sender)
 
     /* 清空整个屏幕 */
     GUI_LCD_FillColor(0, 0, g_LCD.Width, g_LCD.Height, GUI_BLACK);
-    GUI_LCD_DrawBuffer(360, 0, 440, 480, (uint16_t*)gImage_image);
+        GUI_ShowDragonImage();
     g_GUI_User.dragonClicked = 1;
 }
 

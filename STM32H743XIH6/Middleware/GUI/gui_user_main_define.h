@@ -156,8 +156,7 @@ struct tagGUI_User_T g_GUI_User = {
             .Width = 360,
             .StartX = 0,
             .StartY = 0 },
-    },
-    .lastBatteryPencent = 100
+    }
 };
 
 #ifdef __cplusplus

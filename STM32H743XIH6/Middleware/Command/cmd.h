@@ -27,9 +27,9 @@
 
 /* 内存分配大小 */
 #define CMD_STR_BUFFER_SIZE        256
-#define CMD_STR_MAX_REG_COUNT      64 /* 最大命令节点数 */
-#define CMD_STR_MAX_VARIABLE_COUNT 8
-#define CMD_STR_MAX_COMMAND_LENGTH 16
+#define CMD_STR_MAX_REG_COUNT      32 /* 最大命令节点数 */
+#define CMD_STR_MAX_VARIABLE_COUNT 5
+#define CMD_STR_MAX_COMMAND_LENGTH 10
 
 /* HEX命令模式 */
 #define CMD_HEX_CALLBACK_OK        0  /* 回应成功 */

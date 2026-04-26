@@ -16,17 +16,9 @@ extern struct tagGUI_User_T
 {
     GUI_Device_T device;
     GUI_Menu_T *rootMenu;
-    float batteryVoltage;
-    float beepVoltage;
-    int32_t voltageCoff;
-    uint8_t voltageBeepFlag;
-    uint8_t beepEnableFlag;
     uint8_t rtcSetFlag;
     uint8_t showPlotIndex;
     uint8_t showPlotMotorPidIndex;
-    uint8_t batteryPencent;
-    uint8_t lastBatteryPencent;
-    uint32_t standbyTime;
     uint8_t dragonClicked;
 } g_GUI_User;
 

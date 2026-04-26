@@ -10,7 +10,7 @@ extern volatile float g_FrontUltraSonicDistance, g_BackUltraSonicDistance;
 void Bluetooth_ReadInfo(void)
 {
     /* 读取蓝牙配置参数 */
-    uint32_t baudRate = g_ParamData.cmd_baudRate[COM4]; /* 从存储数据获取波特率 */
+    uint32_t baudRate = g_ParamData.uart_baudRate[COM4]; /* 从存储数据获取波特率 */
 
     /* 设置蓝牙配置 */
     Bluetooth_SetConfig((char*)g_ParamData.bluetooth_name, (char*)g_ParamData.bluetooth_pin, (char*)g_ParamData.bluetooth_role, baudRate);
@@ -90,6 +90,9 @@ void CS200A_Task(void *pvParameters)
     {
         /* 开始新的测量 */
         CS100A_SendTrigger();
+        
+        if (g_CS100A_FrontDistance < 12.0f) { g_CS100A_FrontDistance = 12.0f; }
+        if (g_CS100A_BackDistance < 12.0f) { g_CS100A_BackDistance = 12.0f; }
 
         /* 滤波得到新的测量距离 */
         g_FrontUltraSonicDistance = MedianFilt_Update(&g_FrontFilt, g_CS100A_FrontDistance);

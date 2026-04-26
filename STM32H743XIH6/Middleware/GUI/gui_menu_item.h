@@ -116,8 +116,6 @@ typedef struct tagGUI_ModeItem_T
     uint8_t modeIndex;                    /* 模式索引 */
     uint8_t modeCount;                    /* 模式总数 */
     uint32_t *valuePtr;                   /* 当前数值指针 */
-    uint32_t *storePtr;                   /* 存储数值指针 */
-    uint8_t hasStore;                        /* 是否启用存储 */
     uint8_t readOnly;                        /* 是否只读 */
     uint8_t isShortValue;                    /* 是否为短数值类型 */
     GUI_MenuValueType_T valueType;         /* 数值类型（GUI_MENU_VALUE_TYPE_*） */
@@ -145,11 +143,7 @@ typedef struct tagGUI_CheckItem_T
     /* 数值变量指针 */
     uint8_t *pValue;
 
-    /* 存储位置指针 */
-    uint8_t *pStore;
-
     /* 存储配置 */
-    uint8_t hasStore;                /* 是否启用数据存储 */
     uint8_t equivalent;           /* 等效位 */
 
     /* 自定义显示字符串 */
@@ -169,11 +163,7 @@ typedef struct tagGUI_ValueItem_T
     GUI_StoreValue_T maxValue;
     GUI_StoreValue_T minValue;
 
-    /* 存储位置指针 */
-    GUI_StoreValue_T *pStore;
-
     /* 配置标志 */
-    uint8_t hasStore;                       /* 是否启用数据存储 */
     uint8_t disableShowNumberFlag;          /* 是否不显示数字 */
     GUI_MenuValueType_T valueType;        /* 数值类型（GUI_MENU_VALUE_TYPE_*） */
     GUI_MenuValueUpdateType_T updateType; /* 更新类型（GUI_MENU_VALUE_UPDATE_*） */
@@ -193,82 +183,60 @@ GUI_JumpItem_T *GUI_CreateJumpItemF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, con
 
 GUI_ValueItem_T *GUI_CreateFloatItem(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, float *pValue, float Min, float Max);
 GUI_ValueItem_T *GUI_CreateFloatItemF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, float *pValue, float Min, float Max, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit);
-GUI_ValueItem_T *GUI_CreateFloatItemS(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, float *pValue, float Min, float Max, float *storePtr);
-GUI_ValueItem_T *GUI_CreateFloatItemSF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, float *pValue, float Min, float Max, float *storePtr, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit);
 GUI_ValueItem_T *GUI_CreateFloatItemR(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, float *pValue);
 GUI_ValueItem_T *GUI_CreateFloatItemZ(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, float *pValue, float setDefaultValue);
 GUI_ValueItem_T *GUI_CreateFloatItemZF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, float *pValue, float setDefaultValue, GUI_MenuDefaultEventCallback_T pFunc);
 
 GUI_ValueItem_T *GUI_CreateDoubleItem(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, double *pValue, double Min, double Max);
 GUI_ValueItem_T *GUI_CreateDoubleItemF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, double *pValue, double Min, double Max, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit);
-GUI_ValueItem_T *GUI_CreateDoubleItemS(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, double *pValue, double Min, double Max, double *storePtr);
-GUI_ValueItem_T *GUI_CreateDoubleItemSF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, double *pValue, double Min, double Max, double *storePtr, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit);
 GUI_ValueItem_T *GUI_CreateDoubleItemR(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, double *pValue);
 GUI_ValueItem_T *GUI_CreateDoubleItemZ(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, double *pValue, double setDefaultValue);
 GUI_ValueItem_T *GUI_CreateDoubleItemZF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, double *pValue, double setDefaultValue, GUI_MenuDefaultEventCallback_T pFunc);
 
 GUI_ValueItem_T *GUI_CreateUintItem32(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint32_t *pValue, uint32_t Min, uint32_t Max);
 GUI_ValueItem_T *GUI_CreateUintItem32F(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint32_t *pValue, uint32_t Min, uint32_t Max, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit);
-GUI_ValueItem_T *GUI_CreateUintItem32S(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint32_t *pValue, uint32_t Min, uint32_t Max, uint32_t *storePtr);
-GUI_ValueItem_T *GUI_CreateUintItem32SF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint32_t *pValue, uint32_t Min, uint32_t Max, uint32_t *storePtr, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit);
 GUI_ValueItem_T *GUI_CreateUintItem32R(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint32_t *pValue);
 GUI_ValueItem_T *GUI_CreateUintItem32Z(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint32_t *pValue, uint32_t setDefaultValue);
 GUI_ValueItem_T *GUI_CreateUintItem32ZF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint32_t *pValue, uint32_t setDefaultValue, GUI_MenuDefaultEventCallback_T pFunc);
 
 GUI_ValueItem_T *GUI_CreateUintItem16(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint16_t *pValue, uint16_t Min, uint16_t Max);
 GUI_ValueItem_T *GUI_CreateUintItem16F(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint16_t *pValue, uint16_t Min, uint16_t Max, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit);
-GUI_ValueItem_T *GUI_CreateUintItem16S(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint16_t *pValue, uint16_t Min, uint16_t Max, uint16_t *storePtr);
-GUI_ValueItem_T *GUI_CreateUintItem16SF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint16_t *pValue, uint16_t Min, uint16_t Max, uint16_t *storePtr, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit);
 GUI_ValueItem_T *GUI_CreateUintItem16R(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint16_t *pValue);
 GUI_ValueItem_T *GUI_CreateUintItem16Z(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint16_t *pValue, uint16_t setDefaultValue);
 GUI_ValueItem_T *GUI_CreateUintItem16ZF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint16_t *pValue, uint16_t setDefaultValue, GUI_MenuDefaultEventCallback_T pFunc);
 
 GUI_ValueItem_T *GUI_CreateUintItem8(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint8_t *pValue, uint8_t Min, uint8_t Max);
 GUI_ValueItem_T *GUI_CreateUintItem8F(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint8_t *pValue, uint8_t Min, uint8_t Max, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit);
-GUI_ValueItem_T *GUI_CreateUintItem8S(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint8_t *pValue, uint8_t Min, uint8_t Max, uint8_t *storePtr);
-GUI_ValueItem_T *GUI_CreateUintItem8SF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint8_t *pValue, uint8_t Min, uint8_t Max, uint8_t *storePtr, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit);
 GUI_ValueItem_T *GUI_CreateUintItem8R(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint8_t *pValue);
 GUI_ValueItem_T *GUI_CreateUintItem8Z(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint8_t *pValue, uint8_t setDefaultValue);
 GUI_ValueItem_T *GUI_CreateUintItem8ZF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint8_t *pValue, uint8_t setDefaultValue, GUI_MenuDefaultEventCallback_T pFunc);
 
 GUI_ValueItem_T *GUI_CreateIntItem32(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int32_t *pValue, int32_t Min, int32_t Max);
 GUI_ValueItem_T *GUI_CreateIntItem32F(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int32_t *pValue, int32_t Min, int32_t Max, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit);
-GUI_ValueItem_T *GUI_CreateIntItem32S(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int32_t *pValue, int32_t Min, int32_t Max, int32_t *storePtr);
-GUI_ValueItem_T *GUI_CreateIntItem32SF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int32_t *pValue, int32_t Min, int32_t Max, int32_t *storePtr, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit);
 GUI_ValueItem_T *GUI_CreateIntItem32R(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int32_t *pValue);
 GUI_ValueItem_T *GUI_CreateIntItem32Z(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int32_t *pValue, int32_t setDefaultValue);
 GUI_ValueItem_T *GUI_CreateIntItem32ZF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int32_t *pValue, int32_t setDefaultValue, GUI_MenuDefaultEventCallback_T pFunc);
 
 GUI_ValueItem_T *GUI_CreateIntItem16(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int16_t *pValue, int16_t Min, int16_t Max);
 GUI_ValueItem_T *GUI_CreateIntItem16F(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int16_t *pValue, int16_t Min, int16_t Max, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit);
-GUI_ValueItem_T *GUI_CreateIntItem16S(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int16_t *pValue, int16_t Min, int16_t Max, int16_t *storePtr);
-GUI_ValueItem_T *GUI_CreateIntItem16SF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int16_t *pValue, int16_t Min, int16_t Max, int16_t *storePtr, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit);
 GUI_ValueItem_T *GUI_CreateIntItem16R(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int16_t *pValue);
 GUI_ValueItem_T *GUI_CreateIntItem16Z(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int16_t *pValue, int16_t setDefaultValue);
 GUI_ValueItem_T *GUI_CreateIntItem16ZF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int16_t *pValue, int16_t setDefaultValue, GUI_MenuDefaultEventCallback_T pFunc);
 
 GUI_ValueItem_T *GUI_CreateIntItem8(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int8_t *pValue, int8_t Min, int8_t Max);
 GUI_ValueItem_T *GUI_CreateIntItem8F(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int8_t *pValue, int8_t Min, int8_t Max, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit);
-GUI_ValueItem_T *GUI_CreateIntItem8S(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int8_t *pValue, int8_t Min, int8_t Max, int8_t *storePtr);
-GUI_ValueItem_T *GUI_CreateIntItem8SF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int8_t *pValue, int8_t Min, int8_t Max, int8_t *storePtr, GUI_MenuDefaultEventCallback_T enter, GUI_MenuDefaultEventCallback_T exit);
 GUI_ValueItem_T *GUI_CreateIntItem8R(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int8_t *pValue);
 GUI_ValueItem_T *GUI_CreateIntItem8Z(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int8_t *pValue, int8_t setDefaultValue);
 GUI_ValueItem_T *GUI_CreateIntItem8ZF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, int8_t *pValue, int8_t setDefaultValue, GUI_MenuDefaultEventCallback_T pFunc);
 
 GUI_CheckItem_T *GUI_CreateCheckItem(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint8_t *pVal, uint8_t eq);
 GUI_CheckItem_T *GUI_CreateCheckItemF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint8_t *pVal, uint8_t eq, GUI_MenuDefaultEventCallback_T pFunc);
-GUI_CheckItem_T *GUI_CreateCheckItemS(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint8_t *pVal, uint8_t eq, uint8_t *storePtr);
-GUI_CheckItem_T *GUI_CreateCheckItemSF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, uint8_t *pVal, uint8_t eq, uint8_t *storePtr, GUI_MenuDefaultEventCallback_T pFunc);
 
 GUI_ModeItem_T *GUI_CreateModeItem8(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, const GUI_ModeItemElement_T *elements, uint8_t *currentValue);
-GUI_ModeItem_T *GUI_CreateModeItem8S(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, const GUI_ModeItemElement_T *elements, uint8_t *currentValue, uint8_t *store);
-GUI_ModeItem_T *GUI_CreateModeItem8SF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, const GUI_ModeItemElement_T *elements, uint8_t *currentValue, uint8_t *store, GUI_MenuDefaultEventCallback_T pFunc);
 GUI_ModeItem_T *GUI_CreateModeItem8F(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, const GUI_ModeItemElement_T *elements, uint8_t *currentValue, GUI_MenuDefaultEventCallback_T pFunc);
 GUI_ModeItem_T *GUI_CreateModeItem8R(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, const GUI_ModeItemElement_T *elements, uint8_t *currentValue);
 
 GUI_ModeItem_T *GUI_CreateModeItem(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, const GUI_ModeItemElement_T *elements, uint32_t *currentValue);
-GUI_ModeItem_T *GUI_CreateModeItemS(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, const GUI_ModeItemElement_T *elements, uint32_t *currentValue, uint32_t *store);
-GUI_ModeItem_T *GUI_CreateModeItemSF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, const GUI_ModeItemElement_T *elements, uint32_t *currentValue, uint32_t *store, GUI_MenuDefaultEventCallback_T pFunc);
 GUI_ModeItem_T *GUI_CreateModeItemF(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, const GUI_ModeItemElement_T *elements, uint32_t *currentValue, GUI_MenuDefaultEventCallback_T pFunc);
 GUI_ModeItem_T *GUI_CreateModeItemR(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, const char *title, const GUI_ModeItemElement_T *elements, uint32_t *currentValue);
 

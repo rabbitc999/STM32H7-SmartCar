@@ -651,13 +651,13 @@ void Condition_Task(void *pvParameters)
             /* 评估条件表达式 */
             if (domain->state == CONDITION_DOMAIN_STATE_TRIGGERED)
             {
-                if (g_Car.state == CAR_STATE_REMOTE && !g_ConditionBeepFlag && !g_ConditionCancelFlag)
+                if (g_Car.state == CAR_MODE_REMOTE && !g_ConditionBeepFlag && !g_ConditionCancelFlag)
                 {
                     g_ConditionBeepFlag = TRUE;
                     triggerTick = HAL_GetTick();
                     Beep_Play(100, 200, 5);
                 }
-                if (g_Car.state == CAR_STATE_AVOIDANCE)
+                if (g_Car.state == CAR_MODE_AVOIDANCE)
                 {
                     Condition_CalcTriggerExpr(i);
 
@@ -711,13 +711,13 @@ void Condition_Task(void *pvParameters)
         }
 
         /* 如果小车没有被设置了最大/最小速度，则使用默认速度 */
-        if (!speedX_SetMaxFlag) { g_Car.remote.remoteMaxSpeedX = g_ParamData.remote_locationMaxSpeedX; }
-        if (!speedT_SetMaxFlag) { g_Car.remote.remoteMaxSpeedT = g_ParamData.remote_locationMaxSpeedT; }
+        if (!speedX_SetMaxFlag) { g_Car.remote.remoteMaxSpeedX = g_ParamData.car_MaxSpeedX; }
+        if (!speedT_SetMaxFlag) { g_Car.remote.remoteMaxSpeedT = g_ParamData.car_MaxSpeedT; }
         if (!speedX_SetMinFlag) { g_Car.avoidance.minSpeedX = 0; }
         if (!speedT_SetMinFlag) { g_Car.avoidance.minSpeedT = 0; }
 
         /* 取消条件域时，取消蜂鸣器蜂鸣 */
-        if (g_Car.state == CAR_STATE_REMOTE && g_ConditionCancelFlag)
+        if (g_Car.state == CAR_MODE_REMOTE && g_ConditionCancelFlag)
         {
             g_ConditionBeepFlag = FALSE;
             Beep_Stop();

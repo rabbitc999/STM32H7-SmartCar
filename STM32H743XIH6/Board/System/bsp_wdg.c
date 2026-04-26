@@ -4,7 +4,7 @@
 #if SYSTEM_DEBUG_MODE
 #define IWDG_ENABLE_WWDG 0 /* 开启看门狗 */
 #else
-#define IWDG_ENABLE_WWDG 1 /* 开启看门狗 */
+#define IWDG_ENABLE_WWDG 0 /* 开启看门狗 */
 #endif
 static IWDG_HandleTypeDef s_IwdgHandle; /* 独立看门狗句柄 */
 uint32_t g_CPU_Serial[3];

@@ -807,7 +807,7 @@ uint16_t FileBrowser_Function(GUI_FuncItem_T* sender, GUI_MenuParam_T *param)
     if (param->InitFlag != 0)
     {
         GUI_LCD_FillColor(0, 0, 360, 480, GUI_BLACK);
-        GUI_LCD_DrawBuffer(360, 0, 440, 480, (uint16_t*)gImage_image);
+        GUI_ShowDragonImage();
         Key_ClearAll();
 
         /* 配置文件列表 */

@@ -2,13 +2,13 @@
 #include "bsp_memory.h"
 
 /* 内存池定义 */
-static uint8_t s_Mem1Base[MEM1_MAX_SIZE] __attribute__((aligned(64))) __attribute__((section(".bss.ARM.__at_0xC0400000"))); /* XSPI2 HyperRAM内存池 */
+static uint8_t s_Mem1Base[MEM1_MAX_SIZE] __attribute__((aligned(64)))  __attribute__((section(".bss.ARM.__at_0xC0500000"))); /* XSPI2 HyperRAM内存池 */
 #if SRAM_BANK >= 2
 static uint8_t s_Mem2Base[MEM2_MAX_SIZE] __attribute__((aligned(64)));                                                      /* H7内部AHB-SRAM1~2内存池 */
 #endif
 
 /* 内存管理表 */
-static MT_TYPE s_Mem1MapBase[MEM1_ALLOC_TABLE_SIZE] __attribute__((section(".bss.ARM.__at_0xC1E60000"))); /* XSPI2 HyperRAM内存池MAP */
+static MT_TYPE s_Mem1MapBase[MEM1_ALLOC_TABLE_SIZE] __attribute__((section(".bss.ARM.__at_0xC1E00000"))); /* XSPI2 HyperRAM内存池MAP */
 #if SRAM_BANK >= 2
 static MT_TYPE s_Mem2MapBase[MEM2_ALLOC_TABLE_SIZE];                                                      /* H7内部AHB-SRAM1~2内存池MAP */
 #endif

@@ -3,7 +3,6 @@
 #include "bsp_system.h"
 #include "car.h"
 #include "imu.h"
-#include "gui.h"
 #include "wireless_task.h"
 
 extern uint8_t g_LidarDataReadyFlag, g_ConditionBeepFlag, g_ConditionCancelFlag, g_ServoControlFlag;
@@ -136,15 +135,15 @@ static void CMD_HexMode(uint16_t comX, CmdHexDataPacket_T *packet)
     switch (packet->funcId)
     {
     case 0:  /* 停止模式 */
-        Car_SetState(CAR_STATE_STOP);
+        Car_SetMode(CAR_MODE_STOP);
         CMD_HexTransmitOk(comX, packet->commandId);
         break;
     case 1:  /* 遥控模式 */
-        Car_SetState(CAR_STATE_REMOTE);
+        Car_SetMode(CAR_MODE_REMOTE);
         CMD_HexTransmitOk(comX, packet->commandId);
         break;
     case 2:  /* 避障模式 */
-        Car_SetState(CAR_STATE_AVOIDANCE);
+        Car_SetMode(CAR_MODE_AVOIDANCE);
         CMD_HexTransmitOk(comX, packet->commandId);
         break;
     default:
@@ -176,7 +175,7 @@ void CMD_HexShow(uint16_t comX, CmdHexDataPacket_T *packet)
     };
 
     uint8_t sendFlag1 = (g_WirelessSetMode & 0x03) | ((g_Car.state & 0x03) << 2) | ((g_ConditionCancelFlag & 0x01) << 4) | ((g_ConditionBeepFlag & 0x01) << 5);
-    uint8_t sendFlag2 = (g_WirelessControlFlag & 0x01) | ((g_GUI_User.voltageBeepFlag & 0x01) << 1) | 0xFC;  /* 后5位保留给巡线控制的状态 */
+    uint8_t sendFlag2 = (g_WirelessControlFlag & 0x01) | 0xFC;  /* 后5位保留给巡线控制的状态 */
     uint8_t idx = 0;
 
     /* 1. 陀螺仪数据 (6字节) */
@@ -215,28 +214,32 @@ void CMD_HexShow(uint16_t comX, CmdHexDataPacket_T *packet)
     CMD_HexWriteInt16(&transmitPacket, idx, g_IMU.Roll * 182.0389f), idx += 2;
     CMD_HexWriteInt16(&transmitPacket, idx, g_IMU.Yaw * 182.0389f), idx += 2;
 
+//    /* 8. 电压数据 (4字节) */
+//    CMD_HexWriteInt16(&transmitPacket, idx, g_GUI_User.batteryVoltage * 2730.625f), idx += 2;
+//    CMD_HexWriteInt16(&transmitPacket, idx, g_GUI_User.beepVoltage * 2730.625f), idx += 2;
+
     /* 8. 电压数据 (4字节) */
-    CMD_HexWriteInt16(&transmitPacket, idx, g_GUI_User.batteryVoltage * 2730.625f), idx += 2;
-    CMD_HexWriteInt16(&transmitPacket, idx, g_GUI_User.beepVoltage * 2730.625f), idx += 2;
+    CMD_HexWriteInt16(&transmitPacket, idx, 0 * 2730.625f), idx += 2;
+    CMD_HexWriteInt16(&transmitPacket, idx, 0 * 2730.625f), idx += 2;
     
-    /* 11. 前后超声波数据 (4字节) */
+    /* 9. 前后超声波数据 (4字节) */
     CMD_HexWriteInt16(&transmitPacket, idx, LIMIT_UNSIGN(g_FrontUltraSonicDistance * 72.8156f)), idx += 2;
     CMD_HexWriteInt16(&transmitPacket, idx, LIMIT_UNSIGN(g_BackUltraSonicDistance * 72.8156f)), idx += 2;
     
-    /* 12. 巡线传感器数据 (保留) */
+    /* 10. 巡线传感器数据 (保留) */
     CMD_HexWriteInt8(&transmitPacket, idx, 0x00), idx += 1;  // 0为白色，1为黑色，共8位
     
-    /* 13. 前照灯光PWM数值 (1-100) */
+    /* 11. 前照灯光PWM数值 (1-100) */
     CMD_HexWriteInt8(&transmitPacket, idx, g_LightBrightness), idx += 1;  // 0为白色，1为黑色
     
-    /* 15. 舵机角度数据 (4字节) */
+    /* 12. 舵机角度数据 (4字节) */
     CMD_HexWriteInt16(&transmitPacket, idx, LIMIT_UNSIGN(g_ServoAngle[SERVO_1] * 182.0389f)), idx += 2;
     CMD_HexWriteInt16(&transmitPacket, idx, LIMIT_UNSIGN(g_ServoAngle[SERVO_2] * 182.0389f)), idx += 2;
 
-    /* 9. RTC时间 (4字节) */
+    /* 13. RTC时间 (4字节) */
     CMD_HexWriteInt32(&transmitPacket, idx, RTC_GetTimestamp()), idx += 4;
     
-    /* 10. 设置数据长度 */
+    /* 14. 设置数据长度 */
     transmitPacket.dataLength = idx;
     
     CMD_HexTransmitData(comX, &transmitPacket);
@@ -327,7 +330,7 @@ static void CMD_HexCarControl(uint16_t comX, CmdHexDataPacket_T *packet)
  */
 static void CMD_HexStop(uint16_t comX, CmdHexDataPacket_T *packet)
 {
-    Car_SetState(CAR_STATE_STOP);
+    Car_SetMode(CAR_MODE_STOP);
     CMD_HexTransmitOk(comX, packet->commandId);
 }
 
@@ -560,7 +563,7 @@ static void CMD_HexSetLocation(uint16_t comX, CmdHexDataPacket_T *packet)
  */
 static void CMD_HexSetIntervalControl(uint16_t comX, CmdHexDataPacket_T *packet)
 {
-    Car_SetState(CAR_STATE_STOP);
+    Car_SetMode(CAR_MODE_STOP);
     CMD_HexTransmitOk(comX, packet->commandId);
 }
 

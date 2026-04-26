@@ -2,7 +2,6 @@
 #include "bsp_system.h"
 #include "fast_math.h"
 #include "store.h"
-#include "gui.h"
 #include "car.h"
 
 ImuControl_T g_IMU = { 0 };

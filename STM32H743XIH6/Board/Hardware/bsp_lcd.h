@@ -83,6 +83,7 @@ void LCD_DrawPoly(uint16_t vx[], uint16_t vy[], int n, uint16_t Color);
 void LCD_DrawCircle(uint16_t X, uint16_t Y, uint8_t Radius, uint16_t Color);
 void LCD_DrawEllipse(uint16_t X, uint16_t Y, uint8_t A, uint8_t B, uint16_t Color);
 void LCD_DrawArc(uint16_t X, uint16_t Y, uint8_t Radius, int16_t StartAngle, int16_t EndAngle, uint16_t Color);
+void LCD_DrawThickLine(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1, uint16_t thickness, uint16_t Color);
 
 // ÏÔÊ¾¿ØÖÆº¯Êý
 void LCD_ON(void);

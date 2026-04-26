@@ -29,9 +29,6 @@ int main(void)
     FatFS_Init();
     INIT_INFO("Param");
     Param_Init();
-    INIT_INFO("GUI");
-    GUI_FontInitAll();
-    GUI_Init();
     INIT_INFO("Car");
     Car_Init();
     INIT_INFO("Command");
@@ -82,7 +79,6 @@ void Start_Task(void *pvParameters)
     
     /* 初始化GUI和运行任务 */
     INIT_INFO("Program Task");
-    INIT_INFO("GUI");
     
     taskENTER_CRITICAL();
     ProgramTask_Init();
@@ -106,33 +102,77 @@ void USB_DetectMode(void)
     
     USB_Init();
     uint32_t State = RTC_ReadBKP() >> 16;
-    LCD_Fill(0, 0, 240, 320, GUI_BLACK);
+    LCD_Fill(0, 0, 240, 320, LCD_BLACK);
     
     switch (State)
     {
     case 0x1234:
     {
-        LCD_ShowString(0, 0, "USB File Copy Mode!!!", LCD_YELLOW, GUI_BLACK);
-        LCD_ShowString(0, 30, "Press ANY Key To Reset!!!", GUI_MAGENTA, GUI_BLACK);
+        LCD_ShowString(0, 0, "USB File Copy Mode!!!", LCD_YELLOW, LCD_BLACK);
+        LCD_ShowString(0, 30, "Press ANY Key To Reset!!!", LCD_MAGENTA, LCD_BLACK);
         break;
     }
     case 0x1111:
     {
-        LCD_ShowString(0, 0, "FATFS Faild!!!", GUI_WHITE, GUI_BLACK);
-        LCD_ShowString(0, 30, "USE USB TO FORMAT!!!", GUI_WHITE, GUI_BLACK);
-        LCD_ShowString(0, 300, "Press ANY Key To Reset!!!", GUI_YELLOW, GUI_BLACK);
+        LCD_ShowString(0, 0, "Wait Chip Erase!!!", LCD_WHITE, LCD_BLACK);
+        W25QXX_ChipErase();
+        LCD_ShowString(0, 0, "FATFS Faild!!!    ", LCD_WHITE, LCD_BLACK);
+        LCD_ShowString(0, 30, "USE USB TO FORMAT!!!", LCD_WHITE, LCD_BLACK);
+        LCD_ShowString(0, 300, "Press ANY Key To Reset!!!", LCD_YELLOW, LCD_BLACK);
         break;
     }
-    case 0x2222:
+    case 0x2212:
     {
-        LCD_ShowString(0, 0, "Cannot Find Chinese Font!!!", GUI_WHITE, GUI_BLACK);
-        LCD_ShowString(0, 30, "USE USB TO COPY!!!", GUI_WHITE, GUI_BLACK);
-        LCD_ShowString(0, 60, "COPY FILE:", GUI_WHITE, GUI_BLACK);
-        LCD_ShowString(0, 90, "0:/font/GB2312_12.FON", GUI_CYAN, GUI_BLACK);
-        LCD_ShowString(0, 120, "0:/font/GB2312_16.FON", GUI_CYAN, GUI_BLACK);
-        LCD_ShowString(0, 150, "0:/font/GB2312_24.FON", GUI_CYAN, GUI_BLACK);
-        LCD_ShowString(0, 180, "0:/font/GB2312_32.FON", GUI_CYAN, GUI_BLACK);
-        LCD_ShowString(0, 210, "Press ANY Key To Reset!!!", GUI_YELLOW, GUI_BLACK);
+        LCD_ShowString(0, 0, "Cannot Find Chinese Font!!!", LCD_WHITE, LCD_BLACK);
+        LCD_ShowString(0, 30, "USE USB TO COPY!!!", LCD_WHITE, LCD_BLACK);
+        LCD_ShowString(0, 60, "COPY FILE:", LCD_WHITE, LCD_BLACK);
+        LCD_ShowString(0, 90, "0:/font/CH_Font_12.bin", LCD_CYAN, LCD_BLACK);
+        LCD_ShowString(0, 120, "Press ANY Key To Reset!!!", LCD_YELLOW, LCD_BLACK);
+        break;
+    }
+    case 0x2216:
+    {
+        LCD_ShowString(0, 0, "Cannot Find Chinese Font!!!", LCD_WHITE, LCD_BLACK);
+        LCD_ShowString(0, 30, "USE USB TO COPY!!!", LCD_WHITE, LCD_BLACK);
+        LCD_ShowString(0, 60, "COPY FILE:", LCD_WHITE, LCD_BLACK);
+        LCD_ShowString(0, 90, "0:/font/CH_Font_16.bin", LCD_CYAN, LCD_BLACK);
+        LCD_ShowString(0, 120, "Press ANY Key To Reset!!!", LCD_YELLOW, LCD_BLACK);
+        break;
+    }
+    case 0x2224:
+    {
+        LCD_ShowString(0, 0, "Cannot Find Chinese Font!!!", LCD_WHITE, LCD_BLACK);
+        LCD_ShowString(0, 30, "USE USB TO COPY!!!", LCD_WHITE, LCD_BLACK);
+        LCD_ShowString(0, 60, "COPY FILE:", LCD_WHITE, LCD_BLACK);
+        LCD_ShowString(0, 90, "0:/font/CH_Font_24.bin", LCD_CYAN, LCD_BLACK);
+        LCD_ShowString(0, 120, "Press ANY Key To Reset!!!", LCD_YELLOW, LCD_BLACK);
+        break;
+    }
+    case 0x2232:
+    {
+        LCD_ShowString(0, 0, "Cannot Find Chinese Font!!!", LCD_WHITE, LCD_BLACK);
+        LCD_ShowString(0, 30, "USE USB TO COPY!!!", LCD_WHITE, LCD_BLACK);
+        LCD_ShowString(0, 60, "COPY FILE:", LCD_WHITE, LCD_BLACK);
+        LCD_ShowString(0, 90, "0:/font/CH_Font_32.bin", LCD_CYAN, LCD_BLACK);
+        LCD_ShowString(0, 120, "Press ANY Key To Reset!!!", LCD_YELLOW, LCD_BLACK);
+        break;
+    }
+    case 0x3324:
+    {
+        LCD_ShowString(0, 0, "Cannot Find Chinese Font!!!", LCD_WHITE, LCD_BLACK);
+        LCD_ShowString(0, 30, "USE USB TO COPY!!!", LCD_WHITE, LCD_BLACK);
+        LCD_ShowString(0, 60, "COPY FILE:", LCD_WHITE, LCD_BLACK);
+        LCD_ShowString(0, 90, "0:/font/GB2312_24.FON", LCD_CYAN, LCD_BLACK);
+        LCD_ShowString(0, 120, "Press ANY Key To Reset!!!", LCD_YELLOW, LCD_BLACK);
+        break;
+    }
+    case 0x3333:
+    {
+        LCD_ShowString(0, 0, "Cannot Find Image File!!!", LCD_WHITE, LCD_BLACK);
+        LCD_ShowString(0, 30, "USE USB TO COPY!!!", LCD_WHITE, LCD_BLACK);
+        LCD_ShowString(0, 60, "COPY FILE:", LCD_WHITE, LCD_BLACK);
+        LCD_ShowString(0, 90, "0:/img/OLD_BACKGROUND.BIN", LCD_CYAN, LCD_BLACK);
+        LCD_ShowString(0, 120, "Press ANY Key To Reset!!!", LCD_YELLOW, LCD_BLACK);
         break;
     }
     }

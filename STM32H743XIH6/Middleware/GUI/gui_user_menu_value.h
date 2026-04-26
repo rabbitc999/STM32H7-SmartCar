@@ -8,7 +8,6 @@ extern "C" {
 #include "gui.h"
 #include "car.h"
 #include "imu.h"
-#include "avoidance.h"
 
 static const GUI_ModeItemElement_T s_ChassisMode[] = {
     { "  两轮差速底盘(M1-M2)", CHASSIS_TYPE_DIFFERENTIAL_2 },
@@ -17,28 +16,28 @@ static const GUI_ModeItemElement_T s_ChassisMode[] = {
 };
 
 static const GUI_ModeItemElement_T s_MotorMapperMode[] = {
-    { " 不驱动任何电机", REMOTE_MAPPER_NONE },
-    { "电机通道1(正向)", REMOTE_MAPPER_MA_POS },
-    { "电机通道1(反向)", REMOTE_MAPPER_MA_NEG },
-    { "电机通道2(正向)", REMOTE_MAPPER_MB_POS },
-    { "电机通道2(反向)", REMOTE_MAPPER_MB_NEG },
-    { "电机通道3(正向)", REMOTE_MAPPER_MC_POS },
-    { "电机通道3(反向)", REMOTE_MAPPER_MC_NEG },
-    { "电机通道4(正向)", REMOTE_MAPPER_MD_POS },
-    { "电机通道4(反向)", REMOTE_MAPPER_MD_NEG },
+    { " 不驱动任何电机", CAR_MAPPER_NONE },
+    { "电机通道1(正向)", CAR_MAPPER_MA_POS },
+    { "电机通道1(反向)", CAR_MAPPER_MA_NEG },
+    { "电机通道2(正向)", CAR_MAPPER_MB_POS },
+    { "电机通道2(反向)", CAR_MAPPER_MB_NEG },
+    { "电机通道3(正向)", CAR_MAPPER_MC_POS },
+    { "电机通道3(反向)", CAR_MAPPER_MC_NEG },
+    { "电机通道4(正向)", CAR_MAPPER_MD_POS },
+    { "电机通道4(反向)", CAR_MAPPER_MD_NEG },
     { NULL, 0 }
 };
 
 static const GUI_ModeItemElement_T s_EncoderMapperMode[] = {
-    { " 不选择任何编码器", REMOTE_MAPPER_NONE },
-    { "编码器通道1(正向)", REMOTE_MAPPER_MA_POS },
-    { "编码器通道1(反向)", REMOTE_MAPPER_MA_NEG },
-    { "编码器通道2(正向)", REMOTE_MAPPER_MB_POS },
-    { "编码器通道2(反向)", REMOTE_MAPPER_MB_NEG },
-    { "编码器通道3(正向)", REMOTE_MAPPER_MC_POS },
-    { "编码器通道3(反向)", REMOTE_MAPPER_MC_NEG },
-    { "编码器通道4(正向)", REMOTE_MAPPER_MD_POS },
-    { "编码器通道4(反向)", REMOTE_MAPPER_MD_NEG },
+    { " 不选择任何编码器", CAR_MAPPER_NONE },
+    { "编码器通道1(正向)", CAR_MAPPER_MA_POS },
+    { "编码器通道1(反向)", CAR_MAPPER_MA_NEG },
+    { "编码器通道2(正向)", CAR_MAPPER_MB_POS },
+    { "编码器通道2(反向)", CAR_MAPPER_MB_NEG },
+    { "编码器通道3(正向)", CAR_MAPPER_MC_POS },
+    { "编码器通道3(反向)", CAR_MAPPER_MC_NEG },
+    { "编码器通道4(正向)", CAR_MAPPER_MD_POS },
+    { "编码器通道4(反向)", CAR_MAPPER_MD_NEG },
     { NULL, 0 }
 };
 

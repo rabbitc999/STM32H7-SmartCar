@@ -2,7 +2,6 @@
 #define __FREERTOS_TASK_H
 
 #include "bsp_system.h"
-#include "gui.h"
 #include "cmd.h"
 #include "imu.h"
 #include "car.h"
@@ -90,7 +89,7 @@ void NRF24L01_Task(void *pvParameters);
 
 /* GUI_TASK 任务 配置 */
 #define GUI_TASK_PRIO 1
-#define GUI_STK_SIZE  1024
+#define GUI_STK_SIZE  2048
 extern TaskHandle_t GUITask_Handler;
 void GUI_Task(void *pvParameters);
 
@@ -99,12 +98,6 @@ void GUI_Task(void *pvParameters);
 #define CONDITION_STK_SIZE  1024
 extern TaskHandle_t ConditionTask_Handler;
 void Condition_Task(void *pvParameters);
-
-/* LUA_TASK 任务 配置 */
-#define LUA_TASK_PRIO 1
-#define LUA_STK_SIZE  4096
-extern TaskHandle_t LuaTask_Handler;
-void Lua_Task(void *pvParameters);
 
 void ProgramTask_Init(void);
 extern volatile float g_FrontUltraSonicDistance, g_BackUltraSonicDistance;

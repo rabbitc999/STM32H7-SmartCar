@@ -89,7 +89,7 @@ void ConfigManager_SaveConfig(GUI_Device_T* baseUi)
     FatFS_CreateDirectory("0:/config");
 
     /* 设置魔数标识有效数据 */
-    g_ParamData.magicNumber = PARAM_MAGIC_NUMBER;
+    g_ParamData.MagicNumber = PARAM_MAGIC_NUMBER;
 
     /* 自动处理FIL对象的分配和释放 */
     if (FatFS_WriteFile(filename, (uint8_t *)&g_ParamData, sizeof(ParamData_T)) != sizeof(ParamData_T))
@@ -114,7 +114,6 @@ void ConfigManager_LoadConfig(GUI_Device_T* baseUi)
 {
     const char* filePath = FileSelector_GetCurrentFilePath(&s_FileSelector);
     uint32_t fileSize;
-    uint32_t bytesRead;
     
     if (filePath == NULL)
     {
@@ -142,66 +141,27 @@ void ConfigManager_LoadConfig(GUI_Device_T* baseUi)
     }
 
     /* 读取文件内容 */
-    bytesRead = FatFS_ReadFile(filePath, (uint8_t*)newData, sizeof(ParamData_T));
-    
-    /* 分析文件大小与结构体大小的关系 */
-    if (fileSize == sizeof(ParamData_T))
+    if (FatFS_ReadFile(filePath, (uint8_t*)newData, sizeof(ParamData_T)) <= 0)
     {
-        /* 文件大小与结构体大小相同，检查magic number */
-        if (newData->magicNumber == PARAM_MAGIC_NUMBER)
-        {
-            snprintf(s_StatusMsg, sizeof(s_StatusMsg), "加载成功: %s", filePath);
-            Memory_Copy(&g_ParamData, newData, sizeof(ParamData_T));
-            Param_Save();
-            g_ConfigState = CONFIG_MODE_IDLE;
-        }
-        else
-        {
-            /* Magic Number不匹配 */
-            snprintf(s_StatusMsg, sizeof(s_StatusMsg), "参数版本不匹配 (当前: 0x%08X, 期望: 0x%08X)", newData->magicNumber, PARAM_MAGIC_NUMBER);
-            g_ConfigState = CONFIG_MODE_ERROR;
-        }
+        snprintf(s_StatusMsg, sizeof(s_StatusMsg), "文件读取失败!");
+        g_ConfigState = CONFIG_MODE_ERROR;
+        Memory_Free(MP_RAM_IN, newData);
+        return;
     }
-    else if (fileSize < sizeof(ParamData_T))
+    
+    /* 文件大小与结构体大小相同，检查magic number */
+    if (newData->MagicNumber == PARAM_MAGIC_NUMBER)
     {
-        /* 文件大小小于结构体大小（参数升级，结构体变大） */
-        if (newData->magicNumber == PARAM_MAGIC_NUMBER)
-        {
-            snprintf(s_StatusMsg, sizeof(s_StatusMsg), "检测到参数升级，保留原有参数 (文件大小: %u, 期望: %u)", fileSize, (uint32_t)sizeof(ParamData_T));
-            
-            /* 补充未读取部分为0 */
-            if (bytesRead < sizeof(ParamData_T))
-            {
-                Memory_Set((uint8_t*)newData + bytesRead, 0, sizeof(ParamData_T) - bytesRead);
-            }
-            
-            Memory_Copy(&g_ParamData, newData, sizeof(ParamData_T));
-            Param_Save();
-            g_ConfigState = CONFIG_MODE_IDLE;
-        }
-        else
-        {
-            snprintf(s_StatusMsg, sizeof(s_StatusMsg), "参数升级且版本不匹配 (文件大小: %u)", fileSize);
-            g_ConfigState = CONFIG_MODE_ERROR;
-        }
+        snprintf(s_StatusMsg, sizeof(s_StatusMsg), "加载成功: %s", filePath);
+        Memory_Copy(&g_ParamData, newData, sizeof(ParamData_T));
+        Param_LoadFromData(newData);
+        g_ConfigState = CONFIG_MODE_IDLE;
     }
     else
     {
-        /* 文件大小大于结构体大小（结构体变小） */
-        if (newData->magicNumber == PARAM_MAGIC_NUMBER)
-        {
-            /* 魔数匹配，保留设置（临时调试） */
-            snprintf(s_StatusMsg, sizeof(s_StatusMsg), "检测到参数降级，魔数匹配保留设置 (文件大小: %u, 期望: %u)", fileSize, (uint32_t)sizeof(ParamData_T));
-            
-            Memory_Copy(&g_ParamData, newData, sizeof(ParamData_T));
-            Param_Save();
-            g_ConfigState = CONFIG_MODE_IDLE;
-        }
-        else
-        {
-            snprintf(s_StatusMsg, sizeof(s_StatusMsg), "参数降级且版本不匹配 (文件大小: %u)", fileSize);
-            g_ConfigState = CONFIG_MODE_ERROR;
-        }
+        /* Magic Number不匹配 */
+        snprintf(s_StatusMsg, sizeof(s_StatusMsg), "魔数不匹配 (当前: 0x%08X, 期望: 0x%08X)", newData->MagicNumber, PARAM_MAGIC_NUMBER);
+        g_ConfigState = CONFIG_MODE_ERROR;
     }
 
     /* 释放临时分配的内存 */
@@ -243,7 +203,7 @@ void ConfigManager_DrawMainInterface(void)
 {
     /* 显示标题 */
     GUI_LCD_FillColor(0, 0, 360, 480, GUI_BLACK);
-    GUI_LCD_DrawBuffer(360, 0, 440, 480, (uint16_t*)gImage_image);
+        GUI_ShowDragonImage();
     GUI_LCD_FillColor(0, 0, 360, 30, GUI_BLUE);
     GUI_LCD_ShowString(0, 3, "配置文件管理器", GUI_WHITE, GUI_BLUE);
 
@@ -339,7 +299,7 @@ uint16_t ConfigManager_Function(GUI_FuncItem_T* sender, GUI_MenuParam_T *param)
     if (param->InitFlag != 0)
     {
         GUI_LCD_FillColor(0, 0, 360, 480, GUI_BLACK);
-        GUI_LCD_DrawBuffer(360, 0, 440, 480, (uint16_t*)gImage_image);
+        GUI_ShowDragonImage();
         GUI_LCD_FillColor(0, 0, 360, 30, GUI_BLUE);
         return CONFIG_SHOW_SELECT_INIT;
     }
@@ -413,9 +373,7 @@ uint16_t ConfigManager_Function(GUI_FuncItem_T* sender, GUI_MenuParam_T *param)
             else
             {
                 ConfigManager_DrawMainInterface();
-                if (g_ConfigState == CONFIG_MODE_ERROR) { return CONFIG_SHOW_FINISH; }
-                HAL_Delay(5000); /* 5秒重置 */
-                HAL_NVIC_SystemReset();
+                return CONFIG_SHOW_FINISH_INIT;
             }
         }
         else if (Key_IsAction(KEY_MODE))
@@ -452,7 +410,7 @@ uint16_t ConfigManager_Function(GUI_FuncItem_T* sender, GUI_MenuParam_T *param)
 void ConfigManager_DrawOperationMenu(uint8_t selectedOption, uint8_t maxOptions)
 {
     GUI_LCD_FillColor(0, 0, 360, 480, GUI_BLACK);
-    GUI_LCD_DrawBuffer(360, 0, 440, 480, (uint16_t*)gImage_image);
+        GUI_ShowDragonImage();
     GUI_LCD_FillColor(0, 0, 360, 30, GUI_BLUE);
     GUI_LCD_ShowString(0, 3, "配置文件操作", GUI_WHITE, GUI_BLUE);
 

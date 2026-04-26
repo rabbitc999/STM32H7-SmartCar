@@ -34,10 +34,10 @@
 #ifdef assert
 #undef assert
 #endif
-#define assert(x)                                                                                   \
-    do                                                                                              \
-    {                                                                                               \
-        uint32_t code = (x);                                                                        \
+#define assert(x)                                                                                    \
+    do                                                                                               \
+    {                                                                                                \
+        uint32_t code = (x);                                                                         \
         if (code == 0) { DEBUG_PRINTF("¶ÏÑÔ´íÎó " __FILE__ "(%d), ´íÎóÂë=%d\r\n", __LINE__, code); } \
     } while (0)
 
@@ -49,7 +49,11 @@
 extern "C" {
 #endif
 
-typedef enum tagBoolean_T { TRUE = 1, FALSE = 0 } Boolean_T;
+typedef enum tagBoolean_T
+{
+    TRUE = 1,
+    FALSE = 0
+} Boolean_T;
 
 /* º¯Êý¶¨Òå */
 void System_ClockConfig(void);

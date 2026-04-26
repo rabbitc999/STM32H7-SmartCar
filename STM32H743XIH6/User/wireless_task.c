@@ -77,7 +77,7 @@ void NRF24L01_Task(void *pvParameters)
             }
             case NRF24L01_SET_MODE_SPEED:
             {
-                if (g_Car.state != CAR_STATE_STOP)
+                if (g_Car.state != CAR_MODE_STOP)
                 {
                     /* 设定目标速度 */
                     float SpeedX = LV / 100.0f * g_Car.remote.remoteMaxSpeedX;
@@ -211,7 +211,7 @@ void NRF24L01_Task(void *pvParameters)
             */
             if (KEY0 & 0x10)  // 遥控器K5键按下
             {
-                Car_SetState(CAR_STATE_STOP);
+                Car_SetMode(CAR_MODE_STOP);
             }
             if (KEY0 & 0x20)  // 遥控器K6键按下
             {
@@ -220,7 +220,7 @@ void NRF24L01_Task(void *pvParameters)
                 g_AvoidanceAutoFlag ^= 1;
 
                 /* 设置永真条件用于条件域触发 */
-                if (g_AvoidanceAutoFlag == 1 && g_Car.state == CAR_STATE_AVOIDANCE) { Condition_Configure(0, "1=1", "min_x:=0.15", CONDITION_DOMAIN_INFINITE); }
+                if (g_AvoidanceAutoFlag == 1 && g_Car.state == CAR_MODE_AVOIDANCE) { Condition_Configure(0, "1=1", "min_x:=0.15", CONDITION_DOMAIN_INFINITE); }
                 else
                 {
                     Condition_Disable(0);
@@ -229,11 +229,11 @@ void NRF24L01_Task(void *pvParameters)
             }
             if (KEY0 & 0x40)  // 遥控器K7键按下
             {
-                Car_SetState(CAR_STATE_AVOIDANCE);
+                Car_SetMode(CAR_MODE_AVOIDANCE);
             }
             if (KEY0 & 0x80)  // 遥控器K8键按下
             {
-                Car_SetState(CAR_STATE_REMOTE);
+                Car_SetMode(CAR_MODE_REMOTE);
             }
             if (KEY1 & 0x02)  // 遥控器K10键按下
             {
@@ -270,7 +270,7 @@ void NRF24L01_Task(void *pvParameters)
             NRF24L01_TxPacket[2] = 0;                  // 2
 
             /* 以下数据小端方式传输 */
-            NRF24L01_TxPacket[3] = LIMIT_UNSIGN(g_GUI_User.batteryVoltage / 24) * 255.0f;                   // 3
+//            NRF24L01_TxPacket[3] = LIMIT_UNSIGN(g_GUI_User.batteryVoltage / 24) * 255.0f;                   // 3
             *(int16_t *)&NRF24L01_TxPacket[4] = LIMIT_UNSIGN(g_ServoAngle[SERVO_1] / 180.0f) * 32767;       // 4 5
             *(int16_t *)&NRF24L01_TxPacket[6] = LIMIT_UNSIGN(g_ServoAngle[SERVO_2] / 180.0f) * 32767;       // 6 7
             *(int16_t *)&NRF24L01_TxPacket[8] = LIMIT_SIGNED(g_IMU.Yaw / 180.0f) * 32767;                   // 8 9

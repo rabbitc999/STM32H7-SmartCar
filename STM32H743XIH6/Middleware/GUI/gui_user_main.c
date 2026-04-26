@@ -7,6 +7,7 @@
 
 extern float g_FrontUltraSonicDistance, g_BackUltraSonicDistance;
 extern uint8_t g_WirelessControlFlag, g_ServoControlFlag;
+extern float g_BatteryVoltage;
 
 uint16_t LuaRunner_Function(GUI_FuncItem_T *sender, GUI_MenuParam_T *param);
 
@@ -21,9 +22,9 @@ uint16_t Main_Run(GUI_FuncItem_T *sender, GUI_MenuParam_T *param)
     if (param->InitFlag != 0)
     {
         Key_ClearAll();
-        GUI_LCD_SetShowFont(GUI_FONT_TYPE_GB2312_24);
+        GUI_LCD_SetShowFont(GUI_FONT_TYPE_GB2312);
         GUI_LCD_FillColor(0, 0, 360, 480, GUI_BLACK);
-        GUI_LCD_DrawBuffer(360, 0, 440, 480, (uint16_t*)gImage_image);
+        GUI_ShowDragonImage();
 
         /* 标题区域 */
         GUI_LCD_FillColor(0, 0, 360, 30, GUI_BLUE);
@@ -43,7 +44,6 @@ uint16_t Main_Run(GUI_FuncItem_T *sender, GUI_MenuParam_T *param)
 
         /* 底部按键提示 */
         GUI_LCD_FillColor(0, 450, 360, 30, GUI_BROWN);
-//        GUI_LCD_ShowString(0, 453, "进入-菜单 模式-脚本 向上-U盘", GUI_WHITE, GUI_BROWN);
         GUI_LCD_ShowString(0, 453, "进入-菜单 向上-U盘", GUI_WHITE, GUI_BROWN);
         
         /* 强制首次刷新 */
@@ -51,12 +51,12 @@ uint16_t Main_Run(GUI_FuncItem_T *sender, GUI_MenuParam_T *param)
     }
 
     /* 更新状态特定信息 */
-    if (g_Car.state != CAR_STATE_STOP) /* 遥控模式 - 显示控制参数 */
+    if (g_Car.state != CAR_MODE_STOP) /* 遥控模式 - 显示控制参数 */
     {
         /* 状态变化时初始化 */
         if (param->userState != g_Car.state)
         {
-            GUI_LCD_ShowString(72, 33, g_Car.state == CAR_STATE_REMOTE ? "遥控模式" : "避障模式", g_Car.state == CAR_STATE_REMOTE ? GUI_MAGENTA : GUI_CYAN, GUI_BLACK);
+            GUI_LCD_ShowString(72, 33, g_Car.state == CAR_MODE_REMOTE ? "遥控模式" : "避障模式", g_Car.state == CAR_MODE_REMOTE ? GUI_MAGENTA : GUI_CYAN, GUI_BLACK);
             GUI_LCD_ShowString(72, 63, "串口控制", GUI_YELLOW, GUI_BLACK);
             GUI_LCD_FillColor(0, 300, 360, 150, GUI_BLACK);
             GUI_LCD_FillColor(0, 300, 360, 30, GUI_MAGENTA);
@@ -113,7 +113,7 @@ uint16_t Main_Run(GUI_FuncItem_T *sender, GUI_MenuParam_T *param)
 
     /* 姿态角度/电池电压 */
     GUI_LCD_ShowFloatNumber(72, 183, g_Car.remote.carYaw, 3, 0, GUI_YELLOW, GUI_BLACK, TRUE);
-    GUI_LCD_ShowFloatNumber(264, 183, g_GUI_User.batteryVoltage, 2, 2, GUI_YELLOW, GUI_BLACK, FALSE);
+    GUI_LCD_ShowFloatNumber(264, 183, g_BatteryVoltage, 2, 2, GUI_YELLOW, GUI_BLACK, FALSE);
     
     /* 距离信息 */
     GUI_LCD_ShowFloatNumber(72, 213, g_FrontUltraSonicDistance, 3, 1, GUI_YELLOW, GUI_BLACK, FALSE);
@@ -129,20 +129,11 @@ uint16_t Main_Run(GUI_FuncItem_T *sender, GUI_MenuParam_T *param)
     /* KEY_ENTER 进入菜单 */
     if (Key_IsAction(KEY_ENTER))
     {
-        Car_SetState(CAR_STATE_STOP);
+        Car_SetMode(CAR_MODE_STOP);
         Key_ClearAll();
         GUI_EnterMenu(&g_GUI_User.device, g_GUI_User.rootMenu);
         param->InitFlag = TRUE;
     }
-    
-//    /* KEY_MODE Lua程序运行 */
-//    if (Key_IsAction(KEY_MODE))
-//    {
-//        Car_SetState(CAR_STATE_STOP);
-//        Key_ClearAll();
-//        GUI_EnterPage(&g_GUI_User.device, LuaRunner_Function);
-//        param->InitFlag = TRUE;
-//    }
     
     /* KEY_UP USB传输模式 */
     if (Key_IsLongPressed(KEY_UP))

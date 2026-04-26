@@ -5,12 +5,23 @@
 #include "bsp_qspi_w25q64.h"
 #include "car.h"
 #include "imu.h"
+#include "cmd.h"
 
 #include <string.h>
 
-#define PARAM_FILE_PATH    "0:/setting.bin"
-#define PARAM_MAGIC_NUMBER 0x20260423
-#define PARAM_MAX_PATH     256
+#define PARAM_FILE_PATH           "0:/setting.bin"
+#define PARAM_MAGIC_NUMBER        0x20260427
+#define PARAM_MAX_PATH            256
+
+#define PARAM_SAVE_REMOTE_DATA    0x01 /* 是否保存遥控相关数据 */
+#define PARAM_SAVE_SYSTEM_DATA    0x02 /* 是否保存系统相关数据 */
+#define PARAM_SAVE_AVOIDANCE_DATA 0x04 /* 是否保存避障相关数据 */
+#define PARAM_SAVE_COMMAND_DATA   0x08 /* 是否保存命令相关数据 */
+#define PARAM_SAVE_INFO_DATA      0x10 /* 是否保存信息相关数据 */
+#define PARAM_SAVE_BLUETOOTH_DATA 0x20 /* 是否保存蓝牙相关数据 */
+#define PARAM_SAVE_ESP8266_DATA   0x40 /* 是否保存ESP8266相关数据 */
+#define PARAM_SAVE_GUI_DATA       0x80 /* 是否保存GUI相关数据 */
+#define PARAM_SAVE_ALL_DATA       0xFF /* 保存所有数据 */
 
 #ifdef __cplusplus
 extern "C" {
@@ -20,55 +31,53 @@ extern "C" {
 typedef struct tagParamData_T
 {
     /* 文件标识头 */
-    uint32_t magicNumber;
+    uint32_t MagicNumber;
 
     /* 输出偏移和输入死区 */
-    float remote_inputDeadZone;
-    float removed_remote_outputOffset;
+    float car_InputDeadZone;
 
-    /* 电池与界面设置 */
-    float gui_beepVoltage;
-    int32_t gui_voltageCoff;
-    uint8_t gui_voltageBeepFlag;
-    uint8_t gui_beepEnableFlag;
+    /* 电池与蜂鸣器设置 */
+    float system_BeepVoltage;
+    int32_t system_VoltageCoff;
+    uint8_t system_VoltageBeepFlag;
+    uint8_t system_BeepEnableFlag;
 
     /* 底盘参数、车轮PID */
-    float remote_wheelBase;
-    float remote_locationMaxSpeedX;
-    float remote_locationMaxSpeedT;
-    float remote_wheelDiameter;
-    PidParam_T remote_pidSpeedX;
-    PidParam_T remote_pidSpeedY;
-    PidParam_T remote_pidSpeedT;
-    PidParam_T remote_pidMotor;
-    ChassisType_T remote_chassisType;
-    uint32_t remote_encoderPerRev;
+    float car_wheelBase;
+    float car_MaxSpeedX;
+    float car_MaxSpeedT;
+    float car_wheelDiameter;
+    PidParam_T car_pidLocationX;
+    PidParam_T car_pidLocationY;
+    PidParam_T car_pidYaw;
+    PidParam_T car_pidMotor;
+    ChassisType_T car_chassisType;
+    uint32_t car_encoderPerRev;
 
     /* 电机-编码器映射 */
-    RemoteMapper_T remote_motorMapper[REMOTE_MAX_INDEX];
-    RemoteMapper_T remote_encoderMapper[REMOTE_MAX_INDEX];
-    RemoteIndex_T remote_useServoIndex;
+    CarMapper_T car_motorMapper[CAR_MAX_INDEX];
+    CarMapper_T car_encoderMapper[CAR_MAX_INDEX];
+    CarIndex_T car_useServoIndex;
 
     /* 外环控制参数 */
-    PidParam_T remote_pidYaw;                            /* 偏航方向外环PID参数 */
-    uint8_t remote_enableOuterLoop;                      /* 外环控制使能标志 */
-    float remote_motorIntSepThreshold[REMOTE_MAX_INDEX]; /* 积分分离阈值 */
+    uint8_t car_enableOuterLoop;                      /* 外环控制使能标志 */
+    float car_motorIntSepThreshold[CAR_MAX_INDEX]; /* 积分分离阈值 */
 
     /* 串口信息广播 */
-    uint8_t uart_comBoardCast;
+    uint8_t cmd_comBoardCast;
 
     /* 串口模式 */
-    uint8_t uart_hexStrictMode;
-    uint8_t uart_cmdReceiveMode;
-    uint16_t uart_boardCastDeltaTime[COM_COUNT];
+    uint8_t cmd_hexStrictMode;
+    uint8_t cmd_ReceiveMode;
+    uint16_t cmd_boardCastDeltaTime[COM_COUNT];
 
     /* 外部设备选择 */
     uint8_t app_UseDevice;
 
     /* 串口硬件配置 */
-    uint32_t cmd_baudRate[COM_COUNT]; /* 波特率选项索引 */
-    uint32_t cmd_parity[COM_COUNT];   /* 奇偶校验 */
-    uint32_t cmd_stopBits[COM_COUNT]; /* 停止位 */
+    uint32_t uart_baudRate[COM_COUNT]; /* 波特率选项索引 */
+    uint32_t uart_parity[COM_COUNT];   /* 奇偶校验 */
+    uint32_t uart_stopBits[COM_COUNT]; /* 停止位 */
 
     /* 激光雷达与避障模式 */
     float lidar_frontBackAngleCheckThreshold;
@@ -77,22 +86,18 @@ typedef struct tagParamData_T
     float avoidance_obstacleDistanceThreshold;
     float avoidance_ultraSonicThreshold;
     float avoidance_ctrlSpeedTGain;
-    
+
     /* 打滑检测系数 */
-    float remote_slipK1;
-    float remote_slipK2;
-    float remote_slipTheta;
+    float car_slipK1;
+    float car_slipK2;
+    float car_slipTheta;
 
     /* 串口字符串数据接收模式 */
     uint8_t uart_comStringReceiveMode;
-    
+
     /* 待机时间 */
     uint32_t pwr_standbyTime;
-    
-    /* Lua自启动配置 */
-    int8_t lua_autoBootEnabled;      /* 自启动使能标志 */
-    char lua_autoBootPath[128];      /* 自启动脚本路径 */
-    
+
     /* 字符串参数 */
     char info_guiMainTitle[32];
     char info_guiMainWinProjectTitle[32];
@@ -105,27 +110,35 @@ typedef struct tagParamData_T
     char info_guiMenuShowOrganization1[32];
     char info_guiMenuShowOrganization2[32];
     char info_guiMenuShowExtraInfo[32];
-    
+
     /* ESP8266参数 */
-    const char esp8266_wifiSsid[32];
-    const char esp8266_wifiPassword[32];
-    const char esp8266_protocol[5];
-    const char esp8266_serverIp[17];
-    const char esp8266_serverPort[6];
-    const char esp8266_serverLocalPort[6];
-    const char esp8266_clientId[32];
-    const char esp8266_mqttUser[32];
-    const char esp8266_mqttPass[32];
-    
+    char esp8266_wifiSsid[32];
+    char esp8266_wifiPassword[32];
+    char esp8266_protocol[5];
+    char esp8266_serverIp[17];
+    char esp8266_serverPort[6];
+    char esp8266_serverLocalPort[6];
+    char esp8266_clientId[32];
+    char esp8266_mqttUser[32];
+    char esp8266_mqttPass[32];
+
     /* 蓝牙参数 */
-    const char bluetooth_name[32];
-    const char bluetooth_pin[32];
-    const char bluetooth_role[9];
+    char bluetooth_name[32];
+    char bluetooth_pin[32];
+    char bluetooth_role[9];
+
+    /* GUI界面 */
+    uint8_t gui_useNewUI;
 } ParamData_T;
 
 void Param_Init(void);
-void Param_Save(void);
+void Param_Save(uint16_t saveFlags);
+void Param_LoadDefault(uint16_t saveFlags);
+void Param_Load(char *filePath);
+void Param_Export(char *filePath);
 void Param_Clear(void);
+void Param_LoadFromData(ParamData_T *data);
+void Param_ExportToData(ParamData_T *data);
 
 extern ParamData_T g_ParamData;
 #ifdef __cplusplus
