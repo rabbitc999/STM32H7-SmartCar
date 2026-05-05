@@ -11,7 +11,7 @@ extern "C" {
 #endif
 
 /* 字体类型枚举 */
-typedef enum tagGUI_FontType_T
+typedef enum __GUI_FontType_T
 {
     GUI_FONT_TYPE_ASCII,            /* 24x12 ASCII字体 */
     GUI_FONT_TYPE_GB2312,           /* 24x24 GB2312字体 */

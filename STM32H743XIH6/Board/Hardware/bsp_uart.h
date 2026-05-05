@@ -31,13 +31,13 @@ extern "C" {
 #endif
 
 /* USART端口 */
-typedef enum tagUartPort_T
+typedef enum __UartPort_T
 {
     COM1, COM2, COM3, COM4, COM5, COM6, COM7, COM_COUNT
 } UartPort_T;
 
 /* USART控制块主结构体 */
-typedef struct tagUartBlock_T
+typedef struct __UartBlock_T
 {
     /* FIFO循环缓冲区 */
     FIFO_T RxFIFO;
@@ -81,7 +81,7 @@ typedef struct tagUartBlock_T
 } UartBlock_T;
 
 /* 发送状态 */
-typedef enum tagUartTxState_T
+typedef enum __UartTxState_T
 {
     UART_TX_STATE_COMPLETE, /* 数据发送完成，FIFO为空 */
     UART_TX_STATE_BUSY,     /* 串口正在发送中 */
@@ -90,7 +90,7 @@ typedef enum tagUartTxState_T
 } UartTxState_T;
 
 /* 发送状态 */
-typedef enum tagUartRxState_T
+typedef enum __UartRxState_T
 {
     UART_RX_STATE_COMPLETE, /* 数据发送完成，FIFO为空 */
     UART_RX_STATE_BUSY,     /* 串口正在发送中 */

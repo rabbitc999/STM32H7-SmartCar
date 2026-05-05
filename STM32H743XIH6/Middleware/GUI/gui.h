@@ -11,6 +11,7 @@
 #include "gui_polar_graph.h"
 #include "gui_font.h"
 
+#include "gui_memory_painter.h"
 #include "gui_painter_base.h"
 #include "gui_painter_lcd.h"
 

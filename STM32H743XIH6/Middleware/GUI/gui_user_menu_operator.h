@@ -14,26 +14,114 @@ float s_SpeedX, s_SpeedT;
 #include "gui.h"
 #include "store.h"
 
-/**
- * @brief 设置目标速度
- */
 static void SetSpeedOperator(GUI_BaseItem_T *sender)
 {
     CarControl_SetSpeed(&g_Car.remote, s_SpeedX, s_SpeedT);
 }
 
-/**
- * @brief 设置目标速度
- */
+static void SavePIDLocationOperator(GUI_BaseItem_T *sender)
+{
+    Param_Save(PARAM_SAVE_LOC_X_PID_DATA | PARAM_SAVE_LOC_Y_PID_DATA);
+}
+
+static void LoadPIDLocationOperator(GUI_BaseItem_T *sender)
+{
+    Param_LoadDefault(PARAM_SAVE_LOC_X_PID_DATA | PARAM_SAVE_LOC_Y_PID_DATA);
+}
+
+static void LoadPIDYawOperator(GUI_BaseItem_T *sender)
+{
+    Param_LoadDefault(PARAM_SAVE_YAW_PID_DATA);
+}
+
+static void SavePIDYawOperator(GUI_BaseItem_T *sender)
+{
+    Param_Save(PARAM_SAVE_YAW_PID_DATA);
+}
+
+static void LoadPIDMotorOperator(GUI_BaseItem_T *sender)
+{
+    Param_LoadDefault(PARAM_SAVE_MOTOR_PID_DATA);
+}
+
+static void SavePIDMotorOperator(GUI_BaseItem_T *sender)
+{
+    Param_Save(PARAM_SAVE_MOTOR_PID_DATA);
+}
+
+static void LoadCarControlOperator(GUI_BaseItem_T *sender)
+{
+    Param_LoadDefault(PARAM_SAVE_CAR_CTRL_DATA);
+}
+
+static void SaveCarControlOperator(GUI_BaseItem_T *sender)
+{
+    Param_Save(PARAM_SAVE_CAR_CTRL_DATA);
+}
+
+static void LoadSlipDetectOperator(GUI_BaseItem_T *sender)
+{
+    Param_LoadDefault(PARAM_SAVE_SLIP_DET_DATA);
+}
+
+static void SaveSlipDetectOperator(GUI_BaseItem_T *sender)
+{
+    Param_Save(PARAM_SAVE_SLIP_DET_DATA);
+}
+
+static void LoadMotorMapperOperator(GUI_BaseItem_T *sender)
+{
+    Param_LoadDefault(PARAM_SAVE_MOTOR_MAPPER_DATA);
+}
+
+static void SaveMotorMapperOperator(GUI_BaseItem_T *sender)
+{
+    Param_Save(PARAM_SAVE_MOTOR_MAPPER_DATA);
+}
+
+static void LoadCommandOperator(GUI_BaseItem_T *sender)
+{
+    Param_LoadDefault(PARAM_SAVE_COMMAND_DATA);
+}
+
+static void SaveCommandOperator(GUI_BaseItem_T *sender)
+{
+    Param_Save(PARAM_SAVE_COMMAND_DATA);
+}
+
+static void LoadAvoidanceOperator(GUI_BaseItem_T *sender)
+{
+    Param_LoadDefault(PARAM_SAVE_AVOIDANCE_DATA);
+}
+
+static void SaveAvoidanceOperator(GUI_BaseItem_T *sender)
+{
+    Param_Save(PARAM_SAVE_AVOIDANCE_DATA);
+}
+
+static void LoadSystemOperator(GUI_BaseItem_T *sender)
+{
+    Param_LoadDefault(PARAM_SAVE_AVOIDANCE_DATA);
+}
+
+static void SaveSystemOperator(GUI_BaseItem_T *sender)
+{
+    Param_Save(PARAM_SAVE_AVOIDANCE_DATA);
+}
+
+static void UseNewUIOperator(GUI_BaseItem_T *sender)
+{
+    g_ParamData.gui_useNewUI = 1;
+    Param_Save(PARAM_SAVE_GUI_DATA);
+    NVIC_SystemReset();
+}
+
 static void USB_FileOperator(GUI_BaseItem_T *sender)
 {
     RTC_WriteBKP(0x12341234);
     NVIC_SystemReset();
 }
 
-/**
- * @brief 电机映射设置
- */
 static void MapperMotorOperator(GUI_BaseItem_T *sender)
 {
     /* 寻找对应电机，并给一定初速度方便调试 */
@@ -41,61 +129,40 @@ static void MapperMotorOperator(GUI_BaseItem_T *sender)
     g_Car.stopMotorSpeed[index] = 200;
 }
 
-/**
- * @brief 波特率设置
- */
 static void BaudRateSetOperator(GUI_BaseItem_T *sender)
 {
     uint8_t comX = sender->baseMenu->title[7] - '1' + COM1;
     UART_SetBaudRate(comX, g_ParamData.uart_baudRate[comX]);
 }
 
-/**
- * @brief 校验位设置
- */
 static void ParitySetOperator(GUI_BaseItem_T *sender)
 {
     uint8_t comX = sender->baseMenu->title[7] - '1' + COM1;
     UART_SetParity(comX, g_ParamData.uart_parity[comX]);
 }
 
-/**
- * @brief 停止位设置
- */
 static void StopBitsSetOperator(GUI_BaseItem_T *sender)
 {
     uint8_t comX = sender->baseMenu->title[7] - '1' + COM1;
     UART_SetStopBits(comX, g_ParamData.uart_stopBits[comX]);
 }
 
-/**
- * @brief 重置系统
- */
 static void MapperEncoderOperator(GUI_BaseItem_T *sender)
 {
     Encoder_Clear();
 }
 
-/**
- * @brief 重置系统
- */
 static void ResetSystemOperator(GUI_BaseItem_T *sender)
 {
     HAL_NVIC_SystemReset();
 }
 
-/**
- * @brief 开始设置时间
- */
 static void StartSetTimeOperator(GUI_BaseItem_T *sender)
 {
     PWR_RecordTime();
     g_GUI_User.rtcSetFlag = 1;
 }
 
-/**
- * @brief 停止设置时间
- */
 static void StopSetTimeOperator(GUI_BaseItem_T *sender)
 {
     PWR_RecordTime();
@@ -103,9 +170,6 @@ static void StopSetTimeOperator(GUI_BaseItem_T *sender)
     g_GUI_User.rtcSetFlag = 0;
 }
 
-/**
- * @brief 设置时间秒为零
- */
 static void SetSecondOperator(GUI_BaseItem_T *sender)
 {
     PWR_RecordTime();
@@ -115,17 +179,11 @@ static void SetSecondOperator(GUI_BaseItem_T *sender)
     g_GUI_User.rtcSetFlag = 0;
 }
 
-/**
- * @brief 陀螺仪姿态清零
- */
 static void ImuResetOrientationOperator(GUI_BaseItem_T *sender)
 {
     IMU_ResetOrientation();
 }
 
-/**
- * @brief 开始显示遥控模式曲线
- */
 static void StartShowLidarOperator(GUI_BaseItem_T *sender)
 {
     /* 绘图设置 */
@@ -162,9 +220,6 @@ static void StartShowLidarOperator(GUI_BaseItem_T *sender)
     g_GUI_User.dragonClicked = 0;
 }
 
-/**
- * @brief 结束显示曲线
- */
 static void StopShowLidarOperator(GUI_BaseItem_T *sender)
 {
     /* 反初始化电机图表缓冲区 */
@@ -185,9 +240,6 @@ static void StopShowLidarOperator(GUI_BaseItem_T *sender)
     g_GUI_User.dragonClicked = 1;
 }
 
-/**
- * @brief 开始显示遥控模式曲线
- */
 void StartRemoteDebugOperator(GUI_BaseItem_T *sender)
 {
     /* 设置小车状态 */
@@ -217,9 +269,6 @@ void StartRemoteDebugOperator(GUI_BaseItem_T *sender)
     g_GUI_User.dragonClicked = 0;
 }
 
-/**
- * @brief 结束显示曲线
- */
 void StopRemoteDebugOperator(GUI_BaseItem_T *sender)
 {
     /* 反初始化电机图表缓冲区 */
@@ -240,9 +289,6 @@ void StopRemoteDebugOperator(GUI_BaseItem_T *sender)
     g_GUI_User.dragonClicked = 1;
 }
 
-/**
- * @brief 开始显示遥控模式曲线
- */
 static void StartShowMapperPlotDebugOperator(GUI_BaseItem_T *sender)
 {
     /* 绘图设置 */
@@ -267,9 +313,6 @@ static void StartShowMapperPlotDebugOperator(GUI_BaseItem_T *sender)
     GUI_LCD_ShowString(0, 0, "正在初始化映射曲线...", GUI_WHITE, GUI_BLACK);
 }
 
-/**
- * @brief 结束显示曲线
- */
 static void StopShowMapperPlotDebugOperator(GUI_BaseItem_T *sender)
 {
     /* 反初始化电机图表缓冲区 */
@@ -297,9 +340,6 @@ static void StopShowMapperPlotDebugOperator(GUI_BaseItem_T *sender)
     GUI_LCD_FillColor(0, 0, g_LCD.Width, g_LCD.Height, GUI_BLACK);
 }
 
-/**
- * @brief 开始显示遥控模式曲线
- */
 static void StartShowSilpPlotDebugOperator(GUI_BaseItem_T *sender)
 {
     /* 绘图设置 */
@@ -321,9 +361,6 @@ static void StartShowSilpPlotDebugOperator(GUI_BaseItem_T *sender)
     GUI_LCD_ShowString(0, 0, "正在初始化打滑度曲线...", GUI_WHITE, GUI_BLACK);
 }
 
-/**
- * @brief 结束显示曲线
- */
 static void StopShowSilpPlotDebugOperator(GUI_BaseItem_T *sender)
 {
     /* 反初始化电机图表缓冲区 */
@@ -348,9 +385,6 @@ static void StopShowSilpPlotDebugOperator(GUI_BaseItem_T *sender)
     GUI_LCD_FillColor(0, 0, g_LCD.Width, g_LCD.Height, GUI_BLACK);
 }
 
-/**
- * @brief 开始陀螺仪调试
- */
 static void StartImuDebugOperator(GUI_BaseItem_T *sender)
 {
     /* 绘图设置 */
@@ -375,9 +409,6 @@ static void StartImuDebugOperator(GUI_BaseItem_T *sender)
     g_GUI_User.dragonClicked = 0;
 }
 
-/**
- * @brief 结束陀螺仪调试
- */
 static void StopImuDebugOperator(GUI_BaseItem_T *sender)
 {
     /* 恢复设置 */
@@ -395,9 +426,6 @@ static void StopImuDebugOperator(GUI_BaseItem_T *sender)
     g_GUI_User.dragonClicked = 1;
 }
 
-/**
- * @brief 详情界面调试
- */
 static void StartDetailOperator(GUI_BaseItem_T *sender)
 {
     /* 绘图设置 */
@@ -422,9 +450,6 @@ static void StartDetailOperator(GUI_BaseItem_T *sender)
     g_GUI_User.dragonClicked = 0;
 }
 
-/**
- * @brief 详情界面调试
- */
 static void StopDetailOperator(GUI_BaseItem_T *sender)
 {
     /* 恢复设置 */

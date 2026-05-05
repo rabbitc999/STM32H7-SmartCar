@@ -257,7 +257,7 @@ static uint16_t CMD_Show(uint8_t comX, CmdStringDataPacket_T *packet)
         case CAR_MODE_STOP: modeStr = "停止模式"; break;
         case CAR_MODE_REMOTE: modeStr = "遥控模式"; break;
         case CAR_MODE_AVOIDANCE: modeStr = "避障模式"; break;
-        case CAR_MODE_LINE: modeStr = "巡线模式"; break;
+        default: modeStr = "未知模式"; break;
         }
 
         UART_Printf(comX, "当前模式: %s\r\n", modeStr);

@@ -18,6 +18,7 @@ Car_T g_Car = { 0 };
 extern uint8_t g_LidarStart;
 extern LidarDataList_T g_LidarDataList;
 extern volatile float g_FrontUltraSonicDistance;  // 假设前方超声波距离全局变量
+extern uint8_t g_SleepFlag;
 
 /**
  * @brief 初始化小车运动控制相关的硬件和状态。
@@ -268,7 +269,7 @@ void Car_Tick(void)
     float measurement[6] = { 0 };
 
     /* 闪灯提示 */
-    if (ledCount++ >= 100)
+    if (ledCount++ >= 100 && !g_SleepFlag)
     {
         LED2_Turn();
         ledCount = 0;

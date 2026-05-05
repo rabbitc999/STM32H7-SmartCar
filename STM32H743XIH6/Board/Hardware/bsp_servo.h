@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-typedef enum tagServoSelect_T
+typedef enum __ServoSelect_T
 {
     SERVO_1,
     SERVO_2,

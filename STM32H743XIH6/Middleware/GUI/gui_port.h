@@ -63,7 +63,7 @@ void GUI_DrawLine(uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2, uint16_t c
 void GUI_DrawCircle(uint16_t x, uint16_t y, uint16_t radius, uint16_t color);
 void GUI_DrawBuffer(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, uint16_t *buffer);
 
-typedef struct tagGUI_Device_T GUI_Device_T;
+typedef struct __GUI_Device_T GUI_Device_T;
 
 void GUI_MenuDrawRectangle(GUI_Device_T *baseUi, uint16_t line, uint16_t color);
 void GUI_MenuShowInt(GUI_Device_T *baseUi, uint16_t x, uint16_t y, int32_t number, uint16_t fontColor, uint16_t BlackColor);

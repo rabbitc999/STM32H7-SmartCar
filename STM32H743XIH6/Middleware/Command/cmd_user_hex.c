@@ -7,8 +7,8 @@
 
 extern uint8_t g_LidarDataReadyFlag, g_ConditionBeepFlag, g_ConditionCancelFlag, g_ServoControlFlag;
 extern volatile float g_FrontUltraSonicDistance, g_BackUltraSonicDistance;
-extern uint8_t g_WirelessControlFlag;
-extern NRF24L01_SetMode_T g_WirelessSetMode, g_AvoidanceAutoFlag;
+extern float g_BatteryVoltage;
+extern uint8_t g_WirelessControlFlag, g_AvoidanceAutoFlag;
 CmdHexTable_T g_CMDHexTable = { 0 };
 static uint8_t s_HexSendArray[256] = { 0 };
 
@@ -174,8 +174,8 @@ void CMD_HexShow(uint16_t comX, CmdHexDataPacket_T *packet)
         .dataLength = 72
     };
 
-    uint8_t sendFlag1 = (g_WirelessSetMode & 0x03) | ((g_Car.state & 0x03) << 2) | ((g_ConditionCancelFlag & 0x01) << 4) | ((g_ConditionBeepFlag & 0x01) << 5);
-    uint8_t sendFlag2 = (g_WirelessControlFlag & 0x01) | 0xFC;  /* 后5位保留给巡线控制的状态 */
+    uint8_t sendFlag1 = (g_WirelessControlFlag & 0x01) | ((g_Car.state & 0x03) << 2) | ((g_ConditionCancelFlag & 0x01) << 4) | ((g_ConditionBeepFlag & 0x01) << 5);
+    uint8_t sendFlag2 = 0xFF;  /* 后8位保留给巡线控制的状态 */
     uint8_t idx = 0;
 
     /* 1. 陀螺仪数据 (6字节) */
@@ -214,9 +214,9 @@ void CMD_HexShow(uint16_t comX, CmdHexDataPacket_T *packet)
     CMD_HexWriteInt16(&transmitPacket, idx, g_IMU.Roll * 182.0389f), idx += 2;
     CMD_HexWriteInt16(&transmitPacket, idx, g_IMU.Yaw * 182.0389f), idx += 2;
 
-//    /* 8. 电压数据 (4字节) */
-//    CMD_HexWriteInt16(&transmitPacket, idx, g_GUI_User.batteryVoltage * 2730.625f), idx += 2;
-//    CMD_HexWriteInt16(&transmitPacket, idx, g_GUI_User.beepVoltage * 2730.625f), idx += 2;
+    /* 8. 电压数据 (4字节) */
+    CMD_HexWriteInt16(&transmitPacket, idx, g_BatteryVoltage * 2730.625f), idx += 2;
+    CMD_HexWriteInt16(&transmitPacket, idx, g_ParamData.system_BeepVoltage * 2730.625f), idx += 2;
 
     /* 8. 电压数据 (4字节) */
     CMD_HexWriteInt16(&transmitPacket, idx, 0 * 2730.625f), idx += 2;

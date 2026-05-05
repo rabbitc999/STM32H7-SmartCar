@@ -10,7 +10,7 @@
 extern "C" {
 #endif
 
-typedef enum tagMemorySource_T
+typedef enum __MemorySource_T
 {
     MP_ROM_IN = 1,
     MP_RAM_EX = 2,

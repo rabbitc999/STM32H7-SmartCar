@@ -9,7 +9,7 @@ extern "C" {
 
 extern const uint8_t LCD_F24X12[][48];
 
-typedef struct tagGUI_GB2312Font_T
+typedef struct __GUI_GB2312Font_T
 {
     uint16_t Width;           /* 字模宽度 */
     uint16_t Height;          /* 字模长度 */

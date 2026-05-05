@@ -10,7 +10,7 @@ extern "C" {
 #include "file.h"
 
 /* 文件选择器状态枚举 */
-typedef enum tagFileSelectorState_T
+typedef enum __FileSelectorState_T
 {
     FILE_SELECTOR_IDLE,       /* 空闲状态 */
     FILE_SELECTOR_SELECTING,  /* 选择文件中 */
@@ -18,7 +18,7 @@ typedef enum tagFileSelectorState_T
 } FileSelectorState_T;
 
 /* 文件选择器配置结构体 */
-typedef struct tagFileSelectorConfig_T
+typedef struct __FileSelectorConfig_T
 {
     char directoryPath[64];    /* 目录路径 */
     char filePattern[16];      /* 文件模式(如*.bin, *.lua) */
@@ -31,7 +31,7 @@ typedef struct tagFileSelectorConfig_T
 } FileSelectorConfig_T;
 
 /* 文件选择器实例结构体 */
-typedef struct tagFileSelector_T
+typedef struct __FileSelector_T
 {
     FileSelectorConfig_T config;       /* 配置 */
     FatFsFileList_T fileList;          /* 文件列表 */

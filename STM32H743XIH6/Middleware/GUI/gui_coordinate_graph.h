@@ -10,7 +10,7 @@
 extern "C" {
 #endif
 
-typedef struct tagGUI_CoordinateGraphBuffer_T
+typedef struct __GUI_CoordinateGraphBuffer_T
 {
     char *Name;             /* 曲线名称 */
     uint16_t PaintColor;     /* 曲线颜色 */
@@ -20,7 +20,7 @@ typedef struct tagGUI_CoordinateGraphBuffer_T
     FIFO_T FIFO;              /* FIFO缓冲区 */
 } GUI_CoordinateGraphBuffer_T;
 
-typedef struct tagGUI_CoordinateGraph_T
+typedef struct __GUI_CoordinateGraph_T
 {
     uint16_t *GraphBuffer;       /* 图形缓冲区 */
     uint16_t Channels;            /* 曲线数量 */

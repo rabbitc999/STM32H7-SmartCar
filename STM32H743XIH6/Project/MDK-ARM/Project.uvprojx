@@ -1428,7 +1428,7 @@
             <GroupArmAds>
               <Cads>
                 <interw>2</interw>
-                <Optim>6</Optim>
+                <Optim>4</Optim>
                 <oTime>2</oTime>
                 <SplitLS>2</SplitLS>
                 <OneElfS>2</OneElfS>
@@ -2209,16 +2209,6 @@
               <FilePath>..\..\Middleware\LVGL\windows\gui_guider.c</FilePath>
             </File>
             <File>
-              <FileName>setup_scr_config_file_screen.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\LVGL\windows\setup_scr_config_file_screen.c</FilePath>
-            </File>
-            <File>
-              <FileName>setup_scr_file_list_screen.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\LVGL\windows\setup_scr_file_list_screen.c</FilePath>
-            </File>
-            <File>
               <FileName>setup_scr_main_screen.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\Middleware\LVGL\windows\setup_scr_main_screen.c</FilePath>
@@ -2307,6 +2297,11 @@
               <FileName>gui_menu.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\Middleware\GUI\gui_menu.c</FilePath>
+            </File>
+            <File>
+              <FileName>gui_memory_painter.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\Middleware\GUI\gui_memory_painter.c</FilePath>
             </File>
             <File>
               <FileName>gui_menu_item.c</FileName>

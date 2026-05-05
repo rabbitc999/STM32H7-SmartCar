@@ -75,158 +75,18 @@ void clock_count(int *hour, int *min, int *sec)
 }
 #endif
 
-void lv_menu_screen_spinbox_motor_kp_increment_event_cb(lv_event_t * event)
+void lv_menu_screen_spinbox_loc_x_kp_increment_event_cb(lv_event_t * event)
 {
 	lv_event_code_t code = lv_event_get_code(event);
 	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_motor_kp);
+	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_loc_x_kp);
 	}
 }
-void lv_menu_screen_spinbox_motor_kp_decrement_event_cb(lv_event_t * event)
+void lv_menu_screen_spinbox_loc_x_kp_decrement_event_cb(lv_event_t * event)
 {
 	lv_event_code_t code = lv_event_get_code(event);
 	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_motor_kp);
-	}
-}
-void lv_menu_screen_spinbox_motor_ki_increment_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_motor_ki);
-	}
-}
-void lv_menu_screen_spinbox_motor_ki_decrement_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_motor_ki);
-	}
-}
-void lv_menu_screen_spinbox_motor_kd_increment_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_motor_kd);
-	}
-}
-void lv_menu_screen_spinbox_motor_kd_decrement_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_motor_kd);
-	}
-}
-void lv_menu_screen_spinbox_motor_output_limit_increment_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_motor_output_limit);
-	}
-}
-void lv_menu_screen_spinbox_motor_output_limit_decrement_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_motor_output_limit);
-	}
-}
-void lv_menu_screen_spinbox_motor_int_limit_increment_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_motor_int_limit);
-	}
-}
-void lv_menu_screen_spinbox_motor_int_limit_decrement_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_motor_int_limit);
-	}
-}
-void lv_menu_screen_spinbox_turn_kp_increment_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_turn_kp);
-	}
-}
-void lv_menu_screen_spinbox_turn_kp_decrement_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_turn_kp);
-	}
-}
-void lv_menu_screen_spinbox_turn_ki_increment_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_turn_ki);
-	}
-}
-void lv_menu_screen_spinbox_turn_ki_decrement_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_turn_ki);
-	}
-}
-void lv_menu_screen_spinbox_turn_kd_increment_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_turn_kd);
-	}
-}
-void lv_menu_screen_spinbox_turn_kd_decrement_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_turn_kd);
-	}
-}
-void lv_menu_screen_spinbox_turn_output_limit_increment_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_turn_output_limit);
-	}
-}
-void lv_menu_screen_spinbox_turn_output_limit_decrement_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_turn_output_limit);
-	}
-}
-void lv_menu_screen_spinbox_turn_int_limit_increment_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_turn_int_limit);
-	}
-}
-void lv_menu_screen_spinbox_turn_int_limit_decrement_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_turn_int_limit);
-	}
-}
-void lv_menu_screen_spinbox_kp_increment_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_kp);
-	}
-}
-void lv_menu_screen_spinbox_kp_decrement_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_kp);
+	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_loc_x_kp);
 	}
 }
 void lv_menu_screen_spinbox_loc_x_ki_increment_event_cb(lv_event_t * event)
@@ -355,60 +215,46 @@ void lv_menu_screen_spinbox_loc_y_int_limit_decrement_event_cb(lv_event_t * even
 	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_loc_y_int_limit);
 	}
 }
-void lv_menu_screen_spinbox_loaction_alpha_increment_event_cb(lv_event_t * event)
+void lv_menu_screen_spinbox_location_K1_increment_event_cb(lv_event_t * event)
 {
 	lv_event_code_t code = lv_event_get_code(event);
 	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_loaction_alpha);
+	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_location_K1);
 	}
 }
-void lv_menu_screen_spinbox_loaction_alpha_decrement_event_cb(lv_event_t * event)
+void lv_menu_screen_spinbox_location_K1_decrement_event_cb(lv_event_t * event)
 {
 	lv_event_code_t code = lv_event_get_code(event);
 	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_loaction_alpha);
+	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_location_K1);
 	}
 }
-void lv_menu_screen_spinbox_loaction_beta_increment_event_cb(lv_event_t * event)
+void lv_menu_screen_spinbox_location_K2_increment_event_cb(lv_event_t * event)
 {
 	lv_event_code_t code = lv_event_get_code(event);
 	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_loaction_beta);
+	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_location_K2);
 	}
 }
-void lv_menu_screen_spinbox_loaction_beta_decrement_event_cb(lv_event_t * event)
+void lv_menu_screen_spinbox_location_K2_decrement_event_cb(lv_event_t * event)
 {
 	lv_event_code_t code = lv_event_get_code(event);
 	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_loaction_beta);
+	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_location_K2);
 	}
 }
-void lv_menu_screen_spinbox_loaction_theta_increment_event_cb(lv_event_t * event)
+void lv_menu_screen_spinbox_location_theta_increment_event_cb(lv_event_t * event)
 {
 	lv_event_code_t code = lv_event_get_code(event);
 	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_loaction_theta);
+	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_location_theta);
 	}
 }
-void lv_menu_screen_spinbox_loaction_theta_decrement_event_cb(lv_event_t * event)
+void lv_menu_screen_spinbox_location_theta_decrement_event_cb(lv_event_t * event)
 {
 	lv_event_code_t code = lv_event_get_code(event);
 	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_loaction_theta);
-	}
-}
-void lv_menu_screen_spinbox_motor_deadlock_increment_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_motor_deadlock);
-	}
-}
-void lv_menu_screen_spinbox_motor_deadlock_decrement_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_motor_deadlock);
+	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_location_theta);
 	}
 }
 void lv_menu_screen_spinbox_low_power_value_increment_event_cb(lv_event_t * event)
@@ -425,88 +271,3 @@ void lv_menu_screen_spinbox_low_power_value_decrement_event_cb(lv_event_t * even
 	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_low_power_value);
 	}
 }
-void lv_menu_screen_spinbox_front_angle_threshold_increment_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_front_angle_threshold);
-	}
-}
-void lv_menu_screen_spinbox_front_angle_threshold_decrement_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_front_angle_threshold);
-	}
-}
-void lv_menu_screen_spinbox_side_angle_threshold_increment_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_side_angle_threshold);
-	}
-}
-void lv_menu_screen_spinbox_side_angle_threshold_decrement_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_side_angle_threshold);
-	}
-}
-void lv_menu_screen_spinbox_front_angle_range_increment_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_front_angle_range);
-	}
-}
-void lv_menu_screen_spinbox_front_angle_range_decrement_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_front_angle_range);
-	}
-}
-void lv_menu_screen_spinbox_distance_threshold_increment_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_distance_threshold);
-	}
-}
-void lv_menu_screen_spinbox_distance_threshold_decrement_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_distance_threshold);
-	}
-}
-void lv_menu_screen_spinbox_ultrasonic_threshold_increment_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_ultrasonic_threshold);
-	}
-}
-void lv_menu_screen_spinbox_ultrasonic_threshold_decrement_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_ultrasonic_threshold);
-	}
-}
-void lv_menu_screen_spinbox_ctrl_speed_t_gain_increment_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_increment(guider_ui.menu_screen_spinbox_ctrl_speed_t_gain);
-	}
-}
-void lv_menu_screen_spinbox_ctrl_speed_t_gain_decrement_event_cb(lv_event_t * event)
-{
-	lv_event_code_t code = lv_event_get_code(event);
-	if(code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED_REPEAT){
-	  lv_spinbox_decrement(guider_ui.menu_screen_spinbox_ctrl_speed_t_gain);
-	}
-}
-

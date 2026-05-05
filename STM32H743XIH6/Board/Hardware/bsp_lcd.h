@@ -31,7 +31,7 @@ extern "C" {
 #define LCD_LIGHT_CYAN    0X07FF /* 浅青色 - 0,255,255 */
 
 /* 定义LCD方向枚举 */
-typedef enum tagLCD_Direction_T
+typedef enum __LCD_Direction_T
 {
     LCD_HORIZONTAL = 0,     /* 水平 */
     LCD_REV_HORIZONTAL = 1, /* 水平反转 */
@@ -40,7 +40,7 @@ typedef enum tagLCD_Direction_T
 } LCD_Direction_T;
 
 // 定义LCD方向枚举
-typedef enum tagLCD_FontSize_T
+typedef enum __LCD_FontSize_T
 {
     LCD_FontSize12 = 12,  // 1206
     LCD_FontSize16 = 16,  // 1608
@@ -49,7 +49,7 @@ typedef enum tagLCD_FontSize_T
 } LCD_FontSize_T;
 
 // 定义LCD绘图方式
-typedef enum tagLCD_MonoFill_T
+typedef enum __LCD_MonoFill_T
 {
     LCD_Cover = 0,        // 覆盖模式
     LCD_Transparent = 1,  // 透明模式
@@ -80,8 +80,8 @@ void LCD_DrawLine(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1, uint16_t C
 void LCD_DrawRectangle(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height, uint16_t Color);
 void LCD_DrawTriangle(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1, uint16_t X2, uint16_t Y2, uint16_t Color);
 void LCD_DrawPoly(uint16_t vx[], uint16_t vy[], int n, uint16_t Color);
-void LCD_DrawCircle(uint16_t X, uint16_t Y, uint8_t Radius, uint16_t Color);
-void LCD_DrawEllipse(uint16_t X, uint16_t Y, uint8_t A, uint8_t B, uint16_t Color);
+void LCD_DrawCircle(uint16_t x, uint16_t y, uint16_t radius, uint16_t color);
+void LCD_DrawEllipse(uint16_t X, uint16_t Y, uint16_t A, uint16_t B, uint16_t Color);
 void LCD_DrawArc(uint16_t X, uint16_t Y, uint8_t Radius, int16_t StartAngle, int16_t EndAngle, uint16_t Color);
 void LCD_DrawThickLine(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1, uint16_t thickness, uint16_t Color);
 
@@ -90,7 +90,7 @@ void LCD_ON(void);
 void LCD_OFF(void);
 
 /* 定义一个结构体，用于存储LCD设备的相关参数 */
-typedef struct tagLCD_T
+typedef struct __LCD_T
 {
     volatile LCD_Direction_T Direction; /* 显示方向 */
     volatile LCD_FontSize_T FontSize;   // 字体大小

@@ -49,7 +49,7 @@
 #endif
 
 /* 内存管理控制器 */
-typedef struct tagMemoryManager_T
+typedef struct __MemoryManager_T
 {
     void (*memoryInit)(uint8_t);        /* 初始化 */
     uint16_t (*memoryPerused)(uint8_t); /* 内存使用率 */

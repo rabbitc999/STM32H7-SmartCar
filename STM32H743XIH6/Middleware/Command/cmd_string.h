@@ -13,14 +13,14 @@ extern "C" {
 #endif
 
 /* 变量类型 */
-typedef enum tagCmdStringVarType_T
+typedef enum __CmdStringVarType_T
 {
     CMD_STR_VAR_NUMBER,
     CMD_STR_VAR_STRING
 } CmdStringVarType_T;
 
 /* 变量结构 */
-typedef struct tagCmdStringVar_T
+typedef struct __CmdStringVar_T
 {
     char *string;
     volatile float floatNumber;
@@ -30,7 +30,7 @@ typedef struct tagCmdStringVar_T
 } CmdStringVar_T;
 
 /* 变量数据包 */
-typedef struct tagCmdStringDataPacket_T
+typedef struct __CmdStringDataPacket_T
 {
     CmdStringVar_T *varList;
     uint16_t count;

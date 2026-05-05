@@ -8,7 +8,7 @@ extern "C" {
 #endif
 
 /* 状态机接收状态定义 */
-typedef enum tagCmdState_T
+typedef enum __CmdState_T
 {
     CMD_STATE_HEX_IDLE,
     CMD_STATE_HEX_START,
@@ -28,7 +28,7 @@ typedef enum tagCmdState_T
 } CmdState_T;
 
 /* HEX数据包声明 */
-typedef struct tagCmdHexDataPacket_T
+typedef struct __CmdHexDataPacket_T
 {
     uint8_t commandId;
     uint8_t funcId;
@@ -39,13 +39,13 @@ typedef struct tagCmdHexDataPacket_T
 /* HEX回调函数声明 */
 typedef void (*CmdHexCallback_T)(uint16_t comX, CmdHexDataPacket_T *packet);
 
-typedef struct tagCmdHexNode_T
+typedef struct __CmdHexNode_T
 {
     uint8_t commandId;
     CmdHexCallback_T callback;
 } CmdHexNode_T;
 
-typedef struct tagCmdHexTable_T
+typedef struct __CmdHexTable_T
 {
     const CmdHexNode_T *table;
     CmdHexCallback_T notFoundCallback;

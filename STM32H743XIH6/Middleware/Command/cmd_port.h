@@ -11,7 +11,7 @@ extern "C" {
 #endif
 
 /* 命令模式控制块 */
-typedef struct tagCMD_T
+typedef struct __CMD_T
 {
     uint8_t dataOutputShowFlag[COM_COUNT];                      /* 数据输出标志位 */
     char receiveData[COM_COUNT][CMD_RECEIVE_DATA_BUFFER_SIZE];  /* 串口接收数据缓冲区 */

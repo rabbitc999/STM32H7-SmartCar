@@ -282,7 +282,7 @@ void Expr_PrintTree(Node_T *node, int depth, char *buffer, uint32_t length)
     buffer[0] = '\0';
 
     /* 定义栈结构用于迭代遍历 */
-    typedef struct tagStackItem_T
+    typedef struct __StackItem_T
     {
         Node_T *node;
         int depth;

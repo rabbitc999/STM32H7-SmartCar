@@ -20,10 +20,6 @@ void events_init(lv_ui *ui);
 
 void events_init_main_screen(lv_ui *ui);
 void events_init_menu_screen(lv_ui *ui);
-void events_init_lua_list_screen(lv_ui *ui);
-void events_init_file_list_screen(lv_ui *ui);
-void events_init_config_file_screen(lv_ui *ui);
-void events_init_lua_run_screen(lv_ui *ui);
 
 #ifdef __cplusplus
 }

@@ -40,53 +40,19 @@ static const x_header_t __g_xbf_hd = {
     .bpp = 8,
 };
 
-#define FONT_MASK_NUMBER 0x12121212
-
-static uint8_t font_buffer[272], init_flag = 0;
+static uint8_t font_buffer[272];
 
 static uint8_t *__user_font_getdata(int offset, int size)
 {
-    if (init_flag) { goto load_buffer; }
-    
-    uint32_t mask = 0;
-    if (W25QXX_ReadBuffer((uint8_t *)&mask, QSPI_ADDR_FONT_12, 4) != W25QXX_OK || mask != FONT_MASK_NUMBER)
+    // 如字模保存在SPI FLASH, SPIFLASH_Read(__g_font_buf,offset,size);
+    // 如字模已加载到SDRAM,直接返回偏移地址即可如:return (uint8_t*)(sdram_fontddr+offset);
+    if (FatFS_ReadFileAtOffset("0:/font/CH_Font_12.bin", font_buffer, size, offset) == 0)
     {
-        // 从外部文件读取
-        uint32_t file_size = FatFS_GetFileSize("0:/font/CH_Font_12.bin");
-        if (file_size == 0) goto error;
-
-        uint32_t *buffer = (uint32_t *)Memory_Malloc(MP_RAM_EX, file_size + 4);
-        if (buffer == NULL) goto error;
-
-        while (FatFS_ReadFile("0:/font/CH_Font_12.bin", (uint8_t *)buffer + 4, file_size) != file_size);
-
-        buffer[0] = FONT_MASK_NUMBER;
-
-        LCD_ShowString(0, 3, "Load 12x12 Font!!!", LCD_WHITE, LCD_BLACK);
-        if (W25QXX_WriteBuffer((uint8_t *)buffer, QSPI_ADDR_FONT_12, file_size + 4) != W25QXX_OK)
-        {
-            RTC_WriteBKP(0x22121235);
-            HAL_Delay(500);
-            NVIC_SystemReset();
-        }
-        
-        Memory_Free(MP_RAM_EX, buffer);
-    }
-    init_flag = 1;
-    
-load_buffer:
-    // 读取数据到 font_buffer
-    if (W25QXX_ReadBuffer(font_buffer, QSPI_ADDR_FONT_12 + offset + 4, size) != W25QXX_OK)
-    {
-        goto error;
+        RTC_WriteBKP(0x22241234);
+        HAL_Delay(500);
+        NVIC_SystemReset();
     }
     return font_buffer;
-
-error:
-    RTC_WriteBKP(0x22121234);
-    HAL_Delay(500);
-    NVIC_SystemReset();
-    return NULL;
 }
 
 static const uint8_t *__user_font_get_bitmap(const lv_font_t *font, uint32_t unicode_letter)

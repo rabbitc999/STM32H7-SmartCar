@@ -821,67 +821,66 @@ void LCD_DrawPoly(uint16_t vx[], uint16_t vy[], int n, uint16_t Color)
     }
 }
 
-/* LCD画圆 */
-void LCD_DrawCircle(uint16_t X, uint16_t Y, uint8_t Radius, uint16_t Color)
+/**
+ * @brief 绘制圆形
+ * @param deviceInfo 设备信息结构体
+ * @param x 圆心X坐标
+ * @param y 圆心Y坐标
+ * @param radius 圆半径
+ * @param color 圆形颜色
+ * @param fillMode 填充模式(填充或仅边框)
+ * @note 使用中点圆算法绘制圆形
+ */
+void LCD_DrawCircle(uint16_t x, uint16_t y, uint16_t radius, uint16_t color)
 {
-    int16_t x, y, d;
-
-    /* 使用Bresenham算法画圆，可以避免耗时的浮点运算，效率更高 */
-
-    d = 1 - Radius;
-    x = 0;
-    y = Radius;
-
-    /* 画每个八分之一圆弧的起始点 */
-    LCD_DrawPoint(X + x, Y + y, Color);
-    LCD_DrawPoint(X - x, Y - y, Color);
-    LCD_DrawPoint(X + y, Y + x, Color);
-    LCD_DrawPoint(X - y, Y - x, Color);
-
-    if (g_LCD.MonoFill == LCD_Cover)  // 指定圆填充
+    if (g_LCD.MonoFill == LCD_Cover)
     {
-        /* 遍历起始点Y坐标 */
-        LCD_Fill(X, Y - y, X + 1, Y + y, Color);
+        /* 填充圆 */
+        for (int16_t dy = -radius; dy <= radius; dy++)
+        {
+            for (int16_t dx = -radius; dx <= radius; dx++)
+            {
+                if (dx * dx + dy * dy <= radius * radius)
+                {
+                    LCD_DrawPoint(x + dx, y + dy, color);
+                }
+            }
+        }
     }
-
-    while (x < y)  // 遍历X轴的每个点
+    else
     {
-        x++;
-        if (d < 0)  // 下一个点在当前点东方
-        {
-            d += 2 * x + 1;
-        }
-        else  // 下一个点在当前点东南方
-        {
-            y--;
-            d += 2 * (x - y) + 1;
-        }
+        /* 绘制圆边框 */
+        int16_t x0 = 0;
+        int16_t y0 = radius;
+        int16_t d = 3 - 2 * radius;
 
-        /* 画每个八分之一圆弧的点 */
-        LCD_DrawPoint(X + x, Y + y, Color);
-        LCD_DrawPoint(X + y, Y + x, Color);
-        LCD_DrawPoint(X - x, Y - y, Color);
-        LCD_DrawPoint(X - y, Y - x, Color);
-        LCD_DrawPoint(X + x, Y - y, Color);
-        LCD_DrawPoint(X + y, Y - x, Color);
-        LCD_DrawPoint(X - x, Y + y, Color);
-        LCD_DrawPoint(X - y, Y + x, Color);
-
-        if (g_LCD.MonoFill == LCD_Cover)  // 指定圆填充
+        while (x0 <= y0)
         {
-            /* 遍历中间部分 */
-            LCD_Fill(X + x, Y - y, X + x + 1, Y + y, Color);
-            LCD_Fill(X - x, Y - y, X - x + 1, Y + y, Color);
+            LCD_DrawPoint(x + x0, y + y0, color);
+            LCD_DrawPoint(x - x0, y + y0, color);
+            LCD_DrawPoint(x + x0, y - y0, color);
+            LCD_DrawPoint(x - x0, y - y0, color);
+            LCD_DrawPoint(x + y0, y + x0, color);
+            LCD_DrawPoint(x - y0, y + x0, color);
+            LCD_DrawPoint(x + y0, y - x0, color);
+            LCD_DrawPoint(x - y0, y - x0, color);
 
-            /* 遍历两侧部分 */
-            LCD_Fill(X + y, Y - x, X + y + 1, Y + x, Color);
-            LCD_Fill(X - y, Y - x, X - y + 1, Y + x, Color);
+            if (d < 0)
+            {
+                d += 4 * x0 + 6;
+            }
+            else
+            {
+                d += 4 * (x0 - y0) + 10;
+                y0--;
+            }
+            x0++;
         }
     }
 }
 
 /* LCD画椭圆 */
-void LCD_DrawEllipse(uint16_t X, uint16_t Y, uint8_t A, uint8_t B, uint16_t Color)
+void LCD_DrawEllipse(uint16_t X, uint16_t Y, uint16_t A, uint16_t B, uint16_t Color)
 {
     uint16_t x, y, j;
     uint16_t a = A, b = B;
@@ -974,15 +973,129 @@ void LCD_DrawEllipse(uint16_t X, uint16_t Y, uint8_t A, uint8_t B, uint16_t Colo
 /* LCD画直线 */
 void LCD_DrawThickLine(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1, uint16_t thickness, uint16_t Color)
 {
-    for (uint16_t i = 0; i < thickness; i++)
+    int16_t x, y, dx, dy, d, incrE, incrNE, temp;
+    int16_t x0 = X0, y0 = Y0, x1 = X1, y1 = Y1;
+    uint8_t yflag = 0, xyflag = 0;
+
+    if (y0 == y1)  // 横线单独处理
     {
-        LCD_DrawLine(X0 + i, Y0 + i, X1 + i, Y1 + i, Color);
-        LCD_DrawLine(X0 - i, Y0 - i, X1 - i, Y1 - i, Color);
-        LCD_DrawLine(X0 + i, Y0 - i, X1 + i, Y1 - i, Color);
-        LCD_DrawLine(X0 - i, Y0 + i, X1 - i, Y1 + i, Color);
-        LCD_DrawLine(X0 + i, Y0, X1 + i, Y1, Color);
-        LCD_DrawLine(X0 - i, Y0, X1 - i, Y1, Color);
-        LCD_DrawLine(X0, Y0 - i, X1, Y1 - i, Color);
-        LCD_DrawLine(X0, Y0 + i, X1, Y1 + i, Color);
+        /* 0号点X坐标大于1号点X坐标，则交换两点X坐标 */
+        if (x0 > x1)
+        {
+            temp = x0;
+            x0 = x1;
+            x1 = temp;
+        }
+
+        /* 遍历X坐标 */
+        LCD_Fill(x0, y0 - thickness, x1, y0 + thickness, Color);
+        LCD_DrawCircle(x0, y0, thickness, Color);
+        LCD_DrawCircle(x1, y0, thickness, Color);
+    }
+    else if (x0 == x1)  // 竖线单独处理
+    {
+        /*0号点Y坐标大于1号点Y坐标，则交换两点Y坐标*/
+        if (y0 > y1)
+        {
+            temp = y0;
+            y0 = y1;
+            y1 = temp;
+        }
+
+        /*遍历Y坐标*/
+        LCD_Fill(x0 - thickness, y0, x0 + thickness, y1, Color);
+        LCD_DrawCircle(x0, y0, thickness, Color);
+        LCD_DrawCircle(x1, y0, thickness, Color);
+    }
+    else  // 斜线
+    {
+        /* 使用Bresenham算法画直线，可以避免耗时的浮点运算，效率更高 */
+        /* 参考文档：https://www.cs.montana.edu/courses/spring2009/425/dslectures/Bresenham.pdf */
+        /* 参考教程：https://www.bilibili.com/video/BV1364y1d7Lo */
+
+        if (x0 > x1)  // 0号点X坐标大于1号点X坐标
+        {
+            temp = x0;
+            x0 = x1;
+            x1 = temp;
+            temp = y0;
+            y0 = y1;
+            y1 = temp;
+        }
+
+        if (y0 > y1)  // 0号点Y坐标大于1号点Y坐标
+        {
+            y0 = -y0;
+            y1 = -y1;
+            yflag = 1;
+        }
+
+        if (y1 - y0 > x1 - x0)  // 画线斜率大于1
+        {
+            temp = x0;
+            x0 = y0;
+            y0 = temp;
+            temp = x1;
+            x1 = y1;
+            y1 = temp;
+            xyflag = 1;
+        }
+
+        dx = x1 - x0;
+        dy = y1 - y0;
+        incrE = 2 * dy;
+        incrNE = 2 * (dy - dx);
+        d = 2 * dy - dx;
+        x = x0;
+        y = y0;
+
+        if (yflag && xyflag)
+        {
+            LCD_DrawCircle(y, -x, thickness, Color);
+        }
+        else if (yflag)
+        {
+            LCD_DrawCircle(x, -y, thickness, Color);
+        }
+        else if (xyflag)
+        {
+            LCD_DrawCircle(y, x, thickness, Color);
+        }
+        else
+        {
+            LCD_DrawCircle(x, y, thickness, Color);
+        }
+
+        while (x < x1)  // 遍历X轴的每个点
+        {
+            x++;
+            if (d < 0)  // 下一个点在当前点东方
+            {
+                d += incrE;
+            }
+            else  // 下一个点在当前点东北方
+            {
+                y++;
+                d += incrNE;
+            }
+
+            /* 画每一个点，同时判断标志位，将坐标换回来 */
+            if (yflag && xyflag)
+            {
+                LCD_DrawCircle(y, -x, thickness, Color);
+            }
+            else if (yflag)
+            {
+                LCD_DrawCircle(x, -y, thickness, Color);
+            }
+            else if (xyflag)
+            {
+                LCD_DrawCircle(y, x, thickness, Color);
+            }
+            else
+            {
+                LCD_DrawCircle(x, y, thickness, Color);
+            }
+        }
     }
 }

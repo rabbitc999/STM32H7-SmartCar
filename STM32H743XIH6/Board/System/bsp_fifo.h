@@ -40,7 +40,7 @@ extern "C" {
  *
  * 使用循环缓冲区实现的线程安全FIFO，支持多生产者和多消费者
  */
-typedef struct tagFIFO_T {
+typedef struct __FIFO_T {
 #if defined(FIFO_ATOMIC_SUPPORT) && FIFO_ATOMIC_SUPPORT
     _Atomic uint32_t start;  /* 起始位置指针（原子操作） */
     _Atomic uint32_t end;    /* 结束位置指针（原子操作） */

@@ -20,6 +20,8 @@
 #include "bsp_nrf24l01.h"
 #include "bsp_periph.h"
 
+#if 1
+// NRF24L01_PLA 模块
 #define NRF24L01_CE_PORT            GPIOH
 #define NRF24L01_CE_PIN             GPIO_PIN_7
 #define NRF24L01_CSN_PORT           GPIOE
@@ -30,6 +32,19 @@
 #define NRF24L01_MOSI_PIN           GPIO_PIN_3
 #define NRF24L01_MISO_PORT          GPIOC
 #define NRF24L01_MISO_PIN           GPIO_PIN_2
+#else
+// NRF24L01 模块
+#define NRF24L01_CE_PORT            GPIOE
+#define NRF24L01_CE_PIN             GPIO_PIN_2
+#define NRF24L01_CSN_PORT           GPIOH
+#define NRF24L01_CSN_PIN            GPIO_PIN_7
+#define NRF24L01_SCK_PORT           GPIOI
+#define NRF24L01_SCK_PIN            GPIO_PIN_3
+#define NRF24L01_MOSI_PORT          GPIOI
+#define NRF24L01_MOSI_PIN           GPIO_PIN_1
+#define NRF24L01_MISO_PORT          GPIOE
+#define NRF24L01_MISO_PIN           GPIO_PIN_6
+#endif
 
 /*全局变量*********************/
 
@@ -655,7 +670,6 @@ uint8_t NRF24L01_Receive(void)
         NRF24L01_Init();  // 接收出错，重新初始化一次设备，这样有助于设备从错误中恢复正常
     }
     else if ((Status & 0x40) == 0x40)  // 状态寄存器位6（RX_DR）为1
-//    if ((Status & 0x40) == 0x40)  // 状态寄存器位6（RX_DR）为1
     {
         ReceiveFlag = 1;  // 接收到数据，置标志位为1
 

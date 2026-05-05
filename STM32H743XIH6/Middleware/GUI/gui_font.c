@@ -92,7 +92,7 @@ static uint8_t * GUI_GetGb2312CharData(GUI_GB2312Font_T *pFont, uint16_t code)
         LCD_ShowString(0, 3, "Load OLD 24x24 Font!!!", LCD_WHITE, LCD_BLACK);
         if (W25QXX_WriteBuffer((uint8_t *)buffer, QSPI_ADDR_OLD_FONT_24, file_size + 4) != W25QXX_OK)
         {
-            RTC_WriteBKP(0x33241235);
+            RTC_WriteBKP(0x33241234);
             HAL_Delay(500);
             NVIC_SystemReset();
         }

@@ -234,41 +234,7 @@ int8_t STORAGE_Write(uint8_t lun, uint8_t *buf,
     {
         uint32_t total_bytes = blk_len * 4096;   /* 总字节数(假设扇区大小为4096字节) */
         uint32_t write_addr = QSPI_DISK_START_ADDRESS + (blk_addr << 12);    /* 计算实际写入地址 */
-        uint32_t current_addr = write_addr;
-        uint32_t remaining_bytes = total_bytes;
-
-        /* 循环处理所有需要擦除的块 */
-        while (remaining_bytes > 0)
-        {
-            /* 优先尝试64K擦除(对齐且剩余字节≥64K) */
-            if ((current_addr % (64 * 1024)) == 0 && remaining_bytes >= (64 * 1024))
-            {
-                W25QXX_BlockErase64k(current_addr);
-                current_addr += (64 * 1024);
-                remaining_bytes -= (64 * 1024);
-            }
-            /* 其次尝试32K擦除(对齐且剩余字节≥32K) */
-            else if ((current_addr % (32 * 1024)) == 0 && remaining_bytes >= (32 * 1024))
-            {
-                W25QXX_BlockErase32k(current_addr);
-                current_addr += (32 * 1024);
-                remaining_bytes -= (32 * 1024);
-            }
-            /* 最后使用4K扇区擦除 */
-            else
-            {
-                uint32_t sector_size = 4 * 1024;
-                /* 确保不会超额擦除 */
-                if (remaining_bytes < sector_size)
-                {
-                    sector_size = remaining_bytes;
-                }
-                W25QXX_SectorErase(current_addr);
-                current_addr += sector_size;
-                remaining_bytes -= sector_size;
-            }
-        }
-
+        
         /* 执行实际写入操作 */
         if (W25QXX_WriteBuffer((uint8_t *)buf, write_addr, total_bytes) == W25QXX_OK)
         {

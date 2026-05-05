@@ -10,7 +10,7 @@
 static ADC_HandleTypeDef s_AdcBatteryHandle;
 
 // 3S锂电池电压-SOC特征表（可根据电芯手册/实测校准）
-typedef struct tagBatterySOC_Table
+typedef struct __BatterySOC_Table
 {
     float voltage;  // 电池电压（V）
     uint8_t soc;    // 剩余电量（%）

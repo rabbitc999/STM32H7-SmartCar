@@ -18,7 +18,7 @@ extern "C" {
 #endif
 
 /* 陀螺仪运行状态结构体 */
-typedef enum tagImuRunState_T
+typedef enum __ImuRunState_T
 {
     IMU_FIX_STATE_READY = 1,      /* 准备校准状态 */
     IMU_FIX_STATE_WAIT = 2,       /* 等待校准 */
@@ -32,7 +32,7 @@ typedef enum tagImuRunState_T
 } ImuRunState_T;
 
 /* 陀螺仪数据处理结构体 */
-typedef struct tagImuControl_T
+typedef struct __ImuControl_T
 {
     /* 数据处理信息 */
     float GyroX, GyroY, GyroZ;

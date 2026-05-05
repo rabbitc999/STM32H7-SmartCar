@@ -40,11 +40,9 @@
 #define QSPI_DISK_START_ADDRESS            0x00449000 /* FATFSÎÄ¼þÏµÍ³¿ªÊ¼ÄÚ´æµØÖ· */
 #define QSPI_DISK_SIZE                     (W25QXX_FLASH_SIZE - QSPI_DISK_START_ADDRESS)
 #define QSPI_DISK_SECTOR_COUNT             ((QSPI_DISK_SIZE) / (QSPI_SECTOR_SIZE))
-#define QSPI_ADDR_FONT_12                  0x00100000
 #define QSPI_ADDR_FONT_16                  0x00246000
 #define QSPI_ADDR_PARAM                    0x00447000
-#define QSPI_ADDR_OLD_FONT_24              0x00000000
-#define QSPI_ADDR_OLD_BACK_IMG             0x00090000
+#define QSPI_ADDR_OLD_FONT_24              0x001A0000
 
 /*----------------------------------------------- º¯ÊýÉùÃ÷ ---------------------------------------------------*/
 #ifdef __cplusplus
@@ -61,8 +59,9 @@ int8_t W25QXX_BlockErase64k(uint32_t sectorAddress); /* ¿é²Á³ý£¬  64K×Ö½Ú£¬²Î¿¼²
 int8_t W25QXX_ChipErase(void);                       /* ÕûÆ¬²Á³ý£¬²Î¿¼²Á³ýÊ±¼ä 20S */
 
 int8_t W25QXX_WritePage(uint8_t *pBuffer, uint32_t writeAddr, uint16_t numByteToWrite); /* °´Ò³Ð´Èë£¬×î´ó256×Ö½Ú */
-int8_t W25QXX_WriteBuffer(uint8_t *pData, uint32_t writeAddr, uint32_t size);           /* Ð´ÈëÊý¾Ý£¬×î´ó²»ÄÜ³¬¹ýflashÐ¾Æ¬µÄ´óÐ¡ */
 int8_t W25QXX_ReadBuffer(uint8_t *pBuffer, uint32_t readAddr, uint32_t numByteToRead);  /* ¶ÁÈ¡Êý¾Ý£¬×î´ó²»ÄÜ³¬¹ýflashÐ¾Æ¬µÄ´óÐ¡ */
+int8_t W25QXX_EraseBySectorRange(uint32_t startSector, uint32_t sectorCount);           /* ÉÈÇø²Á³ýº¯Êý */
+int8_t W25QXX_WriteBuffer(uint8_t *pData, uint32_t writeAddr, uint32_t size);  /* ×Ô¶¯Ð´Èë»º³åÇø */
 
 #ifdef __cplusplus
 }

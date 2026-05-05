@@ -1,4 +1,5 @@
 #include "freertos_task.h"
+#include "gui.h"
 
 /******************************************************************************************************/
 /* FreeRTOS相关全局变量 */
@@ -17,6 +18,7 @@ uint8_t g_LidarStart = 0, g_LidarKdTreeUpdateFlag = 1;
 MedianFilt_T g_FrontFilt, g_BackFilt;
 volatile float g_FrontUltraSonicDistance = 0, g_BackUltraSonicDistance = 0;
 float g_BatteryVoltage = 0;
+uint8_t g_SleepFlag = 0;
 
 /******************************************************************************************************/
 /* 函数定义 */
@@ -38,7 +40,7 @@ void Main_Task(void *pvParameters)
         
         /* 低压报警判断 */
         if (g_BatteryVoltage < g_ParamData.system_BeepVoltage && g_ParamData.system_VoltageBeepFlag) { Beep_Play(200, 300, 1); }
-//        if (g_GUI_User.rtcSetFlag == 0) { RTC_ReadTime(); }
+        if (g_GUI_User.rtcSetFlag == 0) { RTC_ReadTime(); }
 
         /* 蜂鸣器状态判断 */
         if (g_ParamData.system_BeepEnableFlag != 0) { Beep_Enable(); }
@@ -229,6 +231,9 @@ void ProgramTask_Init(void)
     
     /* 关闭灯光 */
     Light_TurnOff();
+    
+    /* 设置待机时间 */
+    PWR_RecordTime();
 }
 
 /**
@@ -236,29 +241,29 @@ void ProgramTask_Init(void)
  */
 void vApplicationIdleHook(void)
 {
-    static uint8_t SleepFlag = 0;
-    
     /* 判断是否需要进入低功耗模式 */
-    if (!SleepFlag && PWR_IsAlarm())
+    if (!g_SleepFlag && g_GUI_User.rtcSetFlag == 0 && PWR_IsAlarm())
     {
+        LED1_OFF();
+        LED2_OFF();
         LCD_OFF();
         vTaskSuspend(GUITask_Handler);
-        SleepFlag = 1;
+        g_SleepFlag = 1;
     }
     
     /* 如果按下DOWN键，则退出低功耗模式 */
-    if (SleepFlag && Key_IsAction(KEY_DOWN))
+    if (g_SleepFlag && Key_IsAction(KEY_DOWN))
     {
         LCD_ON();
         vTaskResume(GUITask_Handler);
         Beep_Play(100, 200, 2);
         PWR_RecordTime();
         Key_ClearAll();
-        SleepFlag = 0;
+        g_SleepFlag = 0;
     }
     
     __WFI();
-}
+ }
 
 /**
  * @brief FreeRTOS栈溢出钩子函数

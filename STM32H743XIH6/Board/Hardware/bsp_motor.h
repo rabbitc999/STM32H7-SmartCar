@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-typedef enum tagMotorSelect_T
+typedef enum __MotorSelect_T
 {
     MOTOR_A,
     MOTOR_B,

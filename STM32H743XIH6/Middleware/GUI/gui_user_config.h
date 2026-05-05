@@ -11,7 +11,7 @@ extern "C" {
 #include "gui_user_file_list.h"
 
 /* 配置文件模式状态 */
-typedef enum tagConfigModeState_T
+typedef enum __ConfigModeState_T
 {
     CONFIG_MODE_IDLE,       /* 空闲状态 */
     CONFIG_MODE_SELECTING,  /* 选择文件中 */
@@ -21,7 +21,7 @@ typedef enum tagConfigModeState_T
 } ConfigModeState_T;
 
 /* 配置文件模式状态 */
-typedef enum tagConfigShowState_T
+typedef enum __ConfigShowState_T
 {
     CONFIG_SHOW_SELECT_INIT,  /* 选择文件（初始化） */
     CONFIG_SHOW_SELECT,       /* 选择文件 */
@@ -31,7 +31,7 @@ typedef enum tagConfigShowState_T
 } ConfigShowState_T;
 
 /* 配置文件模式状态 */
-typedef enum tagConfigOperatorState_T
+typedef enum __ConfigOperatorState_T
 {
     CONFIG_OP_NEW_CONFIG,    /* 新建配置 */
     CONFIG_OP_LOAD_CONFIG,   /* 加载配置 */

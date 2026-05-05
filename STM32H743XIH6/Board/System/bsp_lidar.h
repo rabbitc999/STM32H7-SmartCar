@@ -23,7 +23,7 @@ extern "C" {
 #endif
 
 /* YDLidar X2 状态枚举 */
-typedef enum tagYdlidarState_T
+typedef enum __YdlidarState_T
 {
     YDLIDAR_STATE_SYNC1,         /* 等待第一个同步字节 (0xAA) */
     YDLIDAR_STATE_SYNC2,         /* 等待第二个同步字节 (0x55) */
@@ -40,7 +40,7 @@ typedef enum tagYdlidarState_T
 } YdlidarState_T;
 
 /* N10 状态枚举 */
-typedef enum tagN10State_T
+typedef enum __N10State_T
 {
     N10_STATE_HEADER_0,      /* 帧头字节0 (0xA5) */
     N10_STATE_HEADER_1,      /* 帧头字节1 (0x5A) */
@@ -56,7 +56,7 @@ typedef enum tagN10State_T
 } N10State_T;
 
 /* N10P 状态机 */
-typedef enum tagN10PState_T
+typedef enum __N10PState_T
 {
     N10P_STATE_HEADER_0,      /* 帧头字节0 (0xA5) */
     N10P_STATE_HEADER_1,      /* 帧头字节1 (0x5A) */
@@ -74,7 +74,7 @@ typedef enum tagN10PState_T
 } N10PState_T;
 
 /* 雷达类型枚举 */
-typedef enum tagLidarType_T
+typedef enum __LidarType_T
 {
     LIDAR_TYPE_UNKNOWN,
     LIDAR_TYPE_YDLIDAR_X2,
@@ -83,7 +83,7 @@ typedef enum tagLidarType_T
 } LidarType_T;
 
 /* 雷达类型枚举 */
-typedef enum tagLidarPointTag_T
+typedef enum __LidarPointTag_T
 {
     LIDAR_POINT_TAG_UNKNOW = 0x00,
     LIDAR_POINT_TAG_FORWARD = 0x01,
@@ -93,7 +93,7 @@ typedef enum tagLidarPointTag_T
 } LidarPointTag_T;
 
 /* YDLidar 数据包结构 */
-typedef struct tagYdlidarPacket_T
+typedef struct __YdlidarPacket_T
 {
     uint8_t PacketType;                         /* 包类型 */
     uint8_t PointCount;                         /* 采样点数量 */
@@ -105,7 +105,7 @@ typedef struct tagYdlidarPacket_T
 } YdlidarPacket_T;
 
 /* N10/N10P 数据包结构体 */
-typedef struct tagN10Packet_T
+typedef struct __N10Packet_T
 {
     uint8_t Header0;     /* 帧头字节0 (0xA5) */
     uint8_t Header1;     /* 帧头字节1 (0x5A) */
@@ -126,7 +126,7 @@ typedef struct tagN10Packet_T
 } N10Packet_T;
 
 /* N10P 数据包结构体 */
-typedef struct tagN10PPacket_T
+typedef struct __N10PPacket_T
 {
     uint8_t Header0;     /* 帧头字节0 (0xA5) */
     uint8_t Header1;     /* 帧头字节1 (0x5A) */
@@ -150,7 +150,7 @@ typedef struct tagN10PPacket_T
 } N10PPacket_T;
 
 /* 雷达解析后的数据点结构 */
-typedef struct tagLidarData_T
+typedef struct __LidarData_T
 {
     LidarPointTag_T pointType;  /* 点类型 */
     float distance;             /* 距离 (mm) */
@@ -158,7 +158,7 @@ typedef struct tagLidarData_T
 } LidarData_T;
 
 /* 雷达解析后的数据点列表结构 */
-typedef struct tagLidarDataList_T
+typedef struct __LidarDataList_T
 {
     LidarData_T buffer[PACKET_LIDAR_MAX_SAMPLES];
     uint32_t count;
@@ -166,7 +166,7 @@ typedef struct tagLidarDataList_T
 } LidarDataList_T;
 
 /* 雷达全局状态结构 */
-typedef struct tagLidarState_T
+typedef struct __LidarState_T
 {
     /* 分界判断阈值 */
     float frontBackAngleCheckThreshold;

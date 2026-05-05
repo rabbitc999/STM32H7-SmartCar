@@ -11,7 +11,7 @@ extern "C" {
 #endif
 
 /* 文件类型枚举 */
-typedef enum tagFileType_T
+typedef enum __FileType_T
 {
     FILE_TYPE_UNKNOWN,         /* 未知类型 */
     FILE_TYPE_DIRECTORY,       /* 目录 */
@@ -20,7 +20,7 @@ typedef enum tagFileType_T
 } FileType_T;
 
 /* 文件列表状态枚举 */
-typedef enum tagFileListState_T
+typedef enum __FileListState_T
 {
     FILE_LIST_IDLE,            /* 空闲状态 */
     FILE_LIST_BROWSING,        /* 浏览状态 */
@@ -28,7 +28,7 @@ typedef enum tagFileListState_T
 } FileListState_T;
 
 /* 文件列表配置结构体 */
-typedef struct tagFileListConfig_T
+typedef struct __FileListConfig_T
 {
     char rootPath[64];          /* 根目录路径 */
     uint16_t maxDisplayItems;   /* 最大显示项数 */
@@ -40,7 +40,7 @@ typedef struct tagFileListConfig_T
 } FileListConfig_T;
 
 /* 文件列表实例结构体 */
-typedef struct tagFileList_T
+typedef struct __FileList_T
 {
     FileListConfig_T config;    /* 配置 */
     FatFsFileList_T fileList;   /* 使用ff_file的文件列表 */

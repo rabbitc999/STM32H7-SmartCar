@@ -7,14 +7,7 @@ extern "C" {
 
 #include "gui.h"
 
-static const char* s_ImuDevice[] = {
-    "ICM42688",
-    "ICM20602",
-    "IMU963RA",
-    "MPU6050 ",
-};
-
-static const char* s_LidarDevice[] = {
+const char* s_LidarDevice[] = {
     "N/A ",
     "X2  ",
     "N10 ",
@@ -146,7 +139,7 @@ GUI_PolarGraph_T s_polarGraph = {
 };
 
 /* GUI用户定义 */
-struct tagGUI_User_T g_GUI_User = {
+struct __GUI_User_T g_GUI_User = {
     .device = {
         .menuPainter = {
             .charHeight = 24,

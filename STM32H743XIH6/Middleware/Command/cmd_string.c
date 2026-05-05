@@ -2,7 +2,7 @@
 #include "cmd_string.h"
 
 /* 命令注册结构 */
-typedef struct tagCmdStringReg_T
+typedef struct __CmdStringReg_T
 {
     char Name[CMD_STR_MAX_COMMAND_LENGTH + 1]; /* 命令名 */
     CmdStringFunc_T func;                      /* 处理函数 */
@@ -12,7 +12,7 @@ typedef struct tagCmdStringReg_T
 } CmdStringReg_T;
 
 /* 全局命令表 */
-static struct tagCmdStringDevice_T
+static struct __CmdStringDevice_T
 {
     CmdStringReg_T commands[CMD_STR_MAX_REG_COUNT]; /* 命令表存储 */
     CmdStringNotFoundCallback_T notFoundCallback;

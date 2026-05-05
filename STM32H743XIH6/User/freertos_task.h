@@ -19,7 +19,7 @@
 
 /******************************************************************************************************/
 /* 消息结构体定义 */
-typedef enum tagNRF24L01_SetMode_T
+typedef enum __NRF24L01_SetMode_T
 { 
 	NRF24L01_SET_MODE_SERVO,
 	NRF24L01_SET_MODE_LIGHT,

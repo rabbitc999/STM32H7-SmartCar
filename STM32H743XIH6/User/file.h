@@ -11,7 +11,7 @@
 extern "C" {
 #endif
 
-typedef enum tagFatFsStatus_T
+typedef enum __FatFsStatus_T
 {
     FATFS_RET_OK = 0,
     FATFS_RET_ERROR_MALLOC = 1,
@@ -19,7 +19,7 @@ typedef enum tagFatFsStatus_T
     FATFS_RET_ERROR_PARAMETER = 3
 } FatFsStatus_T;
 
-typedef enum tagFatFileType_T
+typedef enum __FatFileType_T
 {
     FATFS_TYPE_FILE = 0,
     FATFS_TYPE_DIRECTORY = 1,
@@ -32,7 +32,7 @@ typedef enum
     DEVICE_MAX
 } FatFsDevice_T;
 
-typedef struct tagFatFsFileInfo_T
+typedef struct __FatFsFileInfo_T
 {
     char *Name;         /* 文件名 */
     char *fullPath;     /* 完整路径 */
@@ -41,13 +41,13 @@ typedef struct tagFatFsFileInfo_T
     uint32_t size;      /* 文件大小 */
 } FatFsFileInfo_T;
 
-typedef struct tagFatFsList_T
+typedef struct __FatFsList_T
 {
     FatFsFileInfo_T *files; /* 文件数组 */
     uint16_t count;         /* 文件数量 */
 } FatFsFileList_T;
 
-typedef struct tagFatFsCopyProgressInfo_T
+typedef struct __FatFsCopyProgressInfo_T
 {
     uint32_t totalSize;                       /* 总字节数 */
     uint32_t copiedSize;                      /* 已复制的字节数 */
@@ -57,7 +57,7 @@ typedef struct tagFatFsCopyProgressInfo_T
     uint32_t fileCurrentCopiedSize;           /* 当前文件已复制的字节数 */
     char currentPath[FATFS_PATH_LEN_MAX + 1]; /* 当前正在复制的文件路径 */
     char *currentFile;                        /* 当前正在复制的文件名称（由currentPath通过指针偏移获取） */
-    void (*callback)(struct tagFatFsCopyProgressInfo_T *info);
+    void (*callback)(struct __FatFsCopyProgressInfo_T *info);
 } FatFsProgressInfo_T;
 
 typedef void (*FatFsProgressCallback_T)(FatFsProgressInfo_T *info);

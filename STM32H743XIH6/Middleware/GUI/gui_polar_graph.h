@@ -14,7 +14,7 @@ extern "C" {
 #define GUI_POLAR_MAX_RING_COUNT  8
 
 /* 极坐标点数据结构 */
-typedef struct tagGUI_PolarPoint_T
+typedef struct __GUI_PolarPoint_T
 {
     float angle;        /* 角度（弧度） */
     float radius;       /* 原始半径 */
@@ -23,7 +23,7 @@ typedef struct tagGUI_PolarPoint_T
 } GUI_PolarPoint_T;
 
 /* 极坐标环（距离圈）数据结构 */
-typedef struct tagGUI_PolarRing_T
+typedef struct __GUI_PolarRing_T
 {
     float radius;       /* 半径值（归一化后） */
     uint16_t color;     /* 环颜色 */
@@ -31,7 +31,7 @@ typedef struct tagGUI_PolarRing_T
 } GUI_PolarRing_T;
 
 /* 极坐标图数据结构 */
-typedef struct tagGUI_PolarGraph_T
+typedef struct __GUI_PolarGraph_T
 {
     /* 图形缓冲区 */
     uint16_t *GraphBuffer;
@@ -56,6 +56,7 @@ typedef struct tagGUI_PolarGraph_T
     uint8_t showRings;
     uint8_t showAxis;
     uint8_t showLabels;
+    uint8_t showInBuffer;
     
     /* 点设置 */
     uint16_t pointSize;

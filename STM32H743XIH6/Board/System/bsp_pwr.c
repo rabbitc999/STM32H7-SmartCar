@@ -11,7 +11,13 @@ void PWR_RecordTime(void)
 
 uint8_t PWR_IsAlarm(void)
 {
-    if (s_RecordTime < 1751203800) { PWR_RecordTime(); return 0; } // 2026-3-17 16:03:00
+    static uint8_t s_FirstInFlag = 0;
+    if (!s_FirstInFlag || RTC_GetTimestamp() < s_RecordTime || s_RecordTime < 1751203800) // 2026-3-17 16:03:00
+    {
+        PWR_RecordTime();
+        s_FirstInFlag = 1;
+        return 0;
+    }
     return Timer_GetDiffTick(s_RecordTime, RTC_GetTimestamp()) > s_WaitToPowerDownTime;
 }
 

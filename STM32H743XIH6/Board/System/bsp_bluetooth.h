@@ -12,7 +12,7 @@ extern "C" {
 #define BLUETOOTH_STATE_PIN       GPIO_PIN_4
 #define BLUETOOTH_STATE_GPIO_PORT GPIOD
 
-typedef enum tagBluetoothState_T
+typedef enum __BluetoothState_T
 {
     BLUETOOTH_STATE_INIT,
     BLUETOOTH_STATE_INIT_WAIT,
@@ -33,7 +33,7 @@ typedef enum tagBluetoothState_T
     BLUETOOTH_STATE_COMPLETE,
 } BluetoothState_T;
 
-typedef struct tagBluetooth_T
+typedef struct __Bluetooth_T
 {
     char *ConnectName;       // 设备连接名称
     char *ConnectPassword;   // 设备连接密码

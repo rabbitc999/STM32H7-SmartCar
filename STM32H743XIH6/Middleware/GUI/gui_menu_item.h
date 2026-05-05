@@ -10,7 +10,7 @@ extern "C" {
 #endif
 
 /* GUI菜单项类型枚举 */
-typedef enum tagGUI_MenuItemType_T
+typedef enum __GUI_MenuItemType_T
 {
     GUI_MENU_ITEM_TYPE_TEXT = 0,  /* 文本类型：显示静态文本，不可交互 */
     GUI_MENU_ITEM_TYPE_JUMP = 1,  /* 跳转类型：点击后跳转到子菜单 */
@@ -22,7 +22,7 @@ typedef enum tagGUI_MenuItemType_T
 } GUI_MenuItemType_T;
 
 /* GUI菜单值更新类型枚举 */
-typedef enum tagGUI_MenuValueUpdateType_T
+typedef enum __GUI_MenuValueUpdateType_T
 {
     GUI_MENU_VALUE_UPDATE_CHANGE = 0,    /* 正常更新模式：数值可以自由修改 */
     GUI_MENU_VALUE_UPDATE_SET_VALUE = 1, /* 数值更新模式：数值只能设置为指定值或恢复默认值 */
@@ -30,7 +30,7 @@ typedef enum tagGUI_MenuValueUpdateType_T
 } GUI_MenuValueUpdateType_T;
 
 /* GUI菜单值类型枚举 */
-typedef enum tagGUI_MenuValueType_T
+typedef enum __GUI_MenuValueType_T
 {
     GUI_MENU_VALUE_TYPE_FLOAT = 0,  /* 单精度浮点数类型 */
     GUI_MENU_VALUE_TYPE_DOUBLE = 1, /* 双精度浮点数类型 */
@@ -43,14 +43,14 @@ typedef enum tagGUI_MenuValueType_T
 } GUI_MenuValueType_T;
 
 /* GUI菜单函数类型枚举 */
-typedef enum tagGUI_MenuFunctionType_T
+typedef enum __GUI_MenuFunctionType_T
 {
     GUI_MENU_FUNCTION_PAGE = 0, /* 持续执行模式：函数在菜单显示期间持续执行 */
     GUI_MENU_FUNCTION_ONCE = 1  /* 单次执行模式：函数只在点击时执行一次 */
 } GUI_MenuFunctionType_T;
 
 /* 菜单项基类结构体 */
-typedef struct tagGUI_BaseItem_T
+typedef struct __GUI_BaseItem_T
 {
     /* 基本属性 */
     const char *title;   /* 菜单项标题字符串 */
@@ -74,20 +74,20 @@ typedef struct tagGUI_BaseItem_T
 } GUI_BaseItem_T;
 
 /* 文本菜单项结构体 */
-typedef struct tagGUI_TextItem_T
+typedef struct __GUI_TextItem_T
 {
     GUI_BaseItem_T parent; /* 基类成员 */
 } GUI_TextItem_T;
 
 /* 跳转菜单项结构体 */
-typedef struct tagGUI_JumpItem_T
+typedef struct __GUI_JumpItem_T
 {
     GUI_BaseItem_T parent; /* 基类成员 */
     GUI_Menu_T *jump;      /* 跳转目标菜单指针 */
 } GUI_JumpItem_T;
 
 /* 功能菜单项结构体 */
-typedef struct tagGUI_FuncItem_T
+typedef struct __GUI_FuncItem_T
 {
     GUI_BaseItem_T parent; /* 基类成员 */
     union
@@ -102,14 +102,14 @@ typedef struct tagGUI_FuncItem_T
 typedef GUI_FuncItem_T GUI_PageItem_T;
 
 /* 模式菜单项的模式映射元素 */
-typedef struct tagGUI_ModeItemElement_T
+typedef struct __GUI_ModeItemElement_T
 {
     const char *Name;    /* 模式名称数组 */
     uint32_t value;      /* 模式数值 */
 } GUI_ModeItemElement_T;
 
 /* 模式菜单项结构体 */
-typedef struct tagGUI_ModeItem_T
+typedef struct __GUI_ModeItem_T
 {
     GUI_BaseItem_T parent;                 /* 基类成员 */
     const GUI_ModeItemElement_T *elements; /* 模式元素数组 */
@@ -123,7 +123,7 @@ typedef struct tagGUI_ModeItem_T
 } GUI_ModeItem_T;
 
 /* 存储类型联合体 */
-typedef union tagGUI_StoreValue_T
+typedef union __GUI_StoreValue_T
 {
     float floatValue;
     double doubleValue;
@@ -136,7 +136,7 @@ typedef union tagGUI_StoreValue_T
 } GUI_StoreValue_T;
 
 /* 多选菜单项结构体 */
-typedef struct tagGUI_CheckItem_T
+typedef struct __GUI_CheckItem_T
 {
     GUI_BaseItem_T parent; /* 基类成员 */
 
@@ -152,7 +152,7 @@ typedef struct tagGUI_CheckItem_T
 } GUI_CheckItem_T;
 
 /* 数值菜单项结构体 */
-typedef struct tagGUI_ValueItem_T
+typedef struct __GUI_ValueItem_T
 {
     GUI_BaseItem_T parent; /* 基类成员 */
 

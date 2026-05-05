@@ -12,7 +12,7 @@
 extern "C" {
 #endif
 
-extern struct tagGUI_User_T
+extern struct __GUI_User_T
 {
     GUI_Device_T device;
     GUI_Menu_T *rootMenu;

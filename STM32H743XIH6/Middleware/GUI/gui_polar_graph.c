@@ -368,8 +368,11 @@ void GUI_PolarGraphDraw(GUI_PolarGraph_T *polarGraph)
     GUI_PolarGraphDrawPoints(polarGraph);
     
     /* 6. 将缓冲区绘制到屏幕 */
-    GUI_BasePainter_ShowColorImage(&g_LCD_DeviceInfo, polarGraph->StartX, polarGraph->StartY, 
-                             polarGraph->Width, polarGraph->Height, (uint8_t *)polarGraph->GraphBuffer);
+    if (!polarGraph->showInBuffer)
+    {
+        GUI_BasePainter_ShowColorImage(&g_LCD_DeviceInfo, polarGraph->StartX, polarGraph->StartY, 
+                                 polarGraph->Width, polarGraph->Height, (uint8_t *)polarGraph->GraphBuffer);
+    }
 }
 
 /**

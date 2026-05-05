@@ -5,7 +5,7 @@
 #include "car.h"
 
 /* √¸¡Ó¿‡–Õ√∂æŸ */
-typedef enum tagLuaCmdType_T
+typedef enum __LuaCmdType_T
 {
     CMD_TYPE_NONE = 0,
     CMD_TYPE_QUIT,

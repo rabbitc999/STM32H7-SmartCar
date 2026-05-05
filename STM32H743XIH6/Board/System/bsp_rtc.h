@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-typedef enum tagRtcWeekDays_T
+typedef enum __RtcWeekDays_T
 {
     SUNDAY = 0,
     MONDAY,
@@ -18,7 +18,7 @@ typedef enum tagRtcWeekDays_T
     SATURDAY
 } RtcWeekDays_T;
 
-typedef struct tagRtcDateTime_T
+typedef struct __RtcDateTime_T
 {
     int16_t year;
     int8_t month;

@@ -14,7 +14,7 @@ extern "C" {
 #endif
 
 /* 电机编号定义 */
-typedef enum tagCarIndex_T
+typedef enum __CarIndex_T
 {
     CAR_INDEX_M1 = 0, /* 电机1 */
     CAR_INDEX_M2,     /* 电机2 */
@@ -24,7 +24,7 @@ typedef enum tagCarIndex_T
 } CarIndex_T;
 
 /* 电机编号定义 */
-typedef enum tagCarMapper_T
+typedef enum __CarMapper_T
 {
     CAR_MAPPER_NONE = 0, /* 保留位，不驱动任何电机 */
     CAR_MAPPER_MA_POS,   /* 电机/编码器1(正向) */
@@ -39,7 +39,7 @@ typedef enum tagCarMapper_T
 } CarMapper_T;
 
 /* 底盘类型枚举 */
-typedef enum tagChassisType_T
+typedef enum __ChassisType_T
 {
     CHASSIS_TYPE_DIFFERENTIAL_2, /* 两轮差速底盘 */
     CHASSIS_TYPE_DIFFERENTIAL_4, /* 四轮差速底盘 */
@@ -47,23 +47,23 @@ typedef enum tagChassisType_T
 } ChassisType_T;
 
 /* 底盘类型枚举 */
-typedef enum tagCarState_T
+typedef enum __CarState_T
 {
     CAR_STATE_SPEED,     /* 速度控制状态 (可以控制小车的角速度和线速度) */
     CAR_STATE_DIRECTION, /* 偏航角状态 (只能自动控制小车方向，直到小车偏航角方向正确才能控制速度) */
 } CarState_T;
 
 /* 小车运动的状态 */
-typedef enum tagCarMode_T
+typedef enum __CarMode_T
 {
     CAR_MODE_STOP = 0,      /* 停止模式 */
     CAR_MODE_REMOTE = 1,    /* 遥控模式 */
     CAR_MODE_AVOIDANCE = 2, /* 避障模式 */
-    CAR_MODE_LINE = 3,      
+    CAR_MODE_COUNT = 3,     /* 模式总数 */
 } CarMode_T;
 
 /* 小车控制器的结构体 */
-typedef struct tagCarControl_T
+typedef struct __CarControl_T
 {
     /* PID控制器 */
     PID_T pidLocationX;               /* X方向位置控制器 */
@@ -120,9 +120,9 @@ typedef struct tagCarControl_T
 } CarControl_T;
 
 /* 避障模块控制结构体 */
-typedef struct tagAvoidance_T
+typedef struct __Avoidance_T
 {
-    struct tagCarControl_T *baseRemote;       /* 基础遥控指针 */
+    struct __CarControl_T *baseRemote;       /* 基础遥控指针 */
     float ctrlSpeedX;                /* 前进/后退速度（正值前进，负值后退） */
     float ctrlSpeedT;                   /* 转向速度 */
     float minSpeedX;             /* 最小前进速度 */
@@ -136,12 +136,12 @@ typedef struct tagAvoidance_T
 } Avoidance_T;
 
 /* 小车运动的数据 */
-typedef struct tagCar_T
+typedef struct __Car_T
 {
     int16_t stopMotorSpeed[CAR_MAX_INDEX];
     int16_t stopMotorEncoder[CAR_MAX_INDEX];
     CarControl_T remote;
-    struct tagAvoidance_T avoidance;
+    struct __Avoidance_T avoidance;
     int8_t readMotorEncoderFlag;
     volatile CarMode_T state; /* 当前状态 */
     uint32_t startTick;        /* 开始时刻 */
@@ -165,7 +165,7 @@ void CarControl_SetSpeed(CarControl_T *remote, float speedX, float speedT);
 
 uint8_t CarControl_IsTurnState(CarControl_T *remote);
 
-void Avoidance_Init(Avoidance_T *avoidance, struct tagCarControl_T *remote);
+void Avoidance_Init(Avoidance_T *avoidance, struct __CarControl_T *remote);
 void Avoidance_Tick(Avoidance_T *avoidance);
 void Avoidance_UltraSonicCheck(Avoidance_T *avoidance, float frontDistance);
 

@@ -11,7 +11,7 @@ extern "C" {
 #include "ff.h"
 
 /* 文本显示器状态枚举 */
-typedef enum tagTextViewerState_T
+typedef enum __TextViewerState_T
 {
     TEXT_VIEWER_IDLE,          /* 空闲状态 */
     TEXT_VIEWER_VIEWING,       /* 查看状态 */
@@ -19,7 +19,7 @@ typedef enum tagTextViewerState_T
 } TextViewerState_T;
 
 /* 文本显示器配置结构体 */
-typedef struct tagTextViewerConfig_T
+typedef struct __TextViewerConfig_T
 {
     uint16_t StartY;            /* 开始Y坐标 */
     uint16_t titleHeight;       /* 标题高度 */
@@ -28,7 +28,7 @@ typedef struct tagTextViewerConfig_T
 } TextViewerConfig_T;
 
 /* 文本显示器实例结构体 */
-typedef struct tagTextViewer_T
+typedef struct __TextViewer_T
 {
     TextViewerConfig_T config;     /* 配置 */
     uint8_t* previewBuffer;        /* 预览缓冲区 */

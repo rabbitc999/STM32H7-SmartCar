@@ -16,12 +16,12 @@
 /*********************
  *      DEFINES
  *********************/
- 
+
 #define LCD_WIDTH     800
 #define LCD_HEIGHT    480
 #define LCD_PIX_SIZE  2
 
-extern LTDC_HandleTypeDef hltdc;                                                       // LTDC¾ä±ú
+extern LTDC_HandleTypeDef hltdc;                                  // LTDC¾ä±ú
 
 #define LVGL_BUFFER_SIZE  (LCD_WIDTH * LCD_HEIGHT * LCD_PIX_SIZE)
 #define LVGL_BUFFER1_ADDR (SDRAM_BANK_ADDR + LVGL_BUFFER_SIZE)    // ÏÔÊ¾»º³åÇøµØÖ·

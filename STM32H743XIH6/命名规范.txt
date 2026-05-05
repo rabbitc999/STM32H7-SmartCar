@@ -1,11 +1,11 @@
 注意项目的命名规则：
 1. 静态全局变量以s_开头，使用大写的驼峰命名法，示例：static int s_GlobalCounter;
 2. 外部全局变量以g_开头，使用大写的驼峰命名法，示例：extern int g_SystemStatus;
-3. 结构体使用大驼峰命名法且后面加上_T后缀，成员使用小驼峰命名法，示例：typedef struct tagUserInfo_T { int userId; char* userName; } UserInfo_T;
+3. 结构体使用大驼峰命名法且后面加上_T后缀，成员使用小驼峰命名法，示例：typedef struct __UserInfo_T { int userId; char* userName; } UserInfo_T;
 4. 函数命名为"模块名+下划线+功能名"的命名方式，功能名使用动宾短语，示例：int User_SetName(UserInfo_T* user, const char* name); 可以多层嵌套模块，层数不能超过2（下划线数不能超过2），例如Car_Remote_PID_Set为3层模块，此时是不合适的
-5. 枚举类型命名后面加上_T后缀，内部的枚举值使用大写下划线命名法，示例：typedef enum tagUserStatus_T { STATUS_OFFLINE, STATUS_ONLINE } UserStatus_T; 状态机需要使用枚举来标识各个状态含义！
-6. 联合体命名法参考结构体命名法，使用大驼峰命名法加_T后缀，示例：typedef union tagDataValue { int intValue; float floatValue; } DataValue_T;
-7. typedef结构体命名时保留struct内部命名，添加tag前缀，示例：typedef struct tagExampleName_T { char myString; } ExampleName_T;
+5. 枚举类型命名后面加上_T后缀，内部的枚举值使用大写下划线命名法，示例：typedef enum __UserStatus_T { STATUS_OFFLINE, STATUS_ONLINE } UserStatus_T; 状态机需要使用枚举来标识各个状态含义！
+6. 联合体命名法参考结构体命名法，使用大驼峰命名法加_T后缀，示例：typedef union __DataValue { int intValue; float floatValue; } DataValue_T;
+7. typedef结构体命名时保留struct内部命名，添加__前缀，示例：typedef struct __ExampleName_T { char myString; } ExampleName_T;
 8. 函数参数变量和局部变量使用小驼峰命名法，示例：int localCounter = 0; char* tempBuffer = NULL;
 9. 函数指针命名后面需要加上Callback表示回调函数，如果原名称有_callback则不添加，示例：typedef void (*DataReceivedCallback)(const char* data);
 10. 宏定义为大写下划线命名法，示例：#define MAX_USERNAME_LENGTH 50

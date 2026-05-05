@@ -16,13 +16,13 @@
 extern "C" {
 #endif
 
-typedef struct tagGUI_Menu_T GUI_Menu_T;
-typedef struct tagGUI_BaseItem_T GUI_BaseItem_T;
-typedef struct tagGUI_Device_T GUI_Device_T;
-typedef struct tagGUI_FuncItem_T GUI_FuncItem_T;
+typedef struct __GUI_Menu_T GUI_Menu_T;
+typedef struct __GUI_BaseItem_T GUI_BaseItem_T;
+typedef struct __GUI_Device_T GUI_Device_T;
+typedef struct __GUI_FuncItem_T GUI_FuncItem_T;
 
 /* GUI菜单按键枚举 */
-typedef enum tagGUI_MenuKey_T
+typedef enum __GUI_MenuKey_T
 {
     GUI_MENU_KEY_NONE = 0x00,       /* 无按键按下 */
     GUI_MENU_KEY_ENTER = 0x20,      /* 确认/进入键，用于选择菜单项或确认修改 */
@@ -34,7 +34,7 @@ typedef enum tagGUI_MenuKey_T
 } GUI_MenuKey_T;
 
 /* GUI菜单单位枚举 */
-typedef enum tagGUI_MenuUnit_T
+typedef enum __GUI_MenuUnit_T
 {
     GUI_MENU_UNITA = 0,  /* 单位类型A，具体含义由应用定义 */
     GUI_MENU_UNITB = 1,  /* 单位类型B，具体含义由应用定义 */
@@ -43,7 +43,7 @@ typedef enum tagGUI_MenuUnit_T
 } GUI_MenuUnit_T;
 
 /* GUI菜单事件枚举 */
-typedef enum tagGUI_MenuEvent_T
+typedef enum __GUI_MenuEvent_T
 {
     GUI_MENU_EVENT_ENTER = 0,  /* 进入事件：当用户进入某个菜单项时触发 */
     GUI_MENU_EVENT_EXIT = 1,   /* 退出事件：当用户离开某个菜单项时触发 */
@@ -52,7 +52,7 @@ typedef enum tagGUI_MenuEvent_T
 } GUI_MenuEvent_T;
 
 /* GUI菜单返回值枚举 */
-typedef enum tagGUI_MenuReturn_T
+typedef enum __GUI_MenuReturn_T
 {
     GUI_MENU_EXIT_RET = 0xFFFF  /* 菜单退出返回值，表示用户请求退出当前菜单 */
 } GUI_MenuReturn_T;
@@ -162,7 +162,7 @@ typedef struct GUI_MenuPainter_T
 
 
 /* 菜单结构体 */
-typedef struct tagGUI_Menu_T
+typedef struct __GUI_Menu_T
 {
     const char *title;           /* 菜单标题字符串 */
     GUI_Device_T *baseUI; /* 所属的菜单设备指针 */
@@ -178,7 +178,7 @@ typedef struct tagGUI_Menu_T
 } GUI_Menu_T;
 
 /* 页面结构体 */
-typedef struct tagGUI_Page_T
+typedef struct __GUI_Page_T
 {
     GUI_MenuPageCallback_T page; /* 循环执行回调函数 */
     uint16_t userState;         /* 用户状态数据 */
@@ -186,7 +186,7 @@ typedef struct tagGUI_Page_T
 } GUI_Page_T;
 
 /* 菜单设备结构体 */
-typedef struct tagGUI_Device_T
+typedef struct __GUI_Device_T
 {
     /* 函数指针 */
     GUI_MenuPageCallback_T mainPage;    /* 主界面函数 */

@@ -11,7 +11,7 @@ extern "C" {
  * @brief 按键电压状态枚举
  * @details 定义按键的物理电压状态
  */
-typedef enum tagKeyVolatge_T
+typedef enum __KeyVolatge_T
 {
     KEY_VOLATGE_RELEASED,  /* 按键释放状态（高电平或低电平取决于硬件设计） */
     KEY_VOLATGE_PRESSED,   /* 按键按下状态（低电平或高电平取决于硬件设计） */
@@ -24,7 +24,7 @@ typedef enum tagKeyVolatge_T
  * @brief 按键事件标志（位域）
  * @details 定义按键可能产生的各种事件，使用位域方式以便组合检测
  */
-typedef enum tagKeyEvent_T
+typedef enum __KeyEvent_T
 {
     KEY_EVENT_NONE = 0x00,         /* 无事件 */
     KEY_EVENT_CLICK = 0x01,        /* 单击事件 */
@@ -42,7 +42,7 @@ typedef enum tagKeyEvent_T
  * @brief 按键状态机状态枚举
  * @details 定义按键状态机的各种状态
  */
-typedef enum tagKeyState_T
+typedef enum __KeyState_T
 {
     KEY_STATE_IDLE,                    /* 空闲状态，等待按键按下 */
     KEY_STATE_CLICK_DELAY,             /* 单击事件消抖 */
@@ -58,7 +58,7 @@ typedef enum tagKeyState_T
  * @brief 按键状态机结构体
  * @details 包含按键状态机的所有状态变量和回调函数指针
  */
-typedef struct tagKeySM_T
+typedef struct __KeySM_T
 {
     KeyState_T state;       /* 当前状态机状态 */
     uint32_t lastStateTime; /* 上次状态变化时间戳 */

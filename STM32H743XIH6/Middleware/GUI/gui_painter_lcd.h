@@ -10,10 +10,6 @@
 extern "C" {
 #endif
 
-/* LCD屏幕尺寸定义 */
-#define LCD_WIDTH  240
-#define LCD_HEIGHT 320
-
 /* LCD设备信息结构体 */
 extern GUI_DeviceInfo_T g_LCD_DeviceInfo;
 
@@ -29,7 +25,7 @@ void GUI_LCD_DrawCircle(uint16_t x, uint16_t y, uint16_t radius, uint16_t color)
 void GUI_LCD_DrawBuffer(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, uint16_t *buffer);
 
 /* 菜单相关绘图函数 */
-typedef struct tagGUI_Device_T GUI_Device_T;
+typedef struct __GUI_Device_T GUI_Device_T;
 void GUI_LCD_MenuDrawRectangle(GUI_Device_T *baseUi, uint16_t line, uint16_t color);
 void GUI_LCD_MenuClearShow(GUI_Device_T *baseUi);
 

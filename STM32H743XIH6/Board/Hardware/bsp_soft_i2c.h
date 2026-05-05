@@ -12,7 +12,7 @@ extern "C" {
 #define SOFT_I2C_TIMEOUT_MS     10U      /* 超时时间: 10ms */
 
 /* I2C操作结果枚举 */
-typedef enum tagSoftI2cResult_T
+typedef enum __SoftI2cResult_T
 {
     SOFT_I2C_RESULT_OK = 0,             /* 操作成功 */
     SOFT_I2C_RESULT_ERROR = -1,         /* 操作失败 */
@@ -22,7 +22,7 @@ typedef enum tagSoftI2cResult_T
 } SoftI2cResult_T;
 
 /* I2C传输方向枚举 */
-typedef enum tagSoftI2cDirection_T
+typedef enum __SoftI2cDirection_T
 {
     SOFT_I2C_DIRECTION_WRITE = 0,       /* 写操作 */
     SOFT_I2C_DIRECTION_READ = 1         /* 读操作 */

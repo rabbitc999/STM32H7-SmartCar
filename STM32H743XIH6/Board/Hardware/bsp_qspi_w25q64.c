@@ -1,30 +1,29 @@
 #include "bsp_qspi_w25q64.h"
 #include "bsp_periph.h"
 
-#define QSPI_CLK_PIN                       GPIO_PIN_10                  /* QSPI_CLK 引脚 */
-#define QSPI_CLK_PORT                      GPIOF                        /* QSPI_CLK 引脚端口 */
-#define QSPI_CLK_AF                        GPIO_AF9_QUADSPI             /* QSPI_CLK IO口复用 */
+#define QSPI_CLK_PIN      GPIO_PIN_10      /* QSPI_CLK 引脚 */
+#define QSPI_CLK_PORT     GPIOF            /* QSPI_CLK 引脚端口 */
+#define QSPI_CLK_AF       GPIO_AF9_QUADSPI /* QSPI_CLK IO口复用 */
 
-#define QSPI_BK1_NCS_PIN                   GPIO_PIN_6                   /* QSPI_BK1_NCS 引脚 */
-#define QSPI_BK1_NCS_PORT                  GPIOG                        /* QSPI_BK1_NCS 引脚端口 */
-#define QSPI_BK1_NCS_AF                    GPIO_AF10_QUADSPI            /* QSPI_BK1_NCS IO口复用 */
+#define QSPI_BK1_NCS_PIN  GPIO_PIN_6        /* QSPI_BK1_NCS 引脚 */
+#define QSPI_BK1_NCS_PORT GPIOG             /* QSPI_BK1_NCS 引脚端口 */
+#define QSPI_BK1_NCS_AF   GPIO_AF10_QUADSPI /* QSPI_BK1_NCS IO口复用 */
 
-#define QSPI_BK1_IO0_PIN                   GPIO_PIN_8                   /* QSPI_BK1_IO0 引脚 */
-#define QSPI_BK1_IO0_PORT                  GPIOF                        /* QSPI_BK1_IO0 引脚端口 */
-#define QSPI_BK1_IO0_AF                    GPIO_AF10_QUADSPI            /* QSPI_BK1_IO0 IO口复用 */
+#define QSPI_BK1_IO0_PIN  GPIO_PIN_8        /* QSPI_BK1_IO0 引脚 */
+#define QSPI_BK1_IO0_PORT GPIOF             /* QSPI_BK1_IO0 引脚端口 */
+#define QSPI_BK1_IO0_AF   GPIO_AF10_QUADSPI /* QSPI_BK1_IO0 IO口复用 */
 
-#define QSPI_BK1_IO1_PIN                   GPIO_PIN_9                   /* QSPI_BK1_IO1 引脚 */
-#define QSPI_BK1_IO1_PORT                  GPIOF                        /* QSPI_BK1_IO1 引脚端口 */
-#define QSPI_BK1_IO1_AF                    GPIO_AF10_QUADSPI            /* QSPI_BK1_IO1 IO口复用 */
+#define QSPI_BK1_IO1_PIN  GPIO_PIN_9        /* QSPI_BK1_IO1 引脚 */
+#define QSPI_BK1_IO1_PORT GPIOF             /* QSPI_BK1_IO1 引脚端口 */
+#define QSPI_BK1_IO1_AF   GPIO_AF10_QUADSPI /* QSPI_BK1_IO1 IO口复用 */
 
-#define QSPI_BK1_IO2_PIN                   GPIO_PIN_7                   /* QSPI_BK1_IO2 引脚 */
-#define QSPI_BK1_IO2_PORT                  GPIOF                        /* QSPI_BK1_IO2 引脚端口 */
-#define QSPI_BK1_IO2_AF                    GPIO_AF9_QUADSPI             /* QSPI_BK1_IO2 IO口复用 */
+#define QSPI_BK1_IO2_PIN  GPIO_PIN_7       /* QSPI_BK1_IO2 引脚 */
+#define QSPI_BK1_IO2_PORT GPIOF            /* QSPI_BK1_IO2 引脚端口 */
+#define QSPI_BK1_IO2_AF   GPIO_AF9_QUADSPI /* QSPI_BK1_IO2 IO口复用 */
 
-#define QSPI_BK1_IO3_PIN                   GPIO_PIN_6                   /* QSPI_BK1_IO3 引脚 */
-#define QSPI_BK1_IO3_PORT                  GPIOF                        /* QSPI_BK1_IO3 引脚端口 */
-#define QSPI_BK1_IO3_AF                    GPIO_AF9_QUADSPI             /* QSPI_BK1_IO3 IO口复用 */
-
+#define QSPI_BK1_IO3_PIN  GPIO_PIN_6       /* QSPI_BK1_IO3 引脚 */
+#define QSPI_BK1_IO3_PORT GPIOF            /* QSPI_BK1_IO3 引脚端口 */
+#define QSPI_BK1_IO3_AF   GPIO_AF9_QUADSPI /* QSPI_BK1_IO3 IO口复用 */
 
 static QSPI_HandleTypeDef s_QspiHandle; /* 定义QSPI句柄，这里保留使用cubeMX生成的变量命名，方便用户参考和移植 */
 
@@ -139,10 +138,10 @@ int8_t W25QXX_AutoPollingMemReady(void)
     sCommand.AlternateByteMode = QSPI_ALTERNATE_BYTES_NONE; /* 无交替字节 */
     sCommand.DdrMode = QSPI_DDR_MODE_DISABLE;               /* 禁止DDR模式 */
     sCommand.DdrHoldHalfCycle = QSPI_DDR_HHC_ANALOG_DELAY;  /* DDR模式中数据延迟，这里用不到 */
-    sCommand.SIOOMode = QSPI_SIOO_INST_EVERY_CMD;       /* 每次传输数据都发送指令 */
-    sCommand.DataMode = QSPI_DATA_1_LINE;               /* 1线数据模式 */
-    sCommand.DummyCycles = 0;                           /* 空周期个数 */
-    sCommand.Instruction = W25QXX_CMD_READ_STATUS_REG1; /* 读状态信息寄存器 */
+    sCommand.SIOOMode = QSPI_SIOO_INST_EVERY_CMD;           /* 每次传输数据都发送指令 */
+    sCommand.DataMode = QSPI_DATA_1_LINE;                   /* 1线数据模式 */
+    sCommand.DummyCycles = 0;                               /* 空周期个数 */
+    sCommand.Instruction = W25QXX_CMD_READ_STATUS_REG1;     /* 读状态信息寄存器 */
 
     /* 不停的查询 W25QXX_CMD_READ_STATUS_REG1 寄存器，将读取到的状态字节中的
      * W25QXX_STATUS_REG1_BUSY 不停的与0作比较 */
@@ -178,10 +177,10 @@ int8_t W25QXX_Reset(void)
     sCommand.AlternateByteMode = QSPI_ALTERNATE_BYTES_NONE; /* 无交替字节 */
     sCommand.DdrMode = QSPI_DDR_MODE_DISABLE;               /* 禁止DDR模式 */
     sCommand.DdrHoldHalfCycle = QSPI_DDR_HHC_ANALOG_DELAY;  /* DDR模式中数据延迟，这里用不到 */
-    sCommand.SIOOMode = QSPI_SIOO_INST_EVERY_CMD;   /* 每次传输数据都发送指令 */
-    sCommand.DataMode = QSPI_DATA_NONE;             /* 无数据模式 */
-    sCommand.DummyCycles = 0;                       /* 空周期个数 */
-    sCommand.Instruction = W25QXX_CMD_ENABLE_RESET; /* 执行复位使能命令 */
+    sCommand.SIOOMode = QSPI_SIOO_INST_EVERY_CMD;           /* 每次传输数据都发送指令 */
+    sCommand.DataMode = QSPI_DATA_NONE;                     /* 无数据模式 */
+    sCommand.DummyCycles = 0;                               /* 空周期个数 */
+    sCommand.Instruction = W25QXX_CMD_ENABLE_RESET;         /* 执行复位使能命令 */
 
     /* 发送复位使能命令 */
     if (HAL_QSPI_Command(&s_QspiHandle, &sCommand, HAL_QSPI_TIMEOUT_DEFAULT_VALUE) != HAL_OK)
@@ -224,12 +223,12 @@ uint32_t W25QXX_ReadId(void)
     sCommand.AlternateByteMode = QSPI_ALTERNATE_BYTES_NONE; /* 无交替字节 */
     sCommand.DdrMode = QSPI_DDR_MODE_DISABLE;               /* 禁止DDR模式 */
     sCommand.DdrHoldHalfCycle = QSPI_DDR_HHC_ANALOG_DELAY;  /* DDR模式中数据延迟，这里用不到 */
-    sCommand.SIOOMode = QSPI_SIOO_INST_EVERY_CMD; /* 每次传输数据都发送指令 */
-    sCommand.AddressMode = QSPI_ADDRESS_NONE;     /* 无地址模式 */
-    sCommand.DataMode = QSPI_DATA_1_LINE;         /* 1线数据模式 */
-    sCommand.DummyCycles = 0;                     /* 空周期个数 */
-    sCommand.NbData = 3;                          /* 传输数据的长度 */
-    sCommand.Instruction = W25QXX_CMD_JEDEC_ID;   /* 执行读器件ID命令 */
+    sCommand.SIOOMode = QSPI_SIOO_INST_EVERY_CMD;           /* 每次传输数据都发送指令 */
+    sCommand.AddressMode = QSPI_ADDRESS_NONE;               /* 无地址模式 */
+    sCommand.DataMode = QSPI_DATA_1_LINE;                   /* 1线数据模式 */
+    sCommand.DummyCycles = 0;                               /* 空周期个数 */
+    sCommand.NbData = 3;                                    /* 传输数据的长度 */
+    sCommand.Instruction = W25QXX_CMD_JEDEC_ID;             /* 执行读器件ID命令 */
 
     /* 发送指令 */
     if (HAL_QSPI_Command(&s_QspiHandle, &sCommand, HAL_QSPI_TIMEOUT_DEFAULT_VALUE) != HAL_OK)
@@ -262,15 +261,15 @@ int8_t W25QXX_MemoryMappedMode(void)
     sCommand.AlternateByteMode = QSPI_ALTERNATE_BYTES_NONE; /* 无交替字节 */
     sCommand.DdrMode = QSPI_DDR_MODE_DISABLE;               /* 禁止DDR模式 */
     sCommand.DdrHoldHalfCycle = QSPI_DDR_HHC_ANALOG_DELAY;  /* DDR模式中数据延迟，这里用不到 */
-    sCommand.SIOOMode = QSPI_SIOO_INST_EVERY_CMD;        /* 每次传输数据都发送指令 */
-    sCommand.AddressMode = QSPI_ADDRESS_4_LINES;         /* 4线地址模式 */
-    sCommand.DataMode = QSPI_DATA_4_LINES;               /* 4线数据模式 */
-    sCommand.DummyCycles = 6;                            /* 空周期个数 */
-    sCommand.Instruction = W25QXX_CMD_FAST_READ_QUAD_IO; /* 1-4-4模式下(1线指令4线地址4线数据)，快速读取指令
-                                                          */
+    sCommand.SIOOMode = QSPI_SIOO_INST_EVERY_CMD;           /* 每次传输数据都发送指令 */
+    sCommand.AddressMode = QSPI_ADDRESS_4_LINES;            /* 4线地址模式 */
+    sCommand.DataMode = QSPI_DATA_4_LINES;                  /* 4线数据模式 */
+    sCommand.DummyCycles = 6;                               /* 空周期个数 */
+    sCommand.Instruction = W25QXX_CMD_FAST_READ_QUAD_IO;    /* 1-4-4模式下(1线指令4线地址4线数据)，快速读取指令
+                                                             */
 
     sMemMappedCfg.TimeOutActivation = QSPI_TIMEOUT_COUNTER_DISABLE; /* 禁用超时计数器, nCS 保持激活状态 */
-    sMemMappedCfg.TimeOutPeriod = 0;  /* 超时判断周期 */
+    sMemMappedCfg.TimeOutPeriod = 0;                                /* 超时判断周期 */
 
     W25QXX_Reset(); /* 复位W25Qxx */
 
@@ -296,10 +295,10 @@ int8_t W25QXX_WriteEnable(void)
     sCommand.AlternateByteMode = QSPI_ALTERNATE_BYTES_NONE; /* 无交替字节 */
     sCommand.DdrMode = QSPI_DDR_MODE_DISABLE;               /* 禁止DDR模式 */
     sCommand.DdrHoldHalfCycle = QSPI_DDR_HHC_ANALOG_DELAY;  /* DDR模式中数据延迟，这里用不到 */
-    sCommand.SIOOMode = QSPI_SIOO_INST_EVERY_CMD;   /* 每次传输数据都发送指令 */
-    sCommand.DataMode = QSPI_DATA_NONE;             /* 无数据模式 */
-    sCommand.DummyCycles = 0;                       /* 空周期个数 */
-    sCommand.Instruction = W25QXX_CMD_WRITE_ENABLE; /* 发送写使能命令 */
+    sCommand.SIOOMode = QSPI_SIOO_INST_EVERY_CMD;           /* 每次传输数据都发送指令 */
+    sCommand.DataMode = QSPI_DATA_NONE;                     /* 无数据模式 */
+    sCommand.DummyCycles = 0;                               /* 空周期个数 */
+    sCommand.Instruction = W25QXX_CMD_WRITE_ENABLE;         /* 发送写使能命令 */
 
     /* 发送写使能命令 */
     if (HAL_QSPI_Command(&s_QspiHandle, &sCommand, HAL_QSPI_TIMEOUT_DEFAULT_VALUE) != HAL_OK)
@@ -351,12 +350,12 @@ int8_t W25QXX_SectorErase(uint32_t sectorAddress)
     sCommand.AlternateByteMode = QSPI_ALTERNATE_BYTES_NONE; /* 无交替字节 */
     sCommand.DdrMode = QSPI_DDR_MODE_DISABLE;               /* 禁止DDR模式 */
     sCommand.DdrHoldHalfCycle = QSPI_DDR_HHC_ANALOG_DELAY;  /* DDR模式中数据延迟，这里用不到 */
-    sCommand.SIOOMode = QSPI_SIOO_INST_EVERY_CMD;   /* 每次传输数据都发送指令 */
-    sCommand.AddressMode = QSPI_ADDRESS_1_LINE;     /* 1线地址模式 */
-    sCommand.DataMode = QSPI_DATA_NONE;             /* 无数据 */
-    sCommand.DummyCycles = 0;                       /* 空周期个数 */
-    sCommand.Address = sectorAddress;               /* 要擦除的地址 */
-    sCommand.Instruction = W25QXX_CMD_SECTOR_ERASE; /* 扇区擦除命令 */
+    sCommand.SIOOMode = QSPI_SIOO_INST_EVERY_CMD;           /* 每次传输数据都发送指令 */
+    sCommand.AddressMode = QSPI_ADDRESS_1_LINE;             /* 1线地址模式 */
+    sCommand.DataMode = QSPI_DATA_NONE;                     /* 无数据 */
+    sCommand.DummyCycles = 0;                               /* 空周期个数 */
+    sCommand.Address = sectorAddress;                       /* 要擦除的地址 */
+    sCommand.Instruction = W25QXX_CMD_SECTOR_ERASE;         /* 扇区擦除命令 */
 
     /* 发送写使能 */
     if (W25QXX_WriteEnable() != W25QXX_OK)
@@ -396,12 +395,12 @@ int8_t W25QXX_BlockErase32k(uint32_t sectorAddress)
     sCommand.AlternateByteMode = QSPI_ALTERNATE_BYTES_NONE; /* 无交替字节 */
     sCommand.DdrMode = QSPI_DDR_MODE_DISABLE;               /* 禁止DDR模式 */
     sCommand.DdrHoldHalfCycle = QSPI_DDR_HHC_ANALOG_DELAY;  /* DDR模式中数据延迟，这里用不到 */
-    sCommand.SIOOMode = QSPI_SIOO_INST_EVERY_CMD; /* 每次传输数据都发送指令 */
-    sCommand.AddressMode = QSPI_ADDRESS_1_LINE;   /* 1线地址模式 */
-    sCommand.DataMode = QSPI_DATA_NONE;           /* 无数据 */
-    sCommand.DummyCycles = 0;                     /* 空周期个数 */
-    sCommand.Address = sectorAddress;             /* 要擦除的地址 */
-    sCommand.Instruction = W25QXX_CMD_BLOCK_ERASE_32K; /* 块擦除命令，每次擦除32K字节 */
+    sCommand.SIOOMode = QSPI_SIOO_INST_EVERY_CMD;           /* 每次传输数据都发送指令 */
+    sCommand.AddressMode = QSPI_ADDRESS_1_LINE;             /* 1线地址模式 */
+    sCommand.DataMode = QSPI_DATA_NONE;                     /* 无数据 */
+    sCommand.DummyCycles = 0;                               /* 空周期个数 */
+    sCommand.Address = sectorAddress;                       /* 要擦除的地址 */
+    sCommand.Instruction = W25QXX_CMD_BLOCK_ERASE_32K;      /* 块擦除命令，每次擦除32K字节 */
 
     /* 发送写使能 */
     if (W25QXX_WriteEnable() != W25QXX_OK)
@@ -441,12 +440,12 @@ int8_t W25QXX_BlockErase64k(uint32_t sectorAddress)
     sCommand.AlternateByteMode = QSPI_ALTERNATE_BYTES_NONE; /* 无交替字节 */
     sCommand.DdrMode = QSPI_DDR_MODE_DISABLE;               /* 禁止DDR模式 */
     sCommand.DdrHoldHalfCycle = QSPI_DDR_HHC_ANALOG_DELAY;  /* DDR模式中数据延迟，这里用不到 */
-    sCommand.SIOOMode = QSPI_SIOO_INST_EVERY_CMD; /* 每次传输数据都发送指令 */
-    sCommand.AddressMode = QSPI_ADDRESS_1_LINE;   /* 1线地址模式 */
-    sCommand.DataMode = QSPI_DATA_NONE;           /* 无数据 */
-    sCommand.DummyCycles = 0;                     /* 空周期个数 */
-    sCommand.Address = sectorAddress;             /* 要擦除的地址 */
-    sCommand.Instruction = W25QXX_CMD_BLOCK_ERASE_64K; /* 块擦除命令，每次擦除64K字节 */
+    sCommand.SIOOMode = QSPI_SIOO_INST_EVERY_CMD;           /* 每次传输数据都发送指令 */
+    sCommand.AddressMode = QSPI_ADDRESS_1_LINE;             /* 1线地址模式 */
+    sCommand.DataMode = QSPI_DATA_NONE;                     /* 无数据 */
+    sCommand.DummyCycles = 0;                               /* 空周期个数 */
+    sCommand.Address = sectorAddress;                       /* 要擦除的地址 */
+    sCommand.Instruction = W25QXX_CMD_BLOCK_ERASE_64K;      /* 块擦除命令，每次擦除64K字节 */
 
     /* 发送写使能 */
     if (W25QXX_WriteEnable() != W25QXX_OK)
@@ -485,11 +484,11 @@ int8_t W25QXX_ChipErase(void)
     sCommand.AlternateByteMode = QSPI_ALTERNATE_BYTES_NONE; /* 无交替字节 */
     sCommand.DdrMode = QSPI_DDR_MODE_DISABLE;               /* 禁止DDR模式 */
     sCommand.DdrHoldHalfCycle = QSPI_DDR_HHC_ANALOG_DELAY;  /* DDR模式中数据延迟，这里用不到 */
-    sCommand.SIOOMode = QSPI_SIOO_INST_EVERY_CMD; /* 每次传输数据都发送指令 */
-    sCommand.AddressMode = QSPI_ADDRESS_NONE;     /* 无地址 */
-    sCommand.DataMode = QSPI_DATA_NONE;           /* 无数据 */
-    sCommand.DummyCycles = 0;                     /* 空周期个数 */
-    sCommand.Instruction = W25QXX_CMD_CHIP_ERASE; /* 擦除命令，进行整片擦除 */
+    sCommand.SIOOMode = QSPI_SIOO_INST_EVERY_CMD;           /* 每次传输数据都发送指令 */
+    sCommand.AddressMode = QSPI_ADDRESS_NONE;               /* 无地址 */
+    sCommand.DataMode = QSPI_DATA_NONE;                     /* 无数据 */
+    sCommand.DummyCycles = 0;                               /* 空周期个数 */
+    sCommand.Instruction = W25QXX_CMD_CHIP_ERASE;           /* 擦除命令，进行整片擦除 */
 
     /* 发送写使能 */
     if (W25QXX_WriteEnable() != W25QXX_OK)
@@ -549,11 +548,11 @@ int8_t W25QXX_WritePage(uint8_t *pBuffer, uint32_t writeAddr,
 {
     QSPI_CommandTypeDef sCommand; /* QSPI传输配置 */
 
-    sCommand.InstructionMode = QSPI_INSTRUCTION_1_LINE;     /* 1线指令模式 */
-    sCommand.AddressSize = QSPI_ADDRESS_24_BITS;            /* 24位地址 */
-    sCommand.AlternateByteMode = QSPI_ALTERNATE_BYTES_NONE; /* 无交替字节 */
-    sCommand.DdrMode = QSPI_DDR_MODE_DISABLE;               /* 禁止DDR模式 */
-    sCommand.DdrHoldHalfCycle = QSPI_DDR_HHC_ANALOG_DELAY;  /* DDR模式中数据延迟，这里用不到 */
+    sCommand.InstructionMode = QSPI_INSTRUCTION_1_LINE;        /* 1线指令模式 */
+    sCommand.AddressSize = QSPI_ADDRESS_24_BITS;               /* 24位地址 */
+    sCommand.AlternateByteMode = QSPI_ALTERNATE_BYTES_NONE;    /* 无交替字节 */
+    sCommand.DdrMode = QSPI_DDR_MODE_DISABLE;                  /* 禁止DDR模式 */
+    sCommand.DdrHoldHalfCycle = QSPI_DDR_HHC_ANALOG_DELAY;     /* DDR模式中数据延迟，这里用不到 */
     sCommand.SIOOMode = QSPI_SIOO_INST_EVERY_CMD;              /* 每次传输数据都发送指令 */
     sCommand.AddressMode = QSPI_ADDRESS_1_LINE;                /* 1线地址模式 */
     sCommand.DataMode = QSPI_DATA_4_LINES;                     /* 4线数据模式 */
@@ -583,7 +582,7 @@ int8_t W25QXX_WritePage(uint8_t *pBuffer, uint32_t writeAddr,
     {
         return W25QXX_ERROR_AUTOPOLLING; /* 轮询等待无响应 */
     }
-    
+
     return W25QXX_OK; /* 写数据成功 */
 }
 
@@ -604,7 +603,7 @@ int8_t W25QXX_WritePage(uint8_t *pBuffer, uint32_t writeAddr,
  * @note   实际的写入速度可能大于0.4ms，也可能小于0.4ms
  * @note   Flash使用的时间越长，写入所需时间也会越长
  */
-int8_t W25QXX_WriteBuffer(uint8_t *pBuffer, uint32_t writeAddr, uint32_t size)
+static int8_t __W25QXX_WriteBuffer(uint8_t *pBuffer, uint32_t writeAddr, uint32_t size)
 {
     uint32_t endAddr, currentSize, currentAddr;
     uint8_t *writeData; /* 要写入的数据 */
@@ -675,14 +674,14 @@ int8_t W25QXX_ReadBuffer(uint8_t *pBuffer, uint32_t readAddr,
     sCommand.AlternateByteMode = QSPI_ALTERNATE_BYTES_NONE; /* 无交替字节 */
     sCommand.DdrMode = QSPI_DDR_MODE_DISABLE;               /* 禁止DDR模式 */
     sCommand.DdrHoldHalfCycle = QSPI_DDR_HHC_ANALOG_DELAY;  /* DDR模式中数据延迟，这里用不到 */
-    sCommand.SIOOMode = QSPI_SIOO_INST_EVERY_CMD;        /* 每次传输数据都发送指令 */
-    sCommand.AddressMode = QSPI_ADDRESS_4_LINES;         /* 4线地址模式 */
-    sCommand.DataMode = QSPI_DATA_4_LINES;               /* 4线数据模式 */
-    sCommand.DummyCycles = 6;                            /* 空周期个数 */
-    sCommand.NbData = numByteToRead;                     /* 数据长度，最大不能超过flash芯片的大小 */
-    sCommand.Address = readAddr;                         /* 要读取 W25Qxx 的地址 */
-    sCommand.Instruction = W25QXX_CMD_FAST_READ_QUAD_IO; /* 1-4-4模式下(1线指令4线地址4线数据)，快速读取指令
-                                                          */
+    sCommand.SIOOMode = QSPI_SIOO_INST_EVERY_CMD;           /* 每次传输数据都发送指令 */
+    sCommand.AddressMode = QSPI_ADDRESS_4_LINES;            /* 4线地址模式 */
+    sCommand.DataMode = QSPI_DATA_4_LINES;                  /* 4线数据模式 */
+    sCommand.DummyCycles = 6;                               /* 空周期个数 */
+    sCommand.NbData = numByteToRead;                        /* 数据长度，最大不能超过flash芯片的大小 */
+    sCommand.Address = readAddr;                            /* 要读取 W25Qxx 的地址 */
+    sCommand.Instruction = W25QXX_CMD_FAST_READ_QUAD_IO;    /* 1-4-4模式下(1线指令4线地址4线数据)，快速读取指令
+                                                             */
 
     /* 发送读取命令 */
     if (HAL_QSPI_Command(&s_QspiHandle, &sCommand, HAL_QSPI_TIMEOUT_DEFAULT_VALUE) != HAL_OK)
@@ -702,4 +701,141 @@ int8_t W25QXX_ReadBuffer(uint8_t *pBuffer, uint32_t readAddr,
         return W25QXX_ERROR_AUTOPOLLING; /* 轮询等待无响应 */
     }
     return W25QXX_OK; /* 读取数据成功 */
+}
+
+/**
+ * @brief  按扇区号和数量进行范围擦除（智能加速版）
+ * @param  startSector: 起始扇区号 (以 4KB 为 1 个扇区单位)
+ * @param  sectorCount: 需要擦除的扇区数量
+ * @return int8_t: W25QXX_OK - 成功, 其他 - 错误码
+ *
+ * @note   策略: 优先64K大块擦除 -> 其次32K中块擦除 -> 最后4K小扇区擦除
+ *         速度最快，且兼容任意起始位置和任意长度。
+ */
+int8_t W25QXX_EraseBySectorRange(uint32_t startSector, uint32_t sectorCount)
+{
+    uint32_t currentSector = startSector;
+    uint32_t remainingSectors = sectorCount;
+    int8_t status = W25QXX_OK;
+
+// 定义常量，方便计算
+#define SECTOR_4K_SIZE    0x1000  // 4KB = 4096 bytes
+#define BLOCK_32K_SECTORS 8       // 32KB / 4KB = 8 个扇区
+#define BLOCK_64K_SECTORS 16      // 64KB / 4KB = 16 个扇区
+
+    while (remainingSectors > 0)
+    {
+        // 1. 如果剩余不足 8 个扇区，只能用 4KB 擦除
+        if (remainingSectors < BLOCK_32K_SECTORS)
+        {
+            status = W25QXX_SectorErase(currentSector * SECTOR_4K_SIZE);
+            if (status != W25QXX_OK) return status;
+
+            currentSector++;
+            remainingSectors--;
+        }
+        // 2. 如果剩余 >= 16 个扇区，且起始位置对齐 64KB 边界 (16扇区)，使用 64KB 擦除
+        else if (remainingSectors >= BLOCK_64K_SECTORS && (currentSector % BLOCK_64K_SECTORS) == 0)
+        {
+            status = W25QXX_BlockErase64k(currentSector * SECTOR_4K_SIZE);
+            if (status != W25QXX_OK) return status;
+
+            currentSector += BLOCK_64K_SECTORS;
+            remainingSectors -= BLOCK_64K_SECTORS;
+        }
+        // 3. 如果剩余 >= 8 个扇区，且起始位置对齐 32KB 边界 (8扇区)，使用 32KB 擦除
+        else if (remainingSectors >= BLOCK_32K_SECTORS && (currentSector % BLOCK_32K_SECTORS) == 0)
+        {
+            status = W25QXX_BlockErase32k(currentSector * SECTOR_4K_SIZE);
+            if (status != W25QXX_OK) return status;
+
+            currentSector += BLOCK_32K_SECTORS;
+            remainingSectors -= BLOCK_32K_SECTORS;
+        }
+        // 4. 如果未对齐边界，先用 4KB 擦除直到对齐
+        else
+        {
+            status = W25QXX_SectorErase(currentSector * SECTOR_4K_SIZE);
+            if (status != W25QXX_OK) return status;
+
+            currentSector++;
+            remainingSectors--;
+        }
+    }
+
+    return W25QXX_OK;
+}
+
+/**
+ * @brief  智能自动写入数据（包含擦除逻辑）
+ * @param  pData:      要写入的数据指针
+ * @param  writeAddr:  写入的起始物理地址
+ * @param  size:       要写入的字节数
+ * @return int8_t:     W25QXX_OK - 成功, 其他 - 错误码
+ *
+ * @note   内部逻辑流程：
+ *          1. 参数检查（空指针、地址越界）
+ *          2. 计算写入范围覆盖的“逻辑扇区” (4KB为单位)
+ *          3. 调用 W25QXX_EraseBySectorRange 进行智能擦除 (64K/32K/4K)
+ *          4. 调用 W25QXX_WriteBuffer 写入新数据
+ */
+int8_t W25QXX_WriteBuffer(uint8_t *pData, uint32_t writeAddr, uint32_t size)
+{
+    // 1. 参数合法性检查
+    if (pData == NULL)
+    {
+        return W25QXX_ERROR_TRANSMIT;
+    }
+
+    // 检查地址是否超出 W25Q64 的容量 (8MBytes)
+    if ((writeAddr + size) > W25QXX_FLASH_SIZE)
+    {
+        return W25QXX_ERROR_TRANSMIT;
+    }
+
+// 2. 计算需要擦除的逻辑扇区范围
+// 定义常量
+#define SECTOR_4K_SIZE 0x1000       // 4KB 扇区大小
+#define INVALID_ADDR   0xFFFFFFFFU  // 无效地址标记
+
+    uint32_t startSector = INVALID_ADDR;
+    uint32_t endSector = INVALID_ADDR;
+    uint32_t sectorCount = 0;
+
+    // 计算起始扇区号 (地址除以 4096)
+    startSector = writeAddr / SECTOR_4K_SIZE;
+
+    // 计算结束扇区号 (考虑整除情况)
+    // 如果 (writeAddr + size) 刚好是 4096 的整数倍，则结束扇区为 (writeAddr+size)/4096 - 1
+    // 否则为 (writeAddr+size)/4096
+    if (((writeAddr + size) % SECTOR_4K_SIZE) == 0)
+    {
+        endSector = (writeAddr + size) / SECTOR_4K_SIZE - 1;
+    }
+    else
+    {
+        endSector = (writeAddr + size) / SECTOR_4K_SIZE;
+    }
+
+    // 计算总共涉及多少个扇区
+    sectorCount = endSector - startSector + 1;
+
+    // 3. 执行智能擦除
+    // 调用之前写好的智能擦除函数，它会自动选择 64K/32K/4K 擦除指令
+    int8_t eraseStatus = W25QXX_EraseBySectorRange(startSector, sectorCount);
+    if (eraseStatus != W25QXX_OK)
+    {
+        return eraseStatus;  // 如果擦除失败，直接返回错误码
+    }
+
+    // 4. 执行写入操作
+    // 调用底层的 WriteBuffer 函数，该函数内部会处理分页写入 (Page Program)
+    int8_t writeStatus = __W25QXX_WriteBuffer(pData, writeAddr, size);
+    if (writeStatus != W25QXX_OK)
+    {
+        return writeStatus;  // 如果写入失败，返回错误码
+    }
+
+    // 5. 全部成功
+    return W25QXX_OK;
 }

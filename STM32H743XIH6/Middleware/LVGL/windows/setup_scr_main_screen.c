@@ -33,14 +33,14 @@ void setup_scr_main_screen(lv_ui *ui)
 	lv_obj_set_style_bg_opa(ui->main_screen_tabview, 255, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_bg_color(ui->main_screen_tabview, lv_color_hex(0xeaeff3), LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_bg_grad_dir(ui->main_screen_tabview, LV_GRAD_DIR_NONE, LV_PART_MAIN|LV_STATE_DEFAULT);
+	lv_obj_set_style_border_width(ui->main_screen_tabview, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
+	lv_obj_set_style_radius(ui->main_screen_tabview, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
+	lv_obj_set_style_shadow_width(ui->main_screen_tabview, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_text_color(ui->main_screen_tabview, lv_color_hex(0x4d4d4d), LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_text_font(ui->main_screen_tabview, &CH_Font_16, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_text_opa(ui->main_screen_tabview, 255, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_text_letter_space(ui->main_screen_tabview, 2, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_text_line_space(ui->main_screen_tabview, 16, LV_PART_MAIN|LV_STATE_DEFAULT);
-	lv_obj_set_style_border_width(ui->main_screen_tabview, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
-	lv_obj_set_style_radius(ui->main_screen_tabview, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
-	lv_obj_set_style_shadow_width(ui->main_screen_tabview, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
 
 	//Write style state: LV_STATE_DEFAULT for &style_main_screen_tabview_extra_btnm_main_default
 	static lv_style_t style_main_screen_tabview_extra_btnm_main_default;
@@ -58,7 +58,7 @@ void setup_scr_main_screen(lv_ui *ui)
 	ui_init_style(&style_main_screen_tabview_extra_btnm_items_default);
 	
 	lv_style_set_text_color(&style_main_screen_tabview_extra_btnm_items_default, lv_color_hex(0x4d4d4d));
-	lv_style_set_text_font(&style_main_screen_tabview_extra_btnm_items_default, &CH_Font_12);
+	lv_style_set_text_font(&style_main_screen_tabview_extra_btnm_items_default, &CH_Font_16);
 	lv_style_set_text_opa(&style_main_screen_tabview_extra_btnm_items_default, 255);
 	lv_obj_add_style(lv_tabview_get_tab_btns(ui->main_screen_tabview), &style_main_screen_tabview_extra_btnm_items_default, LV_PART_ITEMS|LV_STATE_DEFAULT);
 
@@ -66,17 +66,17 @@ void setup_scr_main_screen(lv_ui *ui)
 	static lv_style_t style_main_screen_tabview_extra_btnm_items_checked;
 	ui_init_style(&style_main_screen_tabview_extra_btnm_items_checked);
 	
-	lv_style_set_text_color(&style_main_screen_tabview_extra_btnm_items_checked, lv_color_hex(0x2195f6));
-	lv_style_set_text_font(&style_main_screen_tabview_extra_btnm_items_checked, &CH_Font_12);
-	lv_style_set_text_opa(&style_main_screen_tabview_extra_btnm_items_checked, 255);
+	lv_style_set_bg_opa(&style_main_screen_tabview_extra_btnm_items_checked, 60);
+	lv_style_set_bg_color(&style_main_screen_tabview_extra_btnm_items_checked, lv_color_hex(0x2195f6));
+	lv_style_set_bg_grad_dir(&style_main_screen_tabview_extra_btnm_items_checked, LV_GRAD_DIR_NONE);
 	lv_style_set_border_width(&style_main_screen_tabview_extra_btnm_items_checked, 4);
 	lv_style_set_border_opa(&style_main_screen_tabview_extra_btnm_items_checked, 255);
 	lv_style_set_border_color(&style_main_screen_tabview_extra_btnm_items_checked, lv_color_hex(0x2195f6));
 	lv_style_set_border_side(&style_main_screen_tabview_extra_btnm_items_checked, LV_BORDER_SIDE_BOTTOM);
 	lv_style_set_radius(&style_main_screen_tabview_extra_btnm_items_checked, 0);
-	lv_style_set_bg_opa(&style_main_screen_tabview_extra_btnm_items_checked, 60);
-	lv_style_set_bg_color(&style_main_screen_tabview_extra_btnm_items_checked, lv_color_hex(0x2195f6));
-	lv_style_set_bg_grad_dir(&style_main_screen_tabview_extra_btnm_items_checked, LV_GRAD_DIR_NONE);
+	lv_style_set_text_color(&style_main_screen_tabview_extra_btnm_items_checked, lv_color_hex(0x2195f6));
+	lv_style_set_text_font(&style_main_screen_tabview_extra_btnm_items_checked, &CH_Font_16);
+	lv_style_set_text_opa(&style_main_screen_tabview_extra_btnm_items_checked, 255);
 	lv_obj_add_style(lv_tabview_get_tab_btns(ui->main_screen_tabview), &style_main_screen_tabview_extra_btnm_items_checked, LV_PART_ITEMS|LV_STATE_CHECKED);
 
 	//Write codes 基础信息
@@ -106,7 +106,7 @@ void setup_scr_main_screen(lv_ui *ui)
 	lv_obj_set_style_pad_top(ui->main_screen_label_title, 8, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_pad_right(ui->main_screen_label_title, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_pad_bottom(ui->main_screen_label_title, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
-	lv_obj_set_style_pad_left(ui->main_screen_label_title, 10, LV_PART_MAIN|LV_STATE_DEFAULT);
+	lv_obj_set_style_pad_left(ui->main_screen_label_title, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_shadow_width(ui->main_screen_label_title, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
 
 	//Write codes main_screen_btn_menu
@@ -121,16 +121,16 @@ void setup_scr_main_screen(lv_ui *ui)
 	lv_obj_set_size(ui->main_screen_btn_menu, 80, 32);
 
 	//Write style for main_screen_btn_menu, Part: LV_PART_MAIN, State: LV_STATE_DEFAULT.
-	lv_obj_set_style_bg_opa(ui->main_screen_btn_menu, 255, LV_PART_MAIN|LV_STATE_DEFAULT);
-	lv_obj_set_style_bg_color(ui->main_screen_btn_menu, lv_color_hex(0x2195f6), LV_PART_MAIN|LV_STATE_DEFAULT);
-	lv_obj_set_style_bg_grad_dir(ui->main_screen_btn_menu, LV_GRAD_DIR_NONE, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_border_width(ui->main_screen_btn_menu, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_radius(ui->main_screen_btn_menu, 5, LV_PART_MAIN|LV_STATE_DEFAULT);
-	lv_obj_set_style_shadow_width(ui->main_screen_btn_menu, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_text_color(ui->main_screen_btn_menu, lv_color_hex(0xffffff), LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_text_font(ui->main_screen_btn_menu, &CH_Font_16, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_text_opa(ui->main_screen_btn_menu, 255, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_text_align(ui->main_screen_btn_menu, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN|LV_STATE_DEFAULT);
+	lv_obj_set_style_bg_opa(ui->main_screen_btn_menu, 255, LV_PART_MAIN|LV_STATE_DEFAULT);
+	lv_obj_set_style_bg_color(ui->main_screen_btn_menu, lv_color_hex(0x2195f6), LV_PART_MAIN|LV_STATE_DEFAULT);
+	lv_obj_set_style_bg_grad_dir(ui->main_screen_btn_menu, LV_GRAD_DIR_NONE, LV_PART_MAIN|LV_STATE_DEFAULT);
+	lv_obj_set_style_shadow_width(ui->main_screen_btn_menu, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
 
 	//Write codes main_screen_label_lidar_text
 	ui->main_screen_label_lidar_text = lv_label_create(ui->main_screen_tabview_tab_1);
@@ -140,26 +140,26 @@ void setup_scr_main_screen(lv_ui *ui)
 	lv_obj_set_size(ui->main_screen_label_lidar_text, 200, 32);
 
 	//Write style for main_screen_label_lidar_text, Part: LV_PART_MAIN, State: LV_STATE_DEFAULT.
+	lv_obj_set_style_bg_opa(ui->main_screen_label_lidar_text, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_border_width(ui->main_screen_label_lidar_text, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_radius(ui->main_screen_label_lidar_text, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
+	lv_obj_set_style_shadow_width(ui->main_screen_label_lidar_text, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_text_color(ui->main_screen_label_lidar_text, lv_color_hex(0x000000), LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_text_font(ui->main_screen_label_lidar_text, &CH_Font_16, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_text_opa(ui->main_screen_label_lidar_text, 255, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_text_letter_space(ui->main_screen_label_lidar_text, 2, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_text_line_space(ui->main_screen_label_lidar_text, 16, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_text_align(ui->main_screen_label_lidar_text, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN|LV_STATE_DEFAULT);
-	lv_obj_set_style_bg_opa(ui->main_screen_label_lidar_text, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_pad_top(ui->main_screen_label_lidar_text, 8, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_pad_right(ui->main_screen_label_lidar_text, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_pad_bottom(ui->main_screen_label_lidar_text, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_pad_left(ui->main_screen_label_lidar_text, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
-	lv_obj_set_style_shadow_width(ui->main_screen_label_lidar_text, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
 
 	//Write codes main_screen_label_battery_vol_text
 	ui->main_screen_label_battery_vol_text = lv_label_create(ui->main_screen_tabview_tab_1);
 	lv_label_set_text(ui->main_screen_label_battery_vol_text, "电池电压：");
 	lv_label_set_long_mode(ui->main_screen_label_battery_vol_text, LV_LABEL_LONG_WRAP);
-	lv_obj_set_pos(ui->main_screen_label_battery_vol_text, 250, 32);
+	lv_obj_set_pos(ui->main_screen_label_battery_vol_text, 247, 32);
 	lv_obj_set_size(ui->main_screen_label_battery_vol_text, 200, 32);
 
 	//Write style for main_screen_label_battery_vol_text, Part: LV_PART_MAIN, State: LV_STATE_DEFAULT.
@@ -560,7 +560,7 @@ void setup_scr_main_screen(lv_ui *ui)
 	lv_label_set_text(ui->main_screen_label_servo_text, "舵机信息（云台/机械臂）");
 	lv_label_set_long_mode(ui->main_screen_label_servo_text, LV_LABEL_LONG_WRAP);
 	lv_obj_set_pos(ui->main_screen_label_servo_text, 0, 200);
-	lv_obj_set_size(ui->main_screen_label_servo_text, 270, 32);
+	lv_obj_set_size(ui->main_screen_label_servo_text, 430, 32);
 
 	//Write style for main_screen_label_servo_text, Part: LV_PART_MAIN, State: LV_STATE_DEFAULT.
 	lv_obj_set_style_border_width(ui->main_screen_label_servo_text, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
@@ -577,7 +577,7 @@ void setup_scr_main_screen(lv_ui *ui)
 	lv_obj_set_style_pad_top(ui->main_screen_label_servo_text, 8, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_pad_right(ui->main_screen_label_servo_text, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_pad_bottom(ui->main_screen_label_servo_text, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
-	lv_obj_set_style_pad_left(ui->main_screen_label_servo_text, 10, LV_PART_MAIN|LV_STATE_DEFAULT);
+	lv_obj_set_style_pad_left(ui->main_screen_label_servo_text, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_shadow_width(ui->main_screen_label_servo_text, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
 
 	//Write codes main_screen_btn_usb_mode
@@ -592,25 +592,16 @@ void setup_scr_main_screen(lv_ui *ui)
 	lv_obj_set_size(ui->main_screen_btn_usb_mode, 80, 32);
 
 	//Write style for main_screen_btn_usb_mode, Part: LV_PART_MAIN, State: LV_STATE_DEFAULT.
-	lv_obj_set_style_bg_opa(ui->main_screen_btn_usb_mode, 255, LV_PART_MAIN|LV_STATE_DEFAULT);
-	lv_obj_set_style_bg_color(ui->main_screen_btn_usb_mode, lv_color_hex(0x2195f6), LV_PART_MAIN|LV_STATE_DEFAULT);
-	lv_obj_set_style_bg_grad_dir(ui->main_screen_btn_usb_mode, LV_GRAD_DIR_NONE, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_border_width(ui->main_screen_btn_usb_mode, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_radius(ui->main_screen_btn_usb_mode, 5, LV_PART_MAIN|LV_STATE_DEFAULT);
-	lv_obj_set_style_shadow_width(ui->main_screen_btn_usb_mode, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_text_color(ui->main_screen_btn_usb_mode, lv_color_hex(0xffffff), LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_text_font(ui->main_screen_btn_usb_mode, &CH_Font_16, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_text_opa(ui->main_screen_btn_usb_mode, 255, LV_PART_MAIN|LV_STATE_DEFAULT);
 	lv_obj_set_style_text_align(ui->main_screen_btn_usb_mode, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN|LV_STATE_DEFAULT);
-
-	//Write codes main_screen_canvas_servo_action
-	ui->main_screen_canvas_servo_action = lv_canvas_create(ui->main_screen_tabview_tab_1);
-//	static lv_color_t buf_main_screen_canvas_servo_action[150*200*4];
-//	lv_canvas_set_buffer(ui->main_screen_canvas_servo_action, buf_main_screen_canvas_servo_action, 150, 200, LV_IMG_CF_TRUE_COLOR_ALPHA);
-	lv_canvas_fill_bg(ui->main_screen_canvas_servo_action, lv_color_hex(0xffffff), 255);
-	lv_obj_set_pos(ui->main_screen_canvas_servo_action, 280, 200);
-	lv_obj_set_size(ui->main_screen_canvas_servo_action, 150, 200);
-	lv_obj_set_scrollbar_mode(ui->main_screen_canvas_servo_action, LV_SCROLLBAR_MODE_OFF);
+	lv_obj_set_style_bg_opa(ui->main_screen_btn_usb_mode, 255, LV_PART_MAIN|LV_STATE_DEFAULT);
+	lv_obj_set_style_bg_color(ui->main_screen_btn_usb_mode, lv_color_hex(0x2195f6), LV_PART_MAIN|LV_STATE_DEFAULT);
+	lv_obj_set_style_bg_grad_dir(ui->main_screen_btn_usb_mode, LV_GRAD_DIR_NONE, LV_PART_MAIN|LV_STATE_DEFAULT);
+	lv_obj_set_style_shadow_width(ui->main_screen_btn_usb_mode, 0, LV_PART_MAIN|LV_STATE_DEFAULT);
 
 	//Write codes main_screen_btn_stop_mode
 	ui->main_screen_btn_stop_mode = lv_btn_create(ui->main_screen_tabview_tab_1);
@@ -778,7 +769,7 @@ void setup_scr_main_screen(lv_ui *ui)
 	lv_label_set_text(ui->main_screen_label_info_text, "程序信息");
 	lv_label_set_long_mode(ui->main_screen_label_info_text, LV_LABEL_LONG_WRAP);
 	lv_obj_set_pos(ui->main_screen_label_info_text, 0, 300);
-	lv_obj_set_size(ui->main_screen_label_info_text, 270, 32);
+	lv_obj_set_size(ui->main_screen_label_info_text, 430, 32);
 
 	//Write style for main_screen_label_info_text, Part: LV_PART_MAIN, State: LV_STATE_DEFAULT.
 	lv_obj_set_style_border_width(ui->main_screen_label_info_text, 0, LV_PART_MAIN|LV_STATE_DEFAULT);

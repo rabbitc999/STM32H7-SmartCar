@@ -8,10 +8,10 @@
 extern "C" {
 #endif
 
-typedef enum tagKeyVolatge_T KeyVolatge_T;
-typedef enum tagKeyEvent_T KeyEvent_T;
-typedef enum tagKeyState_T KeyState_T;
-typedef struct tagKeySM_T KeySM_T;
+typedef enum __KeyVolatge_T KeyVolatge_T;
+typedef enum __KeyEvent_T KeyEvent_T;
+typedef enum __KeyState_T KeyState_T;
+typedef struct __KeySM_T KeySM_T;
 
 /* 按键枚举定义 */
 typedef enum

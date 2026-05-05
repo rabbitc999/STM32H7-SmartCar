@@ -12,7 +12,7 @@ extern "C" {
 #define MATRIX_SVD_EPSILON        1e-4
 
 /* 矩阵结构体 */
-typedef struct tagMatrix2x2_T
+typedef struct __Matrix2x2_T
 {
     float m11;
     float m12;
@@ -21,7 +21,7 @@ typedef struct tagMatrix2x2_T
 } Matrix2x2_T;
 
 /* SVD结果结构体 */
-typedef struct tagSVDResult_T
+typedef struct __SVDResult_T
 {
     Matrix2x2_T uMatrix;     /* 左奇异向量矩阵 */
     Matrix2x2_T vMatrix;     /* 右奇异向量矩阵 */
@@ -35,7 +35,7 @@ typedef struct tagSVDResult_T
 #define MID_FILT_ALLOC_SIZE 256  /* 预分配的缓冲区大小 */
 
 /* 平均值滤波器结构体 */
-typedef struct tagAverageFilter
+typedef struct __AverageFilter
 {
     float *data;        /* 数据缓冲区 */
     uint16_t size;      /* 滤波器大小 */
@@ -45,7 +45,7 @@ typedef struct tagAverageFilter
 } AverageFilt_T;
 
 /* 中值滤波器结构体 */
-typedef struct tagMedianFilt_T
+typedef struct __MedianFilt_T
 {
     float *buffer;           /* 数据缓冲区 */
     float *sortedBuffer;     /* 排序后的缓冲区 */
@@ -57,7 +57,7 @@ typedef struct tagMedianFilt_T
 } MedianFilt_T;
 
 /* 卡尔曼滤波器结构体 */
-typedef struct tagKalmanFilter_T
+typedef struct __KalmanFilter_T
 {
     float X_Est;         /* 估计值 */
     float P_Est;         /* 估计误差协方差 */
@@ -71,7 +71,7 @@ typedef struct tagKalmanFilter_T
 } KalmanFilter_T;
 
 /* PID参数结构体 */
-typedef struct tagPidParam_T
+typedef struct __PidParam_T
 {
     float Kp;
     float Ki;
@@ -81,7 +81,7 @@ typedef struct tagPidParam_T
 } PidParam_T;
 
 /* PID控制器的结构体 */
-typedef struct tagPID_T
+typedef struct __PID_T
 {
     float Output;            /* PID控制器输出值 */
     float Target;          /* 目标值 */

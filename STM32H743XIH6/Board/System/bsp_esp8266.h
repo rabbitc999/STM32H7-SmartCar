@@ -24,7 +24,7 @@ extern "C" {
 #define ESP8266_PROTOCOL_MQTT   "MQTT"
 #define ESP8266_PROTOCOL_SSL    "SSL"
 
-typedef enum tagEsp8266State_T
+typedef enum __Esp8266State_T
 {
     ESP8266_STATE_RESET,
     ESP8266_STATE_RESET_WAIT,
@@ -50,7 +50,7 @@ typedef enum tagEsp8266State_T
     ESP8266_STATE_COMPLETE,
 } Esp8266State_T;
 
-typedef struct tagESP8266_T
+typedef struct __ESP8266_T
 {
     char wifiSsid[32];         /* WiFi√˚≥∆ */
     char wifiPassword[64];     /* WiFi√‹¬Î */

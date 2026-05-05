@@ -13,7 +13,7 @@ extern "C" {
 #define CONDITION_DOMAIN_INFINITE 0xFFFFFFFF
 
 /* 条件域状态枚举 */
-typedef enum tagConditionState_T
+typedef enum __ConditionState_T
 {
     CONDITION_DOMAIN_STATE_DISABLED = 0, /* 禁用状态 */
     CONDITION_DOMAIN_STATE_ENABLED,      /* 启用但未触发 */
@@ -22,7 +22,7 @@ typedef enum tagConditionState_T
 } ConditionState_T;
 
 /* 条件域结构体 */
-typedef struct tagCondition_T
+typedef struct __Condition_T
 {
     /* 基本配置 */
     uint8_t domainId;             /* 域ID (0-31) */
@@ -50,7 +50,7 @@ typedef struct tagCondition_T
 } Condition_T;
 
 /* 条件域管理器 */
-typedef struct tagConditionManager_T
+typedef struct __ConditionManager_T
 {
     Condition_T domains[CONDITION_DOMAIN_COUNT]; /* 条件域数组 */
     uint8_t initialized;                               /* 初始化标志 */

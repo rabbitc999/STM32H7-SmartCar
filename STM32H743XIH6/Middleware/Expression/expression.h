@@ -22,7 +22,7 @@
 extern "C" {
 #endif
 
-typedef enum tagErrorType_T
+typedef enum __ErrorType_T
 {
     EXPR_ERROR_NONE = 0,
     EXPR_ERROR_VAR_NOT_FOUND,
@@ -32,14 +32,14 @@ typedef enum tagErrorType_T
     EXPR_ERROR_EXPR_NODE_POOL_EXHAUSTED
 } ErrorType_T;
 
-typedef enum tagValueType_T
+typedef enum __ValueType_T
 {
     EXPR_VALUE_TYPE_BOOL = 0,
     EXPR_VALUE_TYPE_NUMBER,  // 浮点数类型
     EXPR_VALUE_TYPE_UNKNOWN
 } ValueType_T;
 
-typedef enum tagTokenType_T
+typedef enum __TokenType_T
 {
     EXPR_TOKEN_EOF = 0,   // 结束符号
     EXPR_TOKEN_NUMBER,    // 数字字面量
@@ -68,7 +68,7 @@ typedef enum tagTokenType_T
 } TokenType_T;
 
 // 语法树节点类型
-typedef enum tagNodeType_T
+typedef enum __NodeType_T
 {
     EXPR_NODE_NUMBER = 0,  // 数字节点
     EXPR_NODE_VARIABLE,    // 变量节点
@@ -80,7 +80,7 @@ typedef enum tagNodeType_T
 } NodeType_T;
 
 // 函数类型枚举
-typedef enum tagFunctionType_T
+typedef enum __FunctionType_T
 {
     EXPR_FUNC_UNKNOW,
     EXPR_FUNC_SIN,
@@ -107,7 +107,7 @@ typedef enum tagFunctionType_T
     EXPR_FUNC_SUM
 } FunctionType_T;
 
-typedef struct tagToken_T
+typedef struct __Token_T
 {
     TokenType_T type;
     float numberValue;
@@ -118,7 +118,7 @@ typedef struct tagToken_T
     int funcNameLength;
 } Token_T;
 
-typedef struct tagValue_T
+typedef struct __Value_T
 {
     ValueType_T type;
     union
@@ -128,13 +128,13 @@ typedef struct tagValue_T
     };
 } Value_T;
 
-typedef struct tagVariable_T
+typedef struct __Variable_T
 {
     const char *Name;
     float value;
 } Variable_T;
 
-typedef struct tagParser_T
+typedef struct __Parser_T
 {
     const char *input;
     uint16_t position;
@@ -148,7 +148,7 @@ typedef struct tagParser_T
 } Parser_T;
 
 // 函数信息结构
-typedef struct tagFunctionInfo_T
+typedef struct __FunctionInfo_T
 {
     const char *Name;
     FunctionType_T type;
@@ -157,7 +157,7 @@ typedef struct tagFunctionInfo_T
 } FunctionInfo_T;
 
 // 语法树节点结构
-typedef struct tagNode_T
+typedef struct __Node_T
 {
     NodeType_T type;
     TokenType_T op;           // 用于运算符节点
@@ -170,12 +170,12 @@ typedef struct tagNode_T
         uint16_t constantIndex;
         struct
         {
-            struct tagNode_T *left;
-            struct tagNode_T *right;
+            struct __Node_T *left;
+            struct __Node_T *right;
         } children;
         struct
         {
-            struct tagNode_T *argRoot;  // 参数链表头节点
+            struct __Node_T *argRoot;  // 参数链表头节点
             uint8_t argCount;    // 参数个数
         } function;
     } data;

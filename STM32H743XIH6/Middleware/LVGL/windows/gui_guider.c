@@ -8,6 +8,7 @@
 */
 
 #include "lvgl.h"
+#include "gui.h"
 #include <stdio.h>
 #include "gui_guider.h"
 #if LV_USE_GUIDER_SIMULATOR && LV_USE_FREEMASTER
@@ -15,6 +16,8 @@
 #endif
 
 lv_ui guider_ui = { 0 };
+
+void lv_update_data(lv_timer_t * timer);
 
 void ui_init_style(lv_style_t * style)
 {
@@ -67,13 +70,45 @@ void init_scr_del_flag(lv_ui *ui)
 {
 	ui->main_screen_del = true;
 	ui->menu_screen_del = true;
-	ui->file_list_screen_del = true;
-	ui->config_file_screen_del = true;
 }
+
+extern GUI_PolarGraph_T s_polarGraph;
+
+#define LCD_WIDTH     800
+#define LCD_HEIGHT    480
+#define LCD_PIX_SIZE  2
+
+extern LTDC_HandleTypeDef hltdc;                                  // LTDC句柄
+
+#define LVGL_BUFFER_SIZE  (LCD_WIDTH * LCD_HEIGHT * LCD_PIX_SIZE)
+#define MAP_BUFFER_ADDR   (SDRAM_BANK_ADDR + LVGL_BUFFER_SIZE * 3)  // 显示缓冲区地址
+
+GUI_MemoryDevice_T g_LvglMapMemPainter; // 绘图器句柄
 
 void setup_ui(lv_ui *ui)
 {
 	init_scr_del_flag(ui);
 	setup_scr_main_screen(ui);
 	lv_scr_load(ui->main_screen);
+
+    /* 创建定时器，每200ms更新一次数据 */
+    lv_timer_create(lv_update_data, 200, NULL);
+    
+    /* 更新极坐标GUI图片 */
+    s_polarGraph.Width = 300;
+    s_polarGraph.Height = 300;
+    s_polarGraph.showInBuffer = 1;
+    
+    /* 设置环 */
+    float ringRadii[] = {0.25f, 0.5f, 0.75f, 1.0f};
+    uint16_t ringColors[] = {GUI_GRAY, GUI_GRAY, GUI_GRAY, GUI_WHITE};
+    const char *ringLabels[] = {"0.25", "0.5", "0.75", "1.0"};
+    
+    GUI_PolarGraphSetRings(&s_polarGraph, ringRadii, ringColors, ringLabels, 4);
+    
+    /* 初始化电机图表缓冲区 */
+    GUI_PolarGraphInit(&s_polarGraph);
+    
+    /* 初始化地图区域 */
+    GUI_MemoryPainter_Init(&g_LvglMapMemPainter, (uint16_t*)MAP_BUFFER_ADDR, 760, 350);
 }

@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-typedef enum tagEncoderSelect_T
+typedef enum __EncoderSelect_T
 {
     ENCODER_A,
     ENCODER_B,

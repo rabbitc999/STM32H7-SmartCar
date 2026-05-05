@@ -9,26 +9,31 @@
 
 #include <string.h>
 
-#define PARAM_FILE_PATH           "0:/setting.bin"
-#define PARAM_MAGIC_NUMBER        0x20260427
-#define PARAM_MAX_PATH            256
+#define PARAM_MAGIC_NUMBER           0x20260426
 
-#define PARAM_SAVE_REMOTE_DATA    0x01 /* 是否保存遥控相关数据 */
-#define PARAM_SAVE_SYSTEM_DATA    0x02 /* 是否保存系统相关数据 */
-#define PARAM_SAVE_AVOIDANCE_DATA 0x04 /* 是否保存避障相关数据 */
-#define PARAM_SAVE_COMMAND_DATA   0x08 /* 是否保存命令相关数据 */
-#define PARAM_SAVE_INFO_DATA      0x10 /* 是否保存信息相关数据 */
-#define PARAM_SAVE_BLUETOOTH_DATA 0x20 /* 是否保存蓝牙相关数据 */
-#define PARAM_SAVE_ESP8266_DATA   0x40 /* 是否保存ESP8266相关数据 */
-#define PARAM_SAVE_GUI_DATA       0x80 /* 是否保存GUI相关数据 */
-#define PARAM_SAVE_ALL_DATA       0xFF /* 保存所有数据 */
+#define PARAM_SAVE_CAR_CTRL_DATA     0x0001
+#define PARAM_SAVE_SYSTEM_DATA       0x0002
+#define PARAM_SAVE_AVOIDANCE_DATA    0x0004
+#define PARAM_SAVE_COMMAND_DATA      0x0008
+#define PARAM_SAVE_INFO_DATA         0x0010
+#define PARAM_SAVE_BLUETOOTH_DATA    0x0020
+#define PARAM_SAVE_ESP8266_DATA      0x0040
+#define PARAM_SAVE_GUI_DATA          0x0080
+#define PARAM_SAVE_LOC_X_PID_DATA    0x0100
+#define PARAM_SAVE_LOC_Y_PID_DATA    0x0200
+#define PARAM_SAVE_YAW_PID_DATA      0x0400
+#define PARAM_SAVE_MOTOR_PID_DATA    0x0800
+#define PARAM_SAVE_SLIP_DET_DATA     0x1000
+#define PARAM_SAVE_MOTOR_MAPPER_DATA 0x2000
+#define PARAM_SAVE_ALL_DATA          0xFFFF /* 保存所有数据 */
+#define PARAM_SAVE_STRUCTURE_DATA    0x0000 /* 保存结构体数据 */
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 /* 存储结构体 */
-typedef struct tagParamData_T
+typedef struct __ParamData_T
 {
     /* 文件标识头 */
     uint32_t MagicNumber;
@@ -60,7 +65,7 @@ typedef struct tagParamData_T
     CarIndex_T car_useServoIndex;
 
     /* 外环控制参数 */
-    uint8_t car_enableOuterLoop;                      /* 外环控制使能标志 */
+    uint8_t car_enableOuterLoop;                   /* 外环控制使能标志 */
     float car_motorIntSepThreshold[CAR_MAX_INDEX]; /* 积分分离阈值 */
 
     /* 串口信息广播 */
@@ -93,7 +98,7 @@ typedef struct tagParamData_T
     float car_slipTheta;
 
     /* 串口字符串数据接收模式 */
-    uint8_t uart_comStringReceiveMode;
+    uint8_t com_StringReceiveMode;
 
     /* 待机时间 */
     uint32_t pwr_standbyTime;
@@ -129,6 +134,9 @@ typedef struct tagParamData_T
 
     /* GUI界面 */
     uint8_t gui_useNewUI;
+
+    /* PCB版本信息 */
+    char info_guiMenuShowPcbVersion[32];
 } ParamData_T;
 
 void Param_Init(void);

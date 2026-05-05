@@ -30,14 +30,14 @@ extern "C" {
 #define GUI_LIGHT_CYAN    0X07FF /* 浅青色 - 0,255,255 */
     
 /* 填充模式枚举 */
-typedef enum tagGUI_PainterFillMode_T
+typedef enum __GUI_PainterFillMode_T
 {
     GUI_PAINTER_FILL_NONE = 0, /* 不填充（仅绘制边框） */
     GUI_PAINTER_FILL_COLOR     /* 填充颜色（绘制实心图形） */
 } GUI_PainterFillMode_T;
 
 /* 字体编码枚举 */
-typedef enum tagGUI_FontEncoding_T
+typedef enum __GUI_FontEncoding_T
 {
     GUI_FONT_ENCODING_ASCII = 0,  /* ASCII编码：标准英文字符集，每个字符占1字节 */
     GUI_FONT_ENCODING_GB2312 = 1, /* GB2312编码：简体中文字符集，中文占2字节 */
@@ -45,11 +45,11 @@ typedef enum tagGUI_FontEncoding_T
 } GUI_FontEncoding_T;
 
 /* 前向声明 */
-typedef struct tagGUI_DeviceInfo_T GUI_DeviceInfo_T;
-typedef struct tagGUI_FontInfo_T GUI_FontInfo_T;
+typedef struct __GUI_DeviceInfo_T GUI_DeviceInfo_T;
+typedef struct __GUI_FontInfo_T GUI_FontInfo_T;
 
 /* GUI设备信息结构体 */
-struct tagGUI_DeviceInfo_T
+struct __GUI_DeviceInfo_T
 {
     void (*deviceInit)(GUI_DeviceInfo_T *deviceInfo);
     void (*drawBufferCallback)(GUI_DeviceInfo_T *deviceInfo, uint16_t x, uint16_t y, const uint8_t *buffer, uint16_t Width, uint16_t Height);
@@ -67,7 +67,7 @@ struct tagGUI_DeviceInfo_T
 };
 
 /* GUI字体信息结构体 */
-struct tagGUI_FontInfo_T
+struct __GUI_FontInfo_T
 {
     void (*FontBufferInit)(GUI_FontInfo_T *pFont);
     void (*getFontBuffer)(GUI_FontInfo_T *pFont, char ch[4], uint8_t **FontBuffer, uint16_t FontWidth, uint16_t FontHeight);

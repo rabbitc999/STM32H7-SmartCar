@@ -31,6 +31,8 @@ GUI_DeviceInfo_T g_LCD_DeviceInfo = {
     .tagInfo = NULL                                    /* 附加信息指针 */
 };
 
+extern LidarDataList_T g_LidarDataList;
+
 /**
  * @brief 菜单按键的基本操作函数 (用户实现)
  * @param baseUi 指向菜单设备的指针
@@ -177,8 +179,6 @@ uint32_t GUI_MenuGetMallocUsed(void)
     return (uint32_t)(used * 1024);
 }
 
-extern LidarDataList_T g_LidarDataList;
-
 /**
  * @brief 用户界面循环
  */
@@ -270,56 +270,73 @@ void GUI_Init(void)
     GUI_MenuInit();
 }
 
+/* --- UI 驱动实现 --- */
+typedef struct __UI_Driver_T {
+    void (*Init)(void);   // 初始化函数指针
+    void (*Loop)(void);   // 主循环函数指针
+} UI_Driver_T;
+
+/* --- 新 UI 驱动实现 --- */
+void NewUi_Init(void) {
+    lv_init();
+    lv_port_disp_init();
+    lv_port_indev_init();
+    setup_ui(&guider_ui);
+    events_init(&guider_ui);
+}
+
+static const UI_Driver_T s_NewUI_Driver = {
+    .Init = NewUi_Init,
+    .Loop = (void (*)(void))lv_task_handler
+};
+
+/* --- 旧 UI 驱动实现 --- */
+static const UI_Driver_T s_OldUI_Driver = {
+    .Init = GUI_Init,
+    .Loop = GUI_Loop
+};
+
 void GUI_Task(void *pvParameters)
 {
+    const UI_Driver_T *current_ui = NULL;
     uint8_t counter = 0;
-    
+
+    // 1. 动态选择 UI 驱动
     if (g_ParamData.gui_useNewUI)
     {
-        lv_init();				// LVGL初始化
-        lv_port_disp_init();    // LVGL显示接口初始化
-        lv_port_indev_init();   // LVGL触摸接口初始化		
-        
-        /* 初始化UI界面 */
-        setup_ui(&guider_ui);
-        events_init(&guider_ui);
-        goto new_ui;
+        current_ui = &s_NewUI_Driver;
     }
     else
     {
-        GUI_Init();
-        goto old_ui;
+        current_ui = &s_OldUI_Driver;
     }
-    
-new_ui:
+
+    // 2. 统一初始化
+    // 无论新旧 UI，都通过统一接口初始化
+    if (current_ui != NULL && current_ui->Init != NULL)
+    {
+        current_ui->Init();
+    }
+
+    // 3. 统一主循环
     while (1)
     {
-        /* 触摸扫描 */
+        /* 公共逻辑：触摸扫描 (假设 Touch_Scan 对两者都通用) */
         Touch_Scan();
+
+        /* 公共逻辑：LED 心跳 */
         if (++counter >= 10)
         {
             LED1_Turn();
             counter = 0;
         }
-        
-        lv_task_handler();  // LVGL进程
-        
-        vTaskDelay(20);
-    }
-    
-old_ui:
-    while (1)
-    {
-        /* 触摸扫描 */
-        Touch_Scan();
-        if (++counter >= 10)
+
+        /* 差异化逻辑：执行当前 UI 的主循环 */
+        if (current_ui != NULL && current_ui->Loop != NULL)\
         {
-            LED1_Turn();
-            counter = 0;
+            current_ui->Loop();
         }
-        
-        GUI_Loop();
-        
-        vTaskDelay(20);
+
+        vTaskDelay(10);
     }
 }
