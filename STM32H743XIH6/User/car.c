@@ -5,12 +5,14 @@
 #include "store.h"
 
 #define CAR_LIMIT(x, min, max) (((x) > (max)) ? (max) : (((x) < (min)) ? (min) : (x)))
-#define CAR_OUTPUT_OFFSET(v) do {\
-    if (v > 0) { v += pencent; } \
-    if (v < 0) { v -= pencent; } \
-    if (v < -remote->remoteMaxSpeedX) { v = -remote->remoteMaxSpeedX; } \
-    if (v > remote->remoteMaxSpeedX) { v = remote->remoteMaxSpeedX; } } while(0)
-#define CAR_SGN(x)             ((x) > CAR_CTRL_MIN_EPS ? (1) : ((x) < CAR_CTRL_MIN_EPS ? (-1) : (0)))
+#define CAR_OUTPUT_OFFSET(v)                                                \
+    do {                                                                    \
+        if (v > 0) { v += pencent; }                                        \
+        if (v < 0) { v -= pencent; }                                        \
+        if (v < -remote->remoteMaxSpeedX) { v = -remote->remoteMaxSpeedX; } \
+        if (v > remote->remoteMaxSpeedX) { v = remote->remoteMaxSpeedX; }   \
+    } while (0)
+#define CAR_SGN(x) ((x) > CAR_CTRL_MIN_EPS ? (1) : ((x) < CAR_CTRL_MIN_EPS ? (-1) : (0)))
 
 /* 小车运动控制相关参数 */
 Car_T g_Car = { 0 };
@@ -19,6 +21,28 @@ extern uint8_t g_LidarStart;
 extern LidarDataList_T g_LidarDataList;
 extern volatile float g_FrontUltraSonicDistance;  // 假设前方超声波距离全局变量
 extern uint8_t g_SleepFlag;
+
+/**
+ * @brief 使能小车电机
+ */
+void Car_MotorEnable(void)
+{
+    Motor_Enable(MOTOR_A);
+    Motor_Enable(MOTOR_B);
+    Motor_Enable(MOTOR_C);
+    Motor_Enable(MOTOR_D);
+}
+
+/**
+ * @brief 禁止小车电机
+ */
+void Car_MotorDisable(void)
+{
+    Motor_Disable(MOTOR_A);
+    Motor_Disable(MOTOR_B);
+    Motor_Disable(MOTOR_C);
+    Motor_Disable(MOTOR_D);
+}
 
 /**
  * @brief 初始化小车运动控制相关的硬件和状态。
@@ -50,17 +74,25 @@ void Car_Stop(void)
         return;
     }
 
-    /* 先设置为无速度状态 */
-    for (uint8_t i = 0; i < CAR_MAX_INDEX; i++)
-    {
-        Motor_SetPWM(i, 0);
-    }
-
     /* 清除PID控制器 */
     for (uint8_t i = 0; i < CAR_MAX_INDEX; i++)
     {
-        if (g_Car.readMotorEncoderFlag) { g_Car.stopMotorEncoder[i] = CarControl_EncoderGetCount(&g_Car.remote, i); }
-        CarControl_MotorSetPWM(&g_Car.remote, i, g_Car.stopMotorSpeed[i]);
+        if (g_Car.readMotorEncoderFlag)
+        {
+            Motor_SetMode(g_ParamData.motor_controlMode);
+            Car_MotorEnable();
+            g_Car.stopMotorEncoder[i] = CarControl_EncoderGetCount(&g_Car.remote, i);
+            CarControl_MotorSetPWM(&g_Car.remote, i, g_Car.stopMotorSpeed[i]);
+        }
+        else
+        {
+            /* 设置为无速度状态 */
+            for (uint8_t i = 0; i < CAR_MAX_INDEX; i++)
+            {
+                Motor_SetPWM(i, 0);
+            }
+            Car_MotorDisable();
+        }
     }
 }
 
@@ -73,14 +105,14 @@ void Car_SetMode(CarMode_T newState)
 {
     g_Car.remote.targetSpeedX = 0;
     g_Car.remote.targetSpeedT = 0;
-    
+
     /* 模式相同，则忽略切换模式 */
     if (newState == g_Car.state) { return; }
-    
+
     /* 取消内联模式 */
     g_Car.remote.useIntervalControl = 1;
     g_LidarStart = 1;
-    
+
     /* 停止模式切换需要初始化遥控信息 */
     if (g_Car.state == CAR_MODE_STOP)
     {
@@ -88,7 +120,7 @@ void Car_SetMode(CarMode_T newState)
         CarControl_Init(&g_Car.remote);
         g_Car.startTick = HAL_GetTick();
     }
-    
+
     /* 以下为请求响应的动作 */
     if (newState == CAR_MODE_REMOTE)
     {
@@ -110,15 +142,15 @@ void Car_SetMode(CarMode_T newState)
         {
             g_Car.stopMotorSpeed[i] = 0;
         }
-        
+
         /* 熄灭灯光 */
         WS2812_SetAll(0x000000);
         WS2812_Update();
-        
+
         /* 设置为停止模式 */
         g_Car.state = CAR_MODE_STOP;
         g_Car.startTick = HAL_GetTick();
-        
+
         /* 重置姿态 */
         IMU_ResetOrientation();
     }
@@ -192,8 +224,18 @@ float Car_GetRunTime(void)
     return (float)Timer_GetDiffMs(g_Car.startTick) / 1000.0f;
 }
 
-enum { LIGHT_STATE_OFF, LIGHT_STATE_ON };
-enum { LIGHT_TYPE_OFF, LIGHT_TYPE_TURN, LIGHT_TYPE_BACK, LIGHT_TYPE_TURN_BACK = LIGHT_TYPE_TURN | LIGHT_TYPE_BACK };
+enum
+{
+    LIGHT_STATE_OFF,
+    LIGHT_STATE_ON
+};
+enum
+{
+    LIGHT_TYPE_OFF,
+    LIGHT_TYPE_TURN,
+    LIGHT_TYPE_BACK,
+    LIGHT_TYPE_TURN_BACK = LIGHT_TYPE_TURN | LIGHT_TYPE_BACK
+};
 
 /**
  * @brief 灯光状态机
@@ -201,11 +243,11 @@ enum { LIGHT_TYPE_OFF, LIGHT_TYPE_TURN, LIGHT_TYPE_BACK, LIGHT_TYPE_TURN_BACK = 
 void Car_LightStateMachine(void)
 {
     static uint8_t state = LIGHT_STATE_OFF, timer = 0;
-    const uint8_t updateTime = 20;    // 20ms * 20 = 400ms
+    const uint8_t updateTime = 20;  // 20ms * 20 = 400ms
     uint8_t type = LIGHT_TYPE_OFF;
-    
+
     timer++;
-    
+
     /* 转向灯判断 */
     if (fabsf(g_Car.remote.targetSpeedT) > 25)
     {
@@ -215,9 +257,9 @@ void Car_LightStateMachine(void)
     {
         type |= LIGHT_TYPE_BACK;
     }
-    
+
     /* 转向灯状态机 */
-    switch(state)
+    switch (state)
     {
     case LIGHT_STATE_OFF:
     {
@@ -274,29 +316,30 @@ void Car_Tick(void)
         LED2_Turn();
         ledCount = 0;
     }
-    
+
     /* 更新位置和偏航角信息 */
     CarControl_UpdateLocation(&g_Car.remote);
 
     /* 根据不同模式进行更新 */
     switch (g_Car.state)
     {
-        case CAR_MODE_REMOTE:
-            CarControl_Update(&g_Car.remote);
-            break;
-            
-        case CAR_MODE_AVOIDANCE:
-            Avoidance_Tick(&g_Car.avoidance);
-            CarControl_Update(&g_Car.remote);
-            break;
-            
-        default:
-            /* 未知状态/停止状态，切换到停止模式 */
-            g_Car.state = CAR_MODE_STOP;
-            Car_Stop();
-            return;
+    case CAR_MODE_REMOTE:
+        CarControl_Update(&g_Car.remote);
+        break;
+
+    case CAR_MODE_AVOIDANCE:
+        Avoidance_Tick(&g_Car.avoidance);
+        CarControl_Update(&g_Car.remote);
+        break;
+
+    default:
+        /* 未知状态/停止状态，切换到停止模式 */
+        g_Car.state = CAR_MODE_STOP;
+        Car_Stop();
+        return;
     }
-    
+
+
     /* 转向灯状态机 */
     Car_LightStateMachine();
 }
@@ -321,10 +364,10 @@ static inline float NormalizeAngle(float angle)
 void CarControl_MotorSetPWM(CarControl_T *remote, CarIndex_T motorIndex, float pwmValue)
 {
     if (motorIndex >= CAR_MAX_INDEX) { return; }
-    if (remote->motorMapper[motorIndex] == CAR_MAPPER_NONE) { return; }
+    if (g_ParamData.car_motorMapper[motorIndex] == CAR_MAPPER_NONE) { return; }
 
-    int8_t sign = (remote->motorMapper[motorIndex] % 2 == 1) ? -1 : 1;
-    int8_t mapper = (remote->motorMapper[motorIndex] - 1) / 2;
+    int8_t sign = (g_ParamData.car_motorMapper[motorIndex] % 2 == 1) ? -1 : 1;
+    int8_t mapper = (g_ParamData.car_motorMapper[motorIndex] - 1) / 2;
 
     Motor_SetPWM(mapper, sign * pwmValue);
 }
@@ -337,10 +380,10 @@ void CarControl_MotorSetPWM(CarControl_T *remote, CarIndex_T motorIndex, float p
 int32_t CarControl_EncoderGetCount(CarControl_T *remote, CarIndex_T encoderIndex)
 {
     if (encoderIndex >= CAR_MAX_INDEX) { return 0; }
-    if (remote->motorMapper[encoderIndex] == CAR_MAPPER_NONE) { return 0; }
+    if (g_ParamData.car_encoderMapper[encoderIndex] == CAR_MAPPER_NONE) { return 0; }
 
-    int8_t sign = (remote->encoderMapper[encoderIndex] % 2 == 1) ? -1 : 1;
-    int8_t mapper = (remote->encoderMapper[encoderIndex] - 1) / 2;
+    int8_t sign = (g_ParamData.car_encoderMapper[encoderIndex] % 2 == 1) ? -1 : 1;
+    int8_t mapper = (g_ParamData.car_encoderMapper[encoderIndex] - 1) / 2;
 
     return sign * Encoder_GetCounter(mapper);
 }
@@ -365,7 +408,7 @@ void CarControl_ServoSetAngle(CarControl_T *remote, ServoSelect_T servoIndex, fl
  */
 void CarControl_SetChassisType(CarControl_T *remote, ChassisType_T chassisType)
 {
-    remote->chassisType = chassisType;
+    g_ParamData.car_chassisType = chassisType;
 }
 
 /**
@@ -375,7 +418,7 @@ void CarControl_SetChassisType(CarControl_T *remote, ChassisType_T chassisType)
  */
 ChassisType_T CarControl_GetChassisType(CarControl_T *remote)
 {
-    return remote->chassisType;
+    return g_ParamData.car_chassisType;
 }
 
 /**
@@ -437,7 +480,7 @@ void CarControl_Stop(CarControl_T *remote)
  */
 static float SlipFunction(float x, float y)
 {
-#define MIN(a, b)    ((a) < (b) ? (a) : (b))
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
     if (fabsf(x) < CAR_CTRL_MIN_EPS || fabsf(y) < CAR_CTRL_MIN_EPS) { return 0; }
     float delta2 = (x - y) * (x - y);
     float term1 = delta2 * x * x;
@@ -458,10 +501,10 @@ static float SlipFunction(float x, float y)
  */
 static void SlipCalc(CarControl_T *remote, float sT, float vA1, float vA2, float vA3, float vA4, float vO1, float vO2, float vO3, float vO4)
 {
-#define MAX(a, b)    ((a) > (b) ? (a) : (b))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
     /* 静态遍历，存储上一次的数值 */
     static float last_vA1 = 0, last_vA2 = 0, last_vA3 = 0, last_vA4 = 0, last_vO1 = 0, last_vO2 = 0, last_vO3 = 0, last_vO4 = 0;
-    
+
     /* 中间变量计算 */
     float alpha1 = SlipFunction(vA1 / vO1 * 100, last_vA1 / last_vO1 * 100);
     float alpha2 = SlipFunction(vA2 / vO1 * 100, last_vA2 / last_vO2 * 100);
@@ -471,16 +514,22 @@ static void SlipCalc(CarControl_T *remote, float sT, float vA1, float vA2, float
     float alpha34 = MAX(alpha3, alpha4);
     float beta13 = SlipFunction(vA1, vA3);
     float beta24 = SlipFunction(vA2, vA4);
-    
+
     /* 计算打滑度 */
     remote->slipAlpha = MAX(alpha12, alpha34);
     remote->slipBeta = MAX(beta13, beta24);
     remote->slipGamma = remote->slipK1 * remote->slipAlpha + remote->slipK2 * remote->slipBeta + remote->slipTheta;
     if (remote->slipGamma >= 1) { remote->slipGamma = 1.0f; }
-    
+
     /* 更新上一次的变量 */
-    last_vA1 = vA1; last_vA2 = vA2; last_vA3 = vA3; last_vA4 = vA4;
-    last_vO1 = vO1; last_vO2 = vO2; last_vO3 = vO3; last_vO4 = vO4;
+    last_vA1 = vA1;
+    last_vA2 = vA2;
+    last_vA3 = vA3;
+    last_vA4 = vA4;
+    last_vO1 = vO1;
+    last_vO2 = vO2;
+    last_vO3 = vO3;
+    last_vO4 = vO4;
 #undef MAX
 }
 
@@ -502,52 +551,78 @@ void CarControl_Update(CarControl_T *remote)
     {
         return;
     }
-    
+
     /* 获取编码器实际值并计算各轮线速度 */
     remote->pidMotor[CAR_INDEX_M1].Actual = CarControl_EncoderGetCount(remote, CAR_INDEX_M1);
     remote->pidMotor[CAR_INDEX_M2].Actual = CarControl_EncoderGetCount(remote, CAR_INDEX_M2);
     remote->pidMotor[CAR_INDEX_M3].Actual = CarControl_EncoderGetCount(remote, CAR_INDEX_M3);
     remote->pidMotor[CAR_INDEX_M4].Actual = CarControl_EncoderGetCount(remote, CAR_INDEX_M4);
-    
+
     float vA1 = remote->pidMotor[CAR_INDEX_M1].Actual / sT;
     float vA2 = remote->pidMotor[CAR_INDEX_M2].Actual / sT;
     float vA3 = remote->pidMotor[CAR_INDEX_M3].Actual / sT;
     float vA4 = remote->pidMotor[CAR_INDEX_M4].Actual / sT;
 
     /* 正运动学解算：轮速 -> 底盘速度 */
-    float W = remote->wheelBase / 200.0f;       /* 左右半轮距(m) */
+    float W = remote->wheelBase / 200.0f; /* 左右半轮距(m) */
     float actualX = 0, actualT = 0;
 
-    if (remote->chassisType == CHASSIS_TYPE_DIFFERENTIAL_2)
+    if (g_ParamData.car_chassisType == CHASSIS_TYPE_DIFFERENTIAL_2)
     {
         /* 差速底盘正运动学 */
         actualX = (vA1 + vA2) / 2.0f;
         actualT = RAD2DEG((vA2 - vA1) / (2.0f * W));
     }
-    if (remote->chassisType == CHASSIS_TYPE_DIFFERENTIAL_4)
+    if (g_ParamData.car_chassisType == CHASSIS_TYPE_DIFFERENTIAL_4)
     {
         /* 差速底盘正运动学 */
         actualX = (vA1 + vA2 + vA3 + vA4) / 4.0f;
         actualT = RAD2DEG((-vA1 + vA2 - vA3 + vA4) / (4.0f * W));
     }
+    if (g_ParamData.car_chassisType == CHASSIS_TYPE_MECANUM)
+    {
+        /* 麦轮底盘正运动学 */
+        actualX = (vA1 + vA2 + vA3 + vA4) / 4.0f;
+        actualT = RAD2DEG((-vA1 + vA2 - vA3 + vA4) / (4.0f * W));
+    }
+
+    // TODO: 此处代码待修正
+    if (g_ParamData.car_chassisType == CHASSIS_TYPE_OMNI_4)
+    {
+        /* 四轮全向轮底盘正运动学 */
+        actualX = (vA1 + vA2 + vA3 + vA4) / 4.0f;
+        actualT = RAD2DEG((-vA1 + vA2 - vA3 + vA4) / (4.0f * W));
+    }
+    if (g_ParamData.car_chassisType == CHASSIS_TYPE_OMNI_3)
+    {
+        /* 三轮全向轮底盘正运动学 */
+        actualX = (vA1 + vA2 + vA3) / 3.0f;
+        actualT = RAD2DEG((-vA1 + vA2 - vA3) / (3.0f * W));
+    }
+    if (g_ParamData.car_chassisType == CHASSIS_TYPE_ACKERMANN)
+    {
+        /* 阿克曼底盘正运动学 */
+        actualX = (vA1 + vA2) / 2.0f;
+        actualT = RAD2DEG((vA2 - vA1) / (remote->wheelBase / 100.0f));
+    }
 
     /* 正运动学计算结果 */
     remote->actualSpeedX = actualX;
     remote->actualSpeedT = actualT;
-    
+
     /* 若使用角度外环PID，则使用角度环PID进行修正 */
-    if (fabsf(remote->pidYaw.Kp) > CAR_CTRL_MIN_EPS) 
+    if (fabsf(remote->pidYaw.Kp) > CAR_CTRL_MIN_EPS)
     {
         /* 速度的累加操作 */
         remote->pidYaw.Actual = remote->carYaw;
         remote->pidYaw.Target += remote->targetSpeedT * deltaTime;
         remote->pidYaw.Target = NormalizeAngle(remote->pidYaw.Target);
-        
+
         /* 运行外环PID计算 */
         float beta = 0.75f, lastOutputT = remote->pidYaw.Output;
         PID_Control(&remote->pidYaw, deltaTime);
         remote->outerSpeedT = beta * remote->pidYaw.Output + (1 - beta) * lastOutputT;
-        
+
         /* 判断Yaw位置环是否完成控制 */
         if (fabsf(remote->pidYaw.Error) <= CAR_CTRL_END_YAW_ERROR) { remote->currentState = CAR_STATE_SPEED; }
         remote->outerSpeedX = remote->currentState == CAR_STATE_SPEED ? remote->targetSpeedX : 0;
@@ -562,10 +637,10 @@ void CarControl_Update(CarControl_T *remote)
     float vT1 = 0, vT2 = 0, vT3 = 0, vT4 = 0;
     vT1 = vT3 = remote->outerSpeedX - DEG2RAD(remote->outerSpeedT) * W;
     vT2 = vT4 = remote->outerSpeedX + DEG2RAD(remote->outerSpeedT) * W;
-    
+
     /* 输入死区和输出偏移 */
     float pencent = remote->inputDeadZone / 10000.0f * remote->remoteMaxSpeedX;
-    if (fabsf(vT1) <= pencent && fabsf(vT2) <= pencent && fabsf(vT3) <= pencent && fabsf(vT4) <= pencent 
+    if (fabsf(vT1) <= pencent && fabsf(vT2) <= pencent && fabsf(vT3) <= pencent && fabsf(vT4) <= pencent
         && fabsf(remote->targetSpeedX) <= CAR_CTRL_MIN_EPS && fabsf(remote->targetSpeedT) <= CAR_CTRL_MIN_EPS
         && remote->currentState == CAR_STATE_SPEED)
     {
@@ -573,12 +648,12 @@ void CarControl_Update(CarControl_T *remote)
     }
     else
     {
-        CAR_OUTPUT_OFFSET(vT1); 
+        CAR_OUTPUT_OFFSET(vT1);
         CAR_OUTPUT_OFFSET(vT2);
         CAR_OUTPUT_OFFSET(vT3);
         CAR_OUTPUT_OFFSET(vT4);
     }
-    
+
     /* PID电机环 */
     remote->pidMotor[CAR_INDEX_M1].Target = vT1 * sT;
     remote->pidMotor[CAR_INDEX_M2].Target = vT2 * sT;
@@ -592,10 +667,10 @@ void CarControl_Update(CarControl_T *remote)
     float vO2 = PID_Control(&remote->pidMotor[CAR_INDEX_M2], deltaTime);
     float vO3 = PID_Control(&remote->pidMotor[CAR_INDEX_M3], deltaTime);
     float vO4 = PID_Control(&remote->pidMotor[CAR_INDEX_M4], deltaTime);
-    
+
     /* 打滑检测计算 */
     SlipCalc(remote, sT, vA1, vA2, vA3, vA4, vO1, vO2, vO3, vO4);
-    
+
     /* 使用PID控制器进行输出 */
     CarControl_MotorSetPWM(remote, CAR_INDEX_M1, vO1);
     CarControl_MotorSetPWM(remote, CAR_INDEX_M2, vO2);
@@ -640,14 +715,23 @@ void CarControl_Init(CarControl_T *remote)
     PID_Clear(&remote->pidMotor[CAR_INDEX_M2]);
     PID_Clear(&remote->pidMotor[CAR_INDEX_M3]);
     PID_Clear(&remote->pidMotor[CAR_INDEX_M4]);
-    
+
     /* 设置为速度模式 */
     remote->pidYaw.ZeroLimit = 180;
     remote->currentState = CAR_STATE_SPEED;
     Encoder_Clear();
-    
+
     /* 设置初始偏航角 */
     g_IMU.StartAngleZ = g_IMU.Yaw;
+
+    /* 设置小车电机控制模式 */
+    Motor_SetMode(g_ParamData.motor_controlMode);
+
+    /* 使能控制 */
+    Motor_Enable(MOTOR_A);
+    Motor_Enable(MOTOR_B);
+    Motor_Enable(MOTOR_C);
+    Motor_Enable(MOTOR_D);
 }
 
 /**
@@ -659,14 +743,14 @@ void CarControl_Init(CarControl_T *remote)
 static uint8_t IsAngleInFrontRange(float angle, float frontAngleRange)
 {
     float halfRange = frontAngleRange;
-    
+
     // 将角度规范化到[-180, 180]范围，0度为正前方
     float normalizedAngle = angle;
     if (normalizedAngle > 180.0f)
     {
         normalizedAngle -= 360.0f;  // 转换为负角度（左侧角度）
     }
-    
+
     // 检查是否在[-halfRange, halfRange]范围内
     return (normalizedAngle >= -halfRange && normalizedAngle <= halfRange);
 }
@@ -731,29 +815,29 @@ void Avoidance_Tick(Avoidance_T *avoidance)
     uint16_t leftObstacleCount = 0;   // 左侧障碍物数量
     uint16_t rightObstacleCount = 0;  // 右侧障碍物数量
     uint8_t obstacleDetected = 0;     // 是否检测到障碍物
-    
+
     /* 判断数据合法性 */
     if (avoidance->baseRemote == NULL) { return; }
-    
+
     /* 如果小车正在转弯，则忽略处理 */
     if (CarControl_IsTurnState(avoidance->baseRemote)) { return; }
 
     /* 处理后退时的偏航角修正 */
     HandleReverseYawCorrection(avoidance);
     UltraSonicCheck(avoidance);
-    
+
     /* 如果超声波被触发，则添加默认的障碍物，默认向左转 */
     if (avoidance->isUltraSonicTrigger)
     {
-        obstacleDetected = 1; 
+        obstacleDetected = 1;
     }
-    
+
     /* 如果激光雷达数据无效，跳过处理 */
-    else if (g_LidarDataList.count == 0 || g_LidarDataList.count > PACKET_LIDAR_MAX_SAMPLES) 
-    { 
+    else if (g_LidarDataList.count == 0 || g_LidarDataList.count > PACKET_LIDAR_MAX_SAMPLES)
+    {
         avoidance->baseRemote->targetSpeedX = fabsf(avoidance->ctrlSpeedX);
         avoidance->baseRemote->targetSpeedT = avoidance->ctrlSpeedT;
-        return; 
+        return;
     }
 
     /* 遍历所有激光雷达点 */
@@ -761,18 +845,18 @@ void Avoidance_Tick(Avoidance_T *avoidance)
     {
         float angle = g_LidarDataList.buffer[i].angle;
         float distance = g_LidarDataList.buffer[i].distance;
-        
+
         // 只处理前方指定角度范围内的点，并过滤无效距离（小于150mm的点认为是噪声）
         if (!IsAngleInFrontRange(angle, avoidance->frontAngleRange) || distance < 150.0f)
         {
             continue;  // 非前方范围的数据直接舍弃
         }
-        
+
         // 检测障碍物：距离小于阈值
-        if (distance  < avoidance->obstacleDistanceThreshold)
+        if (distance < avoidance->obstacleDistanceThreshold)
         {
             obstacleDetected = 1;
-            
+
             // 判断障碍物在左还是右
             // 根据LIDAR坐标系：角度在(0, 180)为右侧，(180, 360)为左侧
             if (angle > 0.0f && angle < 180.0f)
@@ -781,7 +865,7 @@ void Avoidance_Tick(Avoidance_T *avoidance)
             }
             else
             {
-                leftObstacleCount++;   // 左侧障碍物
+                leftObstacleCount++;  // 左侧障碍物
             }
         }
     }
@@ -791,18 +875,18 @@ void Avoidance_Tick(Avoidance_T *avoidance)
     {
         // 默认情况：左右都有障碍或只有中央障碍，优先向左转
         float turnDirection = 1.0f;
-        
+
         // 如果有障碍，向障碍物少的一侧转
         if (leftObstacleCount > 0 || rightObstacleCount > 0)
         {
             turnDirection = (leftObstacleCount > rightObstacleCount) ? 1.0f : -1.0f;
         }
-        
+
         // 设置转向速度
-        const float beta = 0.1f;   /* 变化率 */
+        const float beta = 0.1f; /* 变化率 */
         float nextSpeedT = turnDirection * avoidance->ctrlSpeedTGain * avoidance->baseRemote->remoteMaxSpeedT;
         avoidance->baseRemote->targetSpeedT = beta * nextSpeedT + (1 - beta) * avoidance->baseRemote->targetSpeedT;
-        
+
         // 避障时不运动
         avoidance->baseRemote->targetSpeedX = 0;
     }

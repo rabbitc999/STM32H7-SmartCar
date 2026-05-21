@@ -32,13 +32,7 @@ static void Param_ReadToGlobal(void)
     g_Car.remote.pidMotorParam.Kd = g_ParamData.car_pidMotor.Kd;
     g_Car.remote.pidMotorParam.OutputLimit = g_ParamData.car_pidMotor.OutputLimit;
     g_Car.remote.pidMotorParam.IntegralLimit = g_ParamData.car_pidMotor.IntegralLimit;
-    g_Car.remote.chassisType = g_ParamData.car_chassisType;
     g_Car.remote.encoderPerRev = g_ParamData.car_encoderPerRev;
-    for (int i = 0; i < CAR_MAX_INDEX; i++)
-    {
-        g_Car.remote.motorMapper[i] = g_ParamData.car_motorMapper[i];
-        g_Car.remote.encoderMapper[i] = g_ParamData.car_encoderMapper[i];
-    }
     g_Car.remote.slipK1 = g_ParamData.car_slipK1;
     g_Car.remote.slipK2 = g_ParamData.car_slipK2;
     g_Car.remote.slipTheta = g_ParamData.car_slipTheta;
@@ -145,11 +139,7 @@ void Param_Save(uint16_t saveFlags)
     /* 保存电机映射数据 */
     if (saveFlags & PARAM_SAVE_MOTOR_MAPPER_DATA)
     {
-        for (int i = 0; i < CAR_MAX_INDEX; i++)
-        {
-            g_ParamData.car_motorMapper[i] = g_Car.remote.motorMapper[i];
-            g_ParamData.car_encoderMapper[i] = g_Car.remote.encoderMapper[i];
-        }
+
     }
     
     /* 保存打滑检测数据 */
@@ -167,7 +157,6 @@ void Param_Save(uint16_t saveFlags)
         g_ParamData.car_MaxSpeedX = g_Car.remote.remoteMaxSpeedX;
         g_ParamData.car_MaxSpeedT = g_Car.remote.remoteMaxSpeedT;
         g_ParamData.car_wheelDiameter = g_Car.remote.wheelDiameter;
-        g_ParamData.car_chassisType = g_Car.remote.chassisType;
         g_ParamData.car_encoderPerRev = g_Car.remote.encoderPerRev;
     }
 

@@ -624,7 +624,7 @@ static void modeItemSetValue(GUI_ModeItem_T *pItem)
 {
     if (pItem->isShortValue)
     {
-        *(uint8_t*)pItem->valuePtr = pItem->elements[pItem->modeIndex].value;
+        *((uint8_t*)pItem->valuePtr) = pItem->elements[pItem->modeIndex].value;
     }
     else
     {

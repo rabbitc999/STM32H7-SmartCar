@@ -137,6 +137,9 @@ typedef struct __ParamData_T
 
     /* PCB版本信息 */
     char info_guiMenuShowPcbVersion[32];
+
+    /* 电机控制模式 */
+    uint8_t motor_controlMode;
 } ParamData_T;
 
 void Param_Init(void);

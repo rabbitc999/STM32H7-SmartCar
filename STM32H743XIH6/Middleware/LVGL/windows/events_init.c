@@ -936,9 +936,6 @@ void lv_update_data(lv_timer_t *timer)
         lv_label_set_text_fmt(guider_ui.main_screen_label_servo2_angle, "%.2f度", g_ServoAngle[SERVO_2]);
 		lv_label_set_text_fmt(guider_ui.main_screen_label_pos, "X=%.2fm Y=%.2fm Yaw=%.2f度", g_IMU.LocationX, g_IMU.LocationY, g_Car.remote.carYaw);
         
-        uint32_t maxRadius = g_Car.avoidance.obstacleDistanceThreshold;
-        s_polarGraph.fixedBaseRadius = maxRadius + 100; 
-        
         /* 添加激光雷达数据点 */
         if (g_LidarDataList.count <= PACKET_LIDAR_MAX_SAMPLES && g_LidarDataList.count > 0)
         {
@@ -961,5 +958,12 @@ void lv_update_data(lv_timer_t *timer)
     {
         // Update menu screen data
 		lv_label_set_text_fmt(guider_ui.menu_screen_label_car_location, "X=%.2fm Y=%.2fm Yaw=%.2f度", g_IMU.LocationX, g_IMU.LocationY, g_Car.remote.carYaw);
+    }
+    
+    if (Key_IsLongPressed(KEY_ENTER))
+    {
+        g_ParamData.gui_useNewUI = 0;
+        Param_Save(PARAM_SAVE_STRUCTURE_DATA);
+        NVIC_SystemReset();
     }
 }

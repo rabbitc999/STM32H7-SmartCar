@@ -41,6 +41,14 @@ static const GUI_ModeItemElement_T s_EncoderMapperMode[] = {
     { NULL, 0 }
 };
 
+static const GUI_ModeItemElement_T s_MotorControlMode[] = {
+    { "单极性控制(无使能)", MOTOR_MODE_UNIPOLAR_NO_EN },
+    { "单极性控制(带使能)", MOTOR_MODE_UNIPOLAR_WITH_EN },
+    { " 双输入控制/TB6612", MOTOR_MODE_DUAL_INPUT },
+    { "        双极性控制", MOTOR_MODE_BIPOLAR },
+    { NULL, 0 }
+};
+
 static const GUI_ModeItemElement_T s_UartParity[] = {
     { "无校验", UART_PARITY_NONE },
     { "奇校验", UART_PARITY_EVEN },

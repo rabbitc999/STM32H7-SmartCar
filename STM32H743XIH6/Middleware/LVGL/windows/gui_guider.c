@@ -98,6 +98,7 @@ void setup_ui(lv_ui *ui)
     s_polarGraph.Width = 300;
     s_polarGraph.Height = 300;
     s_polarGraph.showInBuffer = 1;
+    s_polarGraph.fixedBaseRadius = 3000;
     
     /* …Ë÷√ª∑ */
     float ringRadii[] = {0.25f, 0.5f, 0.75f, 1.0f};

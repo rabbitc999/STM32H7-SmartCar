@@ -43,6 +43,10 @@ typedef enum __ChassisType_T
 {
     CHASSIS_TYPE_DIFFERENTIAL_2, /* 两轮差速底盘 */
     CHASSIS_TYPE_DIFFERENTIAL_4, /* 四轮差速底盘 */
+    CHASSIS_TYPE_MECANUM,        /* 麦轮底盘 */
+    CHASSIS_TYPE_OMNI_4,         /* 四轮全向轮底盘 */
+    CHASSIS_TYPE_OMNI_3,         /* 三轮全向轮底盘 */
+    CHASSIS_TYPE_ACKERMANN,      /* 阿克曼底盘 */
     CHASSIS_TYPE_COUNT
 } ChassisType_T;
 
@@ -111,12 +115,7 @@ typedef struct __CarControl_T
 
     /* 标志位 */
     uint64_t lastUpdateTick;    /* 上次更新时间 */
-    ChassisType_T chassisType;  /* 底盘类型 */
-    CarState_T currentState; /* 控制模式 */
-
-    /* 电机/编码器索引 */
-    CarMapper_T motorMapper[CAR_MAX_INDEX];
-    CarMapper_T encoderMapper[CAR_MAX_INDEX];
+    CarState_T currentState;    /* 控制模式 */
 } CarControl_T;
 
 /* 避障模块控制结构体 */
