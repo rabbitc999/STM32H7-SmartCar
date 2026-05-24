@@ -57,22 +57,28 @@ typedef enum __LCD_MonoFill_T
 
 /* 函数声明 */
 void LCD_Init(void);
-void LCD_SetDirection(LCD_Direction_T Direction);
-void LCD_DrawPoint(uint16_t x, uint16_t y, uint16_t color);
-void LCD_ShowImage(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, const uint8_t *image);
-void LCD_Fill(uint16_t StartX, uint16_t StartY, uint16_t Width, uint16_t Height, uint16_t color);
-void LCD_ChangeMemoryAccess(void);
-void LCD_SetFontSize(LCD_FontSize_T Size);
-void LCD_SetMonoFill(LCD_MonoFill_T Fill);
+extern void (*LCD_SetDirection)(LCD_Direction_T Direction);
+extern void (*LCD_DrawPoint)(uint16_t x, uint16_t y, uint16_t color);
+extern void (*LCD_ShowImage)(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, const uint8_t *image);
+extern void (*LCD_Fill)(uint16_t StartX, uint16_t StartY, uint16_t Width, uint16_t Height, uint16_t color);
+extern void (*LCD_ChangeMemoryAccess)(void);
+extern void (*LCD_ShowMonoImage)(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height, const uint8_t *Image, uint16_t FontColor, uint16_t BlackColor);
+extern void (*LCD_ON)(void);
+extern void (*LCD_OFF)(void);
+
+void LCD_RGB_DrawPoint(uint16_t x, uint16_t y, uint16_t color);
+void LCD_RGB_ShowImage(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, const uint8_t *image);
+void LCD_RGB_Fill(uint16_t StartX, uint16_t StartY, uint16_t Width, uint16_t Height, uint16_t color);
 
 // 显示函数
+void LCD_SetFontSize(LCD_FontSize_T Size);
+void LCD_SetMonoFill(LCD_MonoFill_T Fill);
 void LCD_ShowChar(uint16_t X, uint16_t Y, uint8_t ShowChar, uint16_t FontColor, uint16_t BlackColor);
 void LCD_ShowString(uint16_t X, uint16_t Y, const char *String, uint16_t FontColor, uint16_t BlackColor);
 void LCD_ShowNumber(uint16_t X, uint16_t Y, int32_t Number, uint8_t Length, uint16_t FontColor, uint16_t BackColor, uint8_t ShowSign);
 void LCD_ShowHexNumber(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint16_t FontColor, uint16_t BlackColor);
 void LCD_ShowBinNumber(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint16_t FontColor, uint16_t BlackColor);
 void LCD_ShowFloatNumber(int16_t X, int16_t Y, double Number, uint8_t IntLength, uint8_t FraLength, uint16_t FontColor, uint16_t BackColor, uint8_t showSign);
-void LCD_ShowMonoImage(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height, const uint8_t *Image, uint16_t FontColor, uint16_t BlackColor);
 void LCD_Printf(uint16_t X, uint16_t Y, uint16_t FontColor, uint16_t BlackColor, const char *String, ...);
 
 // 绘图函数
@@ -85,10 +91,6 @@ void LCD_DrawEllipse(uint16_t X, uint16_t Y, uint16_t A, uint16_t B, uint16_t Co
 void LCD_DrawArc(uint16_t X, uint16_t Y, uint8_t Radius, int16_t StartAngle, int16_t EndAngle, uint16_t Color);
 void LCD_DrawThickLine(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1, uint16_t thickness, uint16_t Color);
 
-// 显示控制函数
-void LCD_ON(void);
-void LCD_OFF(void);
-
 /* 定义一个结构体，用于存储LCD设备的相关参数 */
 typedef struct __LCD_T
 {
@@ -98,6 +100,7 @@ typedef struct __LCD_T
     volatile uint16_t Height;           /* 显示高度 */
     volatile uint16_t Width;            /* 显示宽度 */
     volatile uint8_t FinishFlag;        /* 发送完成标志 */
+    volatile uint8_t TftFlag;           /* 是否为TFT屏幕 */
 
     SPI_HandleTypeDef SPI; /* SPI_HandleTypeDef 结构体变量 */
     DMA_HandleTypeDef DMA; /* DMA_HandleTypeDef 结构体变量 */

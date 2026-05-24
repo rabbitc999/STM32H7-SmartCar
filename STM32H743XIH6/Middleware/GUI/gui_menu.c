@@ -1139,8 +1139,8 @@ void GUI_MenuDeviceInit(GUI_Device_T *baseUI, GUI_MenuPageCallback_T mainPage)
 
     baseUI->menuPainter.headerBlackColor = GUI_BLUE;
     baseUI->menuPainter.headerFontColor = GUI_WHITE;
-    baseUI->menuPainter.selectBlackColor = GUI_WHITE;
-    baseUI->menuPainter.selectFontColor = GUI_BLACK;
+    baseUI->menuPainter.selectBlackColor = GUI_GRAY;
+    baseUI->menuPainter.selectFontColor = GUI_WHITE;
     baseUI->menuPainter.notSelectBlackColor = GUI_BLACK;
     baseUI->menuPainter.notSelectFontColor = GUI_WHITE;
 

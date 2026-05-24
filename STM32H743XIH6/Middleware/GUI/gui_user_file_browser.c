@@ -473,10 +473,10 @@ static void FileList_DrawSingleItem(FileList_T* fileList, uint16_t index)
     FatFsFileInfo_T *fileInfo = &fileList->fileList.files[index];
 
     /* ±³¾°É« */
-    uint16_t bgColor = (index == fileList->currentIndex) ? GUI_WHITE : GUI_BLACK;
-    uint16_t textColor = (index == fileList->currentIndex) ? GUI_BLACK : GUI_WHITE;
+    uint16_t bgColor = (index == fileList->currentIndex) ? GUI_GRAY : GUI_BLACK;
+    uint16_t textColor = (index == fileList->currentIndex) ? GUI_WHITE : GUI_WHITE;
     uint16_t iconColor = (index == fileList->currentIndex) ? GUI_RED : GUI_MAGENTA;
-    uint16_t sizeColor = (index == fileList->currentIndex) ? GUI_BLUE : GUI_YELLOW;
+    uint16_t sizeColor = (index == fileList->currentIndex) ? GUI_RED : GUI_YELLOW;
 
     /* »æÖÆ±³¾° */
     GUI_LCD_FillColor(0, y, 360, fileList->config.itemHeight, bgColor);

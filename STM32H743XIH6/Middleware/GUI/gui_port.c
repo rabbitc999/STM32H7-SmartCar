@@ -33,6 +33,12 @@ GUI_DeviceInfo_T g_LCD_DeviceInfo = {
 
 extern LidarDataList_T g_LidarDataList;
 
+// 此处为TFT显示屏的临时缓存
+#define LCD_TFT_CACHE_WIDTH       800              // LCD_RGB的像素长度
+#define LCD_TFT_CACHE_HEIGHT      480              // LCD_RGB的像素宽度
+#define LCD_TFT_CACHE_MEM_ADDR    SDRAM_BANK_ADDR  // 缓存显存的起始地址
+#define LCD_TFT_SHOW_MEM_ADDR     (SDRAM_BANK_ADDR + LCD_TFT_CACHE_WIDTH * LCD_TFT_CACHE_HEIGHT * 2)  // 缓存显存的起始地址
+
 /**
  * @brief 菜单按键的基本操作函数 (用户实现)
  * @param baseUi 指向菜单设备的指针
@@ -90,7 +96,7 @@ void GUI_MenuKeyBasicOperator(GUI_Device_T *baseUi)
  */
 void GUI_LCD_DrawPointAdapter(GUI_DeviceInfo_T *deviceInfo, uint16_t x, uint16_t y, uint32_t color)
 {
-    LCD_DrawPoint(x, y, color);
+    LCD_RGB_DrawPoint(x, y, color);
 }
 
 /**
@@ -106,7 +112,7 @@ void GUI_LCD_DrawPointAdapter(GUI_DeviceInfo_T *deviceInfo, uint16_t x, uint16_t
  */
 void GUI_LCD_FillAdapter(GUI_DeviceInfo_T *deviceInfo, uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, uint32_t color)
 {
-    LCD_Fill(x, y, Width, Height, color);
+    LCD_RGB_Fill(x, y, Width, Height, color);
 }
 
 /**
@@ -122,7 +128,7 @@ void GUI_LCD_FillAdapter(GUI_DeviceInfo_T *deviceInfo, uint16_t x, uint16_t y, u
  */
 void GUI_LCD_DrawBufferAdapter(GUI_DeviceInfo_T *deviceInfo, uint16_t x, uint16_t y, const uint8_t *buffer, uint16_t Width, uint16_t Height)
 {
-    LCD_ShowImage(x, y, Width, Height, buffer);
+    LCD_RGB_ShowImage(x, y, Width, Height, buffer);
 }
 
 /**
@@ -260,14 +266,156 @@ void GUI_Init(void)
     GUI_LCD_SetShowFont(GUI_FONT_TYPE_GB2312);
 
     /* 设置菜单显示区域 */
-    g_LCD_DeviceInfo.Width = g_LCD.Width;
-    g_LCD_DeviceInfo.Height = g_LCD.Height;
+    g_LCD_DeviceInfo.Width = 800;
+    g_LCD_DeviceInfo.Height = 480;
     g_GUI_User.device.menuPainter.Width = 360;
-    g_GUI_User.device.menuPainter.Height = g_LCD.Height;
+    g_GUI_User.device.menuPainter.Height = 480;
     g_GUI_User.dragonClicked = 1;
 
     /* 菜单初始化 */
     GUI_MenuInit();
+}
+
+#define PROC(a, b) ((a) > (b) ? (a) : (int16_t)(((a) + 7 * (b)) / 8.0f))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+
+/**
+ * @brief   3x3块池化下采样：360×480 → 240×320
+ *         自适应池化：高对比度区域用2x2最大值池化（保留细笔画）
+ *                   平滑区域用双线性插值
+ */
+void LCD_TFT_ShowBuffer(void)
+{
+    const uint16_t SRC_W = 360;          // 源宽
+    const uint16_t SRC_H = 480;          // 源高
+    const uint16_t DEST_W = 240;         // 目标宽
+    const uint16_t DEST_H = 320;         // 目标高
+
+    const uint16_t BLOCK_W = 3;          // 源块宽度
+    const uint16_t BLOCK_H = 3;          // 源块高度
+    const uint16_t BLOCK_NUM_X = SRC_W / BLOCK_W;   // 120
+    const uint16_t BLOCK_NUM_Y = SRC_H / BLOCK_H;   // 160
+
+    // 亮度对比度阈值（0~63），大于此值判定为边缘/笔画区域
+    const uint8_t CONTRAST_THRESHOLD = 30;
+
+    uint16_t *src_buf  = (uint16_t *)LCD_TFT_CACHE_MEM_ADDR;
+    uint16_t *dest_buf = (uint16_t *)LCD_TFT_SHOW_MEM_ADDR;
+
+    // 遍历每个3x3源块
+    for (uint16_t by = 0; by < BLOCK_NUM_Y; by++)
+    {
+        for (uint16_t bx = 0; bx < BLOCK_NUM_X; bx++)
+        {
+            const uint16_t base_x = bx * BLOCK_W;
+            const uint16_t base_y = by * BLOCK_H;
+            const uint16_t dest_base_x = bx * 2;
+            const uint16_t dest_base_y = by * 2;
+
+//            // ---- 计算当前3x3块内的亮度范围（判断是否高对比度） ----
+//            uint8_t min_luma = 63, max_luma = 0;
+//            for (uint8_t dy = 0; dy < 3; dy++)
+//            {
+//                for (uint8_t dx = 0; dx < 3; dx++)
+//                {
+//                    uint16_t c = src_buf[(base_x + dx) + (base_y + dy) * LCD_TFT_CACHE_WIDTH];
+//                    uint8_t r = (c >> 11) & 0x1F;
+//                    uint8_t g = (c >> 5)  & 0x3F;
+//                    uint8_t b = c & 0x1F;
+//                    uint8_t luma = (r * 2 + g * 5 + b) >> 3;  // 0~63
+//                    if (luma < min_luma) min_luma = luma;
+//                    if (luma > max_luma) max_luma = luma;
+//                }
+//            }
+//            bool high_contrast = (max_luma - min_luma) > CONTRAST_THRESHOLD;
+
+//            if (high_contrast)
+//            {
+                // ---------- 高对比度区域：2x2最大值池化（保留亮色笔画）----------
+                // 定义四个2x2窗口在源块内的偏移
+                // 窗口0: (0,0) (1,0) (0,1) (1,1)
+                // 窗口1: (1,0) (2,0) (1,1) (2,1)
+                // 窗口2: (0,1) (1,1) (0,2) (1,2)
+                // 窗口3: (1,1) (2,1) (1,2) (2,2)
+                const struct _windows {
+                    uint8_t dx0, dy0, dx1, dy1, dx2, dy2, dx3, dy3;
+                } windows[4] = {
+                    {0,0, 1,0, 0,1, 1,1},
+                    {1,0, 2,0, 1,1, 2,1},
+                    {0,1, 1,1, 0,2, 1,2},
+                    {1,1, 2,1, 1,2, 2,2}
+                };
+
+                for (uint8_t sub_y = 0; sub_y < 2; sub_y++)
+                {
+                    for (uint8_t sub_x = 0; sub_x < 2; sub_x++)
+                    {
+                        int idx = sub_y * 2 + sub_x;
+                        const struct _windows w = windows[idx];
+                        // 读取四个源像素，取最大值（RGB565直接比较大小即可，因为高位是R/G，但严格应转亮度比较）
+                        // 为了保留亮色笔画，我们比较RGB565的数值大小（近似亮度，简单有效）
+                        uint16_t p0 = src_buf[(base_x + w.dx0) + (base_y + w.dy0) * LCD_TFT_CACHE_WIDTH];
+                        uint16_t p1 = src_buf[(base_x + w.dx1) + (base_y + w.dy1) * LCD_TFT_CACHE_WIDTH];
+                        uint16_t p2 = src_buf[(base_x + w.dx2) + (base_y + w.dy2) * LCD_TFT_CACHE_WIDTH];
+                        uint16_t p3 = src_buf[(base_x + w.dx3) + (base_y + w.dy3) * LCD_TFT_CACHE_WIDTH];
+                        // 取最大值（认为笔画是亮色）。如果笔画是暗色，可改为取最小值
+                        uint16_t max_pixel = p0;
+                        if (p1 > max_pixel) max_pixel = p1;
+                        if (p2 > max_pixel) max_pixel = p2;
+                        if (p3 > max_pixel) max_pixel = p3;
+                        uint16_t out_color = max_pixel;
+
+                        // 大小端转换
+                        dest_buf[(dest_base_x + sub_x) + (dest_base_y + sub_y) * DEST_W] =
+                            (out_color >> 8) | (out_color << 8);
+                    }
+                }
+//            }
+//            else
+//            {
+//                // ---------- 平滑区域：双线性插值 ----------
+//                for (uint8_t sub_y = 0; sub_y < 2; sub_y++)
+//                {
+//                    for (uint8_t sub_x = 0; sub_x < 2; sub_x++)
+//                    {
+//                        float src_in_block_x = 0.75f + sub_x * 1.5f;
+//                        float src_in_block_y = 0.75f + sub_y * 1.5f;
+//                        float src_x = base_x + src_in_block_x;
+//                        float src_y = base_y + src_in_block_y;
+
+//                        uint16_t x1 = (uint16_t)src_x;
+//                        uint16_t y1 = (uint16_t)src_y;
+//                        uint16_t x2 = (x1 < base_x + BLOCK_W - 1) ? (x1 + 1) : x1;
+//                        uint16_t y2 = (y1 < base_y + BLOCK_H - 1) ? (y1 + 1) : y1;
+
+//                        float dx = src_x - x1;
+//                        float dy = src_y - y1;
+
+//                        uint16_t c11 = src_buf[x1 + y1 * LCD_TFT_CACHE_WIDTH];
+//                        uint16_t c12 = src_buf[x2 + y1 * LCD_TFT_CACHE_WIDTH];
+//                        uint16_t c21 = src_buf[x1 + y2 * LCD_TFT_CACHE_WIDTH];
+//                        uint16_t c22 = src_buf[x2 + y2 * LCD_TFT_CACHE_WIDTH];
+
+//                        float r = (1-dx)*(1-dy)*((c11>>11)&0x1F) + dx*(1-dy)*((c12>>11)&0x1F) +
+//                                  (1-dx)*dy*((c21>>11)&0x1F) + dx*dy*((c22>>11)&0x1F);
+//                        float g = (1-dx)*(1-dy)*((c11>>5)&0x3F) + dx*(1-dy)*((c12>>5)&0x3F) +
+//                                  (1-dx)*dy*((c21>>5)&0x3F) + dx*dy*((c22>>5)&0x3F);
+//                        float b = (1-dx)*(1-dy)*(c11&0x1F) + dx*(1-dy)*(c12&0x1F) +
+//                                  (1-dx)*dy*(c21&0x1F) + dx*dy*(c22&0x1F);
+
+//                        uint16_t out_color = (((uint16_t)(r + 0.5f) & 0x1F) << 11) |
+//                                             (((uint16_t)(g + 0.5f) & 0x3F) << 5)  |
+//                                              ((uint16_t)(b + 0.5f) & 0x1F);
+
+//                        dest_buf[(dest_base_x + sub_x) + (dest_base_y + sub_y) * DEST_W] =
+//                            (out_color >> 8) | (out_color << 8);
+//                    }
+//                }
+//            }
+        }
+    }
+
+    LCD_ShowImage(0, 0, DEST_W, DEST_H, (const uint8_t *)dest_buf);
 }
 
 /* --- UI 驱动实现 --- */
@@ -302,7 +450,7 @@ void GUI_Task(void *pvParameters)
     uint8_t counter = 0;
 
     // 1. 动态选择 UI 驱动
-    if (g_ParamData.gui_useNewUI)
+    if (g_ParamData.gui_useNewUI && !g_LCD.TftFlag)
     {
         current_ui = &s_NewUI_Driver;
     }
@@ -312,7 +460,6 @@ void GUI_Task(void *pvParameters)
     }
 
     // 2. 统一初始化
-    // 无论新旧 UI，都通过统一接口初始化
     if (current_ui != NULL && current_ui->Init != NULL)
     {
         current_ui->Init();
@@ -321,7 +468,7 @@ void GUI_Task(void *pvParameters)
     // 3. 统一主循环
     while (1)
     {
-        /* 公共逻辑：触摸扫描 (假设 Touch_Scan 对两者都通用) */
+        /* 公共逻辑：触摸扫描 */
         Touch_Scan();
 
         /* 公共逻辑：LED 心跳 */
@@ -335,6 +482,12 @@ void GUI_Task(void *pvParameters)
         if (current_ui != NULL && current_ui->Loop != NULL)\
         {
             current_ui->Loop();
+        }
+        
+        /* TFT屏幕直接输出缓冲区数据 */
+        if (g_LCD.TftFlag)
+        {
+            LCD_TFT_ShowBuffer();
         }
 
         vTaskDelay(10);

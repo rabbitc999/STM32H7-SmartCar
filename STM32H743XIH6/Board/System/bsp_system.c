@@ -130,7 +130,7 @@ void Assert_Failed(char *file, uint32_t line)
 }
 
 #define INIT_TITLE(TITLE)   LCD_ShowString(0, 0, TITLE " Init", LCD_CYAN, LCD_BLACK)
-#define INIT_INFO(INFO)     LCD_ShowString(0, 24 * (line++), INFO " Init...", LCD_YELLOW, LCD_BLACK)
+#define INIT_INFO(INFO)     LCD_ShowString(0, (g_LCD.TftFlag ? 20 : 24) * (line++), INFO " Init...", LCD_YELLOW, LCD_BLACK)
 
 /**
  * @brief ∞Âº∂≥ı ºªØ
@@ -153,7 +153,7 @@ void Board_Init(void)
     Memory_Init();
     UART_Init();
     LCD_Init();
-    LCD_SetFontSize(LCD_FontSize24);
+    LCD_SetFontSize(g_LCD.TftFlag ? LCD_FontSize16 : LCD_FontSize24);
     INIT_TITLE("Board");
     INIT_INFO("Timer");
     INIT_INFO("Memory");
@@ -192,8 +192,6 @@ void Board_Init(void)
         HAL_Delay(400);
     }
     
-    INIT_INFO("TOUCH");
-    Touch_Init();
     INIT_INFO("BEEP");
     Beep_Enable();
     Beep_Play(200, 50, 2);

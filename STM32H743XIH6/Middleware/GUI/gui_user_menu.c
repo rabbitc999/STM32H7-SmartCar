@@ -55,7 +55,7 @@ void GUI_MenuInit(void)
     GUI_CreateJumpItem(device, root, "串口设置", uart);
     GUI_CreateJumpItem(device, root, "其他设置", otherSetting);
     GUI_CreateTextItem(device, root, "其他功能");
-    GUI_CreateFuncItem(device, root, "使用新UI界面", UseNewUIOperator);
+    if (!g_LCD.TftFlag) { GUI_CreateFuncItem(device, root, "使用新UI界面", UseNewUIOperator); }
     GUI_CreateFuncItem(device, root, "USB文件传输模式", USB_FileOperator);
     GUI_CreatePageItem(device, root, "配置文件管理", ConfigManager_Function);
     GUI_CreatePageItem(device, root, "文件浏览器", FileBrowser_Function);

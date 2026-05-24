@@ -7,6 +7,15 @@
 
 LCD_T g_LCD;
 
+void (*LCD_SetDirection)(LCD_Direction_T Direction);
+void (*LCD_DrawPoint)(uint16_t x, uint16_t y, uint16_t color);
+void (*LCD_ShowImage)(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, const uint8_t *image);
+void (*LCD_Fill)(uint16_t StartX, uint16_t StartY, uint16_t Width, uint16_t Height, uint16_t color);
+void (*LCD_ChangeMemoryAccess)(void);
+void (*LCD_ShowMonoImage)(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height, const uint8_t *Image, uint16_t FontColor, uint16_t BlackColor);
+void (*LCD_ON)(void);
+void (*LCD_OFF)(void);
+
 // 1. LTDC时钟在 main.c 文件中 SystemClock_Config() 函数设置，例程默认为33MHz，
 //    即刷新率在60帧左右，过高的时钟会加大对SDRAM的占用，容易造成花屏，并且屏
 //    幕本身不支持这么高的刷新率，还会导致屏幕闪烁显示异常等，过低的时钟会导
@@ -15,7 +24,6 @@ LCD_T g_LCD;
 // 2. 只开单层显示，16位色、RGB888以及ARGB8888模式下，LTDC时钟可以设置为33M
 
 /*---------------------------------------------------------- 函数声明 -------------------------------------------------------*/
-
 #define HBP                           80  // 根据屏幕的手册进行设置
 #define VBP                           40
 #define HSW                           1
@@ -30,14 +38,127 @@ LCD_T g_LCD;
 #define LCD_MEM_ADDR                  SDRAM_BANK_ADDR  // 显存的起始地址
 
 /*-------------------------------------------------------- LCD背光引脚 -------------------------------------------------------*/
-
 #define LCD_BACKLIGHT_PIN             GPIO_PIN_6
 #define LCD_BACKLIGHT_PORT            GPIOH
 #define GPIO_LDC_Backlight_CLK_ENABLE __HAL_RCC_GPIOH_CLK_ENABLE()
 
+/* 反客科技内部引脚定义 */
+#define LCD_SPI         SPI5
+#define LCD_SPI_AF      GPIO_AF5_SPI5
+#define LCD_SPI_REQUEST DMA_REQUEST_SPI5_TX
+#define LCD_RES_PIN     GPIO_PIN_12
+#define LCD_RES_PORT    GPIOG
+#define LCD_DC_PIN      GPIO_PIN_11
+#define LCD_DC_PORT     GPIOJ
+#define LCD_BLK_PIN     GPIO_PIN_6
+#define LCD_BLK_PORT    GPIOH
+#define LCD_CS_PIN      GPIO_PIN_5
+#define LCD_CS_PORT     GPIOH
+#define LCD_CLK_PIN     GPIO_PIN_10
+#define LCD_CLK_PORT    GPIOJ
+#define LCD_MOSI_PIN    GPIO_PIN_0
+#define LCD_MOSI_PORT   GPIOK
+
+/* TFT屏幕 */
+#define LCD_DEVICE_HEIGHT 240
+#define LCD_DEVICE_WIDTH  320
+
+
 LTDC_HandleTypeDef hltdc;    // LTDC句柄
 extern SemaphoreHandle_t xLcdSemaphore;
 extern SemaphoreHandle_t xLcdMutex;
+
+/* 判断指定点是否在指定多边形内部 */
+uint8_t LCD_IsPointInPoly(uint8_t nvert, uint16_t *vertx, uint16_t *verty, uint16_t testx, uint16_t testy)
+{
+    uint16_t i, j, c = 0;
+
+    /* 此算法由W. Randolph Franklin提出 */
+    /* 参考链接：https://wrfranklin.org/Research/Short_Notes/pnpoly.html */
+    for (i = 0, j = nvert - 1; i < nvert; j = i++)
+    {
+        if (((verty[i] > testy) != (verty[j] > testy)) && (testx < (vertx[j] - vertx[i]) * (testy - verty[i]) / (verty[j] - verty[i]) + vertx[i]))
+        {
+            c = !c;
+        }
+    }
+    return c;
+}
+
+/* 获取最大值 */
+int16_t LCD_GetMax(uint16_t Array[], int n)
+{
+    uint16_t Max = Array[0];
+    uint8_t i;
+
+    for (i = 1; i < n; i++)
+    {
+        if (Array[i] > Max)
+        {
+            Max = Array[i];
+        }
+    }
+
+    return Max;
+}
+
+/* 获取最小值 */
+int16_t LCD_GetMin(uint16_t Array[], int n)
+{
+    uint16_t Min = Array[0];
+    uint8_t i;
+
+    for (i = 1; i < n; i++)
+    {
+        if (Array[i] < Min)
+        {
+            Min = Array[i];
+        }
+    }
+
+    return Min;
+}
+
+/* 判断指定点是否在指定角度内 */
+uint8_t LCD_IsInAngle(uint16_t X, uint16_t Y, int16_t StartAngle, int16_t EndAngle)
+{
+    uint16_t PointAngle;
+    PointAngle = atan2(Y, X) / 3.14 * 180;  // 计算指定点的弧度，并转换为角度表示
+    if (StartAngle < EndAngle)              // 起始角度小于终止角度的情况
+    {
+        /* 如果指定角度在起始终止角度之间，则判定指定点在指定角度 */
+        if (PointAngle >= StartAngle && PointAngle <= EndAngle)
+        {
+            return 1;
+        }
+    }
+    else  // 起始角度大于于终止角度的情况
+    {
+        /* 如果指定角度大于起始角度或者小于终止角度，则判定指定点在指定角度 */
+        if (PointAngle >= StartAngle || PointAngle <= EndAngle)
+        {
+            return 1;
+        }
+    }
+    return 0;  // 不满足以上条件，则判断判定指定点不在指定角度
+}
+
+/* 绝对值函数 */
+int32_t LCD_ABS(int32_t X)
+{
+    return X > 0 ? X : -X;  // 不满足以上条件，则判断判定指定点不在指定角度
+}
+
+/* 指数函数 */
+uint32_t LCD_Pow(uint32_t X, uint32_t Y)
+{
+    uint32_t Result = 1;  // 结果默认为1
+    while (Y--)           // 累乘Y次
+    {
+        Result *= X;  // 每次把X累乘到结果上
+    }
+    return Result;
+}
 
 /**
  * @brief LCD绘制单个点
@@ -45,7 +166,7 @@ extern SemaphoreHandle_t xLcdMutex;
  * @param y 点的Y坐标
  * @param color 点的颜色，16位RGB565格式
  */
-void LCD_DrawPoint(uint16_t x, uint16_t y, uint16_t color)
+void LCD_RGB_DrawPoint(uint16_t x, uint16_t y, uint16_t color)
 {
     *(__IO uint16_t *)(LCD_MEM_ADDR + 2 * (x + y * LCD_WIDTH)) = color;
 }
@@ -153,10 +274,9 @@ void HAL_LTDC_MspInit(LTDC_HandleTypeDef *hltdc)
  *         调用MX_LTDC_Init初始化硬件，并设置默认显示参数
  * @note   此函数替代了原SPI初始化流程
  */
-void LCD_Init(void)
+void LCD_RGB_Init(void)
 {
     LTDC_LayerCfgTypeDef pLayerCfg = { 0 };  // layer0 相关参数
-    __HAL_RCC_DMA2D_CLK_ENABLE();            // 使能DMA2D时钟
 
     hltdc.Instance = LTDC;
     hltdc.Init.HSPolarity = LTDC_HSPOLARITY_AL;   // 低电平有效
@@ -229,7 +349,7 @@ void LCD_Init(void)
  * @brief  设置LCD显示方向（废弃接口，保留以维持API兼容）
  * @param  Direction: 显示方向（水平/垂直及其反转）
  */
-void LCD_SetDirection(LCD_Direction_T Direction)
+void LCD_RGB_SetDirection(LCD_Direction_T Direction)
 {
     g_LCD.Width = LCD_WIDTH;
     g_LCD.Height = LCD_HEIGHT;
@@ -242,7 +362,7 @@ void LCD_SetDirection(LCD_Direction_T Direction)
  * @param  image: 指向RGB565数据的指针（字节序：高位在前）
  * @note   数据无需额外转换，LTDC直接读取RGB565格式
  */
-void LCD_ShowImage(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, const uint8_t *image)
+void LCD_RGB_ShowImage(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, const uint8_t *image)
 {
     DMA2D->CR &= ~(DMA2D_CR_START);             //	停止DMA2D
     DMA2D->CR = DMA2D_M2M;                      //	存储器到存储器
@@ -263,7 +383,7 @@ void LCD_ShowImage(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, cons
  * @param  Width, Height: 区域大小
  * @param  color: RGB565填充颜色
  */
-void LCD_Fill(uint16_t StartX, uint16_t StartY, uint16_t Width, uint16_t Height, uint16_t color)
+void LCD_RGB_Fill(uint16_t StartX, uint16_t StartY, uint16_t Width, uint16_t Height, uint16_t color)
 {
     DMA2D->CR &= ~(DMA2D_CR_START);            // 停止DMA2D
     DMA2D->CR = DMA2D_R2M;                     // 寄存器到SDRAM
@@ -281,7 +401,7 @@ void LCD_Fill(uint16_t StartX, uint16_t StartY, uint16_t Width, uint16_t Height,
  * @brief  更改内存访问模式（废弃接口，保留以维持API兼容）
  * @note   LTDC驱动中无对应功能，此函数为空操作。
  */
-void LCD_ChangeMemoryAccess(void)
+void LCD_RGB_ChangeMemoryAccess(void)
 {
     // 原始bsp_lcd中该函数未实现，推测为遗留接口
     // 当前驱动基于显存，无需主动控制总线访问
@@ -296,7 +416,7 @@ void LCD_ChangeMemoryAccess(void)
  * @param  BlackColor: 背景色(RGB565)
  * @note   通过逐位判断并调用DrawPoint实现，适用于小图标
  */
-void LCD_ShowMonoImage(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height, const uint8_t *Image, uint16_t FontColor, uint16_t BlackColor)
+void LCD_RGB_ShowMonoImage(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height, const uint8_t *Image, uint16_t FontColor, uint16_t BlackColor)
 {
     uint8_t disChar;        // 字模的值
     uint16_t Xaddress = X;  // 水平坐标
@@ -336,7 +456,7 @@ void LCD_ShowMonoImage(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height, 
 /**
  * @brief  开启LCD背光
  */
-void LCD_ON(void)
+void LCD_RGB_ON(void)
 {
     BSP_GPIO_WritePin(LCD_BACKLIGHT_PORT, LCD_BACKLIGHT_PIN, 1);
 }
@@ -344,101 +464,598 @@ void LCD_ON(void)
 /**
  * @brief  关闭LCD背光
  */
-void LCD_OFF(void)
+void LCD_RGB_OFF(void)
 {
     BSP_GPIO_WritePin(LCD_BACKLIGHT_PORT, LCD_BACKLIGHT_PIN, 0);
 }
 
-/* 判断指定点是否在指定多边形内部 */
-uint8_t LCD_IsPointInPoly(uint8_t nvert, uint16_t *vertx, uint16_t *verty, uint16_t testx, uint16_t testy)
-{
-    uint16_t i, j, c = 0;
+void LCD_SPI_TransmitData16(const uint16_t *pData, int32_t size, int8_t mode);
+void LCD_SPI_TransmitData8(const uint8_t *pData, int32_t size);
 
-    /* 此算法由W. Randolph Franklin提出 */
-    /* 参考链接：https://wrfranklin.org/Research/Short_Notes/pnpoly.html */
-    for (i = 0, j = nvert - 1; i < nvert; j = i++)
-    {
-        if (((verty[i] > testy) != (verty[j] > testy)) && (testx < (vertx[j] - vertx[i]) * (testy - verty[i]) / (verty[j] - verty[i]) + vertx[i]))
-        {
-            c = !c;
-        }
-    }
-    return c;
+/* 写入指令或数据到SPI总线 */
+__STATIC_INLINE void LCD_TFT_WR_RES(uint8_t data)
+{
+    HAL_GPIO_WritePin(LCD_RES_PORT, LCD_RES_PIN, data);
+}
+__STATIC_INLINE void LCD_TFT_WR_DC(uint8_t data)
+{
+    HAL_GPIO_WritePin(LCD_DC_PORT, LCD_DC_PIN, data);
+}
+__STATIC_INLINE void LCD_TFT_WR_CS(uint8_t data)
+{
+    HAL_GPIO_WritePin(LCD_CS_PORT, LCD_CS_PIN, data);
+}
+__STATIC_INLINE void LCD_TFT_WR_BLK(uint8_t data)
+{
+    HAL_GPIO_WritePin(LCD_BLK_PORT, LCD_BLK_PIN, data);
 }
 
-/* 获取最大值 */
-int16_t LCD_GetMax(uint16_t Array[], int n)
+/* 写入8位数据到SPI总线 */
+__STATIC_INLINE void LCD_TFT_WR_BUS(uint8_t data)
 {
-    uint16_t Max = Array[0];
-    uint8_t i;
-
-    for (i = 1; i < n; i++)
-    {
-        if (Array[i] > Max)
-        {
-            Max = Array[i];
-        }
-    }
-
-    return Max;
+    LCD_SPI_TransmitData8(&data, 1);
 }
 
-/* 获取最小值 */
-int16_t LCD_GetMin(uint16_t Array[], int n)
+/* 写入16位数据到SPI总线 */
+__STATIC_INLINE void LCD_TFT_WR_BUS16(uint16_t data)
 {
-    uint16_t Min = Array[0];
-    uint8_t i;
-
-    for (i = 1; i < n; i++)
-    {
-        if (Array[i] < Min)
-        {
-            Min = Array[i];
-        }
-    }
-
-    return Min;
+    uint16_t swap = (data >> 8) | (data << 8);
+    LCD_SPI_TransmitData8((uint8_t *)&swap, 2);
 }
 
-/* 判断指定点是否在指定角度内 */
-uint8_t LCD_IsInAngle(uint16_t X, uint16_t Y, int16_t StartAngle, int16_t EndAngle)
+/* 写8位数据 */
+__STATIC_INLINE void LCD_TFT_WR_DATA8(uint8_t data)
 {
-    uint16_t PointAngle;
-    PointAngle = atan2(Y, X) / 3.14 * 180;  // 计算指定点的弧度，并转换为角度表示
-    if (StartAngle < EndAngle)              // 起始角度小于终止角度的情况
-    {
-        /* 如果指定角度在起始终止角度之间，则判定指定点在指定角度 */
-        if (PointAngle >= StartAngle && PointAngle <= EndAngle)
-        {
-            return 1;
-        }
-    }
-    else  // 起始角度大于于终止角度的情况
-    {
-        /* 如果指定角度大于起始角度或者小于终止角度，则判定指定点在指定角度 */
-        if (PointAngle >= StartAngle || PointAngle <= EndAngle)
-        {
-            return 1;
-        }
-    }
-    return 0;  // 不满足以上条件，则判断判定指定点不在指定角度
+    LCD_TFT_WR_DC(1);     /* 设置为数据模式 */
+    LCD_TFT_WR_CS(0);     /* 拉低CS引脚 */
+    LCD_TFT_WR_BUS(data); /* 写入数据 */
+    LCD_TFT_WR_CS(1);     /* 拉高CS引脚 */
 }
 
-/* 绝对值函数 */
-int32_t LCD_ABS(int32_t X)
+/* 写16位数据 */
+__STATIC_INLINE void LCD_TFT_WR_DATA16(uint16_t data)
 {
-    return X > 0 ? X : -X;  // 不满足以上条件，则判断判定指定点不在指定角度
+    LCD_TFT_WR_DC(1);       /* 设置为数据模式 */
+    LCD_TFT_WR_CS(0);       /* 拉低CS引脚 */
+    LCD_TFT_WR_BUS16(data); /* 写入数据 */
+    LCD_TFT_WR_CS(1);       /* 拉高CS引脚 */
 }
 
-/* 指数函数 */
-uint32_t LCD_Pow(uint32_t X, uint32_t Y)
+/* 写命令 */
+__STATIC_INLINE void LCD_TFT_WR_REG(uint8_t data)
 {
-    uint32_t Result = 1;  // 结果默认为1
-    while (Y--)           // 累乘Y次
+    LCD_TFT_WR_DC(0);     /* 设置为命令模式 */
+    LCD_TFT_WR_CS(0);     /* 拉低CS引脚 */
+    LCD_TFT_WR_BUS(data); /* 写入命令 */
+    LCD_TFT_WR_CS(1);     /* 拉高CS引脚 */
+}
+
+/* SPI MSP初始化 (MCU Specific Package) */
+void LCD_TFT_GPIO_Init(void)
+{
+    /* 开启时钟 */
+    BSP_GPIO_ClkEnable(LCD_CLK_PORT);
+    BSP_GPIO_ClkEnable(LCD_MOSI_PORT);
+    BSP_GPIO_ClkEnable(LCD_CS_PORT);
+    BSP_GPIO_ClkEnable(LCD_DC_PORT);
+    BSP_GPIO_ClkEnable(LCD_BLK_PORT);
+    BSP_GPIO_ClkEnable(LCD_RES_PORT);
+
+    /* 初始化GPIO */
+    GPIO_InitTypeDef gpioInitStruct = { 0 }; 
+    gpioInitStruct.Mode = GPIO_MODE_AF_PP;         /* 复用推挽输出 */
+    gpioInitStruct.Pull = GPIO_NOPULL;             /* 无上下拉 */
+    gpioInitStruct.Speed = GPIO_SPEED_FREQ_HIGH;   /* 最高速度等级 */
+    gpioInitStruct.Alternate = LCD_SPI_AF;
+    gpioInitStruct.Pin = LCD_CLK_PIN;
+    HAL_GPIO_Init(LCD_CLK_PORT, &gpioInitStruct);  /* 初始化GPIO */
+    gpioInitStruct.Pin = LCD_MOSI_PIN;
+    HAL_GPIO_Init(LCD_MOSI_PORT, &gpioInitStruct); /* 初始化GPIO */
+
+    gpioInitStruct.Mode = GPIO_MODE_OUTPUT_PP;  /* 复用推挽输出 */
+    gpioInitStruct.Speed = GPIO_SPEED_FREQ_LOW; /* 最低速度等级 */
+    gpioInitStruct.Pin = LCD_CS_PIN;
+    HAL_GPIO_Init(LCD_CS_PORT, &gpioInitStruct); /* 初始化GPIO */
+    gpioInitStruct.Pin = LCD_DC_PIN;
+    HAL_GPIO_Init(LCD_DC_PORT, &gpioInitStruct); /* 初始化GPIO */
+    gpioInitStruct.Pin = LCD_BLK_PIN;
+    HAL_GPIO_Init(LCD_BLK_PORT, &gpioInitStruct); /* 初始化GPIO */
+    gpioInitStruct.Pin = LCD_RES_PIN;
+    HAL_GPIO_Init(LCD_RES_PORT, &gpioInitStruct); /* 初始化GPIO */
+}
+
+/* 初始化SPI接口 */
+void LCD_TFT_SPI_Init(void)
+{
+    static SPI_HandleTypeDef spi = { 0 };
+
+    /* 使能时钟 */
+    BSP_SPI_ClkEnable(LCD_SPI);
+
+    /* 配置SPI */
+    spi.Instance = LCD_SPI;
+    spi.Init.Mode = SPI_MODE_MASTER;                                               /* 主机模式 */
+    spi.Init.Direction = SPI_DIRECTION_1LINE;                                      /* 单线 */
+    spi.Init.DataSize = SPI_DATASIZE_8BIT;                                         /* 8位数据宽度 */
+    spi.Init.CLKPolarity = SPI_POLARITY_LOW;                                       /* CLK空闲时保持低电平 */
+    spi.Init.CLKPhase = SPI_PHASE_1EDGE;                                           /* 数据在CLK第一个边沿有效 */
+    spi.Init.NSS = SPI_NSS_HARD_OUTPUT;                                            /* 使用硬件片选 */
+    spi.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_2;                          /* SPI的内核时钟设置为120M，再经过2分频得到60M的SCK驱动时钟 */
+    spi.Init.FirstBit = SPI_FIRSTBIT_MSB;                                          /* 高位在先 */
+    spi.Init.TIMode = SPI_TIMODE_DISABLE;                                          /* 禁止TI模式 */
+    spi.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;                          /* 禁止CRC */
+    spi.Init.CRCPolynomial = 0x0;                                                  /* CRC校验项，这里用不到 */
+    spi.Init.NSSPMode = SPI_NSS_PULSE_ENABLE;                                      /* 使用片选脉冲模式 */
+    spi.Init.NSSPolarity = SPI_NSS_POLARITY_LOW;                                   /* 片选低电平有效 */
+    spi.Init.FifoThreshold = SPI_FIFO_THRESHOLD_01DATA;                            /* FIFO阈值 */
+    spi.Init.TxCRCInitializationPattern = SPI_CRC_INITIALIZATION_ALL_ZERO_PATTERN; /* 发送端CRC初始化模式，这里用不到 */
+    spi.Init.RxCRCInitializationPattern = SPI_CRC_INITIALIZATION_ALL_ZERO_PATTERN; /* 接收端CRC初始化模式，这里用不到 */
+    spi.Init.MasterSSIdleness = SPI_MASTER_SS_IDLENESS_00CYCLE;                    /* 额外延迟周期为0 */
+    spi.Init.MasterInterDataIdleness = SPI_MASTER_INTERDATA_IDLENESS_00CYCLE;      /* 主机模式下，两个数据帧之间的延迟周期 */
+    spi.Init.MasterReceiverAutoSusp = SPI_MASTER_RX_AUTOSUSP_DISABLE;              /* 禁止自动接收管理 */
+    spi.Init.MasterKeepIOState = SPI_MASTER_KEEP_IO_STATE_DISABLE;                 /* 主机模式下，禁止SPI保持当前引脚状态 */
+    spi.Init.IOSwap = SPI_IO_SWAP_DISABLE;                                         /* 不交换MOSI和MISO */
+    if (HAL_SPI_Init(&spi) != HAL_OK)                                              /* 初始化SPI */
     {
-        Result *= X;  // 每次把X累乘到结果上
+        Assert_Failed(__FILE__, __LINE__);
     }
-    return Result;
+
+    g_LCD.SPI = spi;
+
+    RCC_PeriphCLKInitTypeDef periphClkInitStruct = { 0 };
+    periphClkInitStruct.PeriphClockSelection = RCC_PERIPHCLK_SPI1;
+    periphClkInitStruct.Spi123ClockSelection = RCC_SPI123CLKSOURCE_PLL; /* SPI5 内核时钟120M */
+    if (HAL_RCCEx_PeriphCLKConfig(&periphClkInitStruct) != HAL_OK)
+    {
+        Assert_Failed(__FILE__, __LINE__);
+    }
+
+    HAL_NVIC_SetPriority(DMA2_Stream0_IRQn, 0, 1);
+    HAL_NVIC_EnableIRQ(DMA2_Stream0_IRQn);
+#if LCD_PIN_SELECT == 0
+    HAL_NVIC_SetPriority(SPI5_IRQn, 0, 0);
+    HAL_NVIC_EnableIRQ(SPI5_IRQn);
+#else
+    HAL_NVIC_SetPriority(SPI1_IRQn, 0, 0);
+    HAL_NVIC_EnableIRQ(SPI1_IRQn);
+#endif
+}
+
+/* 初始化SPI接口(普通模式) */
+void LCD_TFT_DMA_NormalInit(void)
+{
+    DMA_HandleTypeDef *DMA = &g_LCD.DMA;
+
+    /* 使能时钟 */
+    BSP_DMA_ClkEnable(DMA2);
+
+    /* 配置DMA */
+    HAL_DMA_DeInit(DMA);
+    DMA->Instance = DMA2_Stream0;
+    DMA->Init.Request = LCD_SPI_REQUEST;
+    DMA->Init.Direction = DMA_MEMORY_TO_PERIPH;
+    DMA->Init.PeriphInc = DMA_PINC_DISABLE;
+    DMA->Init.MemInc = DMA_MINC_ENABLE;
+    DMA->Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+    DMA->Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+    DMA->Init.Mode = DMA_NORMAL;
+    DMA->Init.Priority = DMA_PRIORITY_HIGH;
+    DMA->Init.FIFOMode = DMA_FIFOMODE_DISABLE;
+    if (HAL_DMA_Init(&g_LCD.DMA) != HAL_OK)
+    {
+        Assert_Failed(__FILE__, __LINE__);
+    }
+
+    __HAL_LINKDMA(&g_LCD.SPI, hdmatx, g_LCD.DMA);
+}
+
+/* 设置显示区域 */
+void LCD_TFT_AddressSet(uint16_t StartX, uint16_t StartY, uint16_t endX, uint16_t endY)
+{
+    LCD_TFT_WR_REG(0x2a); /* 列地址设置 */
+    LCD_TFT_WR_DATA16(StartX);
+    LCD_TFT_WR_DATA16(endX);
+    LCD_TFT_WR_REG(0x2b); /* 行地址设置 */
+    LCD_TFT_WR_DATA16(StartY);
+    LCD_TFT_WR_DATA16(endY);
+    LCD_TFT_WR_REG(0x2c); /* 储存器写 */
+}
+
+/**
+ * @brief LCD绘制单个点
+ * @param x 点的X坐标
+ * @param y 点的Y坐标
+ * @param color 点的颜色，16位RGB565格式
+ */
+void LCD_TFT_DrawPoint(uint16_t x, uint16_t y, uint16_t color)
+{
+    if (x >= g_LCD.Width || y >= g_LCD.Height)
+        return;
+    LCD_TFT_AddressSet(x, y, x, y); /* 设置光标位置 */
+    LCD_TFT_WR_DATA16(color);       /* 写入颜色数据 */
+}
+
+/**
+ * @brief  初始化LCD（基于LTDC）
+ *         调用MX_LTDC_Init初始化硬件，并设置默认显示参数
+ * @note   此函数替代了原SPI初始化流程
+ */
+void LCD_TFT_Init(void)
+{
+    LCD_TFT_GPIO_Init(); /* 初始化GPIO */
+    LCD_TFT_SPI_Init();  /* 初始化SPI1 */
+
+    LCD_TFT_WR_BLK(1);  /* 打开背光 */
+    LCD_TFT_WR_RES(0);  /* 复位 */
+    HAL_Delay(100); /* 延时 */
+    LCD_TFT_WR_RES(1);  /* 释放复位 */
+    HAL_Delay(10);
+    LCD_TFT_WR_REG(0x01); /* 软件复位 */
+    HAL_Delay(150);
+    LCD_TFT_WR_REG(0x11); /* 睡眠模式关闭 */
+    HAL_Delay(1200);  /* 延时 */
+
+    /*------------------------------------ST7735S Frame Rate-----------------------------------------*/
+    LCD_TFT_WR_REG(0xB1);
+    LCD_TFT_WR_DATA8(0x05);
+    LCD_TFT_WR_DATA8(0x3C);
+    LCD_TFT_WR_DATA8(0x3C);
+    LCD_TFT_WR_REG(0xB2);
+    LCD_TFT_WR_DATA8(0x05);
+    LCD_TFT_WR_DATA8(0x3C);
+    LCD_TFT_WR_DATA8(0x3C);
+    LCD_TFT_WR_REG(0xB3);
+    LCD_TFT_WR_DATA8(0x05);
+    LCD_TFT_WR_DATA8(0x3C);
+    LCD_TFT_WR_DATA8(0x3C);
+    LCD_TFT_WR_DATA8(0x05);
+    LCD_TFT_WR_DATA8(0x3C);
+    LCD_TFT_WR_DATA8(0x3C);
+    /*------------------------------------End ST7735S Frame Rate---------------------------------*/
+    LCD_TFT_WR_REG(0xB4); /* Dot inversion */
+    LCD_TFT_WR_DATA8(0x03);
+    /*------------------------------------ST7735S Power Sequence---------------------------------*/
+    LCD_TFT_WR_REG(0xC0);
+    LCD_TFT_WR_DATA8(0x28);
+    LCD_TFT_WR_DATA8(0x08);
+    LCD_TFT_WR_DATA8(0x04);
+    LCD_TFT_WR_REG(0xC1);
+    LCD_TFT_WR_DATA8(0XC0);
+    LCD_TFT_WR_REG(0xC2);
+    LCD_TFT_WR_DATA8(0x0D);
+    LCD_TFT_WR_DATA8(0x00);
+    LCD_TFT_WR_REG(0xC3);
+    LCD_TFT_WR_DATA8(0x8D);
+    LCD_TFT_WR_DATA8(0x2A);
+    LCD_TFT_WR_REG(0xC4);
+    LCD_TFT_WR_DATA8(0x8D);
+    LCD_TFT_WR_DATA8(0xEE);
+    
+    /*---------------------------------End ST7735S Power Sequence-------------------------------------*/
+    LCD_TFT_WR_REG(0xC5); /* VCOM */
+    LCD_TFT_WR_DATA8(0x1A);
+    
+    /*------------------------------------ST7735S Gamma Sequence---------------------------------*/
+    LCD_TFT_WR_REG(0xE0);   /* 设置正伽马控制 */
+    LCD_TFT_WR_DATA8(0xD0); /* 设置正伽马控制参数 */
+    LCD_TFT_WR_DATA8(0x04);
+    LCD_TFT_WR_DATA8(0x0D);
+    LCD_TFT_WR_DATA8(0x11);
+    LCD_TFT_WR_DATA8(0x13);
+    LCD_TFT_WR_DATA8(0x2B);
+    LCD_TFT_WR_DATA8(0x3F);
+    LCD_TFT_WR_DATA8(0x54);
+    LCD_TFT_WR_DATA8(0x4C);
+    LCD_TFT_WR_DATA8(0x18);
+    LCD_TFT_WR_DATA8(0x0D);
+    LCD_TFT_WR_DATA8(0x0B);
+    LCD_TFT_WR_DATA8(0x1F);
+    LCD_TFT_WR_DATA8(0x23);
+
+    LCD_TFT_WR_REG(0xE1);   /* 设置负伽马控制 */
+    LCD_TFT_WR_DATA8(0xD0); /* 设置负伽马控制参数 */
+    LCD_TFT_WR_DATA8(0x04);
+    LCD_TFT_WR_DATA8(0x0C);
+    LCD_TFT_WR_DATA8(0x11);
+    LCD_TFT_WR_DATA8(0x13);
+    LCD_TFT_WR_DATA8(0x2C);
+    LCD_TFT_WR_DATA8(0x3F);
+    LCD_TFT_WR_DATA8(0x44);
+    LCD_TFT_WR_DATA8(0x51);
+    LCD_TFT_WR_DATA8(0x2F);
+    LCD_TFT_WR_DATA8(0x1F);
+    LCD_TFT_WR_DATA8(0x1F);
+    LCD_TFT_WR_DATA8(0x20);
+    LCD_TFT_WR_DATA8(0x23);
+    /*------------------------------------End ST7735S Gamma Sequence-----------------------------*/
+    
+    LCD_TFT_WR_REG(0x3A); /* 65k mode */
+    LCD_TFT_WR_DATA8(0x05);
+    LCD_TFT_WR_REG(0x29); /* Display on */
+    LCD_TFT_WR_REG(0x21); /* 设置内存访问方向 */
+
+    LCD_SetDirection(LCD_REV_HORIZONTAL); /* 设置显示方向为垂直 */
+
+    LCD_Fill(0, 0, g_LCD.Width, g_LCD.Height, 0x0000); /* 清空多余显示 */
+    
+    /* 简单的状态初始化 */
+    LCD_SetFontSize(LCD_FontSize16);
+}
+
+/**
+ * @brief  设置LCD显示方向（废弃接口，保留以维持API兼容）
+ * @param  Direction: 显示方向（水平/垂直及其反转）
+ */
+void LCD_TFT_SetDirection(LCD_Direction_T Direction)
+{
+    g_LCD.Direction = Direction; /* 更新方向参数 */
+
+    LCD_TFT_WR_REG(0x36); /* 写入方向控制寄存器 */
+
+    if (g_LCD.Direction == LCD_HORIZONTAL)
+    {
+        LCD_TFT_WR_DATA8(0x00); /* 水平方向，正常显示 */
+        g_LCD.Height = LCD_DEVICE_WIDTH;
+        g_LCD.Width = LCD_DEVICE_HEIGHT;
+    }
+    else if (g_LCD.Direction == LCD_REV_HORIZONTAL)
+    {
+        LCD_TFT_WR_DATA8(0xC0); /* 水平方向，反转显示 */
+        g_LCD.Height = LCD_DEVICE_WIDTH;
+        g_LCD.Width = LCD_DEVICE_HEIGHT;
+    }
+    else if (g_LCD.Direction == LCD_VERTICAL)
+    {
+        LCD_TFT_WR_DATA8(0x70); /* 垂直方向，正常显示 */
+        g_LCD.Height = LCD_DEVICE_HEIGHT;
+        g_LCD.Width = LCD_DEVICE_WIDTH;
+    }
+    else
+    {
+        LCD_TFT_WR_DATA8(0xA0); /* 垂直方向，反转显示 */
+        g_LCD.Height = LCD_DEVICE_HEIGHT;
+        g_LCD.Width = LCD_DEVICE_WIDTH;
+    }
+}
+
+/**
+ * @brief  显示RGB565格式图像
+ * @param  x, y: 起始坐标
+ * @param  Width, Height: 图像尺寸
+ * @param  image: 指向RGB565数据的指针（字节序：高位在前）
+ * @note   数据无需额外转换，LTDC直接读取RGB565格式
+ */
+void LCD_TFT_ShowImage(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, const uint8_t *image)
+{
+    if (Width == 0 || Height == 0 || x + Width > g_LCD.Width || y + Height > g_LCD.Height) { return; }
+
+    uint32_t temp = 120 * Width, currentHeight = 0;
+    uint32_t size = (uint32_t)Width * Height * 2;          /* 计算填充区域的像素数 */
+    uint32_t Timer = HAL_GetTick();
+    LCD_TFT_AddressSet(x, y, x + Width - 1, y + Height - 1);   /* 设置显示区域 */
+
+    LCD_TFT_WR_CS(0); /* 拉低CS引脚 */
+    LCD_TFT_WR_DC(1); /* 设置为数据模式 */
+    LCD_TFT_DMA_NormalInit();
+    
+    while (currentHeight < Height)
+    {
+        uint16_t tmpSize = size > temp ? temp : size;
+        g_LCD.FinishFlag = 0;
+        HAL_SPI_Transmit_DMA(&g_LCD.SPI, image, tmpSize);
+        while (g_LCD.FinishFlag == 0 && Timer_GetDiffMs(Timer) <= 500);
+        HAL_SPI_DMAStop(&g_LCD.SPI);
+        size -= tmpSize;
+        image += tmpSize;
+        currentHeight += (tmpSize + 2 * Width - 1) / Width / 2;
+    }
+    
+    LCD_TFT_WR_CS(1); /* 拉高CS引脚 */
+}
+
+/**
+ * @brief  填充指定矩形区域
+ * @param  StartX, StartY: 起始坐标
+ * @param  Width, Height: 区域大小
+ * @param  color: RGB565填充颜色
+ */
+void LCD_TFT_Fill(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, uint16_t color)
+{
+    if (x + Width > g_LCD.Width) { Width = g_LCD.Width - x; }
+    if (y + Height > g_LCD.Height) { Height = g_LCD.Height - y; }
+    if (Width == 0 || Height == 0) { return; }
+    
+    uint32_t size = Width * Height + 3;        /* 计算填充区域的像素数 */
+    LCD_TFT_AddressSet(x, y, x + Width - 1, y + Height - 1); /* 设置显示区域 */
+    LCD_TFT_WR_CS(0); /* 拉低CS引脚 */
+    LCD_TFT_WR_DC(1); /* 设置为数据模式 */
+    LCD_SPI_TransmitData16(&color, size, 0);
+    LCD_TFT_WR_CS(1); /* 拉高CS引脚 */
+}
+
+/**
+ * @brief  更改内存访问模式
+ */
+void LCD_TFT_ChangeMemoryAccess(void)
+{
+    static uint8_t memoryAccess = 0;
+    
+    if (memoryAccess == 0)
+    {
+        memoryAccess = 1;
+        LCD_TFT_WR_REG(0x20); /* 设置内存访问方向 */
+    }
+    else
+    {
+        memoryAccess = 0;
+        LCD_TFT_WR_REG(0x21); /* 设置内存访问方向 */
+    }
+}
+
+/**
+ * @brief  显示单色图像（如图标）
+ * @param  X, Y: 起始坐标
+ * @param  Width, Height: 图像尺寸
+ * @param  Image: 位图数据指针（1位每像素）
+ * @param  FontColor: 前景色(RGB565)
+ * @param  BlackColor: 背景色(RGB565)
+ */
+void LCD_TFT_ShowMonoImage(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height, const uint8_t *Image, uint16_t FontColor, uint16_t BlackColor)
+{
+    uint8_t mask = 0x01, i, j = 0, OffsetX = 0, OffsetY = 0;
+    static uint16_t buffer[256];  // 创建最大32767像素的缓冲区 (65534字节)
+
+    if (X + Width > g_LCD.Width || Y + Height > g_LCD.Height)
+        return;
+
+    uint32_t tmpWidth = Width % 8 == 0 ? Width : (Width - Width % 8 + 8);
+    uint32_t Size = (uint32_t)tmpWidth * Height / 8;  // 计算填充区域的像素数
+
+    /* 覆盖模式优化处理 */
+    if (g_LCD.MonoFill == LCD_Cover)
+    {
+        LCD_TFT_AddressSet(X, Y, X + Width - 1, Y + Height - 1);
+        LCD_TFT_WR_CS(0);
+        LCD_TFT_WR_DC(1);
+
+        // 使用16位数据传输
+        g_LCD.SPI.Init.DataSize = SPI_DATASIZE_16BIT;  // 16位数据宽度
+        HAL_SPI_Init(&g_LCD.SPI);
+
+        uint32_t bufferIndex = 0;
+        uint32_t bytesProcessed = 0;
+
+        while (bytesProcessed < Size)
+        {
+            mask = 0x01;  // 重置掩码
+            uint8_t currentByte = *Image;
+
+            // 处理当前字节的8个位
+            for (i = 0; i < 8 && j < Width; i++)
+            {
+                // 直接存储16位颜色值
+                buffer[bufferIndex++] = (currentByte & mask) ? FontColor : BlackColor;
+
+                mask <<= 1;
+                j++;
+
+                // 缓冲区满时立即发送
+                if (bufferIndex >= 512)
+                {
+                    HAL_SPI_Transmit(&g_LCD.SPI, (uint8_t *)buffer, bufferIndex, HAL_MAX_DELAY);
+                    bufferIndex = 0;
+                }
+            }
+
+            // 移动到下一个数据字节
+            Image++;
+            bytesProcessed++;
+
+            // 行结束处理
+            if (j >= Width)
+            {
+                j = 0;
+                OffsetY++;
+
+                // 跳过当前行剩余的数据
+                uint32_t remainingBytes = (tmpWidth - Width) / 8;
+                Image += remainingBytes;
+                bytesProcessed += remainingBytes;
+            }
+        }
+
+        // 发送缓冲区剩余数据
+        if (bufferIndex > 0)
+        {
+            HAL_SPI_Transmit(&g_LCD.SPI, (uint8_t *)buffer, bufferIndex, HAL_MAX_DELAY);
+        }
+
+        LCD_TFT_WR_CS(1);
+
+        // 切换为8位数据显示
+        g_LCD.SPI.Init.DataSize = SPI_DATASIZE_8BIT;  // 8位数据宽度
+        HAL_SPI_Init(&g_LCD.SPI);
+    }
+    /* 非覆盖模式（透明模式）*/
+    else
+    {
+        while (Size--)
+        {
+            mask = 0x01;
+
+            // 处理当前字节的8个位
+            for (i = 0; i < 8 && j < Width; i++)
+            {
+                if (*Image & mask)
+                {
+                    OffsetX = j;
+                    LCD_DrawPoint(X + OffsetX, Y + OffsetY, FontColor);
+                }
+
+                mask <<= 1;
+                j++;
+            }
+
+            // 行结束处理
+            if (j >= Width)
+            {
+                j = 0;
+                OffsetY++;
+            }
+
+            Image++;
+        }
+    }
+}
+
+/**
+ * @brief  开启LCD背光
+ */
+void LCD_TFT_ON(void)
+{
+    LCD_TFT_WR_DATA8(0x29);
+    LCD_TFT_WR_BLK(1);  /* 打开背光 */
+}
+
+/**
+ * @brief  关闭LCD背光
+ */
+void LCD_TFT_OFF(void)
+{
+    LCD_TFT_WR_DATA8(0x28);
+    LCD_TFT_WR_BLK(0);  /* 关闭背光 */
+}
+
+void LCD_Init(void)
+{
+    __HAL_RCC_DMA2D_CLK_ENABLE();            // 使能DMA2D时钟
+    
+    if (Touch_Init() == SUCCESS)
+    {
+        g_LCD.TftFlag = 0;
+        LCD_SetDirection = LCD_RGB_SetDirection;
+        LCD_DrawPoint = LCD_RGB_DrawPoint;
+        LCD_ShowImage = LCD_RGB_ShowImage;
+        LCD_Fill = LCD_RGB_Fill;
+        LCD_ChangeMemoryAccess = LCD_RGB_ChangeMemoryAccess;
+        LCD_ShowMonoImage = LCD_RGB_ShowMonoImage;
+        LCD_ON = LCD_RGB_ON;
+        LCD_OFF = LCD_RGB_OFF;
+        LCD_RGB_Init();
+    }
+    else
+    {
+        g_LCD.TftFlag = 1;
+        LCD_SetDirection = LCD_TFT_SetDirection;
+        LCD_DrawPoint = LCD_TFT_DrawPoint;
+        LCD_ShowImage = LCD_TFT_ShowImage;
+        LCD_Fill = LCD_TFT_Fill;
+        LCD_ChangeMemoryAccess = LCD_TFT_ChangeMemoryAccess;
+        LCD_ShowMonoImage = LCD_TFT_ShowMonoImage;
+        LCD_ON = LCD_TFT_ON;
+        LCD_OFF = LCD_TFT_OFF;
+        LCD_TFT_Init();
+    }
 }
 
 /* LCD字体大小设置 */
@@ -1098,4 +1715,108 @@ void LCD_DrawThickLine(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1, uint1
             }
         }
     }
+}
+
+void LCD_SPI_StartTransmit(uint32_t dataWidth)
+{
+    /* 设置基本信息 */
+    LL_SPI_SetDataWidth(LCD_SPI, dataWidth);
+    LL_SPI_SetHalfDuplexDirection(LCD_SPI, LL_SPI_HALF_DUPLEX_TX);
+    LL_SPI_SetTransferSize(LCD_SPI, 0);
+    LL_SPI_Enable(LCD_SPI);
+
+    /* 主机传输开始 */
+    LL_SPI_StartMasterTransfer(LCD_SPI);
+}
+
+void LCD_SPI_EndTransmit(void)
+{
+    /* 等待Tx(和CRC)数据发送完成 */
+    volatile uint32_t timeout = 1000; /* 超时时间 */
+    while (LL_SPI_IsActiveFlag_EOT(LCD_SPI) && timeout > 0UL)
+    {
+        SET_BIT(g_LCD.SPI.ErrorCode, HAL_SPI_ERROR_FLAG);
+        timeout--;
+    }
+
+    /* 清除所有相关的标志位 */
+    LL_SPI_ClearFlag_EOT(LCD_SPI);
+    LL_SPI_ClearFlag_TXTF(LCD_SPI);
+
+    /* 禁用SPI外设 */
+    LL_SPI_Disable(LCD_SPI);
+
+    /* 退出处理 */
+    LL_SPI_DisableDMAReq_TX(LCD_SPI);
+    LL_SPI_ClearFlag_OVR(LCD_SPI);
+    LL_SPI_ClearFlag_CRCERR(LCD_SPI);
+    LL_SPI_ClearFlag_MODF(LCD_SPI);
+    LL_SPI_ClearFlag_FRE(LCD_SPI);
+}
+
+void LCD_SPI_SendData16(uint16_t data)
+{
+    while (!LL_SPI_IsActiveFlag_TXP(LCD_SPI));
+    LL_SPI_TransmitData16(LCD_SPI, data);
+}
+
+void LCD_SPI_TransmitData16(const uint16_t *pData, int32_t size, int8_t mode)
+{
+    /* 设置基本信息 */
+    LCD_SPI_StartTransmit(LL_SPI_DATAWIDTH_16BIT);
+
+    /* 以16位模式传输数据 */
+    while (size > 0)
+    {
+        /* 等待TXP标志置位以发送数据 */
+        LCD_SPI_SendData16(*pData);
+        size--;
+        if (mode) { pData++; }
+    }
+
+    /* 发送完成处理 */
+    LCD_SPI_EndTransmit();
+}
+
+void LCD_SPI_TransmitData8(const uint8_t *pData, int32_t size)
+{
+    /* 设置基本信息 */
+    LCD_SPI_StartTransmit(LL_SPI_DATAWIDTH_8BIT);
+
+    /* 以16位模式传输数据 */
+    while (size > 0)
+    {
+        /* 等待TXP标志置位以发送数据 */
+        while (!LL_SPI_IsActiveFlag_TXP(LCD_SPI));
+        LL_SPI_TransmitData8(LCD_SPI, *pData);
+        pData++, size--;
+    }
+
+    /* 发送完成处理 */
+    LCD_SPI_EndTransmit();
+}
+
+/**
+ * @brief SPI接收完成回调函数
+ */
+void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
+{
+    g_LCD.FinishFlag = 1;
+    HAL_SPI_DMAStop(&g_LCD.SPI);
+}
+
+/**
+ * @brief This function handles DMA2 stream0 global interrupt.
+ */
+void DMA2_Stream0_IRQHandler(void)
+{
+    HAL_DMA_IRQHandler(&g_LCD.DMA);
+}
+
+/**
+ * @brief This function handles SPI5 global interrupt.
+ */
+void SPI5_IRQHandler(void)
+{
+    HAL_SPI_IRQHandler(&g_LCD.SPI);
 }

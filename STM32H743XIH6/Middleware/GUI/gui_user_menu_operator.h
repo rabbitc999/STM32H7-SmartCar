@@ -186,17 +186,36 @@ static void ImuResetOrientationOperator(GUI_BaseItem_T *sender)
 
 static void StartShowLidarOperator(GUI_BaseItem_T *sender)
 {
-    /* 绘图设置 */
-    g_GUI_User.device.menuPainter.Height = g_LCD.Height;
-    g_GUI_User.device.menuPainter.Width = 360;
-    g_GUI_User.device.menuPainter.StartY = 0;
-    g_GUI_User.device.updateAllFlag = TRUE;
+    if (g_LCD.TftFlag)
+    {
+        /* 绘图设置 */
+        g_GUI_User.device.menuPainter.Height = 480 - 270;
+        g_GUI_User.device.menuPainter.Width = 360;
+        g_GUI_User.device.menuPainter.StartY = 270;
+        g_GUI_User.device.updateAllFlag = TRUE;
+        
+        /* 绘图设置 */
+        s_polarGraph.StartX = 0;
+        s_polarGraph.StartY = 0;
+        s_polarGraph.Width = 360;
+        s_polarGraph.Height = 270;
+    }
+    else
+    {
+        /* 绘图设置 */
+        g_GUI_User.device.menuPainter.Height = 480;
+        g_GUI_User.device.menuPainter.Width = 360;
+        g_GUI_User.device.menuPainter.StartY = 0;
+        g_GUI_User.device.updateAllFlag = TRUE;
+        
+        /* 绘图设置 */
+        s_polarGraph.StartX = 360;
+        s_polarGraph.StartY = 0;
+        s_polarGraph.Width = 440;
+        s_polarGraph.Height = 480;
+    }
     
-    /* 绘图设置 */
-    s_polarGraph.StartX = 360;
-    s_polarGraph.StartY = 0;
-    s_polarGraph.Width = 440;
-    s_polarGraph.Height = 480;
+    
     g_GUI_User.showPlotIndex = 6; /* 激光雷达点云图像 */
     
     /* 设置环 */
@@ -227,13 +246,13 @@ static void StopShowLidarOperator(GUI_BaseItem_T *sender)
 
     /* 清空整个屏幕 */
     GUI_LCD_FillColor(0, 0, g_LCD.Width, g_LCD.Height, GUI_BLACK);
-        GUI_ShowDragonImage();
+    GUI_ShowDragonImage();
     
     /* 设置为停止模式 */
     Car_SetMode(CAR_MODE_STOP);
     
     /* 恢复设置 */
-    g_GUI_User.device.menuPainter.Height = g_LCD.Height;
+    g_GUI_User.device.menuPainter.Height = 480;
     g_GUI_User.device.menuPainter.StartY = 0;
     g_GUI_User.device.updateAllFlag = TRUE;
     g_GUI_User.showPlotIndex = 0;
@@ -245,17 +264,36 @@ void StartRemoteDebugOperator(GUI_BaseItem_T *sender)
     /* 设置小车状态 */
     Car_SetMode(CAR_MODE_REMOTE);
     
-    /* 绘图设置 */
-    g_GUI_User.device.menuPainter.Height = g_LCD.Height;
-    g_GUI_User.device.menuPainter.Width = 360;
-    g_GUI_User.device.menuPainter.StartY = 0;
-    g_GUI_User.device.updateAllFlag = TRUE;
+    if (g_LCD.TftFlag)
+    {
+        /* 绘图设置 */
+        g_GUI_User.device.menuPainter.Height = 480 - 270;
+        g_GUI_User.device.menuPainter.Width = 360;
+        g_GUI_User.device.menuPainter.StartY = 270;
+        g_GUI_User.device.updateAllFlag = TRUE;
+        
+        /* 绘图设置 */
+        g_CarGraph.StartX = 0;
+        g_CarGraph.StartY = 0;
+        g_CarGraph.Width = 360;
+        g_CarGraph.Height = 270;
+    }
+    else
+    {
+        /* 绘图设置 */
+        g_GUI_User.device.menuPainter.Height = 480;
+        g_GUI_User.device.menuPainter.Width = 360;
+        g_GUI_User.device.menuPainter.StartY = 0;
+        g_GUI_User.device.updateAllFlag = TRUE;
+        
+        /* 绘图设置 */
+        g_CarGraph.StartX = 360;
+        g_CarGraph.StartY = 0;
+        g_CarGraph.Width = 440;
+        g_CarGraph.Height = 480;
+    }
     
     /* 绘图设置 */
-    g_CarGraph.StartX = 360;
-    g_CarGraph.StartY = 0;
-    g_CarGraph.Width = 440;
-    g_CarGraph.Height = 480;
     g_GUI_User.showPlotIndex = 4; /* 小车遥控控制图像 */
     
     /* 初始化电机图表缓冲区 */
@@ -282,7 +320,7 @@ void StopRemoteDebugOperator(GUI_BaseItem_T *sender)
     Car_SetMode(CAR_MODE_STOP);
     
     /* 恢复设置 */
-    g_GUI_User.device.menuPainter.Height = g_LCD.Height;
+    g_GUI_User.device.menuPainter.Height = 480;
     g_GUI_User.device.menuPainter.StartY = 0;
     g_GUI_User.device.updateAllFlag = TRUE;
     g_GUI_User.showPlotIndex = 0;
@@ -292,10 +330,23 @@ void StopRemoteDebugOperator(GUI_BaseItem_T *sender)
 static void StartShowMapperPlotDebugOperator(GUI_BaseItem_T *sender)
 {
     /* 绘图设置 */
-    g_MotorMapperGraph.StartX = 360;
-    g_MotorMapperGraph.StartY = 0;
-    g_MotorMapperGraph.Width = 440;
-    g_MotorMapperGraph.Height = 480;
+    if (g_LCD.TftFlag)
+    {
+        /* 绘图设置 */
+        g_MotorMapperGraph.StartX = 0;
+        g_MotorMapperGraph.StartY = 0;
+        g_MotorMapperGraph.Width = 360;
+        g_MotorMapperGraph.Height = 270;
+    }
+    else
+    {
+        /* 绘图设置 */
+        g_MotorMapperGraph.StartX = 360;
+        g_MotorMapperGraph.StartY = 0;
+        g_MotorMapperGraph.Width = 440;
+        g_MotorMapperGraph.Height = 480;
+    }
+    
     g_GUI_User.showPlotIndex = 5; /* 电机图像 */
     g_Car.readMotorEncoderFlag = 1;
     
@@ -323,10 +374,23 @@ static void StopShowMapperPlotDebugOperator(GUI_BaseItem_T *sender)
     Car_SetMode(CAR_MODE_REMOTE);
     
     /* 绘图设置 */
-    g_CarGraph.StartX = 360;
-    g_CarGraph.StartY = 0;
-    g_CarGraph.Width = 440;
-    g_CarGraph.Height = 480;
+    if (g_LCD.TftFlag)
+    {
+        /* 绘图设置 */
+        g_CarGraph.StartX = 0;
+        g_CarGraph.StartY = 0;
+        g_CarGraph.Width = 360;
+        g_CarGraph.Height = 270;
+    }
+    else
+    {
+        /* 绘图设置 */
+        g_CarGraph.StartX = 360;
+        g_CarGraph.StartY = 0;
+        g_CarGraph.Width = 440;
+        g_CarGraph.Height = 480;
+    }
+    
     g_GUI_User.showPlotIndex = 4; /* 电机图像 */
     g_Car.readMotorEncoderFlag = 0;
     
@@ -343,10 +407,21 @@ static void StopShowMapperPlotDebugOperator(GUI_BaseItem_T *sender)
 static void StartShowSilpPlotDebugOperator(GUI_BaseItem_T *sender)
 {
     /* 绘图设置 */
-    g_SlipGraph.StartX = 360;
-    g_SlipGraph.StartY = 0;
-    g_SlipGraph.Width = 440;
-    g_SlipGraph.Height = 480;
+    if (g_LCD.TftFlag)
+    {
+        g_SlipGraph.StartX = 0;
+        g_SlipGraph.StartY = 0;
+        g_SlipGraph.Width = 360;
+        g_SlipGraph.Height = 270;
+    }
+    else
+    {
+        g_SlipGraph.StartX = 360;
+        g_SlipGraph.StartY = 0;
+        g_SlipGraph.Width = 440;
+        g_SlipGraph.Height = 480;
+    }
+    
     g_GUI_User.showPlotIndex = 1; /* 打滑度图像 */
     g_Car.readMotorEncoderFlag = 1;
     
@@ -388,14 +463,35 @@ static void StopShowSilpPlotDebugOperator(GUI_BaseItem_T *sender)
 static void StartImuDebugOperator(GUI_BaseItem_T *sender)
 {
     /* 绘图设置 */
-    g_GUI_User.device.menuPainter.Height = g_LCD.Height;
-    g_GUI_User.device.menuPainter.Width = 360;
-    g_GUI_User.device.menuPainter.StartY = 0;
-    g_GUI_User.device.updateAllFlag = TRUE;
-    g_ImuGraph.StartX = 360;
-    g_ImuGraph.StartY = 0;
-    g_ImuGraph.Width = 440;
-    g_ImuGraph.Height = 480;
+    if (g_LCD.TftFlag)
+    {
+        /* 绘图设置 */
+        g_GUI_User.device.menuPainter.Height = 480 - 270;
+        g_GUI_User.device.menuPainter.Width = 360;
+        g_GUI_User.device.menuPainter.StartY = 270;
+        g_GUI_User.device.updateAllFlag = TRUE;
+        
+        /* 绘图设置 */
+        g_ImuGraph.StartX = 0;
+        g_ImuGraph.StartY = 0;
+        g_ImuGraph.Width = 360;
+        g_ImuGraph.Height = 270;
+    }
+    else
+    {
+        /* 绘图设置 */
+        g_GUI_User.device.menuPainter.Height = 480;
+        g_GUI_User.device.menuPainter.Width = 360;
+        g_GUI_User.device.menuPainter.StartY = 0;
+        g_GUI_User.device.updateAllFlag = TRUE;
+        
+        /* 绘图设置 */
+        g_ImuGraph.StartX = 360;
+        g_ImuGraph.StartY = 0;
+        g_ImuGraph.Width = 440;
+        g_ImuGraph.Height = 480;
+    }
+    
     g_GUI_User.showPlotIndex = 2; /* IMU图像 */
 
     /* 初始化电机图表缓冲区 */
@@ -412,7 +508,7 @@ static void StartImuDebugOperator(GUI_BaseItem_T *sender)
 static void StopImuDebugOperator(GUI_BaseItem_T *sender)
 {
     /* 恢复设置 */
-    g_GUI_User.device.menuPainter.Height = g_LCD.Height;
+    g_GUI_User.device.menuPainter.Height = 480;
     g_GUI_User.device.menuPainter.StartY = 0;
     g_GUI_User.device.updateAllFlag = TRUE;
     g_GUI_User.showPlotIndex = 0;
@@ -428,15 +524,7 @@ static void StopImuDebugOperator(GUI_BaseItem_T *sender)
 
 static void StartDetailOperator(GUI_BaseItem_T *sender)
 {
-    /* 绘图设置 */
-    g_GUI_User.device.menuPainter.Height = g_LCD.Height;
-    g_GUI_User.device.menuPainter.Width = 360;
-    g_GUI_User.device.menuPainter.StartY = 0;
-    g_GUI_User.device.updateAllFlag = TRUE;
-    g_DetailGraph.StartX = 360;
-    g_DetailGraph.StartY = 0;
-    g_DetailGraph.Width = 440;
-    g_DetailGraph.Height = 480;
+    
     g_GUI_User.showPlotIndex = 3; /* 详情图像 */
 
     /* 初始化电机图表缓冲区 */
@@ -453,7 +541,7 @@ static void StartDetailOperator(GUI_BaseItem_T *sender)
 static void StopDetailOperator(GUI_BaseItem_T *sender)
 {
     /* 恢复设置 */
-    g_GUI_User.device.menuPainter.Height = g_LCD.Height;
+    g_GUI_User.device.menuPainter.Height = 480;
     g_GUI_User.device.menuPainter.StartY = 0;
     g_GUI_User.device.updateAllFlag = TRUE;
     g_GUI_User.showPlotIndex = 0;
@@ -463,7 +551,7 @@ static void StopDetailOperator(GUI_BaseItem_T *sender)
 
     /* 清空整个屏幕 */
     GUI_LCD_FillColor(0, 0, g_LCD.Width, g_LCD.Height, GUI_BLACK);
-        GUI_ShowDragonImage();
+    GUI_ShowDragonImage();
     g_GUI_User.dragonClicked = 1;
 }
 

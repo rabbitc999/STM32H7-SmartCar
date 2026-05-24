@@ -424,8 +424,8 @@ void ConfigManager_DrawOperationMenu(uint8_t selectedOption, uint8_t maxOptions)
         /* 加载配置选项 */
         if (selectedOption == CONFIG_OP_LOAD_CONFIG)
         {
-            GUI_LCD_FillColor(0, 180, 360, 30, GUI_WHITE);
-            GUI_LCD_ShowString(0, 183, "加载配置", GUI_BLACK, GUI_WHITE);
+            GUI_LCD_FillColor(0, 180, 360, 30, GUI_GRAY);
+            GUI_LCD_ShowString(0, 183, "加载配置", GUI_WHITE, GUI_GRAY);
         }
         else
         {
@@ -435,8 +435,8 @@ void ConfigManager_DrawOperationMenu(uint8_t selectedOption, uint8_t maxOptions)
         /* 新建保存选项 */
         if (selectedOption == CONFIG_OP_NEW_CONFIG)
         {
-            GUI_LCD_FillColor(0, 210, 360, 30, GUI_WHITE);
-            GUI_LCD_ShowString(0, 213, "新建配置", GUI_BLACK, GUI_WHITE);
+            GUI_LCD_FillColor(0, 210, 360, 30, GUI_GRAY);
+            GUI_LCD_ShowString(0, 213, "新建配置", GUI_WHITE, GUI_GRAY);
         }
         else
         {
@@ -446,8 +446,8 @@ void ConfigManager_DrawOperationMenu(uint8_t selectedOption, uint8_t maxOptions)
         /* 删除配置选项 */
         if (selectedOption == CONFIG_OP_DELETE_CONFIG)
         {
-            GUI_LCD_FillColor(0, 240, 360, 30, GUI_WHITE);
-            GUI_LCD_ShowString(0, 243, "删除配置", GUI_BLACK, GUI_WHITE);
+            GUI_LCD_FillColor(0, 240, 360, 30, GUI_GRAY);
+            GUI_LCD_ShowString(0, 243, "删除配置", GUI_WHITE, GUI_GRAY);
         }
         else
         {
@@ -460,7 +460,7 @@ void ConfigManager_DrawOperationMenu(uint8_t selectedOption, uint8_t maxOptions)
     {
         GUI_LCD_ShowString(0, 63, "无配置文件", GUI_RED, GUI_BLACK);
         GUI_LCD_ShowString(0, 153, "请选择操作:", GUI_CYAN, GUI_BLACK);
-        GUI_LCD_ShowString(0, 183, "新建保存", GUI_WHITE, GUI_BLACK);
+        GUI_LCD_ShowString(0, 183, "新建保存", GUI_WHITE, GUI_GRAY);
         GUI_LCD_ShowString(0, 303, "模式:返回", GUI_YELLOW, GUI_BLACK);
     }
 }

@@ -261,9 +261,9 @@ static void FileSelector_DrawCurrentPage(FileSelector_T* selector, uint16_t sele
         if (i == selectedIndex)
         {
             /* 绘制选中项：白色背景 + 黑色文字 + 右侧<箭头 */
-            GUI_LCD_FillColor(0, yPos, 360, selector->config.itemHeight, GUI_WHITE);
-            GUI_LCD_ShowString(0, yPos + 2, displayName, GUI_BLACK, GUI_WHITE);
-            GUI_LCD_ShowString(324, yPos + 2, " < ", GUI_BLACK, GUI_WHITE);
+            GUI_LCD_FillColor(0, yPos, 360, selector->config.itemHeight, GUI_GRAY);
+            GUI_LCD_ShowString(0, yPos + 2, displayName, GUI_WHITE, GUI_GRAY);
+            GUI_LCD_ShowString(324, yPos + 2, " < ", GUI_WHITE, GUI_GRAY);
         }
         else
         {
@@ -351,9 +351,9 @@ void FileSelector_DrawChangedLines(FileSelector_T* selector, uint16_t oldIndex, 
 
         /* 新选中项：绘制为选中样式（白色背景+黑色文字+<箭头） */
         uint16_t newY = selector->config.StartY + (newIndex % selector->config.maxDisplayItems) * selector->config.itemHeight;
-        GUI_LCD_FillColor(0, newY, 360, selector->config.itemHeight, GUI_WHITE);
-        GUI_LCD_ShowString(0, newY + 2, newDisplayName, GUI_BLACK, GUI_WHITE);
-        GUI_LCD_ShowString(324, newY + 2, " < ", GUI_BLACK, GUI_WHITE);
+        GUI_LCD_FillColor(0, newY, 360, selector->config.itemHeight, GUI_GRAY);
+        GUI_LCD_ShowString(0, newY + 2, newDisplayName, GUI_WHITE, GUI_GRAY);
+        GUI_LCD_ShowString(324, newY + 2, " < ", GUI_WHITE, GUI_GRAY);
     }
 
     /* 刷新滚动指示器（显示当前页/总页数等滚动状态） */

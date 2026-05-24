@@ -30,7 +30,7 @@ void Start_Task(void *pvParameters);
 void USB_DetectMode(void);
 
 #define INIT_TITLE(TITLE)   LCD_ShowString(0, 0, TITLE " Init", LCD_CYAN, LCD_BLACK)
-#define INIT_INFO(INFO)     LCD_ShowString(0, 24 * (line++), INFO " Init...", LCD_YELLOW, LCD_BLACK)
+#define INIT_INFO(INFO)     LCD_ShowString(0, (g_LCD.TftFlag ? 20 : 24) * (line++), INFO " Init...", LCD_YELLOW, LCD_BLACK)
 
 #ifdef __cplusplus
 extern "C" {
