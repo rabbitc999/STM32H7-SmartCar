@@ -34,8 +34,8 @@
 #endif
 
 #if defined(UART3_ENABLE) && UART3_ENABLE != 0
-#define UART3_RX_BUFFER_SIZE      32 * 1024  /* 缓冲区大小 */
-#define UART3_RX_TEMP_BUFFER_SIZE 16 * 1024  /* 临时缓冲区大小 */
+#define UART3_RX_BUFFER_SIZE      4 * 1024   /* 缓冲区大小 */
+#define UART3_RX_TEMP_BUFFER_SIZE 2 * 1024   /* 临时缓冲区大小 */
 #define UART3_TX_BUFFER_SIZE      256        /* 缓冲区大小 */
 #define UART3_TX_TEMP_BUFFER_SIZE 256        /* 临时缓冲区大小 */
 #define UART3_TX_PORT             GPIOB
@@ -93,6 +93,8 @@ static uint8_t s_Uart1TxTempBuffer[UART1_TX_TEMP_BUFFER_SIZE];
 #endif
 static UartBlock_T s_Uart1Block = {
     .UART_Handle.Instance = USART1,
+    .RxDMA_IRQnHandle.Instance = DMA1_Stream0,
+    .RxDMA_IRQnIrqn = DMA1_Stream0_IRQn,
     .RxDMA_Request = DMA_REQUEST_USART1_RX,
     .PortNumber = COM1,
     .RxFIFO.buffer = s_Uart1RxBuffer,
@@ -122,6 +124,8 @@ static uint8_t s_Uart2TxTempBuffer[UART2_TX_TEMP_BUFFER_SIZE];
 #endif
 static UartBlock_T s_Uart2Block = {
     .UART_Handle.Instance = USART2,
+    .RxDMA_IRQnHandle.Instance = DMA1_Stream1,
+    .RxDMA_IRQnIrqn = DMA1_Stream1_IRQn,
     .RxDMA_Request = DMA_REQUEST_USART2_RX,
     .PortNumber = COM2,
     .RxFIFO.buffer = s_Uart2RxBuffer,
@@ -153,6 +157,8 @@ static uint8_t s_Uart3TxTempBuffer[UART3_TX_TEMP_BUFFER_SIZE];
 UartBlock_T s_Uart3Block = {
     .UART_Handle.Instance = USART3,
     .RxDMA_Request = DMA_REQUEST_USART3_RX,
+//    .RxDMA_IRQnHandle.Instance = DMA1_Stream2,
+//    .RxDMA_IRQnIrqn = DMA1_Stream2_IRQn,
     .PortNumber = COM3,
     .RxFIFO.buffer = s_Uart3RxBuffer,
     .RxFIFO.size = UART3_RX_BUFFER_SIZE,
@@ -182,6 +188,8 @@ static uint8_t s_Uart4TxTempBuffer[UART4_TX_TEMP_BUFFER_SIZE];
 static UartBlock_T s_Uart4Block = {
     .UART_Handle.Instance = UART4,
     .RxDMA_Request = DMA_REQUEST_UART4_RX,
+    .RxDMA_IRQnHandle.Instance = DMA1_Stream3,
+    .RxDMA_IRQnIrqn = DMA1_Stream3_IRQn,
     .PortNumber = COM4,
     .RxFIFO.buffer = s_Uart4RxBuffer,
     .RxFIFO.size = UART4_RX_BUFFER_SIZE,
@@ -212,6 +220,8 @@ static uint8_t s_Uart5TxTempBuffer[UART5_TX_TEMP_BUFFER_SIZE];
 UartBlock_T s_Uart5Block = {
     .UART_Handle.Instance = UART5,
     .RxDMA_Request = DMA_REQUEST_UART5_RX,
+    .RxDMA_IRQnHandle.Instance = DMA1_Stream4,
+    .RxDMA_IRQnIrqn = DMA1_Stream4_IRQn,
     .PortNumber = COM5,
     .RxFIFO.buffer = s_Uart5RxBuffer,
     .RxFIFO.size = UART5_RX_BUFFER_SIZE,
@@ -1123,6 +1133,11 @@ void USART1_IRQHandler(void)
     HAL_UART_IRQHandler(&s_Uart1Block.UART_Handle);
     UART_ClearFlagIrq(&s_Uart1Block.UART_Handle);
 }
+
+void DMA1_Stream0_IRQHandler(void)
+{
+    HAL_DMA_IRQHandler(&s_Uart1Block.RxDMA_IRQnHandle);
+}
 #endif
 
 #if defined(UART2_ENABLE) && UART2_ENABLE != 0
@@ -1130,11 +1145,6 @@ void USART2_IRQHandler(void)
 {
     HAL_UART_IRQHandler(&s_Uart2Block.UART_Handle);
     UART_ClearFlagIrq(&s_Uart2Block.UART_Handle);
-}
-
-void DMA1_Stream0_IRQHandler(void)
-{
-    HAL_DMA_IRQHandler(&s_Uart2Block.RxDMA_IRQnHandle);
 }
 
 void DMA1_Stream1_IRQHandler(void)
@@ -1154,11 +1164,6 @@ void DMA1_Stream2_IRQHandler(void)
 {
     HAL_DMA_IRQHandler(&s_Uart3Block.RxDMA_IRQnHandle);
 }
-
-void DMA1_Stream3_IRQHandler(void)
-{
-    HAL_DMA_IRQHandler(&s_Uart2Block.RxDMA_IRQnHandle);
-}
 #endif
 
 #if defined(UART4_ENABLE) && UART4_ENABLE != 0
@@ -1167,6 +1172,11 @@ void UART4_IRQHandler(void)
     HAL_UART_IRQHandler(&s_Uart4Block.UART_Handle);
     UART_ClearFlagIrq(&s_Uart4Block.UART_Handle);
 }
+
+void DMA1_Stream3_IRQHandler(void)
+{
+    HAL_DMA_IRQHandler(&s_Uart4Block.RxDMA_IRQnHandle);
+}
 #endif
 
 #if defined(UART5_ENABLE) && UART5_ENABLE != 0
@@ -1174,6 +1184,11 @@ void UART5_IRQHandler(void)
 {
     HAL_UART_IRQHandler(&s_Uart5Block.UART_Handle);
     UART_ClearFlagIrq(&s_Uart5Block.UART_Handle);
+}
+
+void DMA1_Stream4_IRQHandler(void)
+{
+    HAL_DMA_IRQHandler(&s_Uart5Block.RxDMA_IRQnHandle);
 }
 #endif
 

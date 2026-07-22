@@ -6,7 +6,6 @@ extern "C" {
 #endif
 
 const unsigned char* GUI_GetBatteryIcon(unsigned char pencent);
-void GUI_ShowDragonImage(void);
 
 #ifdef __cplusplus
 }

@@ -7,7 +7,7 @@ TaskHandle_t MainTask_Handler, LidarTask_Handler, UartRxTask_Handler, UartTxTask
 TaskHandle_t DataOutput_Handler, IMUTask_Handler, BluetoothInitTask_Handler, ESP8266InitTask_Handler;
 TaskHandle_t CS200ATask_Handler, NRF24L01Task_Handler, GUITask_Handler, ConditionTask_Handler;
 TaskHandle_t LuaTask_Handler;
-SemaphoreHandle_t xRxSemaphore, xTxSemaphore, xDataOutputSemaphore;
+SemaphoreHandle_t xRxSemaphore, xTxSemaphore, xDataOutputSemaphore, xLuaSemaphore;
 SemaphoreHandle_t xLidarDataSemaphore, xAtkRecevieSemaphore, xLcdSemaphore;
 SemaphoreHandle_t xLidarMutex, xSoftI2cMutex, xLcdMutex;
 
@@ -16,6 +16,7 @@ LidarDataList_T g_LidarDataList = { 0 };
 uint8_t g_LidarDataReadyFlag = 0, g_ConditionBeepFlag = 0, g_ConditionCancelFlag = 0, g_DataOutputEnabled = 0;
 uint8_t g_LidarStart = 0, g_LidarKdTreeUpdateFlag = 1;
 MedianFilt_T g_FrontFilt, g_BackFilt;
+QueueHandle_t xLuaMsgQueue;
 volatile float g_FrontUltraSonicDistance = 0, g_BackUltraSonicDistance = 0;
 float g_BatteryVoltage = 0;
 uint8_t g_SleepFlag = 0;

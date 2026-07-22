@@ -2,9 +2,11 @@
 #include <string.h>
 
 /* 外部字体信息结构体定义 */
-GUI_FontInfo_T g_GUI_FontASCII_24;
-GUI_FontInfo_T g_GUI_FontGB2312_24;
+GUI_FontInfo_T g_GUI_FontASCII_16;
+GUI_FontInfo_T g_GUI_FontGB2312_16;
 
+#define GUI_USE_ASCII_DEFAULT_FONT g_GUI_FontASCII_16
+#define GUI_USE_GB2312_DEFAULT_FONT g_GUI_FontGB2312_16
 #define FONT_MASK_NUMBER 0x24242424
 
 static uint8_t font_buffer[72], init_flag = 0;
@@ -28,7 +30,7 @@ static GUI_GB2312Font_T *GUI_GetGb2312Font(GUI_FontType_T FontType)
 {
     switch (FontType)
     {
-    case GUI_FONT_TYPE_GB2312: return &g_GUI_Font24;
+    case GUI_FONT_TYPE_GB2312: return &g_GUI_Font16;
     default: return NULL;
     }
 }
@@ -47,8 +49,8 @@ static const void *GUI_GetAsciiFont(GUI_FontType_T FontType, uint16_t *Width, ui
     case GUI_FONT_TYPE_ASCII:
         *Width = 8;
         *Height = 16;
-        *fontsize = 48;
-        return LCD_F24X12;
+        *fontsize = 16;
+        return LCD_F16X08;
     
     default:
         *Width = 0;
@@ -76,21 +78,21 @@ static uint8_t * GUI_GetGb2312CharData(GUI_GB2312Font_T *pFont, uint16_t code)
     if (init_flag) { goto load_buffer; }
     
     uint32_t mask = 0;
-    if (W25QXX_ReadBuffer((uint8_t *)&mask, QSPI_ADDR_OLD_FONT_24, 4) != W25QXX_OK || mask != FONT_MASK_NUMBER)
+    if (W25QXX_ReadBuffer((uint8_t *)&mask, QSPI_ADDR_CHINESE_FONT, 4) != W25QXX_OK || mask != FONT_MASK_NUMBER)
     {
         // 从外部文件读取
-        uint32_t file_size = FatFS_GetFileSize("0:/font/GB2312_24.FON");
+        uint32_t file_size = FatFS_GetFileSize(GUI_USE_DEFAULT_FONT.filePath);
         if (file_size == 0) goto error;
 
         uint32_t *buffer = (uint32_t *)Memory_Malloc(MP_RAM_EX, file_size + 4);
         if (buffer == NULL) goto error;
 
-        while (FatFS_ReadFile("0:/font/GB2312_24.FON", (uint8_t *)buffer + 4, file_size) != file_size);
+        while (FatFS_ReadFile(GUI_USE_DEFAULT_FONT.filePath, (uint8_t *)buffer + 4, file_size) != file_size);
 
         buffer[0] = FONT_MASK_NUMBER;
 
-        LCD_ShowString(0, 3, "Load OLD 24x24 Font!!!", LCD_WHITE, LCD_BLACK);
-        if (W25QXX_WriteBuffer((uint8_t *)buffer, QSPI_ADDR_OLD_FONT_24, file_size + 4) != W25QXX_OK)
+        LCD_ShowString(0, 3, "Load Chinese Font!!!", LCD_WHITE, LCD_BLACK);
+        if (W25QXX_WriteBuffer((uint8_t *)buffer, QSPI_ADDR_CHINESE_FONT, file_size + 4) != W25QXX_OK)
         {
             RTC_WriteBKP(0x33241234);
             HAL_Delay(500);
@@ -109,7 +111,7 @@ load_buffer:
         uint32_t offset = ((gb2312_h - 0xa1) * 94 + gb2312_l - 0xa1) * pFont->singleSize;
         
         // 读取数据到 font_buffer
-        if (W25QXX_ReadBuffer(font_buffer, QSPI_ADDR_OLD_FONT_24 + offset + 4, sizeof(font_buffer)) != W25QXX_OK)
+        if (W25QXX_ReadBuffer(font_buffer, QSPI_ADDR_CHINESE_FONT + offset + 4, sizeof(font_buffer)) != W25QXX_OK)
         {
             goto error;
         }
@@ -148,16 +150,16 @@ int8_t GUI_FontInit(GUI_FontInfo_T *pFont, GUI_FontType_T FontType)
     switch (FontType)
     {
     case GUI_FONT_TYPE_ASCII:
-        pFont->FontHeight = 24;
-        pFont->asciiFontWidth = 12;
-        pFont->otherFontWidth = 12;
+        pFont->FontHeight = 16;
+        pFont->asciiFontWidth = 8;
+        pFont->otherFontWidth = 16;
         pFont->encoding = GUI_FONT_ENCODING_ASCII;
         break;
     
     case GUI_FONT_TYPE_GB2312:
-        pFont->FontHeight = 24;
-        pFont->asciiFontWidth = 12;
-        pFont->otherFontWidth = 24;
+        pFont->FontHeight = 16;
+        pFont->asciiFontWidth = 8;
+        pFont->otherFontWidth = 16;
         pFont->encoding = GUI_FONT_ENCODING_GB2312;
         break;
 
@@ -219,12 +221,6 @@ void GUI_FontGetBuffer(GUI_FontInfo_T *pFont, char ch[4], uint8_t **FontBuffer, 
     /* GB2312字体处理 */
     if (FontType == GUI_FONT_TYPE_GB2312)
     {
-        GUI_GB2312Font_T *gbFont = GUI_GetGb2312Font(FontType);
-        if (gbFont == NULL)
-        {
-            return;
-        }
-
         /* 判断是否为ASCII字符 */
         if ((uint8_t)ch[0] < 0x80)
         {
@@ -249,7 +245,7 @@ void GUI_FontGetBuffer(GUI_FontInfo_T *pFont, char ch[4], uint8_t **FontBuffer, 
         {
             /* GB2312中文字符 */
             uint16_t code = ((uint8_t)ch[0] << 8) | (uint8_t)ch[1];
-            *FontBuffer = GUI_GetGb2312CharData(gbFont, code);
+            *FontBuffer = GUI_GetGb2312CharData(&GUI_USE_DEFAULT_FONT, code);
             return;
         }
     }
@@ -283,10 +279,10 @@ int8_t GUI_FontInitAll(void)
     int8_t result = 0;
 
     /* 初始化ASCII字体 */
-    result |= GUI_FontInit(&g_GUI_FontASCII_24, GUI_FONT_TYPE_ASCII);
+    result |= GUI_FontInit(&GUI_USE_ASCII_DEFAULT_FONT, GUI_FONT_TYPE_ASCII);
 
     /* 初始化GB2312字体 */
-    result |= GUI_FontInit(&g_GUI_FontGB2312_24, GUI_FONT_TYPE_GB2312);
+    result |= GUI_FontInit(&GUI_USE_GB2312_DEFAULT_FONT, GUI_FONT_TYPE_GB2312);
 
     return result;
 }
@@ -300,8 +296,8 @@ GUI_FontInfo_T *GUI_FontGetInfo(GUI_FontType_T FontType)
 {
     switch (FontType)
     {
-    case GUI_FONT_TYPE_ASCII: return &g_GUI_FontASCII_24;
-    case GUI_FONT_TYPE_GB2312: return &g_GUI_FontGB2312_24;
+    case GUI_FONT_TYPE_ASCII: return &GUI_USE_ASCII_DEFAULT_FONT;
+    case GUI_FONT_TYPE_GB2312: return &GUI_USE_GB2312_DEFAULT_FONT;
     default: return NULL;
     }
 }
@@ -311,7 +307,7 @@ GUI_FontInfo_T *GUI_FontGetInfo(GUI_FontType_T FontType)
  */
 void GUI_FontDeinitAll(void)
 {
-    GUI_FontInfo_T *fonts[] = { &g_GUI_FontASCII_24, &g_GUI_FontGB2312_24 };
+    GUI_FontInfo_T *fonts[] = { &GUI_USE_ASCII_DEFAULT_FONT, &GUI_USE_GB2312_DEFAULT_FONT };
 
     for (uint32_t i = 0; i < sizeof(fonts) / sizeof(fonts[0]); i++)
     {

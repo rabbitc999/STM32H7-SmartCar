@@ -201,41 +201,40 @@ void ConfigManager_DeleteConfig(void)
  */
 void ConfigManager_DrawMainInterface(void)
 {
-    /* 显示标题 */
-    GUI_LCD_FillColor(0, 0, 360, 480, GUI_BLACK);
-        GUI_ShowDragonImage();
-    GUI_LCD_FillColor(0, 0, 360, 30, GUI_BLUE);
-    GUI_LCD_ShowString(0, 3, "配置文件管理器", GUI_WHITE, GUI_BLUE);
+    /* ===== 清屏 + 标题栏 ===== */
+    GUI_LCD_FillColor(COL(0), ROW(0), MENU_AREA_WIDTH, GUI_SCREEN_HEIGHT, GUI_BLACK);
+    GUI_LCD_FillColor(COL(0), ROW(0), MENU_AREA_WIDTH, TITLE_HEIGHT, GUI_BLUE);
+    GUI_LCD_ShowString(COL(0), ROW(0) + 3, "配置文件管理器", GUI_WHITE, GUI_BLUE);
 
-    /* 显示状态信息 */
-    GUI_LCD_ShowString(0, 63, "状态:", GUI_WHITE, GUI_BLACK);
+    /* ===== 状态标签 ===== */
+    GUI_LCD_ShowString(COL(0), ROW(2) + 3, "状态:", GUI_WHITE, GUI_BLACK);
 
     switch (g_ConfigState)
     {
     case CONFIG_MODE_ERROR:
-        GUI_LCD_ShowString(60, 63, "错误  ", GUI_MAGENTA, GUI_BLACK);
-        GUI_LCD_ShowStringBlock(0, 90, 320, 160, s_StatusMsg, GUI_YELLOW, GUI_BLACK);
-        GUI_LCD_ShowString(0, 302, "任意键:退出      ", GUI_WHITE, GUI_BLACK);
+        GUI_LCD_ShowString(COL(7), ROW(2) + 3, "错误  ", GUI_MAGENTA, GUI_BLACK);
+        GUI_LCD_ShowStringBlock(COL(0), ROW(3) + 10, MENU_AREA_WIDTH, 120, s_StatusMsg, GUI_YELLOW, GUI_BLACK);
+        GUI_LCD_ShowString(COL(0), ROW(9) + 3, "任意键:退出      ", GUI_WHITE, GUI_BLACK);
         break;
 
     case CONFIG_MODE_IDLE:
-        GUI_LCD_ShowString(60, 63, "完成  ", GUI_GREEN, GUI_BLACK);
-        GUI_LCD_ShowStringBlock(0, 90, 320, 160, s_StatusMsg, GUI_YELLOW, GUI_BLACK);
-        GUI_LCD_ShowString(0, 302, "任意键:退出", GUI_WHITE, GUI_BLACK);
+        GUI_LCD_ShowString(COL(7), ROW(2) + 3, "完成  ", GUI_GREEN, GUI_BLACK);
+        GUI_LCD_ShowStringBlock(COL(0), ROW(3) + 10, MENU_AREA_WIDTH, 120, s_StatusMsg, GUI_YELLOW, GUI_BLACK);
+        GUI_LCD_ShowString(COL(0), ROW(9) + 3, "任意键:退出", GUI_WHITE, GUI_BLACK);
         break;
 
     case CONFIG_MODE_SAVING:
-        GUI_LCD_ShowString(60, 63, "保存中", GUI_CYAN, GUI_BLACK);
-        GUI_LCD_ShowString(0, 93, "正在保存配置文件...", GUI_WHITE, GUI_BLACK);
+        GUI_LCD_ShowString(COL(7), ROW(2) + 3, "保存中", GUI_CYAN, GUI_BLACK);
+        GUI_LCD_ShowString(COL(0), ROW(3) + 3, "正在保存配置文件...", GUI_WHITE, GUI_BLACK);
         break;
 
     case CONFIG_MODE_LOADING:
-        GUI_LCD_ShowString(60, 63, "加载中", GUI_CYAN, GUI_BLACK);
-        GUI_LCD_ShowString(0, 93, "正在加载配置文件...", GUI_WHITE, GUI_BLACK);
+        GUI_LCD_ShowString(COL(7), ROW(2) + 3, "加载中", GUI_CYAN, GUI_BLACK);
+        GUI_LCD_ShowString(COL(0), ROW(3) + 3, "正在加载配置文件...", GUI_WHITE, GUI_BLACK);
         break;
 
     default:
-        GUI_LCD_ShowString(60, 63, "就绪  ", GUI_YELLOW, GUI_BLACK);
+        GUI_LCD_ShowString(COL(7), ROW(2) + 3, "就绪  ", GUI_YELLOW, GUI_BLACK);
         break;
     }
 }
@@ -298,9 +297,9 @@ uint16_t ConfigManager_Function(GUI_FuncItem_T* sender, GUI_MenuParam_T *param)
     /* 首次进入时初始化 */
     if (param->InitFlag != 0)
     {
-        GUI_LCD_FillColor(0, 0, 360, 480, GUI_BLACK);
-        GUI_ShowDragonImage();
-        GUI_LCD_FillColor(0, 0, 360, 30, GUI_BLUE);
+        GUI_LCD_FillColor(COL(0), ROW(0), MENU_AREA_WIDTH, GUI_SCREEN_HEIGHT, GUI_BLACK);
+        /* 龙脉图像已删除 */
+        GUI_LCD_FillColor(COL(0), ROW(0), MENU_AREA_WIDTH, TITLE_HEIGHT, GUI_BLUE);
         return CONFIG_SHOW_SELECT_INIT;
     }
 
@@ -409,58 +408,60 @@ uint16_t ConfigManager_Function(GUI_FuncItem_T* sender, GUI_MenuParam_T *param)
  */
 void ConfigManager_DrawOperationMenu(uint8_t selectedOption, uint8_t maxOptions)
 {
-    GUI_LCD_FillColor(0, 0, 360, 480, GUI_BLACK);
-        GUI_ShowDragonImage();
-    GUI_LCD_FillColor(0, 0, 360, 30, GUI_BLUE);
-    GUI_LCD_ShowString(0, 3, "配置文件操作", GUI_WHITE, GUI_BLUE);
+    /* ===== 清屏 + 标题栏 ===== */
+    GUI_LCD_FillColor(COL(0), ROW(0), MENU_AREA_WIDTH, GUI_SCREEN_HEIGHT, GUI_BLACK);
+    /* 龙脉图像已删除 */
+    GUI_LCD_FillColor(COL(0), ROW(0), MENU_AREA_WIDTH, TITLE_HEIGHT, GUI_BLUE);
+    GUI_LCD_ShowString(COL(0), ROW(0) + 3, "配置文件操作", GUI_WHITE, GUI_BLUE);
 
     if (s_FileSelector.fileList.count > 0)
     {
         const char* fileName = s_FileSelector.fileList.files[s_FileSelector.currentIndex].Name;
-        GUI_LCD_ShowString(0, 63, "选中文件:", GUI_WHITE, GUI_BLACK);
-        GUI_LCD_ShowStringBlock(0, 93, 360, 24, fileName, GUI_YELLOW, GUI_BLACK);
-        GUI_LCD_ShowString(0, 153, "请选择操作:", GUI_CYAN, GUI_BLACK);
+        
+        GUI_LCD_ShowString(COL(0), ROW(2) + 3, "选中文件:", GUI_WHITE, GUI_BLACK);
+        GUI_LCD_ShowStringBlock(COL(0), ROW(3) + 10, MENU_AREA_WIDTH, 24, fileName, GUI_YELLOW, GUI_BLACK);
+        GUI_LCD_ShowString(COL(0), ROW(5) + 3, "请选择操作:", GUI_CYAN, GUI_BLACK);
 
-        /* 加载配置选项 */
+        /* ===== 加载配置选项 ===== */
         if (selectedOption == CONFIG_OP_LOAD_CONFIG)
         {
-            GUI_LCD_FillColor(0, 180, 360, 30, GUI_GRAY);
-            GUI_LCD_ShowString(0, 183, "加载配置", GUI_WHITE, GUI_GRAY);
+            GUI_LCD_FillColor(COL(0), ROW(6) + 10, MENU_AREA_WIDTH, 30, GUI_GRAY);
+            GUI_LCD_ShowString(COL(0), ROW(6) + 13, "加载配置", GUI_WHITE, GUI_GRAY);
         }
         else
         {
-            GUI_LCD_ShowString(0, 183, "加载配置", GUI_WHITE, GUI_BLACK);
+            GUI_LCD_ShowString(COL(0), ROW(6) + 13, "加载配置", GUI_WHITE, GUI_BLACK);
         }
 
-        /* 新建保存选项 */
+        /* ===== 新建保存选项 ===== */
         if (selectedOption == CONFIG_OP_NEW_CONFIG)
         {
-            GUI_LCD_FillColor(0, 210, 360, 30, GUI_GRAY);
-            GUI_LCD_ShowString(0, 213, "新建配置", GUI_WHITE, GUI_GRAY);
+            GUI_LCD_FillColor(COL(0), ROW(7) + 10, MENU_AREA_WIDTH, 30, GUI_GRAY);
+            GUI_LCD_ShowString(COL(0), ROW(7) + 13, "新建配置", GUI_WHITE, GUI_GRAY);
         }
         else
         {
-            GUI_LCD_ShowString(0, 213, "新建配置", GUI_WHITE, GUI_BLACK);
+            GUI_LCD_ShowString(COL(0), ROW(7) + 13, "新建配置", GUI_WHITE, GUI_BLACK);
         }
 
-        /* 删除配置选项 */
+        /* ===== 删除配置选项 ===== */
         if (selectedOption == CONFIG_OP_DELETE_CONFIG)
         {
-            GUI_LCD_FillColor(0, 240, 360, 30, GUI_GRAY);
-            GUI_LCD_ShowString(0, 243, "删除配置", GUI_WHITE, GUI_GRAY);
+            GUI_LCD_FillColor(COL(0), ROW(8) + 10, MENU_AREA_WIDTH, 30, GUI_GRAY);
+            GUI_LCD_ShowString(COL(0), ROW(8) + 13, "删除配置", GUI_WHITE, GUI_GRAY);
         }
         else
         {
-            GUI_LCD_ShowString(0, 243, "删除配置", GUI_WHITE, GUI_BLACK);
+            GUI_LCD_ShowString(COL(0), ROW(8) + 13, "删除配置", GUI_WHITE, GUI_BLACK);
         }
 
-        GUI_LCD_ShowString(0, 303, "模式:返回列表", GUI_YELLOW, GUI_BLACK);
+        GUI_LCD_ShowString(COL(0), ROW(10) + 3, "模式:返回列表", GUI_YELLOW, GUI_BLACK);
     }
     else
     {
-        GUI_LCD_ShowString(0, 63, "无配置文件", GUI_RED, GUI_BLACK);
-        GUI_LCD_ShowString(0, 153, "请选择操作:", GUI_CYAN, GUI_BLACK);
-        GUI_LCD_ShowString(0, 183, "新建保存", GUI_WHITE, GUI_GRAY);
-        GUI_LCD_ShowString(0, 303, "模式:返回", GUI_YELLOW, GUI_BLACK);
+        GUI_LCD_ShowString(COL(0), ROW(2) + 3, "无配置文件", GUI_RED, GUI_BLACK);
+        GUI_LCD_ShowString(COL(0), ROW(5) + 3, "请选择操作:", GUI_CYAN, GUI_BLACK);
+        GUI_LCD_ShowString(COL(0), ROW(6) + 13, "新建保存", GUI_WHITE, GUI_GRAY);
+        GUI_LCD_ShowString(COL(0), ROW(10) + 3, "模式:返回", GUI_YELLOW, GUI_BLACK);
     }
 }

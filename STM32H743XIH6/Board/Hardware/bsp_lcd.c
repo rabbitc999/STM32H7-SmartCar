@@ -1796,6 +1796,79 @@ void LCD_SPI_TransmitData8(const uint8_t *pData, int32_t size)
     LCD_SPI_EndTransmit();
 }
 
+// ==================== 底层引擎配置宏 ====================
+#define DMA2D_WAIT()                while(DMA2D->CR & DMA2D_CR_START)
+#define DMA2D_STOP()                DMA2D->CR &= ~DMA2D_CR_START
+#define DMA2D_SET_NLR(h, w)         DMA2D->NLR = ((w) << 16) | (h)  // 标准写法：高为行数，宽为像素数
+
+/**
+ * @brief  使用DMA2D在内存之间复制一个矩形区域的RGB565图像数据
+ * @param  x         目标区域在目标缓存中的起始X坐标（像素）
+ * @param  y         目标区域在目标缓存中的起始Y坐标（像素）
+ * @param  w         矩形区域的宽度（像素数）
+ * @param  h         矩形区域的高度（行数）
+ * @param  src_ptr   源数据缓冲区指针（必须指向连续的RGB565数据，每行紧密排列）
+ * @param  dst_ptr   目标显示缓存指针（例如LCD帧缓冲区或中间缓存）
+ * @param  lcd_width 目标缓存的行宽度（像素数），用于计算行偏移和地址跳转
+ *
+ * @note  1. 源数据要求每行紧密连续（无额外偏移），源行偏移（FGOR）固定为0。
+ *        2. 目标行偏移自动计算为 (lcd_width - w)，确保只更新目标矩形区域，不影响同行的其它像素。
+ *        3. 格式固定为RGB565，不进行任何颜色转换，纯粹搬运。 *        4. NLR寄存器采用标准配置：高16位为高度(h)，低16位为宽度(w)。
+ *        5. 该函数为阻塞型，直到DMA2D传输完成才返回。
+ *        6. 若源和目标内存有重叠，DMA2D不支持自动处理，需保证不重叠或使用CPU搬运。
+ *
+ * @warning 确保 src_ptr 和 dst_ptr 指向的内存已分配且可访问，大小至少覆盖所需区域。
+ * @warning 目标地址计算方式：dst_ptr + 2*(lcd_width*y + x)，实际偏移以字节为单位，每个像素占2字节。
+ */
+void DMA2D_MemCopy(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint32_t *src_ptr, uint32_t *dst_ptr, uint16_t lcd_width)
+{
+    DMA2D_STOP();
+    DMA2D->CR = DMA2D_M2M;
+    DMA2D->FGPFCCR = LTDC_PIXEL_FORMAT_RGB565;
+    DMA2D->FGMAR = (uint32_t)src_ptr;
+    DMA2D->FGOR = 0;
+    
+    DMA2D->OPFCCR = LTDC_PIXEL_FORMAT_RGB565;
+    DMA2D->OMAR = (uint32_t)dst_ptr + 2 * (lcd_width * y + x);
+    DMA2D->OOR = lcd_width - w;
+    DMA2D_SET_NLR(h, w);
+    DMA2D->CR |= DMA2D_CR_START;
+    DMA2D_WAIT();
+}
+
+/**
+ * @brief  使用DMA2D在目标缓存中填充一个指定矩形区域为纯色（RGB565）
+ * @param  x         填充区域的起始X坐标（像素）
+ * @param  y         填充区域的起始Y坐标（像素）
+ * @param  w         填充区域的宽度（像素数）
+ * @param  h         填充区域的高度（行数）
+ * @param  color     填充颜色值（RGB565格式，例如 0xF800 表示红色）
+ * @param  dst_ptr   目标显示缓存指针（例如LCD帧缓冲区或中间缓存）
+ * @param  lcd_width 目标缓存的行宽度（像素数），用于计算行偏移和地址跳转
+ *
+ * @note  1. 目标行偏移自动计算为 (lcd_width - w)，只填充指定矩形，不影响同行的其他像素。
+ *        2. 格式固定为RGB565，填充颜色直接写入，无需转换。
+ *        3. NLR寄存器采用标准配置：高16位为高度(h)，低16位为宽度(w)。
+ *        4. 该函数为阻塞型，直到DMA2D传输完成才返回。
+ *        5. 典型应用：清屏、绘制背景色块、绘制纯色矩形控件。
+ *
+ * @warning 确保 dst_ptr 指向的内存已分配且可访问，大小至少覆盖所需区域。
+ * @warning 目标地址计算方式：dst_ptr + 2*(lcd_width*y + x)，实际偏移以字节为单位。
+ */
+void DMA2D_MemFill(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t color, uint32_t *dst_ptr, uint16_t lcd_width)
+{
+    while (DMA2D->CR & DMA2D_CR_START);                       // 等待传输完成
+    DMA2D_STOP();
+    DMA2D->CR = DMA2D_R2M;
+    DMA2D->OPFCCR = LTDC_PIXEL_FORMAT_RGB565;
+    DMA2D->OCOLR = color;
+    DMA2D->OMAR = (uint32_t)dst_ptr + 2 * (lcd_width * y + x);
+    DMA2D->OOR = lcd_width - w;
+    DMA2D_SET_NLR(h, w);
+    DMA2D->CR |= DMA2D_CR_START;
+    DMA2D_WAIT();
+}
+
 /**
  * @brief SPI接收完成回调函数
  */

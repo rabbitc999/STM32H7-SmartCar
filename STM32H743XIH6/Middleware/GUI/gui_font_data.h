@@ -21,7 +21,7 @@ typedef struct __GUI_GB2312Font_T
     uint8_t *buffer;          /* ×Ö·û»º´æ */
 } GUI_GB2312Font_T;
 
-extern GUI_GB2312Font_T g_GUI_Font24;  /* 2424×ÖÌå */
+extern GUI_GB2312Font_T g_GUI_Font16;  /* 2424×ÖÌå */
 
 #ifdef __cplusplus
 }

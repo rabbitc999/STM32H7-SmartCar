@@ -186,11 +186,6 @@
 							<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.printsize.1910157255" name="GNU RISC-V Cross Print Size" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.printsize.712424314"/>
 						</toolChain>
 					</folderInfo>
-					<fileInfo id="ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.release.1008047074.358790734" name="startup_ch32v30x_D8.S" rcbsApplicability="disable" resourcePath="Start/startup_ch32v30x_D8.S" toolsToInvoke="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler.1972537130.308683731">
-						<tool id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler.1972537130.308683731" name="GNU RISC-V Cross Assembler" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler.1972537130">
-							<inputType id="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler.input.139054990" superClass="ilg.gnumcueclipse.managedbuild.cross.riscv.tool.assembler.input"/>
-						</tool>
-					</fileInfo>
 					<sourceEntries>
 						<entry excluding="Start/startup_ch32v30x_D8.S|Board/Hardware/bsp_lcd_font.h|Board/Hardware/bsp_lcd_font.c|Board/Hardware/bsp_lcd.h|Board/Hardware/bsp_lcd.c|Peripheral/Startup/startup_ch32v30x_D8.S" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
 					</sourceEntries>
@@ -213,10 +208,5 @@
 		<scannerConfigBuildInfo instanceId="ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.debug.767917625;ilg.gnumcueclipse.managedbuild.cross.riscv.config.elf.debug.767917625.;ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler.1375371130;ilg.gnumcueclipse.managedbuild.cross.riscv.tool.c.compiler.input.1473381709">
 			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
 		</scannerConfigBuildInfo>
-	</storageModule>
-	<storageModule moduleId="refreshScope" versionNumber="2">
-		<configuration configurationName="obj">
-			<resource resourceType="PROJECT" workspacePath="/CH32V307VCT6"/>
-		</configuration>
 	</storageModule>
 </cproject>

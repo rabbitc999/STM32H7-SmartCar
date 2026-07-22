@@ -170,8 +170,6 @@ static void FileList_TruncateFileName(const char *fileName, char *buffer, uint16
     }
 }
 
-
-
 /**
  * @brief 初始化文件列表
  * @param fileList 文件列表实例
@@ -457,8 +455,9 @@ static void FileList_DrawSingleItem(FileList_T* fileList, uint16_t index)
         return;
     }
 
-    uint16_t StartY = fileList->config.titleHeight + 30;
-    uint16_t availableHeight = 480 - StartY - fileList->config.statusBarHeight;
+    /* ===== 使用宏计算位置 ===== */
+    uint16_t StartY = fileList->config.titleHeight + ROW(1) - 10;
+    uint16_t availableHeight = GUI_SCREEN_HEIGHT - StartY - fileList->config.statusBarHeight;
     uint16_t maxItems = availableHeight / fileList->config.itemHeight;
 
     /* 检查是否在可见范围内 */
@@ -479,20 +478,20 @@ static void FileList_DrawSingleItem(FileList_T* fileList, uint16_t index)
     uint16_t sizeColor = (index == fileList->currentIndex) ? GUI_RED : GUI_YELLOW;
 
     /* 绘制背景 */
-    GUI_LCD_FillColor(0, y, 360, fileList->config.itemHeight, bgColor);
+    GUI_LCD_FillColor(COL(0), y, MENU_AREA_WIDTH, fileList->config.itemHeight, bgColor);
 
     /* 文件图标 */
     char iconStr[6];
     GetFileIcon(fileInfo, iconStr, sizeof(iconStr));
-    GUI_LCD_ShowString(0, y + 3, iconStr, iconColor, bgColor);
+    GUI_LCD_ShowString(COL(0), y + 3, iconStr, iconColor, bgColor);
 
-    /* 处理文件名截断 */
-    char displayName[FF_MAX_LFN + 2]; /* +2 为*号和结束符预留空间 */
-    uint16_t maxFileNameWidth = 16; /* 最大显示宽度：240像素 - 40像素(图标) - 60像素(大小) = 140像素，约11个字符 */
+    /* 处理文件名截断（小屏适配，减小最大显示宽度） */
+    char displayName[FF_MAX_LFN + 2];
+    uint16_t maxFileNameWidth = 22;  /* 小屏：320px - 图标区域 - 大小区域 */
     FileList_TruncateFileName(fileInfo->Name, displayName, sizeof(displayName), maxFileNameWidth);
-    GUI_LCD_ShowString(60, y + 3, displayName, textColor, bgColor);
+    GUI_LCD_ShowString(COL(6), y + 3, displayName, textColor, bgColor);
 
-    /* 文件大小 */
+    /* 文件大小（右对齐） */
     if (fileInfo->type != FATFS_TYPE_DIRECTORY)
     {
         char sizeStr[16];
@@ -508,7 +507,8 @@ static void FileList_DrawSingleItem(FileList_T* fileList, uint16_t index)
         {
             snprintf(sizeStr, sizeof(sizeStr), "%uM", (uint32_t)(fileInfo->size / (1024 * 1024.0f) + 0.5f));
         }
-        GUI_LCD_ShowString(270, y + 3, sizeStr, sizeColor, bgColor);
+        /* 右对齐到第30列（30×8=240px），留出滚动条空间 */
+        GUI_LCD_ShowString(COL(30), y + 3, sizeStr, sizeColor, bgColor);
     }
 }
 
@@ -534,7 +534,6 @@ void FileList_HandleKeyInput(FileList_T* fileList)
                 uint16_t oldIndex = fileList->currentIndex;
                 fileList->currentIndex = (fileList->currentIndex == 0) ? fileList->fileList.count - 1 : fileList->currentIndex - 1;
 
-                /* 相邻选择时只重绘两个项目 */
                 if (abs(fileList->currentIndex - oldIndex) == 1)
                 {
                     FileList_DrawSingleItem(fileList, oldIndex);
@@ -542,11 +541,8 @@ void FileList_HandleKeyInput(FileList_T* fileList)
                 }
                 else
                 {
-                    /* 跳跃选择或分页时重绘整个列表 */
                     fileList->needRedrawDynamic = 1;
                 }
-
-                /* 检查是否需要重绘滚动条 */
                 fileList->needRedrawScrollBar = 1;
             }
         }
@@ -557,7 +553,6 @@ void FileList_HandleKeyInput(FileList_T* fileList)
                 uint16_t oldIndex = fileList->currentIndex;
                 fileList->currentIndex = (fileList->currentIndex == fileList->fileList.count - 1) ? 0 : fileList->currentIndex + 1;
 
-                /* 相邻选择时只重绘两个项目 */
                 if (abs(fileList->currentIndex - oldIndex) == 1)
                 {
                     FileList_DrawSingleItem(fileList, oldIndex);
@@ -565,11 +560,8 @@ void FileList_HandleKeyInput(FileList_T* fileList)
                 }
                 else
                 {
-                    /* 跳跃选择或分页时重绘整个列表 */
                     fileList->needRedrawDynamic = 1;
                 }
-
-                /* 重绘滚动条 */
                 fileList->needRedrawScrollBar = 1;
             }
         }
@@ -584,7 +576,6 @@ void FileList_HandleKeyInput(FileList_T* fileList)
         }
         else if (Key_IsAction(KEY_MODE))
         {
-            /* 直接调用返回函数 */
             FileList_BackToParent(fileList);
             fileList->needRedrawDynamic = 1;
             fileList->deep--;
@@ -608,12 +599,13 @@ static void FileList_DrawBrowsingDynamic(FileList_T* fileList)
         return;
     }
 
-    uint16_t StartY = fileList->config.titleHeight + 30;
-    uint16_t availableHeight = 480 - StartY - fileList->config.statusBarHeight;
+    /* ===== 使用宏 ===== */
+    uint16_t StartY = fileList->config.titleHeight + ROW(1) - 10;
+    uint16_t availableHeight = GUI_SCREEN_HEIGHT - StartY - fileList->config.statusBarHeight;
     uint16_t maxItems = availableHeight / fileList->config.itemHeight;
 
     /* 绘制路径（只在路径变化时重绘） */
-    GUI_LCD_ShowString(0, fileList->config.titleHeight + 2, "文件/文件夹列表", GUI_YELLOW, GUI_BLACK);
+    GUI_LCD_ShowString(COL(0), fileList->config.titleHeight + 3, "文件/文件夹列表", GUI_YELLOW, GUI_BLACK);
 
     /* 计算滚动偏移 */
     if (fileList->currentIndex >= fileList->scrollOffset + maxItems)
@@ -641,7 +633,7 @@ static void FileList_DrawBrowsingDynamic(FileList_T* fileList)
     {
         uint16_t clearY = StartY + (endIdx - startIdx) * fileList->config.itemHeight;
         uint16_t clearHeight = (startIdx + maxItems - endIdx) * fileList->config.itemHeight;
-        GUI_LCD_FillColor(0, clearY, 360, clearHeight, GUI_BLACK);
+        GUI_LCD_FillColor(COL(0), clearY, MENU_AREA_WIDTH, clearHeight, GUI_BLACK);
     }
 }
 
@@ -656,8 +648,8 @@ static void FileList_DrawScrollBar(FileList_T* fileList)
         return;
     }
 
-    uint16_t StartY = fileList->config.titleHeight + 30;
-    uint16_t availableHeight = 480 - StartY - fileList->config.statusBarHeight;
+    uint16_t StartY = fileList->config.titleHeight + ROW(1) - 10;
+    uint16_t availableHeight = GUI_SCREEN_HEIGHT - StartY - fileList->config.statusBarHeight;
     uint16_t maxItems = availableHeight / fileList->config.itemHeight;
 
     if (fileList->state == FILE_LIST_BROWSING && fileList->fileList.count > maxItems)
@@ -665,23 +657,27 @@ static void FileList_DrawScrollBar(FileList_T* fileList)
         uint16_t scrollBarHeight = (availableHeight * maxItems) / fileList->fileList.count;
         uint16_t scrollBarPos = (fileList->scrollOffset * availableHeight) / fileList->fileList.count;
 
-        /* 确保滚动条高度不小于最小值 */
         if (scrollBarHeight < 5) 
             scrollBarHeight = 5;
         
-        /* 确保滚动条不超出显示区域 */
         if (scrollBarPos + scrollBarHeight > availableHeight)
             scrollBarPos = availableHeight - scrollBarHeight;
 
+        /* 滚动条X坐标 = 菜单区域宽度 - 滚动条宽度 - 2px边距 */
+        uint16_t scrollBarX = MENU_AREA_WIDTH - SCROLL_BAR_WIDTH - 2;
+
         /* 清除旧滚动条 */
-        GUI_LCD_FillColor(355, StartY, 5, availableHeight, GUI_GRAY);
+        GUI_LCD_FillColor(scrollBarX, StartY, SCROLL_BAR_WIDTH, availableHeight, GUI_GRAY);
         /* 绘制新滚动条 */
-        GUI_LCD_FillColor(355, StartY + scrollBarPos, 5, scrollBarHeight, GUI_WHITE);
+        GUI_LCD_FillColor(scrollBarX, StartY + scrollBarPos, SCROLL_BAR_WIDTH, scrollBarHeight, GUI_WHITE);
     }
     else
     {
         /* 没有滚动条时清除滚动条区域 */
-        GUI_LCD_FillColor(355, StartY, 5, availableHeight, GUI_BLACK);
+        uint16_t scrollBarX = MENU_AREA_WIDTH - SCROLL_BAR_WIDTH - 2;
+        uint16_t StartY = fileList->config.titleHeight + ROW(1) - 10;
+        uint16_t availableHeight = GUI_SCREEN_HEIGHT - StartY - fileList->config.statusBarHeight;
+        GUI_LCD_FillColor(scrollBarX, StartY, SCROLL_BAR_WIDTH, availableHeight, GUI_BLACK);
     }
 
     fileList->needRedrawScrollBar = 0;
@@ -698,31 +694,30 @@ static void FileList_DrawStaticContent(FileList_T* fileList)
         return;
     }
 
-    /* 绘制标题栏背景 */
-    GUI_LCD_FillColor(0, 0, 360, fileList->config.titleHeight, GUI_BLUE);
+    /* ===== 标题栏 ===== */
+    GUI_LCD_FillColor(COL(0), ROW(0), MENU_AREA_WIDTH, fileList->config.titleHeight, GUI_BLUE);
 
-    /* 绘制状态栏背景 */
-    uint16_t statusBarY = 480 - fileList->config.statusBarHeight;
-    GUI_LCD_FillColor(0, statusBarY, 360, fileList->config.statusBarHeight, GUI_GRAY);
+    /* ===== 状态栏 ===== */
+    uint16_t statusBarY = GUI_SCREEN_HEIGHT - fileList->config.statusBarHeight;
+    GUI_LCD_FillColor(COL(0), statusBarY, MENU_AREA_WIDTH, fileList->config.statusBarHeight, GUI_GRAY);
 
     /* 根据状态绘制标题 */
     switch (fileList->state)
     {
     case FILE_LIST_BROWSING:
-        GUI_LCD_Printf(0, 3, GUI_WHITE, GUI_BLUE, "%s", fileList->config.showTitle);
+        GUI_LCD_Printf(COL(0), ROW(0) + 3, GUI_WHITE, GUI_BLUE, "%s", fileList->config.showTitle);
         break;
     case FILE_LIST_ERROR:
-        GUI_LCD_ShowString(0, 3, "错误", GUI_WHITE, GUI_RED);
+        GUI_LCD_ShowString(COL(0), ROW(0) + 3, "错误", GUI_WHITE, GUI_RED);
         break;
     default:
         break;
     }
 
-    /* 绘制操作提示 */
-    statusBarY = 480 - fileList->config.statusBarHeight;
+    /* 绘制操作提示（状态栏上方） */
     if (fileList->state == FILE_LIST_BROWSING)
     {
-        GUI_LCD_ShowString(0, statusBarY + 33, "上下:选择 确定:进入 模式:返回", GUI_WHITE, GUI_GRAY);
+        GUI_LCD_ShowString(COL(0), statusBarY + 13, "上下:选择 确定:进入 模式:返回", GUI_WHITE, GUI_GRAY);
     }
 
     fileList->needRedrawStatic = 0;
@@ -739,8 +734,8 @@ static void FileList_DrawStatusMessage(FileList_T* fileList)
         return;
     }
 
-    uint16_t statusBarY = 480 - fileList->config.statusBarHeight;
-    GUI_LCD_ShowString(0, statusBarY + 3, fileList->statusMessage, GUI_WHITE, GUI_GRAY);
+    uint16_t statusBarY = GUI_SCREEN_HEIGHT - fileList->config.statusBarHeight;
+    GUI_LCD_ShowString(COL(0), statusBarY + 3, fileList->statusMessage, GUI_WHITE, GUI_GRAY);
 }
 
 /**
@@ -754,38 +749,38 @@ void FileList_Draw(FileList_T* fileList)
         return;
     }
 
-    /* 只有在需要重绘时才执行绘制操作 */
     if (!fileList->needRedrawStatic && !fileList->needRedrawDynamic && !fileList->needRedrawScrollBar)
     {
         return;
     }
 
-    /* 检查状态变化 */
     if (fileList->state != fileList->lastState)
     {
         fileList->needRedrawStatic = 1;
         fileList->needRedrawDynamic = 1;
         fileList->lastState = fileList->state;
 
-        /* 状态变化时清除相关区域 */
         if (fileList->state == FILE_LIST_BROWSING)
         {
-            uint16_t StartY = fileList->config.titleHeight + 30;
-            uint16_t availableHeight = 480 - StartY - fileList->config.statusBarHeight;
-            GUI_LCD_FillColor(0, StartY, 360, availableHeight, GUI_BLACK);
+            uint16_t StartY = fileList->config.titleHeight + ROW(1) - 10;
+            uint16_t availableHeight = GUI_SCREEN_HEIGHT - StartY - fileList->config.statusBarHeight;
+            GUI_LCD_FillColor(COL(0), StartY, MENU_AREA_WIDTH, availableHeight, GUI_BLACK);
         }
     }
 
-    /* 按需绘制 */
-    if (fileList->needRedrawDynamic)
+    if (fileList->needRedrawStatic)
     {
         FileList_DrawStaticContent(fileList);
+    }
+
+    if (fileList->needRedrawDynamic)
+    {
         if (fileList->state == FILE_LIST_BROWSING)
         {
             FileList_DrawBrowsingDynamic(fileList);
         }
-        uint16_t statusBarY = 480 - fileList->config.statusBarHeight;
-        GUI_LCD_ShowString(0, statusBarY + 3, fileList->statusMessage, GUI_WHITE, GUI_GRAY);
+        uint16_t statusBarY = GUI_SCREEN_HEIGHT - fileList->config.statusBarHeight;
+        GUI_LCD_ShowString(COL(0), statusBarY + 3, fileList->statusMessage, GUI_WHITE, GUI_GRAY);
         fileList->needRedrawDynamic = 0;
     }
 
@@ -806,22 +801,22 @@ uint16_t FileBrowser_Function(GUI_FuncItem_T* sender, GUI_MenuParam_T *param)
     /* 首次进入时初始化 */
     if (param->InitFlag != 0)
     {
-        GUI_LCD_FillColor(0, 0, 360, 480, GUI_BLACK);
-        GUI_ShowDragonImage();
+        /* ===== 清屏（使用宏） ===== */
+        GUI_LCD_FillColor(COL(0), ROW(0), MENU_AREA_WIDTH, GUI_SCREEN_HEIGHT, GUI_BLACK);
+        /* 龙脉图像已删除 */
         Key_ClearAll();
 
-        /* 配置文件列表 */
+        /* 配置文件列表（小屏适配） */
         FileListConfig_T config = {
             .rootPath = "0:/",
-            .maxDisplayItems = 10,
-            .itemHeight = 30,
-            .StartY = 90,
-            .titleHeight = 30,
-            .statusBarHeight = 60,
+            .maxDisplayItems = 6,   /* 小屏每页显示6个文件 */
+            .itemHeight = 28,
+            .StartY = 60,
+            .titleHeight = TITLE_HEIGHT,
+            .statusBarHeight = 55,
             .showTitle = "NAND Flash 文件列表"
         };
 
-        /* 初始化文件列表 */
         FileList_Init(&s_FileList, &config);
         currentDevice = param->baseUI;
         
@@ -831,18 +826,15 @@ uint16_t FileBrowser_Function(GUI_FuncItem_T* sender, GUI_MenuParam_T *param)
     /* 优先检测长按事件 */
     if (Key_IsLongPressed(KEY_MODE))
     {
-        /* 长按MODE退出文件列表 */
         FileList_Deinit(&s_FileList);
         GUI_ExitPage(param->baseUI);
         return 0;
     }
     else
     {
-        /* 处理短按事件 */
         FileList_HandleKeyInput(&s_FileList);
     }
 
-    /* 绘制界面 */
     FileList_Draw(&s_FileList);
 
     return param->userState;

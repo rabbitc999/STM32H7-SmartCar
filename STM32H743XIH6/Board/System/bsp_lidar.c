@@ -778,14 +778,23 @@ extern UartBlock_T LIDAR_UART_BLOCK;
  */
 void Lidar_ProcessBuffer(void)
 {
-    uint8_t buffer[256];
-    uint16_t length = FIFO_ReadBuffer(&LIDAR_UART_BLOCK.RxFIFO, buffer, 256);
+    static uint8_t buffer[1024];
+    uint16_t length = FIFO_ReadBuffer(&LIDAR_UART_BLOCK.RxFIFO, buffer, 1024);
     
     while (length != 0)
     {
         LidarType_T currentType = Lidar_GetType();
 
-        /* 自动检测激光雷达类型 */
+#ifdef LIDAR_FIXED_TYPE
+        // 固定类型：无需检测，直接使用已设定的类型
+        if (currentType == LIDAR_TYPE_UNKNOWN)
+        {
+            // 如果因某些原因仍未设置，则强制设置为固定类型（保险）
+            g_LidarState.currentLidarType = LIDAR_FIXED_TYPE;
+            currentType = LIDAR_FIXED_TYPE;
+        }
+#else
+        /* ----- 原有的自动检测代码（仅在未定义固定类型时生效） ----- */
         if (currentType == LIDAR_TYPE_UNKNOWN)
         {
             /* 检测不同类型的激光雷达 */
@@ -819,8 +828,9 @@ void Lidar_ProcessBuffer(void)
             /* 如果没有检测到，则直接返回 */
             if (currentType == LIDAR_TYPE_UNKNOWN) { return; }
         }
+#endif /* LIDAR_FIXED_TYPE */
 
-        /* 根据当前雷达类型处理数据 */
+        /* 根据当前雷达类型处理数据（固定类型或检测到的类型） */
         switch (currentType)
         {
         case LIDAR_TYPE_YDLIDAR_X2:
@@ -839,7 +849,7 @@ void Lidar_ProcessBuffer(void)
             break;
         }
         
-        length = FIFO_ReadBuffer(&LIDAR_UART_BLOCK.RxFIFO, buffer, 256);
+        length = FIFO_ReadBuffer(&LIDAR_UART_BLOCK.RxFIFO, buffer, 1024);
     }
 }
 
@@ -848,23 +858,42 @@ void Lidar_ProcessBuffer(void)
  */
 void Lidar_AutoConnect(void)
 {
+#ifdef LIDAR_FIXED_TYPE
+    if (g_LidarState.collectPointCount > 0) return;
+    // 固定类型：直接设置对应的波特率和当前类型
+    switch (LIDAR_FIXED_TYPE)
+    {
+    case LIDAR_TYPE_YDLIDAR_X2:
+        UART_SetBaudRate(COM3, 115200);
+        break;
+    case LIDAR_TYPE_N10:
+        UART_SetBaudRate(COM3, 230400);
+        break;
+    case LIDAR_TYPE_N10P:
+        UART_SetBaudRate(COM3, 460800);
+        break;
+    default:
+        return;
+    }
+    g_LidarState.currentLidarType = LIDAR_FIXED_TYPE;
+    g_LidarState.outputBufferReady = 1;   // 表示缓冲区可用（按原逻辑）
+    g_LidarState.collectPointCount++;
+#else
+    // 原有的自动切换逻辑
     switch (g_LidarState.outputBufferReady)
     {
     case LIDAR_TYPE_YDLIDAR_X2:
         UART_SetBaudRate(COM3, 115200);
         g_LidarState.outputBufferReady = LIDAR_TYPE_YDLIDAR_X2;
         break;
-
     case LIDAR_TYPE_N10:
         UART_SetBaudRate(COM3, 230400);
         g_LidarState.outputBufferReady = LIDAR_TYPE_N10;
         break;
-
     case LIDAR_TYPE_N10P:
         UART_SetBaudRate(COM3, 460800);
         g_LidarState.outputBufferReady = LIDAR_TYPE_N10P;
         break;
-
     default:
         g_LidarState.outputBufferReady = LIDAR_TYPE_YDLIDAR_X2;
         break;
@@ -875,6 +904,7 @@ void Lidar_AutoConnect(void)
         g_LidarState.collectPointCount = 0;
         g_LidarState.outputBufferReady++;
     }
+#endif
 }
 
 /**

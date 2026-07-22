@@ -307,8 +307,8 @@ void GUI_PolarGraphInit(GUI_PolarGraph_T *polarGraph)
     if (polarGraph->ringColor == 0) polarGraph->ringColor = GUI_GREEN;
     if (polarGraph->maxPointColor == 0) polarGraph->maxPointColor = GUI_RED;
     
-    if (polarGraph->pointSize == 0) polarGraph->pointSize = 8;
-    if (polarGraph->maxPointSize == 0) polarGraph->maxPointSize = 8;
+    if (polarGraph->pointSize == 0) polarGraph->pointSize = 2;
+    if (polarGraph->maxPointSize == 0) polarGraph->maxPointSize = 2;
     
     /* Ä¬ÈÏÖµ */
     polarGraph->showGrid = 1;

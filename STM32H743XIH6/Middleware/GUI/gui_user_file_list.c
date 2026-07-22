@@ -219,14 +219,21 @@ static void FileSelector_DrawScrollIndicator(FileSelector_T* selector)
 {
     if (selector == NULL || selector->fileList.count <= selector->config.maxDisplayItems) { return; }
 
-    uint16_t scrollPos = (selector->currentIndex * 200) / selector->fileList.count;
-    uint16_t Height = 200 / GUI_MIN(selector->fileList.count, 50);
-    if (Height + scrollPos > 200)
+    /* ===== 滚动条位置 ===== */
+    uint16_t scrollBarX = MENU_AREA_WIDTH - SCROLL_BAR_WIDTH - 2;
+    uint16_t scrollAreaHeight = selector->config.maxDisplayItems * selector->config.itemHeight;
+    
+    uint16_t scrollPos = (selector->currentIndex * scrollAreaHeight) / selector->fileList.count;
+    uint16_t Height = scrollAreaHeight / GUI_MIN(selector->fileList.count, 50);
+    if (Height + scrollPos > scrollAreaHeight)
     {  
-        Height = 199 - scrollPos;  
+        Height = scrollAreaHeight - scrollPos - 1;
     }
-    GUI_LCD_FillColor(355, selector->config.StartY, 5, selector->config.maxDisplayItems * selector->config.itemHeight, GUI_GRAY);
-    GUI_LCD_FillColor(355, selector->config.StartY + scrollPos, 5, Height, GUI_WHITE);
+    if (Height < 3) Height = 3;
+    
+    /* 绘制滚动条背景和滑块 */
+    GUI_LCD_FillColor(scrollBarX, selector->config.StartY, SCROLL_BAR_WIDTH, scrollAreaHeight, GUI_GRAY);
+    GUI_LCD_FillColor(scrollBarX, selector->config.StartY + scrollPos, SCROLL_BAR_WIDTH, Height, GUI_WHITE);
 }
 
 /**
@@ -239,38 +246,41 @@ static void FileSelector_DrawCurrentPage(FileSelector_T* selector, uint16_t sele
     if (selector == NULL) { return; }
 
     /* 计算当前页的文件项起始/结束索引 */
-    uint16_t currentPage = selectedIndex / selector->config.maxDisplayItems; /* 当前页码（按最大显示项数分页） */
-    uint16_t startIdx = currentPage * selector->config.maxDisplayItems;      /* 当前页起始索引 */
-    uint16_t endIdx = GUI_MIN(startIdx + selector->config.maxDisplayItems, selector->fileList.count); /* 当前页结束索引（不超过文件总数） */
+    uint16_t currentPage = selectedIndex / selector->config.maxDisplayItems;
+    uint16_t startIdx = currentPage * selector->config.maxDisplayItems;
+    uint16_t endIdx = GUI_MIN(startIdx + selector->config.maxDisplayItems, selector->fileList.count);
     
-    /* 清空文件列表显示区域（填充黑色背景） */
-    GUI_LCD_FillColor(0, selector->config.StartY, 360, selector->config.maxDisplayItems * selector->config.itemHeight, GUI_BLACK);
+    /* 清空文件列表显示区域 */
+    GUI_LCD_FillColor(COL(0), selector->config.StartY, MENU_AREA_WIDTH, 
+                      selector->config.maxDisplayItems * selector->config.itemHeight, GUI_BLACK);
+    
+    /* 滚动条预留宽度 */
+    uint16_t scrollBarReserve = SCROLL_BAR_WIDTH + 4;
+    uint16_t itemWidth = MENU_AREA_WIDTH - scrollBarReserve;
+    uint16_t arrowX = itemWidth - 24;  /* 箭头位置 */
     
     /* 遍历绘制当前页的所有文件项 */
     for (uint16_t i = startIdx; i < endIdx; i++)
     {
-        /* 计算当前文件项的Y坐标（基于起始Y + 项偏移 * 项高度） */
         uint16_t yPos = selector->config.StartY + (i - startIdx) * selector->config.itemHeight;
         
-        /* 处理文件名截断（适配显示宽度） */
-        char displayName[FF_MAX_LFN + 2]; /* +2 预留截断标识*和字符串结束符的空间 */
-        /* 最大文件名显示宽度：360像素总宽度 - 26像素（箭头区域）= 324像素 → 对应26个字符宽度（单/双字节） */
-        uint16_t maxFileNameWidth = 26; 
+        char displayName[FF_MAX_LFN + 2];
+        /* 小屏：菜单宽度 300px - 滚动条(4px) - 边距(8px) - 箭头区(24px) ≈ 264px → 33个字符宽度 */
+        uint16_t maxFileNameWidth = 30; 
         FileSelector_TruncateFileName(selector->fileList.files[i].Name, displayName, sizeof(displayName), maxFileNameWidth);
         
         if (i == selectedIndex)
         {
-            /* 绘制选中项：白色背景 + 黑色文字 + 右侧<箭头 */
-            GUI_LCD_FillColor(0, yPos, 360, selector->config.itemHeight, GUI_GRAY);
-            GUI_LCD_ShowString(0, yPos + 2, displayName, GUI_WHITE, GUI_GRAY);
-            GUI_LCD_ShowString(324, yPos + 2, " < ", GUI_WHITE, GUI_GRAY);
+            /* 选中项：灰色背景 + 白色文字 + 右箭头 */
+            GUI_LCD_FillColor(COL(0), yPos, itemWidth, selector->config.itemHeight, GUI_GRAY);
+            GUI_LCD_ShowString(COL(0), yPos + 2, displayName, GUI_WHITE, GUI_GRAY);
+            GUI_LCD_ShowString(arrowX, yPos + 2, "<", GUI_WHITE, GUI_GRAY);
         }
         else
         {
-            /* 绘制非选中项：黑色背景 + 白色文字 + 右侧空白 */
-            GUI_LCD_FillColor(0, yPos, 240, selector->config.itemHeight, GUI_BLACK);
-            GUI_LCD_ShowString(0, yPos + 2, displayName, GUI_WHITE, GUI_BLACK);
-            GUI_LCD_ShowString(324, yPos + 2, "   ", GUI_WHITE, GUI_BLACK);
+            /* 非选中项：黑色背景 + 白色文字 */
+            GUI_LCD_FillColor(COL(0), yPos, itemWidth, selector->config.itemHeight, GUI_BLACK);
+            GUI_LCD_ShowString(COL(0), yPos + 2, displayName, GUI_WHITE, GUI_BLACK);
         }
     }
 }
@@ -283,33 +293,30 @@ void FileSelector_DrawFileList(FileSelector_T* selector)
 {
     if (selector == NULL) { return; }
 
-    /* 清除屏幕 */
-    GUI_LCD_FillColor(0, 0, 360, 480, GUI_BLACK);
+    /* ===== 清除屏幕 ===== */
+    GUI_LCD_FillColor(COL(0), ROW(0), MENU_AREA_WIDTH, GUI_SCREEN_HEIGHT, GUI_BLACK);
 
-    /* 显示标题 */
-    GUI_LCD_FillColor(0, 0, 360, selector->config.titleHeight, GUI_BLUE);
-    GUI_LCD_Printf(0, 2, GUI_WHITE, GUI_BLUE, "%s", selector->config.showTitle);
+    /* ===== 标题栏 ===== */
+    GUI_LCD_FillColor(COL(0), ROW(0), MENU_AREA_WIDTH, selector->config.titleHeight, GUI_BLUE);
+    GUI_LCD_Printf(COL(0), ROW(0) + 2, GUI_WHITE, GUI_BLUE, "%s", selector->config.showTitle);
 
-    /* 显示文件列表 */
+    /* ===== 文件列表 ===== */
     if (selector->fileList.count == 0)
     {
-        GUI_LCD_ShowString(0, selector->config.titleHeight + 32, "未找到匹配文件!", GUI_RED, GUI_BLACK);
-        GUI_LCD_ShowString(0, selector->config.titleHeight + 62, "请检查目录和文件类型", GUI_WHITE, GUI_BLACK);
+        GUI_LCD_ShowString(COL(0), selector->config.StartY + 10, "未找到匹配文件!", GUI_RED, GUI_BLACK);
+        GUI_LCD_ShowString(COL(0), selector->config.StartY + 40, "请检查目录和文件类型", GUI_WHITE, GUI_BLACK);
     }
     else
     {
-        /* 显示文件列表 */
         FileSelector_DrawCurrentPage(selector, selector->currentIndex);
-
-        /* 显示滚动指示器 */
         FileSelector_DrawScrollIndicator(selector);
     }
 
-    /* 显示操作提示 */
-    uint16_t hintY = 480 - selector->config.hintHeight;
-    GUI_LCD_ShowString(0, hintY + 3, "上下:选择文件", GUI_YELLOW, GUI_BLACK);
-    GUI_LCD_ShowString(0, hintY + 33, "模式:退出", GUI_YELLOW, GUI_BLACK);
-    GUI_LCD_ShowString(0, hintY + 63, "确定:选择文件", GUI_YELLOW, GUI_BLACK);
+    /* ===== 操作提示（底部） ===== */
+    uint16_t hintY = GUI_SCREEN_HEIGHT - selector->config.hintHeight;
+    GUI_LCD_ShowString(COL(0), hintY + 3, "上下:选择文件", GUI_YELLOW, GUI_BLACK);
+    GUI_LCD_ShowString(COL(0), hintY + 23, "模式:退出", GUI_YELLOW, GUI_BLACK);
+    GUI_LCD_ShowString(COL(0), hintY + 43, "确定:选择文件", GUI_YELLOW, GUI_BLACK);
 }
 
 /**
@@ -322,41 +329,40 @@ void FileSelector_DrawChangedLines(FileSelector_T* selector, uint16_t oldIndex, 
 {
     if (selector == NULL) { return; }
 
-    /* 计算旧/新选中项所属页码，判断是否跨页 */
     uint16_t oldPage = oldIndex / selector->config.maxDisplayItems;
     uint16_t newPage = newIndex / selector->config.maxDisplayItems;
     
-    /* 预分配缓冲区，处理旧/新选中项的文件名截断 */
     char oldDisplayName[FF_MAX_LFN + 2];
     char newDisplayName[FF_MAX_LFN + 2];
-    uint16_t maxFileNameWidth = 26;
+    /* 小屏适配：减小文件名显示宽度 */
+    uint16_t maxFileNameWidth = 30;
     
     if (oldPage != newPage)
     {
-        /* 跨页场景：直接重绘新页的完整文件列表（效率优先） */
         FileSelector_DrawCurrentPage(selector, newIndex);
     }
     else
     {
-        /* 同页场景：仅重绘旧/新选中项的两行（减少刷屏，提升流畅度） */
-        /* 处理旧/新选中项的文件名截断 */
+        /* 滚动条预留宽度 */
+        uint16_t scrollBarReserve = SCROLL_BAR_WIDTH + 4;
+        uint16_t itemWidth = MENU_AREA_WIDTH - scrollBarReserve;
+        uint16_t arrowX = itemWidth - 24;
+        
         FileSelector_TruncateFileName(selector->fileList.files[oldIndex].Name, oldDisplayName, sizeof(oldDisplayName), maxFileNameWidth);
         FileSelector_TruncateFileName(selector->fileList.files[newIndex].Name, newDisplayName, sizeof(newDisplayName), maxFileNameWidth);
         
-        /* 旧选中项：恢复为非选中样式（黑色背景+白色文字） */
+        /* 旧选中项：恢复为非选中样式 */
         uint16_t oldY = selector->config.StartY + (oldIndex % selector->config.maxDisplayItems) * selector->config.itemHeight;
-        GUI_LCD_FillColor(0, oldY, 360, selector->config.itemHeight, GUI_BLACK);
-        GUI_LCD_ShowString(0, oldY + 2, oldDisplayName, GUI_WHITE, GUI_BLACK);
-        GUI_LCD_ShowString(324, oldY + 2, "   ", GUI_WHITE, GUI_BLACK);
+        GUI_LCD_FillColor(COL(0), oldY, itemWidth, selector->config.itemHeight, GUI_BLACK);
+        GUI_LCD_ShowString(COL(0), oldY + 2, oldDisplayName, GUI_WHITE, GUI_BLACK);
 
-        /* 新选中项：绘制为选中样式（白色背景+黑色文字+<箭头） */
+        /* 新选中项：绘制为选中样式 */
         uint16_t newY = selector->config.StartY + (newIndex % selector->config.maxDisplayItems) * selector->config.itemHeight;
-        GUI_LCD_FillColor(0, newY, 360, selector->config.itemHeight, GUI_GRAY);
-        GUI_LCD_ShowString(0, newY + 2, newDisplayName, GUI_WHITE, GUI_GRAY);
-        GUI_LCD_ShowString(324, newY + 2, " < ", GUI_WHITE, GUI_GRAY);
+        GUI_LCD_FillColor(COL(0), newY, itemWidth, selector->config.itemHeight, GUI_GRAY);
+        GUI_LCD_ShowString(COL(0), newY + 2, newDisplayName, GUI_WHITE, GUI_GRAY);
+        GUI_LCD_ShowString(arrowX, newY + 2, "<", GUI_WHITE, GUI_GRAY);
     }
 
-    /* 刷新滚动指示器（显示当前页/总页数等滚动状态） */
     FileSelector_DrawScrollIndicator(selector);
 }
 
@@ -375,7 +381,6 @@ void FileSelector_HandleKeyInput(FileSelector_T* selector, FileSelectionCallback
         return;
     }
 
-    /* 验证各个按键按下事件 */
     if (Key_IsAction(KEY_UP))
     {
         if (selector->fileList.count > 0)

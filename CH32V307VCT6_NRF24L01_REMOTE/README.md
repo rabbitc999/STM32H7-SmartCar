@@ -44,7 +44,7 @@
 
 ## 数学原理
 ### 加速度计解算基础的姿态角（Pitch/Roll）：
--   **Pitch（俯仰角）**：`pitch = atan2(-acc_x, acc_z^2) * (180/π)`
+-   **Pitch（俯仰角）**：`pitch = atan2(-acc_x, acc_z) * (180/π)`
 -   **Roll（翻滚角）**：`roll = atan2(acc_y, acc_z) * (180/π)`
 ### 互补滤波算法：
 -   **公式**：`angle = α * (angle + gyro * dt) + (1 - α) * acc_angle`

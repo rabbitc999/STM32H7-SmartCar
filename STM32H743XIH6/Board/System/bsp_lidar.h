@@ -3,6 +3,11 @@
 
 #include <stdint.h>
 
+/* 固定雷达类型（取消注释其中一项以取消自动检测） */
+// #define LIDAR_FIXED_TYPE   LIDAR_TYPE_YDLIDAR_X2
+// #define LIDAR_FIXED_TYPE   LIDAR_TYPE_N10
+#define LIDAR_FIXED_TYPE   LIDAR_TYPE_N10P
+
 /* 雷达参数 */
 #define N10P_LIDAR_MAX_SAMPLES    900
 #define N10_LIDAR_MAX_SAMPLES     450

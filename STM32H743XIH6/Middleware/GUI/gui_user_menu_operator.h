@@ -186,35 +186,17 @@ static void ImuResetOrientationOperator(GUI_BaseItem_T *sender)
 
 static void StartShowLidarOperator(GUI_BaseItem_T *sender)
 {
-    if (g_LCD.TftFlag)
-    {
-        /* ªÊÕº…Ë÷√ */
-        g_GUI_User.device.menuPainter.Height = 480 - 270;
-        g_GUI_User.device.menuPainter.Width = 360;
-        g_GUI_User.device.menuPainter.StartY = 270;
-        g_GUI_User.device.updateAllFlag = TRUE;
-        
-        /* ªÊÕº…Ë÷√ */
-        s_polarGraph.StartX = 0;
-        s_polarGraph.StartY = 0;
-        s_polarGraph.Width = 360;
-        s_polarGraph.Height = 270;
-    }
-    else
-    {
-        /* ªÊÕº…Ë÷√ */
-        g_GUI_User.device.menuPainter.Height = 480;
-        g_GUI_User.device.menuPainter.Width = 360;
-        g_GUI_User.device.menuPainter.StartY = 0;
-        g_GUI_User.device.updateAllFlag = TRUE;
-        
-        /* ªÊÕº…Ë÷√ */
-        s_polarGraph.StartX = 360;
-        s_polarGraph.StartY = 0;
-        s_polarGraph.Width = 440;
-        s_polarGraph.Height = 480;
-    }
+    /* ªÊÕº…Ë÷√ */
+    g_GUI_User.device.menuPainter.Height = 180;
+    g_GUI_User.device.menuPainter.Width = 240;
+    g_GUI_User.device.menuPainter.StartY = 140;
+    g_GUI_User.device.updateAllFlag = TRUE;
     
+    /* ªÊÕº…Ë÷√ */
+    s_polarGraph.StartX = 0;
+    s_polarGraph.StartY = 0;
+    s_polarGraph.Width = 240;
+    s_polarGraph.Height = 140;
     
     g_GUI_User.showPlotIndex = 6; /* º§π‚¿◊¥Ôµ„‘∆ÕºœÒ */
     
@@ -246,13 +228,12 @@ static void StopShowLidarOperator(GUI_BaseItem_T *sender)
 
     /* «Âø’’˚∏ˆ∆¡ƒª */
     GUI_LCD_FillColor(0, 0, g_LCD.Width, g_LCD.Height, GUI_BLACK);
-    GUI_ShowDragonImage();
     
     /* …Ë÷√Œ™Õ£÷πƒ£ Ω */
     Car_SetMode(CAR_MODE_STOP);
     
     /* ª÷∏¥…Ë÷√ */
-    g_GUI_User.device.menuPainter.Height = 480;
+    g_GUI_User.device.menuPainter.Height = 320;
     g_GUI_User.device.menuPainter.StartY = 0;
     g_GUI_User.device.updateAllFlag = TRUE;
     g_GUI_User.showPlotIndex = 0;
@@ -264,34 +245,17 @@ void StartRemoteDebugOperator(GUI_BaseItem_T *sender)
     /* …Ë÷√–°≥µ◊¥Ã¨ */
     Car_SetMode(CAR_MODE_REMOTE);
     
-    if (g_LCD.TftFlag)
-    {
-        /* ªÊÕº…Ë÷√ */
-        g_GUI_User.device.menuPainter.Height = 480 - 270;
-        g_GUI_User.device.menuPainter.Width = 360;
-        g_GUI_User.device.menuPainter.StartY = 270;
-        g_GUI_User.device.updateAllFlag = TRUE;
-        
-        /* ªÊÕº…Ë÷√ */
-        g_CarGraph.StartX = 0;
-        g_CarGraph.StartY = 0;
-        g_CarGraph.Width = 360;
-        g_CarGraph.Height = 270;
-    }
-    else
-    {
-        /* ªÊÕº…Ë÷√ */
-        g_GUI_User.device.menuPainter.Height = 480;
-        g_GUI_User.device.menuPainter.Width = 360;
-        g_GUI_User.device.menuPainter.StartY = 0;
-        g_GUI_User.device.updateAllFlag = TRUE;
-        
-        /* ªÊÕº…Ë÷√ */
-        g_CarGraph.StartX = 360;
-        g_CarGraph.StartY = 0;
-        g_CarGraph.Width = 440;
-        g_CarGraph.Height = 480;
-    }
+    /* ªÊÕº…Ë÷√ */
+    g_GUI_User.device.menuPainter.Height = 180;
+    g_GUI_User.device.menuPainter.Width = 240;
+    g_GUI_User.device.menuPainter.StartY = 140;
+    g_GUI_User.device.updateAllFlag = TRUE;
+    
+    /* ªÊÕº…Ë÷√ */
+    g_CarGraph.StartX = 0;
+    g_CarGraph.StartY = 0;
+    g_CarGraph.Width = 240;
+    g_CarGraph.Height = 140;
     
     /* ªÊÕº…Ë÷√ */
     g_GUI_User.showPlotIndex = 4; /* –°≥µ“£øÿøÿ÷∆ÕºœÒ */
@@ -314,13 +278,12 @@ void StopRemoteDebugOperator(GUI_BaseItem_T *sender)
 
     /* «Âø’’˚∏ˆ∆¡ƒª */
     GUI_LCD_FillColor(0, 0, g_LCD.Width, g_LCD.Height, GUI_BLACK);
-    GUI_ShowDragonImage();
     
     /* …Ë÷√–°≥µ◊¥Ã¨ */
     Car_SetMode(CAR_MODE_STOP);
     
     /* ª÷∏¥…Ë÷√ */
-    g_GUI_User.device.menuPainter.Height = 480;
+    g_GUI_User.device.menuPainter.Height = 320;
     g_GUI_User.device.menuPainter.StartY = 0;
     g_GUI_User.device.updateAllFlag = TRUE;
     g_GUI_User.showPlotIndex = 0;
@@ -330,22 +293,10 @@ void StopRemoteDebugOperator(GUI_BaseItem_T *sender)
 static void StartShowMapperPlotDebugOperator(GUI_BaseItem_T *sender)
 {
     /* ªÊÕº…Ë÷√ */
-    if (g_LCD.TftFlag)
-    {
-        /* ªÊÕº…Ë÷√ */
-        g_MotorMapperGraph.StartX = 0;
-        g_MotorMapperGraph.StartY = 0;
-        g_MotorMapperGraph.Width = 360;
-        g_MotorMapperGraph.Height = 270;
-    }
-    else
-    {
-        /* ªÊÕº…Ë÷√ */
-        g_MotorMapperGraph.StartX = 360;
-        g_MotorMapperGraph.StartY = 0;
-        g_MotorMapperGraph.Width = 440;
-        g_MotorMapperGraph.Height = 480;
-    }
+    g_MotorMapperGraph.StartX = 0;
+    g_MotorMapperGraph.StartY = 0;
+    g_MotorMapperGraph.Width = 240;
+    g_MotorMapperGraph.Height = 140;
     
     g_GUI_User.showPlotIndex = 5; /* µÁª˙ÕºœÒ */
     g_Car.readMotorEncoderFlag = 1;
@@ -374,22 +325,10 @@ static void StopShowMapperPlotDebugOperator(GUI_BaseItem_T *sender)
     Car_SetMode(CAR_MODE_REMOTE);
     
     /* ªÊÕº…Ë÷√ */
-    if (g_LCD.TftFlag)
-    {
-        /* ªÊÕº…Ë÷√ */
-        g_CarGraph.StartX = 0;
-        g_CarGraph.StartY = 0;
-        g_CarGraph.Width = 360;
-        g_CarGraph.Height = 270;
-    }
-    else
-    {
-        /* ªÊÕº…Ë÷√ */
-        g_CarGraph.StartX = 360;
-        g_CarGraph.StartY = 0;
-        g_CarGraph.Width = 440;
-        g_CarGraph.Height = 480;
-    }
+    g_CarGraph.StartX = 0;
+    g_CarGraph.StartY = 0;
+    g_CarGraph.Width = 240;
+    g_CarGraph.Height = 140;
     
     g_GUI_User.showPlotIndex = 4; /* µÁª˙ÕºœÒ */
     g_Car.readMotorEncoderFlag = 0;
@@ -407,20 +346,10 @@ static void StopShowMapperPlotDebugOperator(GUI_BaseItem_T *sender)
 static void StartShowSilpPlotDebugOperator(GUI_BaseItem_T *sender)
 {
     /* ªÊÕº…Ë÷√ */
-    if (g_LCD.TftFlag)
-    {
-        g_SlipGraph.StartX = 0;
-        g_SlipGraph.StartY = 0;
-        g_SlipGraph.Width = 360;
-        g_SlipGraph.Height = 270;
-    }
-    else
-    {
-        g_SlipGraph.StartX = 360;
-        g_SlipGraph.StartY = 0;
-        g_SlipGraph.Width = 440;
-        g_SlipGraph.Height = 480;
-    }
+    g_SlipGraph.StartX = 0;
+    g_SlipGraph.StartY = 0;
+    g_SlipGraph.Width = 240;
+    g_SlipGraph.Height = 140;
     
     g_GUI_User.showPlotIndex = 1; /* ¥Úª¨∂»ÕºœÒ */
     g_Car.readMotorEncoderFlag = 1;
@@ -443,10 +372,10 @@ static void StopShowSilpPlotDebugOperator(GUI_BaseItem_T *sender)
     GUI_CoordinateGraphInit(&g_CarGraph);
     
     /* ªÊÕº…Ë÷√ */
-    g_CarGraph.StartX = 360;
+    g_CarGraph.StartX = 0;
     g_CarGraph.StartY = 0;
-    g_CarGraph.Width = 440;
-    g_CarGraph.Height = 480;
+    g_CarGraph.Width = 240;
+    g_CarGraph.Height = 140;
     g_GUI_User.showPlotIndex = 4; /* µÁª˙ÕºœÒ */
     g_Car.readMotorEncoderFlag = 0;
     
@@ -463,34 +392,16 @@ static void StopShowSilpPlotDebugOperator(GUI_BaseItem_T *sender)
 static void StartImuDebugOperator(GUI_BaseItem_T *sender)
 {
     /* ªÊÕº…Ë÷√ */
-    if (g_LCD.TftFlag)
-    {
-        /* ªÊÕº…Ë÷√ */
-        g_GUI_User.device.menuPainter.Height = 480 - 270;
-        g_GUI_User.device.menuPainter.Width = 360;
-        g_GUI_User.device.menuPainter.StartY = 270;
-        g_GUI_User.device.updateAllFlag = TRUE;
-        
-        /* ªÊÕº…Ë÷√ */
-        g_ImuGraph.StartX = 0;
-        g_ImuGraph.StartY = 0;
-        g_ImuGraph.Width = 360;
-        g_ImuGraph.Height = 270;
-    }
-    else
-    {
-        /* ªÊÕº…Ë÷√ */
-        g_GUI_User.device.menuPainter.Height = 480;
-        g_GUI_User.device.menuPainter.Width = 360;
-        g_GUI_User.device.menuPainter.StartY = 0;
-        g_GUI_User.device.updateAllFlag = TRUE;
-        
-        /* ªÊÕº…Ë÷√ */
-        g_ImuGraph.StartX = 360;
-        g_ImuGraph.StartY = 0;
-        g_ImuGraph.Width = 440;
-        g_ImuGraph.Height = 480;
-    }
+    g_GUI_User.device.menuPainter.Height = 180;
+    g_GUI_User.device.menuPainter.Width = 240;
+    g_GUI_User.device.menuPainter.StartY = 140;
+    g_GUI_User.device.updateAllFlag = TRUE;
+    
+    /* ªÊÕº…Ë÷√ */
+    g_ImuGraph.StartX = 0;
+    g_ImuGraph.StartY = 0;
+    g_ImuGraph.Width = 240;
+    g_ImuGraph.Height = 140;
     
     g_GUI_User.showPlotIndex = 2; /* IMUÕºœÒ */
 
@@ -508,7 +419,7 @@ static void StartImuDebugOperator(GUI_BaseItem_T *sender)
 static void StopImuDebugOperator(GUI_BaseItem_T *sender)
 {
     /* ª÷∏¥…Ë÷√ */
-    g_GUI_User.device.menuPainter.Height = 480;
+    g_GUI_User.device.menuPainter.Height = 320;
     g_GUI_User.device.menuPainter.StartY = 0;
     g_GUI_User.device.updateAllFlag = TRUE;
     g_GUI_User.showPlotIndex = 0;
@@ -518,7 +429,6 @@ static void StopImuDebugOperator(GUI_BaseItem_T *sender)
 
     /* «Âø’’˚∏ˆ∆¡ƒª */
     GUI_LCD_FillColor(0, 0, g_LCD.Width, g_LCD.Height, GUI_BLACK);
-        GUI_ShowDragonImage();
     g_GUI_User.dragonClicked = 1;
 }
 
@@ -541,7 +451,7 @@ static void StartDetailOperator(GUI_BaseItem_T *sender)
 static void StopDetailOperator(GUI_BaseItem_T *sender)
 {
     /* ª÷∏¥…Ë÷√ */
-    g_GUI_User.device.menuPainter.Height = 480;
+    g_GUI_User.device.menuPainter.Height = 320;
     g_GUI_User.device.menuPainter.StartY = 0;
     g_GUI_User.device.updateAllFlag = TRUE;
     g_GUI_User.showPlotIndex = 0;
@@ -551,7 +461,6 @@ static void StopDetailOperator(GUI_BaseItem_T *sender)
 
     /* «Âø’’˚∏ˆ∆¡ƒª */
     GUI_LCD_FillColor(0, 0, g_LCD.Width, g_LCD.Height, GUI_BLACK);
-    GUI_ShowDragonImage();
     g_GUI_User.dragonClicked = 1;
 }
 

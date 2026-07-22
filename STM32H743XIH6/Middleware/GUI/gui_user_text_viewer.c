@@ -46,7 +46,6 @@ static void memDeviceFillColor(GUI_DeviceInfo_T *deviceInfo, uint16_t x, uint16_
 {
     uint16_t i, j;
 
-    /* 限制在缓冲区范围内 */
     if (x >= s_drawWidth || y >= s_drawHeight) return;
     if (x + Width > s_drawWidth) Width = s_drawWidth - x;
     if (y + Height > s_drawHeight) Height = s_drawHeight - y;
@@ -62,7 +61,6 @@ static void memDeviceFillColor(GUI_DeviceInfo_T *deviceInfo, uint16_t x, uint16_
 
 /**
  * @brief 清空图形缓冲区
- * @param graph 图形对象指针
  */
 static void TextViewer_ClearDrawBuffer(void)
 {
@@ -92,17 +90,14 @@ static uint8_t TextViewer_GetCharWidth(const char *text, uint32_t remaining)
     
     if (c < 0x80)
     {
-        /* ASCII字符 */
         return 1;
     }
     else if (remaining >= 2 && (c >= 0xA1 && c <= 0xF7))
     {
-        /* GB2312中文字符 */
         return 2;
     }
     else
     {
-        /* 无效字符，当作单字节处理 */
         return 1;
     }
 }
@@ -119,17 +114,14 @@ void TextViewer_Init(TextViewer_T* viewer, const TextViewerConfig_T* config)
         return;
     }
 
-    /* 释放旧资源 */
     if (viewer->previewBuffer != NULL)
     {
         Memory_Free(MP_RAM_EX, viewer->previewBuffer);
         viewer->previewBuffer = NULL;
     }
 
-    /* 复制配置 */
     Memory_Copy(&viewer->config, config, sizeof(TextViewerConfig_T));
 
-    /* 初始化状态 */
     viewer->previewBuffer = NULL;
     viewer->previewSize = 0;
     viewer->previewScrollY = 0;
@@ -138,25 +130,23 @@ void TextViewer_Init(TextViewer_T* viewer, const TextViewerConfig_T* config)
     viewer->state = TEXT_VIEWER_IDLE;
     viewer->InitFlag = 0;
 
-    /* 初始化绘制控制标志 */
     viewer->needRedrawStatic = 1;
     viewer->needRedrawDynamic = 1;
     viewer->needRedrawScrollBar = 1;
     viewer->lastState = TEXT_VIEWER_IDLE;
     viewer->lastPreviewScrollY = 0;
     
-    /* 初始化绘图缓冲区 */
-    s_drawWidth = 355;
-    s_drawHeight = 450 - s_TextViewer.config.titleHeight - s_TextViewer.config.statusBarHeight;
+    /* ===== 初始化绘图缓冲区（小屏适配） ===== */
+    s_drawWidth = MENU_AREA_WIDTH - SCROLL_BAR_WIDTH - 4;
+    s_drawHeight = GUI_SCREEN_HEIGHT - viewer->config.titleHeight - viewer->config.statusBarHeight - 8;
     s_drawBuffer = (uint16_t *)Memory_Malloc(MP_RAM_EX, s_drawWidth * s_drawHeight * sizeof(uint16_t));
     GUI_BasePainter_Fill(&s_MemDevice, 0, 0, s_drawWidth, s_drawHeight, GUI_BLACK);
     
-    /* 初始化静态内存设备 */
     s_MemDevice.drawPointCallback = memDeviceDrawPoint;
     s_MemDevice.fillColorCallback = memDeviceFillColor;
     s_MemDevice.Width = s_drawWidth;
     s_MemDevice.Height = s_drawHeight;
-    s_MemDevice.showFont = &g_GUI_FontGB2312_24;  /* 使用图表指定的字体 */
+    s_MemDevice.showFont = &g_GUI_FontGB2312_16;
     s_MemDevice.fillMode = GUI_PAINTER_FILL_COLOR;
 }
 
@@ -171,7 +161,6 @@ void TextViewer_Deinit(TextViewer_T* viewer)
         return;
     }
 
-    /* 释放预览缓冲区 */
     if (viewer->previewBuffer != NULL)
     {
         Memory_Free(MP_RAM_EX, viewer->previewBuffer);
@@ -179,14 +168,12 @@ void TextViewer_Deinit(TextViewer_T* viewer)
         viewer->previewSize = 0;
     }
 
-    /* 释放绘图缓冲区 */
     if (s_drawBuffer != NULL)
     {
         Memory_Free(MP_RAM_EX, s_drawBuffer);
         s_drawBuffer = NULL;
     }
 
-    /* 重置所有状态标志 */
     viewer->InitFlag = 0;
     viewer->state = TEXT_VIEWER_IDLE;
     viewer->previewScrollY = 0;
@@ -208,7 +195,6 @@ uint8_t TextViewer_LoadFile(TextViewer_T* viewer, const char* filePath)
         return 0;
     }
 
-    /* 释放旧的预览缓冲区 */
     if (viewer->previewBuffer != NULL)
     {
         Memory_Free(MP_RAM_EX, viewer->previewBuffer);
@@ -216,11 +202,9 @@ uint8_t TextViewer_LoadFile(TextViewer_T* viewer, const char* filePath)
         viewer->previewSize = 0;
     }
 
-    /* 读取文件内容 */
     viewer->previewSize = FatFS_ReadFileAll(MP_RAM_EX, filePath, &viewer->previewBuffer);
     if (viewer->previewSize > 0)
     {
-        /* 提取文件名 */
         const char* fileName = strrchr(filePath, '/');
         if (fileName == NULL)
         {
@@ -232,20 +216,17 @@ uint8_t TextViewer_LoadFile(TextViewer_T* viewer, const char* filePath)
         }
         else
         {
-            fileName++; /* 跳过路径分隔符 */
+            fileName++;
         }
         strncpy(viewer->fileName, fileName, sizeof(viewer->fileName) - 1);
         viewer->fileName[sizeof(viewer->fileName) - 1] = '\0';
 
-        /* 假设为GB2312个数 */
         snprintf(viewer->statusMessage, sizeof(viewer->statusMessage), "预览模式 (%u 字节)", viewer->previewSize);
         
-        /* 设置显示状态 */
         viewer->state = TEXT_VIEWER_VIEWING;
         viewer->previewScrollY = 0;
         viewer->InitFlag = 1;
 
-        /* 设置重绘标志 */
         viewer->needRedrawStatic = 1;
         viewer->needRedrawDynamic = 1;
         viewer->needRedrawScrollBar = 1;
@@ -254,7 +235,6 @@ uint8_t TextViewer_LoadFile(TextViewer_T* viewer, const char* filePath)
     }
     else
     {
-        /* 读取失败 */
         viewer->state = TEXT_VIEWER_ERROR;
         snprintf(viewer->statusMessage, sizeof(viewer->statusMessage), "无法读取文件: %s", viewer->fileName);
         return 0;
@@ -276,18 +256,20 @@ void TextViewer_HandleKeyInput(TextViewer_T* viewer)
     {
     case TEXT_VIEWER_VIEWING:
     {
+        /* ===== 滚动步长 ===== */
+        uint16_t scrollStep = CHAR_HEIGHT + 4;  /* 约 20px */
         if (Key_IsAction(KEY_UP))
         {
-            if (viewer->previewScrollY >= 24)
+            if (viewer->previewScrollY >= scrollStep)
             {
-                viewer->previewScrollY -= 24;
+                viewer->previewScrollY -= scrollStep;
                 viewer->needRedrawDynamic = 1;
                 viewer->needRedrawScrollBar = 1;
             }
         }
         if (Key_IsAction(KEY_DOWN))
         {
-            viewer->previewScrollY += 24;
+            viewer->previewScrollY += scrollStep;
             viewer->needRedrawDynamic = 1;
             viewer->needRedrawScrollBar = 1;
         }
@@ -319,63 +301,52 @@ void TextViewer_DrawTextPreview(TextViewer_T* viewer)
         return;
     }
 
-    uint16_t StartY = viewer->config.titleHeight + 30;
-    uint16_t availableHeight = 480 - viewer->config.titleHeight - viewer->config.statusBarHeight;
-    uint16_t lineHeight = 24; /* 字体高度 */
+    /* ===== 使用宏计算布局 ===== */
+    uint16_t StartY = viewer->config.titleHeight + ROW(1) - 10;
+    uint16_t availableHeight = GUI_SCREEN_HEIGHT - StartY - viewer->config.statusBarHeight;
+    uint16_t lineHeight = CHAR_HEIGHT + 4;  /* 行高 = 字体高度 + 行间距 */
     uint16_t maxLines = availableHeight / lineHeight;
-    uint16_t charWidth = 12; /* 字体宽度 */
+    uint16_t charWidth = CHAR_WIDTH;
     
-    /* 预留滚动条空间，避免内容被遮挡 */
-    uint16_t maxCharsPerLine = (360 - 5) / charWidth; /* 减去滚动条宽度 */
+    uint16_t maxCharsPerLine = (MENU_AREA_WIDTH - SCROLL_BAR_WIDTH - 10) / charWidth;
 
-    /* 清除预览区域（不包括滚动条区域） */
     TextViewer_ClearDrawBuffer();
 
-    /* 计算显示的起始行 */
     uint16_t startLine = viewer->previewScrollY / lineHeight;
     uint16_t currentY = viewer->previewScrollY % lineHeight;
 
-    /* 逐行绘制文本 */
     char *textPtr = (char *)viewer->previewBuffer;
     uint16_t currentLine = 0;
-    uint16_t displayWidthInLine = 0; /* 改为显示宽度计数 */
-    char lineBuffer[256]; /* 行缓冲区 */
+    uint16_t displayWidthInLine = 0;
+    char lineBuffer[256];
     uint16_t lineBufferPos = 0;
     uint32_t remaining = viewer->previewSize;
     
-    /* 自动换行判断 */
     while (remaining > 0 && *textPtr != '\0' && currentLine < startLine + maxLines)
     {
         char c = *textPtr;
         
         if (c == '\n')
         {
-            /* 自然换行：处理当前行并添加红色提示 */
             if (lineBufferPos > 0)
             {
                 lineBuffer[lineBufferPos] = '\0';
                 if (currentLine >= startLine)
                 {
-                    /* 先正常显示整行文字 */
                     GUI_BasePainter_ShowString(&s_MemDevice, 0, currentY, lineBuffer, GUI_WHITE, GUI_BLACK);
                     
-                    /* 找到最后一个字符并用灰色背景覆盖 */
                     char *lastChar = lineBuffer + String_GetLength(lineBuffer, maxCharsPerLine) - 1;
                     uint8_t lastCharBytes = 1;
                     
-                    /* 检查是否是中文字符 */
                     if (*lastChar & 0x80)
                     {
-                        /* 中文字符，往前找第一个字节 */
                         lastChar--;
                         lastCharBytes++;
                     }
                     
-                    /* 计算最后一个字符的起始位置 */
                     uint16_t lastCharDisplayWidth = (lastCharBytes > 1) ? 2 : 1;
-                    uint16_t lastCharX = (displayWidthInLine - lastCharDisplayWidth) * 12;
+                    uint16_t lastCharX = (displayWidthInLine - lastCharDisplayWidth) * charWidth;
                     
-                    /* 用灰色色背景重新显示最后一个字符 */
                     GUI_BasePainter_ShowString(&s_MemDevice, lastCharX, currentY, lastChar, GUI_WHITE, GUI_GRAY);
                     
                     currentY += lineHeight;
@@ -389,26 +360,21 @@ void TextViewer_DrawTextPreview(TextViewer_T* viewer)
         }
         else if (c != '\r')
         {
-            /* 先检查是否是段首空格 */
             if (lineBufferPos == 0 && (c == ' ' || c == '\t'))
             {
-                /* 跳过所有连续的段首空格 */
                 while (remaining > 0 && (*textPtr == ' ' || *textPtr == '\t'))
                 {
                     textPtr++;
                     remaining--;
                 }
-                continue; /* 跳过后重新开始循环 */
+                continue;
             }
             
-            /* 获取字符信息 */
             uint8_t charBytes = TextViewer_GetCharWidth(textPtr, remaining);
             uint8_t charDisplayWidth = (charBytes > 1) ? 2 : 1;
             
-            /* 检查是否需要自动换行 */
             if (displayWidthInLine + charDisplayWidth > maxCharsPerLine)
             {
-                /* 自动换行：先输出当前行 */
                 if (lineBufferPos > 0)
                 {
                     lineBuffer[lineBufferPos] = '\0';
@@ -423,7 +389,6 @@ void TextViewer_DrawTextPreview(TextViewer_T* viewer)
                 }
             }
             
-            /* 添加字符到行缓冲区 */
             if (lineBufferPos + charBytes < sizeof(lineBuffer) - 1)
             {
                 for (uint8_t i = 0; i < charBytes; i++)
@@ -438,20 +403,18 @@ void TextViewer_DrawTextPreview(TextViewer_T* viewer)
         }
         else
         {
-            textPtr++; /* 跳过回车符 */
+            textPtr++;
             remaining--;
         }
     }
     
-    /* 处理最后一行 */
     if (lineBufferPos > 0 && currentLine >= startLine && currentLine < startLine + maxLines)
     {
         lineBuffer[lineBufferPos] = '\0';
         GUI_BasePainter_ShowString(&s_MemDevice, 0, currentY, lineBuffer, GUI_WHITE, GUI_BLACK);
     }
     
-    /* 同步到LCD显示 */
-    GUI_LCD_DrawBuffer(0, StartY, s_drawWidth, s_drawHeight, s_drawBuffer);
+    GUI_LCD_DrawBuffer(COL(0), StartY, s_drawWidth, s_drawHeight, s_drawBuffer);
 }
 
 /**
@@ -465,31 +428,30 @@ static void TextViewer_DrawStaticContent(TextViewer_T* viewer)
         return;
     }
 
-    /* 绘制标题栏背景 */
-    GUI_LCD_FillColor(0, 0, 360, viewer->config.titleHeight, GUI_BLUE);
+    /* ===== 标题栏 ===== */
+    GUI_LCD_FillColor(COL(0), ROW(0), MENU_AREA_WIDTH, viewer->config.titleHeight, GUI_BLUE);
 
-    /* 绘制状态栏背景 */
-    uint16_t statusBarY = 480 - viewer->config.statusBarHeight;
-    GUI_LCD_FillColor(0, statusBarY, 360, viewer->config.statusBarHeight, GUI_GRAY);
+    /* ===== 状态栏 ===== */
+    uint16_t statusBarY = GUI_SCREEN_HEIGHT - viewer->config.statusBarHeight;
+    GUI_LCD_FillColor(COL(0), statusBarY, MENU_AREA_WIDTH, viewer->config.statusBarHeight, GUI_GRAY);
 
     /* 根据状态绘制标题 */
     switch (viewer->state)
     {
     case TEXT_VIEWER_VIEWING:
-        GUI_LCD_ShowString(0, 3, "文件预览", GUI_WHITE, GUI_BLUE);
+        GUI_LCD_ShowString(COL(0), ROW(0) + 3, "文件预览", GUI_WHITE, GUI_BLUE);
         break;
     case TEXT_VIEWER_ERROR:
-        GUI_LCD_ShowString(0, 3, "错误", GUI_WHITE, GUI_RED);
+        GUI_LCD_ShowString(COL(0), ROW(0) + 3, "错误", GUI_WHITE, GUI_RED);
         break;
     default:
         break;
     }
 
     /* 绘制操作提示 */
-    statusBarY = 480 - viewer->config.statusBarHeight;
     if (viewer->state == TEXT_VIEWER_VIEWING)
     {
-        GUI_LCD_ShowString(0, statusBarY + 33, "上下:滚动 确定:返回", GUI_WHITE, GUI_GRAY);
+        GUI_LCD_ShowString(COL(0), statusBarY + 13, "上下:滚动 确定:返回", GUI_WHITE, GUI_GRAY);
     }
 
     viewer->needRedrawStatic = 0;
@@ -506,16 +468,18 @@ static void TextViewer_DrawScrollBar(TextViewer_T* viewer)
         return;
     }
 
-    uint16_t StartY = viewer->config.titleHeight;
-    uint16_t availableHeight = 480 - StartY - viewer->config.statusBarHeight;
+    /* ===== 使用宏 ===== */
+    uint16_t StartY = viewer->config.titleHeight + ROW(0) + 4;
+    uint16_t availableHeight = GUI_SCREEN_HEIGHT - StartY - viewer->config.statusBarHeight - 4;
+    uint16_t scrollBarX = MENU_AREA_WIDTH - SCROLL_BAR_WIDTH - 2;
 
     if (viewer->state == TEXT_VIEWER_VIEWING && viewer->previewSize > 0)
     {
-        uint16_t lineHeight = 24;
-        uint16_t charWidth = 12;
-        uint16_t maxCharsPerLine = (360 - 5) / charWidth; /* 减去滚动条宽度 */
+        uint16_t lineHeight = CHAR_HEIGHT + 4;
+        uint16_t charWidth = CHAR_WIDTH;
+        uint16_t maxCharsPerLine = (MENU_AREA_WIDTH - SCROLL_BAR_WIDTH - 10) / charWidth;
         
-        /* 计算总行数（考虑GB2312编码和换行） */
+        /* 计算总行数 */
         uint32_t totalLines = 0;
         char *textPtr = (char *)viewer->previewBuffer;
         uint32_t remaining = viewer->previewSize;
@@ -525,7 +489,6 @@ static void TextViewer_DrawScrollBar(TextViewer_T* viewer)
         {
             if (*textPtr == '\n')
             {
-                /* 遇到换行符，增加行数 */
                 totalLines++;
                 charsInCurrentLine = 0;
                 textPtr++;
@@ -533,23 +496,18 @@ static void TextViewer_DrawScrollBar(TextViewer_T* viewer)
             }
             else if (*textPtr == '\r')
             {
-                /* 跳过回车符 */
                 textPtr++;
                 remaining--;
             }
             else
             {
-                /* 获取字符宽度 */
                 uint8_t charBytes = TextViewer_GetCharWidth(textPtr, remaining);
-                
-                /* 增加当前行的字符数 */
                 charsInCurrentLine++;
                 
-                /* 检查是否超出每行最大字符数（自动换行） */
                 if (charsInCurrentLine > maxCharsPerLine)
                 {
                     totalLines++;
-                    charsInCurrentLine = 1; /* 当前字符算到下一行 */
+                    charsInCurrentLine = 1;
                 }
                 
                 textPtr += charBytes;
@@ -557,11 +515,9 @@ static void TextViewer_DrawScrollBar(TextViewer_T* viewer)
             }
         }
         
-        /* 最后一行如果没有换行符也要计算 */
         if (charsInCurrentLine > 0)
             totalLines++;
         
-        /* 如果没有内容，至少算一行 */
         if (totalLines == 0)
             totalLines = 1;
         
@@ -569,23 +525,18 @@ static void TextViewer_DrawScrollBar(TextViewer_T* viewer)
         uint16_t scrollBarHeight = (availableHeight * availableHeight) / totalHeight;
         uint16_t scrollBarPos = (viewer->previewScrollY * availableHeight) / totalHeight;
 
-        /* 确保滚动条高度不小于最小值 */
         if (scrollBarHeight < 5) 
             scrollBarHeight = 5;
         
-        /* 确保滚动条不超出显示区域 */
         if (scrollBarPos + scrollBarHeight > availableHeight)
             scrollBarPos = availableHeight - scrollBarHeight;
 
-        /* 清除旧滚动条 */
-        GUI_LCD_FillColor(355, StartY, 5, availableHeight, GUI_GRAY);
-        /* 绘制新滚动条 */
-        GUI_LCD_FillColor(355, StartY + scrollBarPos, 5, scrollBarHeight, GUI_WHITE);
+        GUI_LCD_FillColor(scrollBarX, StartY, SCROLL_BAR_WIDTH, availableHeight, GUI_GRAY);
+        GUI_LCD_FillColor(scrollBarX, StartY + scrollBarPos, SCROLL_BAR_WIDTH, scrollBarHeight, GUI_WHITE);
     }
     else
     {
-        /* 没有滚动条时清除滚动条区域 */
-        GUI_LCD_FillColor(355, StartY, 5, availableHeight, GUI_BLACK);
+        GUI_LCD_FillColor(scrollBarX, StartY, SCROLL_BAR_WIDTH, availableHeight, GUI_BLACK);
     }
 
     viewer->needRedrawScrollBar = 0;
@@ -602,10 +553,7 @@ static void TextViewer_DrawViewingDynamic(TextViewer_T* viewer)
         return;
     }
 
-    /* 绘制文件信息 */
-    GUI_LCD_ShowString(0, viewer->config.titleHeight + 3, viewer->fileName, GUI_YELLOW, GUI_BLACK);
-
-    /* 绘制预览内容 */
+    GUI_LCD_ShowString(COL(0), viewer->config.titleHeight + 3, viewer->fileName, GUI_YELLOW, GUI_BLACK);
     TextViewer_DrawTextPreview(viewer);
 }
 
@@ -620,8 +568,8 @@ static void TextViewer_DrawStatusMessage(TextViewer_T* viewer)
         return;
     }
 
-    uint16_t statusBarY = 480 - viewer->config.statusBarHeight;
-    GUI_LCD_ShowString(0, statusBarY + 3, viewer->statusMessage, GUI_WHITE, GUI_GRAY);
+    uint16_t statusBarY = GUI_SCREEN_HEIGHT - viewer->config.statusBarHeight;
+    GUI_LCD_ShowString(COL(0), statusBarY + 3, viewer->statusMessage, GUI_WHITE, GUI_GRAY);
 }
 
 /**
@@ -635,29 +583,25 @@ void TextViewer_Draw(TextViewer_T* viewer)
         return;
     }
 
-    /* 只有在需要重绘时才执行绘制操作 */
     if (!viewer->needRedrawStatic && !viewer->needRedrawDynamic && !viewer->needRedrawScrollBar)
     {
         return;
     }
 
-    /* 检查状态变化 */
     if (viewer->state != viewer->lastState)
     {
         viewer->needRedrawStatic = 1;
         viewer->needRedrawDynamic = 1;
         viewer->lastState = viewer->state;
 
-        /* 状态变化时清除相关区域 */
         if (viewer->state == TEXT_VIEWER_VIEWING)
         {
-            uint16_t StartY = viewer->config.titleHeight + 20;
-            uint16_t availableHeight = 480 - StartY - viewer->config.statusBarHeight;
-            GUI_LCD_FillColor(0, StartY, 360, availableHeight, GUI_BLACK);
+            uint16_t StartY = viewer->config.titleHeight + ROW(1) - 10;
+            uint16_t availableHeight = GUI_SCREEN_HEIGHT - StartY - viewer->config.statusBarHeight;
+            GUI_LCD_FillColor(COL(0), StartY, MENU_AREA_WIDTH, availableHeight, GUI_BLACK);
         }
     }
 
-    /* 按需绘制 */
     if (viewer->needRedrawStatic)
     {
         TextViewer_DrawStaticContent(viewer);
@@ -671,7 +615,7 @@ void TextViewer_Draw(TextViewer_T* viewer)
             TextViewer_DrawViewingDynamic(viewer);
             break;
         case TEXT_VIEWER_ERROR:
-            GUI_LCD_ShowString(0, 153, viewer->statusMessage, GUI_RED, GUI_BLACK);
+            GUI_LCD_ShowString(COL(0), ROW(5) + 10, viewer->statusMessage, GUI_RED, GUI_BLACK);
             break;
         default:
             break;
@@ -693,19 +637,15 @@ void TextViewer_Draw(TextViewer_T* viewer)
  */
 uint16_t TextViewer_Function(GUI_FuncItem_T* sender, GUI_MenuParam_T *param)
 {
-    /* 首次进入时初始化 */
     if (param->InitFlag != 0)
     {
-        GUI_LCD_FillColor(0, 0, 360, 480, GUI_BLACK);
+        GUI_LCD_FillColor(COL(0), ROW(0), MENU_AREA_WIDTH, GUI_SCREEN_HEIGHT, GUI_BLACK);
         Key_ClearAll();
         currentDevice = param->baseUI;
         return 1;
     }
     
-    /* 绘制界面 */
     TextViewer_Draw(&s_TextViewer);
-
-    /* 按下事件 */
     TextViewer_HandleKeyInput(&s_TextViewer);
 
     return param->userState;

@@ -28,8 +28,8 @@ GUI_FontInfo_T *GUI_FontGetInfo(GUI_FontType_T FontType);
 void GUI_FontShowString(GUI_DeviceInfo_T *deviceInfo, GUI_FontType_T FontType, uint16_t x, uint16_t y, const char *str, uint32_t foreColor, uint32_t backColor);
 
 /* 外部全局变量声明 */
-extern GUI_FontInfo_T g_GUI_FontASCII_24;
-extern GUI_FontInfo_T g_GUI_FontGB2312_24;
+extern GUI_FontInfo_T g_GUI_FontASCII_16;
+extern GUI_FontInfo_T g_GUI_FontGB2312_16;
 
 #ifdef __cplusplus
 }
