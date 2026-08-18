@@ -34,21 +34,20 @@ uint16_t current_track_length;
 
 // private start------------------
 /**
- * @brief  寻找碰撞点附近的最近安全缝隙 (Gap Searching)
- * * @details 当规划器发现 A -> B 连线在 collision 处被阻断时，该函数会沿着
- * 垂直于 A-B 连线的法线方向(正交方向)，向左和向右交替探测，
- * 寻找处于 State 1 的像素点。
- * 这样找到的点既避开了障碍物，又尽可能地贴近原始路径。
- * @param  start     [In]  路径段的起始坐标 (单位: 米)
- * @param  goal      [In]  路径段的目标坐标 (单位: 米)
- * @param  collision [In]  探测到的障碍物碰撞坐标 (单位: 米)
- * @param  gap       [Out] 找到的第一个安全切点坐标 (仅在函数返回有解时有效)
- * @return SolveType 执行结果：
- * @retval NO_FIND             无解
- * @retval FIND_BACKED_SOLVE   解在历史路径上
- * @retval FIND_EDGE_SOLVE     解在障碍物边缘
- * @retval FIND_SPACIOUS_SOLVE 解在空旷位置
- */
+  * @brief  寻找碰撞点附近的最近安全缝隙 (Gap Searching)
+  * @note   当规划器发现 A -> B 连线在 collision 处被阻断时，该函数会沿着
+  * 垂直于 A-B 连线的法线方向(正交方向)，向左和向右交替探测，
+  * 寻找处于 State 1 的像素点。这样找到的点既避开了障碍物，
+  * 又尽可能地贴近原始路径。
+  * @param  start 路径段的起始坐标 (单位: 米)
+  * @param  goal 路径段的目标坐标 (单位: 米)
+  * @param  collision 探测到的障碍物碰撞坐标 (单位: 米)
+  * @param  gap 找到的第一个安全切点坐标 (仅在函数返回有解时有效)
+  * @retval NO_FIND 无解
+  * @retval FIND_BACKED_SOLVE 解在历史路径上
+  * @retval FIND_EDGE_SOLVE 解在障碍物边缘
+  * @retval FIND_SPACIOUS_SOLVE 解在空旷位置
+  */
 static SolveType FindNearestGap(PointType start, PointType goal, PointType collision, PointType *gap)
 {
     float dx = goal.x - start.x;
@@ -128,12 +127,13 @@ static SolveType FindNearestGap(PointType start, PointType goal, PointType colli
 }
 
 /**
- * @brief 探测 A->B 直线上遇到的第一个障碍点
- * @param A A点信息
- * @param B B点信息
- * @param collision 如果由碰撞，通过此参数返回障碍物信息
- * @return 1: 发现碰撞, 0: 直线安全
- */
+  * @brief  探测 A->B 直线上遇到的第一个障碍点
+  * @param  A A点信息
+  * @param  B B点信息
+  * @param  collision 如果有碰撞，通过此参数返回障碍物信息
+  * @retval FIND_CRACK 发现碰撞
+  * @retval FIND_SAFE 直线安全
+  */
 static CrackType GetFirstCollision(PointType A, PointType B, PointType *collision)
 {
     float dx = B.x - A.x;
@@ -164,13 +164,14 @@ static CrackType GetFirstCollision(PointType A, PointType B, PointType *collisio
 // private end------------------
 
 /**
- * @brief 非递归版蛇形寻径
- * @note 直接先连接start和end，然后看中间是否穿过障碍物，如果有，则寻找新的点，需要反复迭代，直到找到可行解为止
- * @param vstart 起始位置
- * @param goal 目标位置
- * @param path 求解路径结果，通过这个数组返回
- * @param path_len 求解路径结果的长度，通过这个指针返回
- */
+  * @brief  非递归版蛇形寻径
+  * @param  vstart 起始位置
+  * @param  goal 目标位置
+  * @param  path 求解路径结果，通过这个数组返回
+  * @param  path_len 求解路径结果的长度，通过这个指针返回
+  * @note   直接先连接start和end，然后看中间是否穿过障碍物，如果有，
+  * 则寻找新的点，需要反复迭代，直到找到可行解为止
+  */
 void PlanPath_Iterative(VectorType vstart, PointType goal, PointType *path, uint16_t *path_len)
 {
     int stack_ptr = 0;

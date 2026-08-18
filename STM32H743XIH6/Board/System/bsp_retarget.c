@@ -38,6 +38,12 @@ const char __stdin_name[] = ":kkl";
 const char __stdout_name[] = "kkl";
 const char __stderr_name[] = "kkl";
 
+/**
+  * @brief  打开文件（非半主机重定向）：标准输入输出返回专用句柄，其他文件经FatFs打开
+  * @param  Name 文件名
+  * @param  openmode 打开模式
+  * @retval 成功返回文件句柄，标准输入输出返回STDIN/STDOUT/STDERR，失败返回-1
+  */
 FILEHANDLE _sys_open(const char *Name, int openmode)
 {
 #ifdef FF_DEFINED
@@ -99,6 +105,11 @@ FILEHANDLE _sys_open(const char *Name, int openmode)
     return -1;
 }
 
+/**
+  * @brief  关闭文件（非半主机重定向）：标准输出直接成功，其他文件经FatFs关闭
+  * @param  fh 文件句柄
+  * @retval 0-成功，-1-失败
+  */
 int _sys_close(FILEHANDLE fh)
 {
 #ifdef FF_DEFINED
@@ -124,6 +135,14 @@ int _sys_close(FILEHANDLE fh)
     return -1;
 }
 
+/**
+  * @brief  写数据到文件（非半主机重定向）：标准输出/错误重定向到串口1发送
+  * @param  fh 文件句柄
+  * @param  buf 待写入的数据缓冲区
+  * @param  len 要写入的数据长度（字节）
+  * @param  mode 模式参数（未使用）
+  * @retval 未写入的字节数，失败返回-1
+  */
 int _sys_write(FILEHANDLE fh, const unsigned char *buf, unsigned len, int mode)
 {
 #ifdef FF_DEFINED
@@ -153,6 +172,14 @@ int _sys_write(FILEHANDLE fh, const unsigned char *buf, unsigned len, int mode)
     return -1;
 }
 
+/**
+  * @brief  从文件读取数据（非半主机重定向）：经FatFs读取
+  * @param  fh 文件句柄
+  * @param  buf 读取数据存放缓冲区
+  * @param  len 要读取的数据长度（字节）
+  * @param  mode 模式参数（未使用）
+  * @retval 未读取的字节数，失败返回-1
+  */
 int _sys_read(FILEHANDLE fh, unsigned char *buf, unsigned len, int mode)
 {
 #ifdef FF_DEFINED
@@ -180,12 +207,22 @@ int _sys_read(FILEHANDLE fh, unsigned char *buf, unsigned len, int mode)
     return -1;
 }
 
-/* 检查句柄是否为终端 */
+/**
+  * @brief  检查句柄是否为终端
+  * @param  fh 文件句柄
+  * @retval 1-是标准输入输出终端，0-非终端
+  */
 int _sys_istty(FILEHANDLE fh)
 {
     return IS_STD(fh);
 }
 
+/**
+  * @brief  移动文件读写指针（非半主机重定向）：经FatFs的f_lseek实现
+  * @param  fh 文件句柄
+  * @param  pos 目标偏移位置（字节）
+  * @retval 0-成功，-1-失败
+  */
 int _sys_seek(FILEHANDLE fh, long pos)
 {
 #ifdef FF_DEFINED
@@ -203,13 +240,21 @@ int _sys_seek(FILEHANDLE fh, long pos)
     return -1;
 }
 
-/* 刷星句柄关联的缓冲区 */
+/**
+  * @brief  刷新句柄关联的缓冲区
+  * @param  fh 文件句柄
+  * @retval 0-成功
+  */
 int _sys_ensure(FILEHANDLE fh)
 {
     return 0;
 }
 
-/* 返回文件当前长度 */
+/**
+  * @brief  返回文件当前长度（非半主机重定向）：经FatFs的f_size实现
+  * @param  fh 文件句柄
+  * @retval 文件长度（字节），标准输入输出或失败返回-1
+  */
 long _sys_flen(FILEHANDLE fh)
 {
 #ifdef FF_DEFINED
@@ -221,25 +266,49 @@ long _sys_flen(FILEHANDLE fh)
     return -1;
 }
 
+/**
+  * @brief  退出程序（非半主机重定向，空实现）
+  * @param  status 退出状态码
+  */
 void _sys_exit(int status)
 {
 }
 
+/**
+  * @brief  生成临时文件名（非半主机重定向，空实现）
+  * @param  Name 存放文件名的缓冲区
+  * @param  fileno 文件编号
+  * @param  maxlength 文件名最大长度
+  */
 void _sys_tmpnam(char *Name, int fileno, unsigned maxlength)
 {
 }
 
-/* 将一个字符写入控制台 */
+/**
+  * @brief  将一个字符写入控制台（重定向到串口1发送）
+  * @param  ch 要输出的字符
+  */
 void _ttywrch(int ch)
 {
     UART_SendArray(COM1, (uint8_t *)&ch, 1);
 }
 
+/**
+  * @brief  删除文件（空实现，直接返回成功）
+  * @param  filename 要删除的文件名
+  * @retval 0
+  */
 int remove(const char *filename)
 {
     return 0;
 }
 
+/**
+  * @brief  重命名文件（空实现，直接返回成功）
+  * @param  oldname 旧文件名
+  * @param  newname 新文件名
+  * @retval 0
+  */
 int rename(const char *oldname, const char *newname)
 {
     return 0;
@@ -249,6 +318,12 @@ int rename(const char *oldname, const char *newname)
 /* 可以把命令行内容放入大小为len的cmd缓存区然后返回 */
 /* 也可以直接返回一个字符串 */
 /* return "./foo -f bar"; */
+/**
+  * @brief  定义main函数argv的内容（非半主机重定向，未使用命令行）
+  * @param  cmd 命令行内容缓存区
+  * @param  len 缓存区长度
+  * @retval 命令行字符串指针，未使用返回NULL
+  */
 char *_sys_command_string(char *cmd, int len)
 {
     (void)cmd;
@@ -256,6 +331,13 @@ char *_sys_command_string(char *cmd, int len)
     return NULL;
 }
 
+/**
+  * @brief  生成临时文件名2（非半主机重定向，空实现）
+  * @param  Name 存放文件名的缓冲区
+  * @param  sig 文件签名编号
+  * @param  maxlen 文件名最大长度
+  * @retval 0
+  */
 int _sys_tmpnam2(char *Name, int sig, unsigned maxlen)
 {
     (void)Name;
@@ -265,11 +347,11 @@ int _sys_tmpnam2(char *Name, int sig, unsigned maxlen)
 }
 #else
 /**
- * @brief  重定向 fputc 函数，目的是使用 printf 函数
- * @param  ch 要输出的字符
- * @param  f 文件指针(这里用不到)
- * @retval 无
- */
+  * @brief  重定向 fputc 函数，目的是使用 printf 函数
+  * @param  ch 要输出的字符
+  * @param  f 文件指针(这里用不到)
+  * @retval 输出的字符ch
+  */
 int fputc(int ch, FILE *f)
 {
     UNUSED(f);
@@ -279,20 +361,31 @@ int fputc(int ch, FILE *f)
 
 #endif
 
-/* 获取程序运行时间 */
+/**
+  * @brief  获取程序运行时间（重定向标准库clock函数）
+  * @retval 程序启动至今的毫秒数
+  */
 clock_t clock(void)
 {
     return HAL_GetTick();
 }
 
-/* 获取当前时间，对应于time.h */
+/**
+  * @brief  获取当前时间，对应于time.h（通过RTC获取UTC时间戳）
+  * @param  time 指向存储时间结果缓冲区的指针
+  * @retval 当前UTC时间戳（秒）
+  */
 time_t time(time_t *time)
 {
     *time = RTC_GetTimestamp();
     return *time;
 }
 
-/* 发送系统指令，对应于stdlib.h */
+/**
+  * @brief  发送系统指令，对应于stdlib.h（空实现，仅判断指令是否为空）
+  * @param  cmd 系统指令字符串
+  * @retval 0-指令为NULL，-1-有指令（不支持执行）
+  */
 int system(const char *cmd)
 {
     return (cmd) == NULL ? 0 : -1;

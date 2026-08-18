@@ -303,10 +303,10 @@ static UartBlock_T s_Uart7Block = {
 static uint8_t s_UartBuffer[UART_BUFFER_SIZE];
 
 /**
- * @brief  根据串口号查找对应的控制块结构体
- * @param  comX: 目标串口号
- * @return 返回对应的串口控制块指针，若找不到返回NULL
- */
+  * @brief  根据串口号查找对应的控制块结构体
+  * @param  comX 目标串口号
+  * @retval 返回对应的串口控制块指针，若找不到返回NULL
+  */
 UartBlock_T *UART_FindBlockByPort(UartPort_T comX)
 {
     /* 寻找具体串口的控制块 */
@@ -356,9 +356,9 @@ UartBlock_T *UART_FindBlockByPort(UartPort_T comX)
 }
 
 /**
- * @brief 串口接收数据
- * @param block 串口控制块指针
- */
+  * @brief  串口接收数据
+  * @param  block 串口控制块指针
+  */
 static void UART_ReceiveToIdle(UartBlock_T *block)
 {
     LL_USART_EnableIT_IDLE(block->UART_Handle.Instance);
@@ -376,17 +376,15 @@ static void UART_ReceiveToIdle(UartBlock_T *block)
 }
 
 /**
- * @brief  设置指定UART端口的波特率
- * @details 该函数会先禁用目标UART外设，重新计算并设置波特率参数，
- *          同时固定停止位为1位，最后重新启用UART外设
- * @param  comX: 目标UART端口号 (UartPort_T枚举类型)
- * @param  newBaud: 期望设置的波特率值 (如9600、115200等)
- * @retval 无
- * @note   1. USART1/6使用独立的时钟源，其他USART使用另一组时钟源
- *         2. 设置前会自动读取当前UART的预分频器(Prescaler)配置
- *         3. 函数内部会自动禁用/启用UART，无需外部操作
- * @warning 波特率设置期间UART无法收发数据，建议在空闲时调用
- */
+  * @brief  设置指定UART端口的波特率
+  * @param  comX 目标UART端口号
+  * @param  newBaud 期望设置的波特率值
+  * @note   该函数会先禁用目标UART外设，重新计算并设置波特率参数，同时固定停止位为1位，最后重新启用UART外设。
+  * 1. USART1/6使用独立的时钟源，其他USART使用另一组时钟源
+  * 2. 设置前会自动读取当前UART的预分频器(Prescaler)配置
+  * 3. 函数内部会自动禁用/启用UART，无需外部操作
+  * 4. 波特率设置期间UART无法收发数据，建议在空闲时调用
+  */
 void UART_SetBaudRate(UartPort_T comX, uint32_t newBaud)
 {
     uint32_t usartClk = 0;
@@ -421,21 +419,16 @@ void UART_SetBaudRate(UartPort_T comX, uint32_t newBaud)
 }
 
 /**
- * @brief  设置指定UART端口的校验位模式
- * @details 该函数会先禁用目标UART外设，根据指定的校验位类型更新配置，
- *          并同步更新句柄中的校验位配置，最后重新启用UART外设
- * @param  comX: 目标UART端口号 (UartPort_T枚举类型)
- * @param  parity: 期望设置的校验位类型，支持以下取值：
- *         - UART_PARITY_ODD: 奇校验
- *         - UART_PARITY_EVEN: 偶校验
- *         - UART_PARITY_NONE: 无校验
- * @retval 无
- * @note   1. 校验位设置会影响UART帧格式，需与通信对端保持一致
- *         2. 函数内部会自动禁用/启用UART，无需外部操作
- *         3. 非法的校验位参数会被忽略，保持原有配置
- * @warning 1. 校验位更改期间UART无法收发数据
- *         2. 启用校验位后，数据位会自动调整为7位，无校验时为8位(硬件默认)
- */
+  * @brief  设置指定UART端口的校验位模式
+  * @param  comX 目标UART端口号
+  * @param  parity 期望设置的校验位类型（UART_PARITY_ODD/EVEN/NONE）
+  * @note   该函数会先禁用目标UART外设，根据指定的校验位类型更新配置，并同步更新句柄中的校验位配置，最后重新启用UART外设。
+  * 1. 校验位设置会影响UART帧格式，需与通信对端保持一致
+  * 2. 函数内部会自动禁用/启用UART，无需外部操作
+  * 3. 非法的校验位参数会被忽略，保持原有配置
+  * 4. 校验位更改期间UART无法收发数据
+  * 5. 启用校验位后，数据位会自动调整为7位，无校验时为8位(硬件默认)
+  */
 void UART_SetParity(UartPort_T comX, uint32_t parity)
 {
     UartBlock_T *block = UART_FindBlockByPort(comX);
@@ -460,22 +453,16 @@ void UART_SetParity(UartPort_T comX, uint32_t parity)
 }
 
 /**
- * @brief  设置指定UART端口的停止位长度
- * @details 该函数会先禁用目标UART外设，根据指定的停止位长度更新配置，
- *          并同步更新句柄中的停止位配置，最后重新启用UART外设
- * @param  comX: 目标UART端口号 (UartPort_T枚举类型)
- * @param  stopBits: 期望设置的停止位长度，支持以下取值：
- *         - UART_STOPBITS_0_5: 0.5位停止位
- *         - UART_STOPBITS_1: 1位停止位(默认常用配置)
- *         - UART_STOPBITS_1_5: 1.5位停止位
- *         - UART_STOPBITS_2: 2位停止位
- * @retval 无
- * @note   1. 停止位长度需与通信对端保持一致，否则会导致数据解析错误
- *         2. 函数内部会自动禁用/启用UART，无需外部操作
- *         3. 非法的停止位参数会被忽略，保持原有配置
- * @warning 1. 停止位更改期间UART无法收发数据
- *         2. 0.5/1.5位停止位仅在USART工作在智能卡模式下有效(常规串口不推荐使用)
- */
+  * @brief  设置指定UART端口的停止位长度
+  * @param  comX 目标UART端口号
+  * @param  stopBits 期望设置的停止位长度（UART_STOPBITS_0_5/1/1_5/2）
+  * @note   该函数会先禁用目标UART外设，根据指定的停止位长度更新配置，并同步更新句柄中的停止位配置，最后重新启用UART外设。
+  * 1. 停止位长度需与通信对端保持一致，否则会导致数据解析错误
+  * 2. 函数内部会自动禁用/启用UART，无需外部操作
+  * 3. 非法的停止位参数会被忽略，保持原有配置
+  * 4. 停止位更改期间UART无法收发数据
+  * 5. 0.5/1.5位停止位仅在USART工作在智能卡模式下有效(常规串口不推荐使用)
+  */
 void UART_SetStopBits(UartPort_T comX, uint32_t stopBits)
 {
     UartBlock_T *block = UART_FindBlockByPort(comX);
@@ -501,10 +488,10 @@ void UART_SetStopBits(UartPort_T comX, uint32_t stopBits)
 }
 
 /**
- * @brief  根据串口外设地址查找对应的控制块结构体
- * @param  usartX: 目标串口外设地址
- * @return 返回对应的串口控制块指针，若找不到返回NULL
- */
+  * @brief  根据串口外设地址查找对应的控制块结构体
+  * @param  usartX 目标串口外设地址
+  * @retval 返回对应的串口控制块指针，若找不到返回NULL
+  */
 static UartBlock_T *UART_FindBlockByDevice(USART_TypeDef *usartX)
 {
     /* 寻找具体串口的控制块 */
@@ -568,10 +555,10 @@ static UartBlock_T *UART_FindBlockByDevice(USART_TypeDef *usartX)
 }
 
 /**
- * @brief 设置UART开始接收回调函数
- * @param comX UART端口号，用于指定具体的UART实例
- * @param finishCallback 接收完成回调函数指针，函数原型为 void (*finishCallback)(UartPort_T comX)
- */
+  * @brief  设置UART开始接收回调函数
+  * @param  comX UART端口号
+  * @param  finishCallback 接收完成回调函数指针
+  */
 void UART_SetTransmitStartCallback(UartPort_T comX, void (*finishCallback)(UartPort_T comX))
 {
     UartBlock_T *block = UART_FindBlockByPort(comX);
@@ -580,10 +567,10 @@ void UART_SetTransmitStartCallback(UartPort_T comX, void (*finishCallback)(UartP
 }
 
 /**
- * @brief 设置UART接收完成回调函数
- * @param comX UART端口号，用于指定具体的UART实例
- * @param finishCallback 接收完成回调函数指针，函数原型为 void (*finishCallback)(UartPort_T comX, uint8_t *buffer, uint32_t length)
- */
+  * @brief  设置UART接收完成回调函数
+  * @param  comX UART端口号
+  * @param  finishCallback 接收完成回调函数指针
+  */
 void UART_SetReceiveFinishCallback(UartPort_T comX, void (*finishCallback)(UartPort_T comX, uint8_t *buffer, uint32_t length))
 {
     UartBlock_T *block = UART_FindBlockByPort(comX);
@@ -592,13 +579,11 @@ void UART_SetReceiveFinishCallback(UartPort_T comX, void (*finishCallback)(UartP
 }
 
 /**
- * @brief 设置UART发送完成回调函数
- * @param comX UART端口号，用于指定具体的UART实例
- * @param finishCallback 发送完成回调函数指针，函数原型为 void (*finishCallback)(UartPort_T comX)
- * @note 当指定端口的UART发送完成时，系统会自动调用此回调函数
- * @note 回调函数会在中断上下文中执行，应保持简短，避免耗时操作
- * @note 传入NULL可取消之前设置的回调函数
- */
+  * @brief  设置UART发送完成回调函数
+  * @param  comX UART端口号
+  * @param  finishCallback 发送完成回调函数指针
+  * @note   回调函数会在中断上下文中执行，应保持简短，避免耗时操作。传入NULL可取消之前设置的回调函数。
+  */
 void UART_SetTransmitFinishCallback(UartPort_T comX, void (*finishCallback)(UartPort_T comX))
 {
     UartBlock_T *block = UART_FindBlockByPort(comX);
@@ -607,11 +592,11 @@ void UART_SetTransmitFinishCallback(UartPort_T comX, void (*finishCallback)(Uart
 }
 
 /**
- * @brief  发送字节数组
- * @param  usartX: 目标串口
- * @param  array: 待发送数组指针
- * @param  size: 数据大小(字节)
- */
+  * @brief  发送字节数组
+  * @param  comX 目标串口号
+  * @param  array 待发送数组指针
+  * @param  size 数据大小(字节)
+  */
 void UART_SendArray(UartPort_T comX, uint8_t *array, uint16_t size)
 {
     UartBlock_T *block = UART_FindBlockByPort(comX);
@@ -654,11 +639,11 @@ void UART_SendArray(UartPort_T comX, uint8_t *array, uint16_t size)
 }
 
 /**
- * @brief  发送字节数组（立即发送，不使用缓冲区）
- * @param  usartX: 目标串口
- * @param  string: 待发送的C字符串(以'\0'结尾)
- * @note   自动计算字符串长度(不包含终止符)
- */
+  * @brief  发送C字符串
+  * @param  comX 目标串口号
+  * @param  string 待发送的C字符串(以'\0'结尾)
+  * @note   自动计算字符串长度(不包含终止符)
+  */
 void UART_SendString(UartPort_T comX, const char *string)
 {
     uint32_t length = strnlen(string, UART_BUFFER_SIZE);   /* 获取有效字符长度 */
@@ -666,11 +651,10 @@ void UART_SendString(UartPort_T comX, const char *string)
 }
 
 /**
- * @brief  格式化输出（类似printf）
- * @param  usartX: 目标串口
- * @param  format: 格式化字符串
- * @param  ...: 可变参数列表
- */
+  * @brief  格式化输出（类似printf）
+  * @param  comX 目标串口号
+  * @param  format 格式化字符串
+  */
 void UART_Printf(UartPort_T comX, const char *format, ...)
 {
     /* 创建临时缓冲区(足够大的静态缓冲区) */
@@ -685,11 +669,11 @@ void UART_Printf(UartPort_T comX, const char *format, ...)
 }
 
 /**
- * @brief  发送字符串（立即发送，不使用缓冲区）
- * @param  usartX: 目标串口
- * @param  string: 待发送的C字符串(以'\0'结尾)
- * @note   自动计算字符串长度(不包含终止符)
- */
+  * @brief  发送字节数组（立即发送，不使用缓冲区）
+  * @param  comX 目标串口号
+  * @param  array 待发送数组指针
+  * @param  size 数据大小(字节)
+  */
 void UART_SendArrayImm(UartPort_T comX, uint8_t *array, uint16_t size)
 {
     BSP_DISABLE_INT();
@@ -712,11 +696,11 @@ void UART_SendArrayImm(UartPort_T comX, uint8_t *array, uint16_t size)
 }
 
 /**
- * @brief  发送字符串（立即发送，不使用缓冲区）
- * @param  usartX: 目标串口
- * @param  string: 待发送的C字符串(以'\0'结尾)
- * @note   自动计算字符串长度(不包含终止符)
- */
+  * @brief  发送C字符串（立即发送，不使用缓冲区）
+  * @param  comX 目标串口号
+  * @param  string 待发送的C字符串(以'\0'结尾)
+  * @note   自动计算字符串长度(不包含终止符)
+  */
 void UART_SendStringImm(UartPort_T comX, const char *string)
 {
     uint32_t length = strnlen(string, UART_BUFFER_SIZE);        /* 获取有效字符长度 */
@@ -724,11 +708,10 @@ void UART_SendStringImm(UartPort_T comX, const char *string)
 }
 
 /**
- * @brief  格式化输出（立即发送，不使用缓冲区）
- * @param  usartX: 目标串口
- * @param  format: 格式化字符串
- * @param  ...: 可变参数列表
- */
+  * @brief  格式化输出（立即发送，不使用缓冲区）
+  * @param  comX 目标串口号
+  * @param  format 格式化字符串
+  */
 void UART_PrintfImm(UartPort_T comX, const char *format, ...)
 {
     /* 创建临时缓冲区(足够大的静态缓冲区) */
@@ -743,11 +726,11 @@ void UART_PrintfImm(UartPort_T comX, const char *format, ...)
 }
 
 /**
- * @brief  格式化输出(可提供参数列表)
- * @param  usartX: 目标串口
- * @param  format: 格式化字符串
- * @param  ...: 可变参数列表
- */
+  * @brief  格式化输出(可提供参数列表)
+  * @param  comX 目标串口号
+  * @param  format 格式化字符串
+  * @param  arg 可变参数列表
+  */
 void UART_VaListPrintf(UartPort_T comX, const char *format, va_list arg)
 {
     /* 创建临时缓冲区(足够大的静态缓冲区) */
@@ -758,6 +741,10 @@ void UART_VaListPrintf(UartPort_T comX, const char *format, va_list arg)
     }
 }
 
+/**
+  * @brief  清空指定串口的接收FIFO
+  * @param  comX 目标串口号
+  */
 void UART_ClearRxFIFO(UartPort_T comX)
 {
     /* 获取串口控制块 */
@@ -767,6 +754,10 @@ void UART_ClearRxFIFO(UartPort_T comX)
     FIFO_Clear(&block->RxFIFO);
 }
 
+/**
+  * @brief  清空指定串口的发送FIFO
+  * @param  comX 目标串口号
+  */
 void UART_ClearTxFIFO(UartPort_T comX)
 {
     /* 获取串口控制块 */
@@ -778,9 +769,10 @@ void UART_ClearTxFIFO(UartPort_T comX)
 
 #if UART_TX_USE_BUFFER
 /**
- * @brief  处理发送的数据
- * @param  ctrlBlock: 控制块指针
- */
+  * @brief  处理发送的数据
+  * @param  comX 目标串口号
+  * @retval 发送状态
+  */
 UartTxState_T UART_ProcessTx(UartPort_T comX)
 {
     /* 获取串口控制块 */
@@ -839,9 +831,10 @@ UartTxState_T UART_ProcessTx(UartPort_T comX)
 #endif
 
 /**
- * @brief  处理接收的数据
- * @param  ctrlBlock: 控制块指针
- */
+  * @brief  处理接收的数据
+  * @param  comX 目标串口号
+  * @retval 接收状态
+  */
 UartRxState_T UART_ProcessRx(UartPort_T comX)
 {
     /* 获取串口控制块 */
@@ -871,6 +864,13 @@ UartRxState_T UART_ProcessRx(UartPort_T comX)
     return UART_RX_STATE_COMPLETE;
 }
 
+/**
+  * @brief  检查接收FIFO中是否包含指定字节数组
+  * @param  comX 目标串口号
+  * @param  array 待查找的字节数组指针
+  * @param  size 数组长度
+  * @retval 1表示已收到，0表示未收到
+  */
 uint8_t UART_IsReceivedArray(UartPort_T comX, uint8_t *array, uint16_t size)
 {
     /* 获取串口控制块 */
@@ -881,6 +881,12 @@ uint8_t UART_IsReceivedArray(UartPort_T comX, uint8_t *array, uint16_t size)
     return FIFO_IsContains(&block->RxFIFO, array, size);
 }
 
+/**
+  * @brief  检查接收FIFO中是否包含指定字符串
+  * @param  comX 目标串口号
+  * @param  string 待查找的C字符串
+  * @retval 1表示已收到，0表示未收到
+  */
 uint8_t UART_IsReceivedString(UartPort_T comX, const char *string)
 {
     uint32_t length = strnlen(string, UART_BUFFER_SIZE);
@@ -888,10 +894,9 @@ uint8_t UART_IsReceivedString(UartPort_T comX, const char *string)
 }
 
 /**
- * @brief  基础初始化函数
- * @param  ctrlBlock: 串口控制块指针
- * @param  bandrate: 波特率
- */
+  * @brief  串口基础初始化函数
+  * @param  comX 目标串口号
+  */
 void UART_BaseInit(UartPort_T comX)
 {
     UartBlock_T *block = UART_FindBlockByPort(comX);
@@ -989,8 +994,8 @@ void UART_BaseInit(UartPort_T comX)
 }
 
 /**
- * @brief  初始化所有串口
- */
+  * @brief  初始化所有串口
+  */
 void UART_Init(void)
 {
     RCC_PeriphCLKInitTypeDef periphClkInitStruct = { 0 };
@@ -1063,11 +1068,10 @@ void UART_Init(void)
 }
 
 /**
- * @brief 接收事件回调函数(在使用高级接收服务后调用的Rx事件通知)
- * @param huart UART句柄
- * @param size 应用接收缓冲区中可用的数据量
- * @return 无
- */
+  * @brief  接收事件回调函数(在使用高级接收服务后调用的Rx事件通知)
+  * @param  huart UART句柄
+  * @param  size 应用接收缓冲区中可用的数据量
+  */
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t size)
 {
     UartBlock_T *block = UART_FindBlockByDevice(huart->Instance);
@@ -1091,11 +1095,9 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t size)
 
 #if UART_TX_USE_BUFFER
 /**
- * @brief 发送事件回调函数(在使用发送服务后调用的Tx事件通知)
- * @param huart UART句柄
- * @param size 应用接收缓冲区中可用的数据量
- * @return 无
- */
+  * @brief  发送事件回调函数(在使用发送服务后调用的Tx事件通知)
+  * @param  huart UART句柄
+  */
 void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
 {
     UartBlock_T *block = UART_FindBlockByDevice(huart->Instance);
@@ -1105,10 +1107,9 @@ void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
 #endif
 
 /**
- * @brief 事件错误回调函数
- * @param huart UART句柄
- * @return 无
- */
+  * @brief  事件错误回调函数
+  * @param  huart UART句柄
+  */
 void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 {
     UartBlock_T *block = UART_FindBlockByDevice(huart->Instance);
@@ -1117,10 +1118,9 @@ void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 }
 
 /**
- * @brief 清空标志位
- * @param huart UART句柄
- * @return 无
- */
+  * @brief  清空标志位
+  * @param  huart UART句柄
+  */
 void UART_ClearFlagIrq(UART_HandleTypeDef *huart)
 {
     LL_USART_ClearFlag_TXFE(huart->Instance);
@@ -1128,12 +1128,18 @@ void UART_ClearFlagIrq(UART_HandleTypeDef *huart)
 
 /* 以下为中断处理函数 */
 #if defined(UART1_ENABLE) && UART1_ENABLE != 0
+/**
+  * @brief  USART1全局中断处理函数
+  */
 void USART1_IRQHandler(void)
 {
     HAL_UART_IRQHandler(&s_Uart1Block.UART_Handle);
     UART_ClearFlagIrq(&s_Uart1Block.UART_Handle);
 }
 
+/**
+  * @brief  DMA1_Stream0全局中断处理函数
+  */
 void DMA1_Stream0_IRQHandler(void)
 {
     HAL_DMA_IRQHandler(&s_Uart1Block.RxDMA_IRQnHandle);
@@ -1141,12 +1147,18 @@ void DMA1_Stream0_IRQHandler(void)
 #endif
 
 #if defined(UART2_ENABLE) && UART2_ENABLE != 0
+/**
+  * @brief  USART2全局中断处理函数
+  */
 void USART2_IRQHandler(void)
 {
     HAL_UART_IRQHandler(&s_Uart2Block.UART_Handle);
     UART_ClearFlagIrq(&s_Uart2Block.UART_Handle);
 }
 
+/**
+  * @brief  DMA1_Stream1全局中断处理函数
+  */
 void DMA1_Stream1_IRQHandler(void)
 {
     HAL_DMA_IRQHandler(&s_Uart2Block.RxDMA_IRQnHandle);
@@ -1154,12 +1166,18 @@ void DMA1_Stream1_IRQHandler(void)
 #endif
 
 #if defined(UART3_ENABLE) && UART3_ENABLE != 0
+/**
+  * @brief  USART3全局中断处理函数
+  */
 void USART3_IRQHandler(void)
 {
     HAL_UART_IRQHandler(&s_Uart3Block.UART_Handle);
     UART_ClearFlagIrq(&s_Uart3Block.UART_Handle);
 }
 
+/**
+  * @brief  DMA1_Stream2全局中断处理函数
+  */
 void DMA1_Stream2_IRQHandler(void)
 {
     HAL_DMA_IRQHandler(&s_Uart3Block.RxDMA_IRQnHandle);
@@ -1167,12 +1185,18 @@ void DMA1_Stream2_IRQHandler(void)
 #endif
 
 #if defined(UART4_ENABLE) && UART4_ENABLE != 0
+/**
+  * @brief  UART4全局中断处理函数
+  */
 void UART4_IRQHandler(void)
 {
     HAL_UART_IRQHandler(&s_Uart4Block.UART_Handle);
     UART_ClearFlagIrq(&s_Uart4Block.UART_Handle);
 }
 
+/**
+  * @brief  DMA1_Stream3全局中断处理函数
+  */
 void DMA1_Stream3_IRQHandler(void)
 {
     HAL_DMA_IRQHandler(&s_Uart4Block.RxDMA_IRQnHandle);
@@ -1180,12 +1204,18 @@ void DMA1_Stream3_IRQHandler(void)
 #endif
 
 #if defined(UART5_ENABLE) && UART5_ENABLE != 0
+/**
+  * @brief  UART5全局中断处理函数
+  */
 void UART5_IRQHandler(void)
 {
     HAL_UART_IRQHandler(&s_Uart5Block.UART_Handle);
     UART_ClearFlagIrq(&s_Uart5Block.UART_Handle);
 }
 
+/**
+  * @brief  DMA1_Stream4全局中断处理函数
+  */
 void DMA1_Stream4_IRQHandler(void)
 {
     HAL_DMA_IRQHandler(&s_Uart5Block.RxDMA_IRQnHandle);
@@ -1193,6 +1223,9 @@ void DMA1_Stream4_IRQHandler(void)
 #endif
 
 #if defined(UART6_ENABLE) && UART6_ENABLE != 0
+/**
+  * @brief  USART6全局中断处理函数
+  */
 void USART6_IRQHandler(void)
 {
     HAL_UART_IRQHandler(&s_Uart6Block.UART_Handle);
@@ -1201,6 +1234,9 @@ void USART6_IRQHandler(void)
 #endif
 
 #if defined(UART7_ENABLE) && UART7_ENABLE != 0
+/**
+  * @brief  UART7全局中断处理函数
+  */
 void UART7_IRQHandler(void)
 {
     HAL_UART_IRQHandler(&s_Uart7Block.UART_Handle);

@@ -10,8 +10,8 @@ static uint32_t s_OverflowCount1, s_OverflowCount2;
 extern volatile uint32_t g_RunTimerTicks;
 
 /**
- * @brief 初始化定时器
- */
+  * @brief  初始化定时器（TIM6/TIM7/TIM16/TIM17基础定时功能）
+  */
 void Timer_Init(void)
 {
     BSP_TIM_Base_Init(TIM6, 1000, 6, 0);
@@ -86,10 +86,9 @@ uint64_t Timer_GetDiffUs(uint64_t startTick)
 }
 
 /**
-  * @brief 获取计数器2的当前计时值（微秒）
-  * @note 结合溢出计数和当前计数器值计算总微秒数
-  * @param 无
+  * @brief  获取计数器2的当前计时值（微秒）
   * @retval 当前微秒计数值
+  * @note   结合溢出计数和TIM17当前计数值计算总微秒数
   */
 uint64_t Timer_GetUsTicks(void)
 {
@@ -110,10 +109,8 @@ uint64_t Timer_GetUsTicks(void)
 }
 
 /**
-  * @brief 清空计数器2的当前计时值（微秒）
-  * @note 结合溢出计数和当前计数器值计算总微秒数
-  * @param 无
-  * @retval 当前微秒计数值
+  * @brief  清空计数器2的当前计时值（微秒）
+  * @note   将TIM17溢出计数和当前计数值同时清零
   */
 void Timer_ClearUsTicks(void)
 {
@@ -122,10 +119,9 @@ void Timer_ClearUsTicks(void)
 }
 
 /**
-  * @brief 获取计数器1的当前计时值（微秒）
-  * @note 结合溢出计数和当前计数器值计算总微秒数
-  * @param 无
+  * @brief  获取计数器1的当前计时值（微秒）
   * @retval 当前微秒计数值
+  * @note   结合溢出计数和TIM16当前计数值计算总微秒数
   */
 uint64_t Timer_GetTicks(void)
 {
@@ -147,7 +143,8 @@ uint64_t Timer_GetTicks(void)
 
 /**
   * @brief  重定向毫秒延迟函数。替换HAL中的函数
-  * @param  Delay-延时时长（单位：ms）
+  * @param  Delay 延时时长（单位：ms）
+  * @note   调度器已启动时使用FreeRTOS的vTaskDelay，否则使用DWT延时
   */
 void HAL_Delay(uint32_t Delay)
 {
@@ -164,7 +161,8 @@ void HAL_Delay(uint32_t Delay)
 
 /**
   * @brief  重定向毫秒初始化函数。替换HAL中的函数
-  * @param  TickPriority-优先级
+  * @param  TickPriority 滴答中断优先级（未使用）
+  * @retval HAL_OK
   */
 HAL_StatusTypeDef HAL_InitTick(uint32_t TickPriority)
 {
@@ -173,15 +171,15 @@ HAL_StatusTypeDef HAL_InitTick(uint32_t TickPriority)
 
 /**
   * @brief  重定向毫秒获取函数。替换HAL中的函数
-  * @retrun 毫秒数（单位：ms）
+  * @retval 当前系统运行的毫秒数（单位：ms）
   */
-uint32_t HAL_GetTick(void) 
+uint32_t HAL_GetTick(void)
 {
 	return g_RunTimerTicks;
 }
 
 /**
-  * @brief TIM15定时器中断处理函数
+  * @brief  TIM16定时器中断处理函数（更新溢出计数）
   */
 void TIM16_IRQHandler(void)
 {
@@ -193,7 +191,7 @@ void TIM16_IRQHandler(void)
 }
 
 /**
-  * @brief TIM15定时器中断处理函数
+  * @brief  TIM17定时器中断处理函数（更新溢出计数）
   */
 void TIM17_IRQHandler(void)
 {

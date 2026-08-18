@@ -6,9 +6,9 @@ TaskHandle_t StartTask_Handler;
 static uint8_t line = 1;
 
 /**
- * @brief 主程序入口
- * @return 正常情况下不会返回
- */
+  * @brief  主程序入口
+  * @retval 正常情况下不会返回
+  */
 int main(void)
 {
     /* 失能全局中断 */
@@ -50,8 +50,9 @@ int main(void)
 }
 
 /**
- * @brief 开始任务
- */
+  * @brief  开始任务
+  * @param  pvParameters FreeRTOS任务参数（未使用）
+  */
 void Start_Task(void *pvParameters)
 {
     /* 判断是否使能NRF24L01无线模块接收 */
@@ -94,8 +95,8 @@ void Start_Task(void *pvParameters)
 }
 
 /**
- * @brief 检测USB启动模式
- */
+  * @brief  检测USB启动模式
+  */
 void USB_DetectMode(void)
 {
     if ((RTC_ReadBKP() & 0x0000FFFF) != 0x00001234) return;
@@ -190,8 +191,8 @@ void USB_DetectMode(void)
 }
 
 /**
- * @brief 定时器6中断回调函数
- */
+  * @brief  定时器6中断回调函数
+  */
 void TIM6_DAC_IRQHandler(void)
 {
     static uint16_t EventCount = 0;
@@ -220,8 +221,8 @@ void TIM6_DAC_IRQHandler(void)
 }
 
 /**
- * @brief 定时器7中断回调函数
- */
+  * @brief  定时器7中断回调函数
+  */
 void TIM7_IRQHandler(void)
 {
     Car_Tick();   /* 小车运动控制 */
@@ -230,8 +231,8 @@ void TIM7_IRQHandler(void)
 }
 
 /**
- * @brief 程序运行信息显示
- */
+  * @brief  程序运行信息显示
+  */
 void Program_PrintInfo(void)
 {
     DEBUG_PRINTF("CPU: STM32H743XIH6, BGA240, 频率=%dMHz\r\n", SystemCoreClock / 1000000);

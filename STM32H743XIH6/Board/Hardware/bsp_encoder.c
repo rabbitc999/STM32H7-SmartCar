@@ -34,8 +34,8 @@
 static TIM_HandleTypeDef s_TimEncode[ENCODER_COUNT] = { 0 };
 
 /**
- * @brief 编码器初始化
- */
+  * @brief  编码器初始化（配置TIM2/3/4/5为编码器模式并启动计数）
+  */
 void Encoder_Init(void)
 {
     TIM_Encoder_InitTypeDef sConfig = {
@@ -132,10 +132,10 @@ void Encoder_Init(void)
 }
 
 /**
- * @brief 获取指定编码器增量值
- * @param index 编码器索引
- * @return 指定编码器的增量值
- */
+  * @brief  获取指定编码器增量值（读取并清零计数值）
+  * @param  index 编码器索引
+  * @retval 指定编码器的增量值
+  */
 int16_t Encoder_GetCounter(EncoderSelect_T index)
 {
     int16_t temp;
@@ -173,10 +173,8 @@ int16_t Encoder_GetCounter(EncoderSelect_T index)
 }
 
 /**
- * @brief 获取指定编码器增量值
- * @param index 编码器索引
- * @return 指定编码器的增量值
- */
+  * @brief  清零所有编码器的计数值
+  */
 void Encoder_Clear(void)
 {
     TIM2->CNT = TIM3->CNT = TIM4->CNT = TIM5->CNT = 0;

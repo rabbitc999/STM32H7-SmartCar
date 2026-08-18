@@ -14,11 +14,10 @@ uint32_t g_inputFrameSize;     /* 当前输入缓冲区地址 */
 uint32_t g_inputFrameIndex;    /* 地址索引 */
 
 /**
- * @brief  JPEG底层初始化、MDMA初始化以及中断配置
- * @param  hJpeg - JPEG句柄
- * @retval None
- * @note   配置JPEG硬件相关的时钟、中断和MDMA传输
- */
+  * @brief  JPEG底层初始化、MDMA初始化以及中断配置
+  * @param  hJpeg JPEG句柄
+  * @note   配置JPEG硬件相关的时钟、中断和MDMA传输
+  */
 void Jpeg_MspInit(JPEG_HandleTypeDef *hJpeg)
 {
     static MDMA_HandleTypeDef s_hmdmaIn;  /* Input MDMA */
@@ -79,11 +78,9 @@ void Jpeg_MspInit(JPEG_HandleTypeDef *hJpeg)
 }
 
 /**
- * @brief  JPEG解码器初始化
- * @param  None
- * @retval None
- * @note   初始化JPEG硬件解码器
- */
+  * @brief  JPEG解码器初始化
+  * @note   初始化JPEG硬件解码器
+  */
 void Jpeg_Init(void)
 {
     g_hJpeg.Instance = JPEG;
@@ -92,13 +89,12 @@ void Jpeg_Init(void)
 }
 
 /**
- * @brief  开始JPEG硬件解码，使用DMA传输数据
- * @param  sourceAddress - JPG图片源地址
- * @param  frameSize - JPG图片大小
- * @param  destAddress - 解码输出区地址
- * @retval None
- * @note   启动JPEG硬件解码过程，配置输入输出缓冲区
- */
+  * @brief  开始JPEG硬件解码，使用DMA传输数据
+  * @param  sourceAddress JPG图片源地址
+  * @param  frameSize JPG图片大小
+  * @param  destAddress 解码输出区地址
+  * @note   启动JPEG硬件解码过程，配置输入输出缓冲区
+  */
 void Jpeg_StartDecode(uint32_t sourceAddress, uint32_t frameSize, uint32_t destAddress)
 {
     g_jpegSourceAddress = sourceAddress; /* 获取 JPG图片源地址 */
@@ -113,12 +109,10 @@ void Jpeg_StartDecode(uint32_t sourceAddress, uint32_t frameSize, uint32_t destA
 }
 
 /**
- * @brief  等待硬件JPEG解码结束
- * @param  None
- * @retval JPEG_DECODE_START - 解码开始或正在解码中
- *         JPEG_DECODE_COMPLETE - 解码结束
- * @note   阻塞等待直到解码完成
- */
+  * @brief  等待硬件JPEG解码结束
+  * @retval JPEG_DECODE_COMPLETE - 解码结束
+  * @note   阻塞等待直到解码完成
+  */
 uint8_t Jpeg_WaitDecodeEnd(void)
 {
     while (s_JpegHwDecodingState == JPEG_DECODE_START); /* 等待解码完成 */
@@ -127,12 +121,11 @@ uint8_t Jpeg_WaitDecodeEnd(void)
 }
 
 /**
- * @brief  数据获取回调函数，当图片数据过多时，需要分包读取
- * @param  hJpeg - JPEG句柄
- * @param  nbDecodedData - 要操作的数据长度
- * @retval None
- * @note   处理输入数据缓冲区的配置
- */
+  * @brief  数据获取回调函数，当图片数据过多时，需要分包读取
+  * @param  hJpeg JPEG句柄
+  * @param  nbDecodedData 要操作的数据长度
+  * @note   处理输入数据缓冲区的配置
+  */
 void Jpeg_GetDataCallback(JPEG_HandleTypeDef *hJpeg, uint32_t nbDecodedData)
 {
     uint32_t inDataLength;
@@ -160,13 +153,12 @@ void Jpeg_GetDataCallback(JPEG_HandleTypeDef *hJpeg, uint32_t nbDecodedData)
 }
 
 /**
- * @brief  数据更新回调函数，因为每次最大输出长度为 CHUNK_SIZE_OUT ，当图片数据过多时，需要分多次解码
- * @param  hJpeg - JPEG句柄
- * @param  pDataOut - 输出缓冲区地址
- * @param  outDataLength - 要操作的数据长度
- * @retval None
- * @note   处理输出数据缓冲区的配置
- */
+  * @brief  数据更新回调函数，因为每次最大输出长度为 CHUNK_SIZE_OUT ，当图片数据过多时，需要分多次解码
+  * @param  hJpeg JPEG句柄
+  * @param  pDataOut 输出缓冲区地址
+  * @param  outDataLength 要操作的数据长度
+  * @note   处理输出数据缓冲区的配置
+  */
 void Jpeg_DataReadyCallback(JPEG_HandleTypeDef *hJpeg, uint8_t *pDataOut, uint32_t outDataLength)
 {
     g_frameBufferAddress += outDataLength;                                               /* 更新输出地址 */
@@ -174,11 +166,10 @@ void Jpeg_DataReadyCallback(JPEG_HandleTypeDef *hJpeg, uint8_t *pDataOut, uint32
 }
 
 /**
- * @brief  解码出错回调函数，当解码发生错误时，会进入该函数
- * @param  hJpeg - JPEG句柄
- * @retval None
- * @note   处理JPEG解码过程中的错误
- */
+  * @brief  解码出错回调函数，当解码发生错误时，会进入该函数
+  * @param  hJpeg JPEG句柄
+  * @note   处理JPEG解码过程中的错误
+  */
 void Jpeg_ErrorCallback(JPEG_HandleTypeDef *hJpeg)
 {
     if (HAL_JPEG_GetError(hJpeg) == HAL_JPEG_ERROR_DMA) /* DMA数据传输错误 */
@@ -190,33 +181,28 @@ void Jpeg_ErrorCallback(JPEG_HandleTypeDef *hJpeg)
 }
 
 /**
- * @brief  JPEG解码结束回调函数，解码结束后，会进入该中断
- * @param  hJpeg - JPEG句柄
- * @retval None
- * @note   标记解码完成状态
- */
+  * @brief  JPEG解码结束回调函数，解码结束后，会进入该中断
+  * @param  hJpeg JPEG句柄
+  * @note   标记解码完成状态
+  */
 void Jpeg_DecodeCpltCallback(JPEG_HandleTypeDef *hJpeg)
 {
     s_JpegHwDecodingState = JPEG_DECODE_COMPLETE; /* 解码结束 */
 }
 
 /**
- * @brief  JPEG中断处理函数
- * @param  None
- * @retval None
- * @note   处理JPEG硬件中断
- */
+  * @brief  JPEG中断处理函数
+  * @note   处理JPEG硬件中断
+  */
 void JPEG_IRQHandler(void)
 {
     HAL_JPEG_IRQHandler(&g_hJpeg);
 }
 
 /**
- * @brief  MDMA中断处理函数
- * @param  None
- * @retval None
- * @note   处理MDMA传输中断
- */
+  * @brief  MDMA中断处理函数
+  * @note   处理MDMA传输中断
+  */
 void MDMA_IRQHandler()
 {
     /* Check the interrupt and clear flag */

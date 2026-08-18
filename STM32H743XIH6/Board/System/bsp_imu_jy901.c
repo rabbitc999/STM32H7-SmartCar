@@ -82,11 +82,11 @@ static const uint8_t __auchCRCLo[256] = {
 };
 
 /**
- * @brief CRC16校验函数
- * @param puchMsg 待校验数据指针
- * @param usDataLen 待校验数据长度
- * @return CRC16校验结果
- */
+  * @brief  CRC16校验函数
+  * @param  puchMsg 待校验数据指针
+  * @param  usDataLen 待校验数据长度
+  * @retval CRC16校验结果
+  */
 static uint16_t __CRC16(uint8_t *puchMsg, uint16_t usDataLen)
 {
     uint8_t uchCRCHi = 0xFF;
@@ -105,11 +105,11 @@ static uint16_t __CRC16(uint8_t *puchMsg, uint16_t usDataLen)
 }
 
 /**
- * @brief 校验和计算函数
- * @param data 待校验数据指针
- * @param len 待校验数据长度
- * @return 校验和结果
- */
+  * @brief  校验和计算函数
+  * @param  data 待校验数据指针
+  * @param  len 待校验数据长度
+  * @retval 校验和结果
+  */
 static uint8_t __CaliSum(uint8_t *data, uint32_t len)
 {
     uint32_t i;
@@ -119,10 +119,10 @@ static uint8_t __CaliSum(uint8_t *data, uint32_t len)
 }
 
 /**
- * @brief 串口发送函数注册
- * @param Write_func 串口发送函数指针
- * @return 0:成功;其他:失败
- */
+  * @brief  串口发送函数注册
+  * @param  Write_func 串口发送函数指针
+  * @retval 0:成功;其他:失败
+  */
 int32_t WIT_SerialWriteRegister(SerialWrite Write_func)
 {
     if (!Write_func) return WIT_HAL_INVAL;
@@ -131,12 +131,12 @@ int32_t WIT_SerialWriteRegister(SerialWrite Write_func)
 }
 
 /**
- * @brief 数据处理函数
- * @param ucIndex 数据索引
- * @param p_data 数据指针
- * @param uiLen 数据长度
- * @note 该函数用于处理接收到的数据，根据数据索引将数据存储
- */
+  * @brief  数据处理函数
+  * @param  ucIndex 数据索引
+  * @param  p_data 数据指针
+  * @param  uiLen 数据长度
+  * @note   该函数用于处理接收到的数据，根据数据索引将数据存储
+  */
 static void CopeWIT_Data(uint8_t ucIndex, uint16_t *p_data, uint32_t uiLen)
 {
     uint32_t uiReg1 = 0, uiReg2 = 0, uiReg1Len = 0, uiReg2Len = 0;
@@ -195,10 +195,10 @@ static void CopeWIT_Data(uint8_t ucIndex, uint16_t *p_data, uint32_t uiLen)
 }
 
 /**
- * @brief 串口数据接收处理函数
- * @param ucData 接收到的数据字节
- * @note 该函数用于处理串口接收到的数据，根据协议解析数据并调用数据处理函数
- */
+  * @brief  串口数据接收处理函数
+  * @param  ucData 接收到的数据字节
+  * @note   该函数用于处理串口接收到的数据，根据协议解析数据并调用数据处理函数
+  */
 void WIT_SerialDataIn(uint8_t ucData)
 {
     uint16_t usCRC16, usTemp, i, usData[4];
@@ -271,11 +271,11 @@ void WIT_SerialDataIn(uint8_t ucData)
 }
 
 /**
- * @brief I2C读写函数注册
- * @param write_func I2C写函数指针
- * @param read_func I2C读函数指针
- * @return 0:成功;其他:失败
- */
+  * @brief  I2C读写函数注册
+  * @param  write_func I2C写函数指针
+  * @param  read_func I2C读函数指针
+  * @retval 0:成功;其他:失败
+  */
 int32_t WIT_I2cFuncRegister(WIT_I2cWrite write_func, WIT_I2cRead read_func)
 {
     if (!write_func) return WIT_HAL_INVAL;
@@ -286,10 +286,10 @@ int32_t WIT_I2cFuncRegister(WIT_I2cWrite write_func, WIT_I2cRead read_func)
 }
 
 /**
- * @brief CAN写函数注册
- * @param Write_func CAN写函数指针
- * @return 0:成功;其他:失败
- */
+  * @brief  CAN写函数注册
+  * @param  Write_func CAN写函数指针
+  * @retval 0:成功;其他:失败
+  */
 int32_t WIT_CanWriteRegister(WIT_CanWrite Write_func)
 {
     if (!Write_func) return WIT_HAL_INVAL;
@@ -298,11 +298,11 @@ int32_t WIT_CanWriteRegister(WIT_CanWrite Write_func)
 }
 
 /**
- * @brief CAN数据接收处理函数
- * @param ucData 接收到的数据字节数组
- * @param ucLen 数据长度
- * @note 该函数用于处理CAN接收到的数据，根据协议解析数据并调用数据处理函数
- */
+  * @brief  CAN数据接收处理函数
+  * @param  ucData 接收到的数据字节数组
+  * @param  ucLen 数据长度
+  * @note   该函数用于处理CAN接收到的数据，根据协议解析数据并调用数据处理函数
+  */
 void WIT_CanDataIn(uint8_t ucData[8], uint8_t ucLen)
 {
     uint16_t usData[3];
@@ -344,10 +344,10 @@ void WIT_CanDataIn(uint8_t ucData[8], uint8_t ucLen)
 }
 
 /**
- * @brief 寄存器更新回调函数注册
- * @param update_func 寄存器更新回调函数指针
- * @return 0:成功;其他:失败
- */
+  * @brief  寄存器更新回调函数注册
+  * @param  update_func 寄存器更新回调函数指针
+  * @retval 0:成功;其他:失败
+  */
 int32_t WIT_RegisterCallBack(WIT_RegUpdateCb update_func)
 {
     if (!update_func) return WIT_HAL_INVAL;
@@ -356,10 +356,11 @@ int32_t WIT_RegisterCallBack(WIT_RegUpdateCb update_func)
 }
 
 /**
- * @brief 延时函数注册
- * @param delay_func 延时函数指针
- * @return 0:成功;其他:失败
- */
+  * @brief  写寄存器值
+  * @param  uiReg 寄存器地址
+  * @param  usData 写入的数据
+  * @retval 0:成功;其他:失败
+  */
 int32_t WIT_WriteReg(uint32_t uiReg, uint16_t usData)
 {
     uint16_t usCRC;
@@ -418,11 +419,11 @@ int32_t WIT_WriteReg(uint32_t uiReg, uint16_t usData)
 }
 
 /**
- * @brief 读取寄存器值
- * @param uiReg 寄存器地址
- * @param uiReadNum 读取寄存器数量
- * @return 0:成功;其他:失败
- */
+  * @brief  读取寄存器值
+  * @param  uiReg 寄存器地址
+  * @param  uiReadNum 读取寄存器数量
+  * @retval 0:成功;其他:失败
+  */
 int32_t WIT_ReadReg(uint32_t uiReg, uint32_t uiReadNum)
 {
     uint16_t usTemp, i;
@@ -492,11 +493,11 @@ int32_t WIT_ReadReg(uint32_t uiReg, uint32_t uiReadNum)
 }
 
 /**
- * @brief 初始化函数
- * @param uiProtocol 通信协议类型
- * @param ucAddr 设备地址
- * @return 0:成功;其他:失败
- */
+  * @brief  初始化函数
+  * @param  uiProtocol 通信协议类型
+  * @param  ucAddr 设备地址
+  * @retval 0:成功;其他:失败
+  */
 int32_t WIT_Init(uint32_t uiProtocol, uint8_t ucAddr)
 {
     if (uiProtocol > WIT_PROTOCOL_905x_CAN) return WIT_HAL_INVAL;
@@ -507,9 +508,9 @@ int32_t WIT_Init(uint32_t uiProtocol, uint8_t ucAddr)
 }
 
 /**
- * @brief 反初始化函数
- * @note 该函数用于清除注册的函数指针和重置相关变量
- */
+  * @brief  反初始化函数
+  * @note   该函数用于清除注册的函数指针和重置相关变量
+  */
 void WIT_DeInit(void)
 {
     p_WIT_SerialWriteFunc = NULL;
@@ -524,10 +525,10 @@ void WIT_DeInit(void)
 }
 
 /**
- * @brief 延时函数注册
- * @param delayms_func 延时函数指针
- * @return 0:成功;其他:失败
- */
+  * @brief  延时函数注册
+  * @param  delayms_func 延时函数指针
+  * @retval 0:成功;其他:失败
+  */
 int32_t WIT_DelayMsRegister(WIT_DelaymsCb delayms_func)
 {
     if (!delayms_func) return WIT_HAL_INVAL;
@@ -536,12 +537,12 @@ int32_t WIT_DelayMsRegister(WIT_DelaymsCb delayms_func)
 }
 
 /**
- * @brief 检查数值是否在指定范围内
- * @param sTemp 待检查的数值
- * @param sMin 最小值
- * @param sMax 最大值
- * @return 1:在范围内;0:不在范围内
- */
+  * @brief  检查数值是否在指定范围内
+  * @param  sTemp 待检查的数值
+  * @param  sMin 最小值
+  * @param  sMax 最大值
+  * @retval 1:在范围内;0:不在范围内
+  */
 static char CheckRange(short sTemp, short sMin, short sMax)
 {
     if ((sTemp >= sMin) && (sTemp <= sMax))
@@ -551,10 +552,10 @@ static char CheckRange(short sTemp, short sMin, short sMax)
 }
 
 /**
- * @brief 加速度计校准函数
- * @note 该函数用于启动加速度计的校准过程，要求设备水平放置，并发送相应的命令或设置寄存器以进入校准模式
- * @return 0:成功;其他:失败
- */
+  * @brief  加速度计校准函数
+  * @note   该函数用于启动加速度计的校准过程，要求设备水平放置，并发送相应的命令或设置寄存器以进入校准模式
+  * @retval 0:成功;其他:失败
+  */
 int32_t WIT_StartAccCali(void)
 {
     /*
@@ -582,9 +583,10 @@ int32_t WIT_StartAccCali(void)
 }
 
 /**
- * @brief 停止加速度计校准函数
- * @note 该函数用于停止加速度计的校准过程，发送相应的命令或设置寄存器以退出校准模式
- */
+  * @brief  停止加速度计校准函数
+  * @note   该函数用于停止加速度计的校准过程，发送相应的命令或设置寄存器以退出校准模式
+  * @retval 0:成功;其他:失败
+  */
 int32_t WIT_StopAccCali(void)
 {
     if (s_uiProtoclo == WIT_PROTOCOL_JY61) return WIT_HAL_INVAL;
@@ -600,10 +602,10 @@ int32_t WIT_StopAccCali(void)
 }
 
 /**
- * @brief 磁力计校准函数
- * @note 该函数用于启动磁力计的校准过程，要求设备水平放置，并发送相应的命令或设置寄存器以进入校准模式
- * @return 0:成功;其他:失败
- */
+  * @brief  磁力计校准函数
+  * @note   该函数用于启动磁力计的校准过程，要求设备水平放置，并发送相应的命令或设置寄存器以进入校准模式
+  * @retval 0:成功;其他:失败
+  */
 int32_t WIT_StartMagCali(void)
 {
     if (s_uiProtoclo == WIT_PROTOCOL_JY61) return WIT_HAL_INVAL;
@@ -619,10 +621,10 @@ int32_t WIT_StartMagCali(void)
 }
 
 /**
- * @brief 停止磁力计校准函数
- * @note 该函数用于停止磁力计的校准过程，发送相应的命令或设置寄存器以退出校准模式
- * @return 0:成功;其他:失败
- */
+  * @brief  停止磁力计校准函数
+  * @note   该函数用于停止磁力计的校准过程，发送相应的命令或设置寄存器以退出校准模式
+  * @retval 0:成功;其他:失败
+  */
 int32_t WIT_StopMagCali(void)
 {
     if (s_uiProtoclo == WIT_PROTOCOL_JY61) return WIT_HAL_INVAL;
@@ -638,11 +640,11 @@ int32_t WIT_StopMagCali(void)
 }
 
 /**
- * @brief 设置串口波特率函数
- * @param uiBaudIndex 波特率索引，必须在指定范围内
- * @note 该函数用于设置串口通信的波特率，根据协议类型发送相应的命令或设置寄存器以更改波特率
- * @return 0:成功;其他:失败
- */
+  * @brief  设置串口波特率函数
+  * @param  uiBaudIndex 波特率索引，必须在指定范围内
+  * @note   该函数用于设置串口通信的波特率，根据协议类型发送相应的命令或设置寄存器以更改波特率
+  * @retval 0:成功;其他:失败
+  */
 int32_t WIT_SetUartBaud(int32_t uiBaudIndex)
 {
     uint8_t ucBuff[3];
@@ -679,11 +681,11 @@ int32_t WIT_SetUartBaud(int32_t uiBaudIndex)
 }
 
 /**
- * @brief 设置CAN波特率函数
- * @param uiBaudIndex 波特率索引，必须在指定范围内
- * @note 该函数用于设置CAN通信的波特率，根据协议类型发送相应的命令或设置寄存器以更改波特率
- * @return 0:成功;其他:失败
- */
+  * @brief  设置CAN波特率函数
+  * @param  uiBaudIndex 波特率索引，必须在指定范围内
+  * @note   该函数用于设置CAN通信的波特率，根据协议类型发送相应的命令或设置寄存器以更改波特率
+  * @retval 0:成功;其他:失败
+  */
 int32_t WIT_SetCanBaud(int32_t uiBaudIndex)
 {
     if (!(s_uiProtoclo == WIT_PROTOCOL_CAN || s_uiProtoclo == WIT_PROTOCOL_905x_CAN)) return WIT_HAL_INVAL;
@@ -703,11 +705,11 @@ int32_t WIT_SetCanBaud(int32_t uiBaudIndex)
 }
 
 /**
- * @brief 设置数据带宽函数
- * @param uiBaudWidth 带宽索引，必须在指定范围内
- * @note 该函数用于设置数据的带宽，根据协议类型发送相应的命令或设置寄存器以更改数据带宽
- * @return 0:成功;其他:失败
- */
+  * @brief  设置数据带宽函数
+  * @param  uiBaudWidth 带宽索引，必须在指定范围内
+  * @note   该函数用于设置数据的带宽，根据协议类型发送相应的命令或设置寄存器以更改数据带宽
+  * @retval 0:成功;其他:失败
+  */
 int32_t WIT_SetBandwidth(int32_t uiBaudWidth)
 {
     if (s_uiProtoclo == WIT_PROTOCOL_JY61) return WIT_HAL_INVAL;
@@ -725,11 +727,11 @@ int32_t WIT_SetBandwidth(int32_t uiBaudWidth)
     return WIT_HAL_OK;
 }
 /**
- * @brief 设置输出频率函数
- * @param uiRate 输出频率索引，必须在指定范围内
- * @note 该函数用于设置数据的输出频率，根据协议类型发送相应的命令或设置寄存器以更改输出频率
- * @return 0:成功;其他:失败
- */
+  * @brief  设置输出频率函数
+  * @param  uiRate 输出频率索引，必须在指定范围内
+  * @note   该函数用于设置数据的输出频率，根据协议类型发送相应的命令或设置寄存器以更改输出频率
+  * @retval 0:成功;其他:失败
+  */
 int32_t WIT_SetOutputRate(int32_t uiRate)
 {
     if (s_uiProtoclo == WIT_PROTOCOL_JY61) return WIT_HAL_INVAL;
@@ -749,11 +751,11 @@ int32_t WIT_SetOutputRate(int32_t uiRate)
 }
 
 /**
- * @brief 设置内容函数
- * @param uiRsw 内容索引，必须在指定范围内
- * @note 该函数用于设置数据的内容，根据协议类型发送相应的命令或设置寄存器以更改内容
- * @return 0:成功;其他:失败
- */
+  * @brief  设置内容函数
+  * @param  uiRsw 内容索引，必须在指定范围内
+  * @note   该函数用于设置数据的内容，根据协议类型发送相应的命令或设置寄存器以更改内容
+  * @retval 0:成功;其他:失败
+  */
 int32_t WIT_SetContent(int32_t uiRsw)
 {
     if (s_uiProtoclo == WIT_PROTOCOL_JY61) return WIT_HAL_INVAL;
@@ -773,10 +775,10 @@ int32_t WIT_SetContent(int32_t uiRsw)
 }
 
 /**
- * @brief 保存参数函数
- * @note 该函数用于保存当前的参数设置，发送相应的命令或设置寄存器以将参数保存到设备中
- * @return 0:成功;其他:失败
- */
+  * @brief  保存参数函数
+  * @note   该函数用于保存当前的参数设置，发送相应的命令或设置寄存器以将参数保存到设备中
+  * @retval 0:成功;其他:失败
+  */
 int32_t WIT_SaveParameter()
 {
     if (s_uiProtoclo == WIT_PROTOCOL_JY61) return WIT_HAL_INVAL;
@@ -792,10 +794,10 @@ int32_t WIT_SaveParameter()
 }
 
 /**
- * @brief 恢复出厂设置函数
- * @note 该函数用于将设备恢复到出厂设置，发送相应的命令或设置寄存器以执行恢复操作
- * @return 0:成功;其他:失败
- */
+  * @brief  恢复出厂设置函数
+  * @note   该函数用于将设备恢复到出厂设置，发送相应的命令或设置寄存器以执行恢复操作
+  * @retval 0:成功;其他:失败
+  */
 int32_t WIT_SetForReset()
 {
     if (s_uiProtoclo == WIT_PROTOCOL_JY61) return WIT_HAL_INVAL;
@@ -811,10 +813,10 @@ int32_t WIT_SetForReset()
 }
 
 /**
- * @brief 参考角度校准函数
- * @note 该函数用于校准设备的参考角度，要求设备水平放置，并发送相应的命令或设置寄存器以进入参考角度校准模式
- * @return 0:成功;其他:失败
- */
+  * @brief  参考角度校准函数
+  * @note   该函数用于校准设备的参考角度，要求设备水平放置，并发送相应的命令或设置寄存器以进入参考角度校准模式
+  * @retval 0:成功;其他:失败
+  */
 int32_t WIT_CaliRefAngle(void)
 {
     if (s_uiProtoclo == WIT_PROTOCOL_JY61) return WIT_HAL_INVAL;

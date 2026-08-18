@@ -16,10 +16,8 @@ void CMD_InitCallbacks(void);
 void CMD_DeInitCallbacks(void);
 
 /**
- * @brief 初始化Lua环境
- * @param 无
- * @return 无
- */
+  * @brief  初始化Lua环境
+  */
 void Lua_Init(void)
 {
     /* 初始化Lua状态 */
@@ -42,19 +40,19 @@ void Lua_Init(void)
 }
 
 /**
- * @brief 获取上一次操作的错误信息
- * @return 错误信息字符串指针
- */
+  * @brief  获取上一次操作的错误信息
+  * @retval 错误信息字符串指针
+  */
 const char *Lua_GetLastError(void)
 {
     return g_LuaCtrl.errorBuffer;
 }
 
 /**
- * @brief 处理Lua错误，格式化并存入错误缓冲区
- * @param L Lua状态指针
- * @param prefix 错误前缀描述
- */
+  * @brief  处理Lua错误，格式化并存入错误缓冲区
+  * @param  L Lua状态指针
+  * @param  prefix 错误前缀描述
+  */
 static void Lua_HandleError(lua_State *L, const char *prefix)
 {
     const char *errorMsg = lua_tostring(L, -1);
@@ -79,10 +77,9 @@ static void Lua_HandleError(lua_State *L, const char *prefix)
 }
 
 /**
- * @brief 处理Lua错误，格式化并存入错误缓冲区
- * @param L Lua状态指针
- * @param prefix 错误前缀描述
- */
+  * @brief  处理Lua系统错误，格式化并存入错误缓冲区
+  * @param  prefix 错误前缀描述
+  */
 static void Lua_HandleSystemError(const char *prefix)
 {
     snprintf(g_LuaCtrl.errorBuffer, LUA_ERROR_BUFFER_SIZE, "系统错误: %s", prefix);
@@ -95,11 +92,12 @@ static void Lua_HandleSystemError(const char *prefix)
 }
 
 /**
- * @brief 执行Lua字符串代码
- * @param L Lua状态指针
- * @param code 要执行的Lua代码字符串
- * @return 执行结果：0-成功，非0-失败
- */
+  * @brief  执行Lua字符串代码
+  * @param  L Lua状态指针
+  * @param  code 要执行的Lua代码字符串
+  * @retval 0 执行成功
+  * @retval 非零值 执行失败
+  */
 static int Lua_ExecuteString(lua_State *L, const char *code)
 {
     int loadStatus = luaL_loadstring(L, code);
@@ -123,11 +121,12 @@ static int Lua_ExecuteString(lua_State *L, const char *code)
 }
 
 /**
- * @brief 执行Lua脚本文件
- * @param L Lua状态指针
- * @param filePath 脚本文件路径
- * @return 执行结果：0-成功，非0-失败
- */
+  * @brief  执行Lua脚本文件
+  * @param  L Lua状态指针
+  * @param  filePath 脚本文件路径
+  * @retval 0 执行成功
+  * @retval 非零值 执行失败
+  */
 static int Lua_ExecuteFile(lua_State *L, const char *filePath)
 {
     char *code = NULL;
@@ -165,17 +164,19 @@ static int Lua_ExecuteFile(lua_State *L, const char *filePath)
 }
 
 /**
- * @brief 判断Lua代码是否运行
- * @return true: Lua代码正在运行, false: Lua代码没有运行
- */
+  * @brief  判断Lua代码是否运行
+  * @retval 1 Lua代码正在运行
+  * @retval 0 Lua代码没有运行
+  */
 uint8_t Lua_IsRunning(void)
 {
     return g_LuaCtrl.runState == LUA_RUN_STATE_RUNNING;
 }
 
 /**
- * @brief Lua任务主函数
- */
+  * @brief  Lua任务主函数
+  * @param  pvParameters FreeRTOS任务参数（未使用）
+  */
 void Lua_Task(void *pvParameters)
 {
     LuaMsg_T receivedMsg = { 0 };
@@ -234,10 +235,11 @@ void Lua_Task(void *pvParameters)
 }
 
 /**
- * @brief 发送运行Lua文件消息到Lua任务队列
- * @param filePath Lua文件的路径（字符串）
- * @return BaseType_t 发送结果: 1 成功, 0 失败
- */
+  * @brief  发送运行Lua文件消息到Lua任务队列
+  * @param  filePath Lua文件的路径（字符串）
+  * @retval 1 发送成功
+  * @retval 0 发送失败
+  */
 uint8_t Lua_ExcuteFile(const char *filePath)
 {
     LuaMsg_T msgToSend;
@@ -276,10 +278,11 @@ uint8_t Lua_ExcuteFile(const char *filePath)
 }
 
 /**
- * @brief 发送运行Lua程序代码消息到Lua任务队列
- * @param luaCode Lua程序代码字符串
- * @return BaseType_t 发送结果: 1 成功, 0 失败
- */
+  * @brief  发送运行Lua程序代码消息到Lua任务队列
+  * @param  luaCode Lua程序代码字符串
+  * @retval 1 发送成功
+  * @retval 0 发送失败
+  */
 uint8_t Lua_RunCode(const char *luaCode)
 {
     LuaMsg_T msgToSend;

@@ -53,8 +53,8 @@ static GPIO_TypeDef *const s_MotorEnPorts[4] = { MOTOR_A_EN_PORT, MOTOR_B_EN_POR
 static uint16_t const s_MotorEnPins[4] = { MOTOR_A_EN_PIN, MOTOR_B_EN_PIN, MOTOR_C_EN_PIN, MOTOR_D_EN_PIN };
 
 /**
- * @brief 初始化直流电机相关的GPIO和定时器
- */
+  * @brief  初始化直流电机相关的GPIO和定时器
+  */
 void Motor_Init(void)
 {
     /* 开启相关外设时钟 */
@@ -156,10 +156,10 @@ void Motor_Init(void)
 #define ABS(x) ((x) > 0 ? (x) : -(x))
 
 /**
- * @brief 设置电机的PWM值（内部函数）
- * @param index 电机索引
- * @param pwm PWM值，范围为-1000到1000
- */
+  * @brief  设置电机的PWM值（内部函数）
+  * @param  index 电机索引
+  * @param  pwm PWM值，范围为-1000到1000
+  */
 static void __Motor_SetPWM(MotorSelect_T index, int16_t pwm)
 {
     switch (index)
@@ -190,10 +190,10 @@ static void __Motor_SetPWM(MotorSelect_T index, int16_t pwm)
 }
 
 /**
- * @brief 设置电机的PWM值
- * @param index 电机索引
- * @param pwm PWM值，范围为-1000到1000
- */
+  * @brief  设置电机的PWM值
+  * @param  index 电机索引
+  * @param  pwm PWM值，范围为-1000到1000
+  */
 void Motor_SetPWM(MotorSelect_T index, int16_t pwm)
 {
     if (index >= MOTOR_COUNT) return;
@@ -248,8 +248,9 @@ void Motor_SetPWM(MotorSelect_T index, int16_t pwm)
 }
 
 /**
- * @brief 使能指定电机
- */
+  * @brief  使能指定电机
+  * @param  index 电机索引
+  */
 void Motor_Enable(MotorSelect_T index)
 {
     if (index >= MOTOR_COUNT) { return; }
@@ -258,8 +259,9 @@ void Motor_Enable(MotorSelect_T index)
 }
 
 /**
- * @brief 失能指定电机
- */
+  * @brief  失能指定电机
+  * @param  index 电机索引
+  */
 void Motor_Disable(MotorSelect_T index)
 {
     if (index >= MOTOR_COUNT) { return; }
@@ -268,8 +270,8 @@ void Motor_Disable(MotorSelect_T index)
 }
 
 /**
- * @brief 停止所有直流电机
- */
+  * @brief  停止所有直流电机
+  */
 void Motor_Stop(void)
 {
     Motor_SetPWM(MOTOR_A, 0);
@@ -278,6 +280,10 @@ void Motor_Stop(void)
     Motor_SetPWM(MOTOR_D, 0);
 }
 
+/**
+  * @brief  设置电机的控制模式
+  * @param  mode 电机控制模式
+  */
 void Motor_SetMode(MotorMode_T mode)
 {
     s_MotorModes = mode;

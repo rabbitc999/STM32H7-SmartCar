@@ -30,8 +30,9 @@ void UART_TransmitStartCallback(UartPort_T comX);
 /* FreeRTOS任务函数实现 */
 
 /**
- * @brief 通用任务
- */
+  * @brief  通用任务
+  * @param  pvParameters FreeRTOS任务参数（未使用）
+  */
 void Main_Task(void *pvParameters)
 {
     while (1)
@@ -67,8 +68,9 @@ void Main_Task(void *pvParameters)
 }
 
 /**
- * @brief 激光雷达解算循环任务
- */
+  * @brief  激光雷达解算循环任务
+  * @param  pvParameters FreeRTOS任务参数（未使用）
+  */
 void Lidar_Task(void *pvParameters)
 {
     uint32_t lastTick = HAL_GetTick(); 
@@ -105,8 +107,8 @@ void Lidar_Task(void *pvParameters)
 }
 
 /**
- * @brief 采集完成缓冲区回调函数
- */
+  * @brief  采集完成缓冲区回调函数
+  */
 void Lidar_FinishOneBufferCallback(void)
 {
     BaseType_t xHigherPriorityTaskWoken = pdFALSE;
@@ -116,6 +118,9 @@ void Lidar_FinishOneBufferCallback(void)
 
 /******************************************************************************************************/
 /* 初始化函数 */
+/**
+  * @brief  程序任务初始化，创建所有FreeRTOS任务、信号量和互斥量
+  */
 void ProgramTask_Init(void)
 {
     /* 创建任务 */
@@ -238,8 +243,8 @@ void ProgramTask_Init(void)
 }
 
 /**
- * @brief 空闲任务钩子函数
- */
+  * @brief  空闲任务钩子函数
+  */
 void vApplicationIdleHook(void)
 {
     /* 判断是否需要进入低功耗模式 */
@@ -267,8 +272,10 @@ void vApplicationIdleHook(void)
  }
 
 /**
- * @brief FreeRTOS栈溢出钩子函数
- */
+  * @brief  FreeRTOS栈溢出钩子函数
+  * @param  xTask 发生栈溢出的任务句柄
+  * @param  pcTaskName 发生栈溢出的任务名称
+  */
 void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)
 {
     /* Run time stack overflow checking is performed if configCHECK_FOR_STACK_OVERFLOW is defined to 1 or 2.

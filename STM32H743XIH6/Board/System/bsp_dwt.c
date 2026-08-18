@@ -6,7 +6,6 @@ static uint8_t s_DWT_InitFlag = 0U;  /* DWT初始化完成标志 */
 
 /**
   * @brief  初始化DWT定时器（使能CYCCNT计数器）
-  * @param  无
   * @retval 0-初始化成功，1-初始化失败（DWT未使能）
   * @note   需在系统初始化阶段调用，依赖HAL库初始化完成
   */
@@ -41,7 +40,6 @@ uint8_t DWT_Init(void)
 
 /**
   * @brief  获取DWT当前计数值（32位无符号数）
-  * @param  无
   * @retval 当前CYCCNT寄存器值（单位：时钟周期）
   * @note   计数器溢出后自动归零，溢出周期约8.9秒（480MHz主频）
   */

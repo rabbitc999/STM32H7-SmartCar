@@ -1,11 +1,14 @@
 #include "trajectory_tracker.h"
 
 // private start----------------
-/**************************************************************************
-函数功能：计算两点间距离的平方
-入口参数：两个点的x和y坐标
-返回  值：距离的平方
-**************************************************************************/
+/**
+  * @brief  计算两点间距离的平方
+  * @param  x1 第一个点的x坐标
+  * @param  y1 第一个点的y坐标
+  * @param  x2 第二个点的x坐标
+  * @param  y2 第二个点的y坐标
+  * @retval 距离的平方
+  */
 static float distance_sq(float x1, float y1, float x2, float y2)
 {
     float dx = x1 - x2;
@@ -14,15 +17,14 @@ static float distance_sq(float x1, float y1, float x2, float y2)
 }
 // private end--------------------
 
-/**************************************************************************
-函数功能：初始化轨迹追踪器
-入口参数：tracker            :轨迹追踪器句柄
-         track              :需要走的路径数组的首地址
-         len                :需要走的路径数组的长度
-         lookahead_distance :预锚距离
-         speed              :设定速度
-返回  值：无
-**************************************************************************/
+/**
+  * @brief  初始化轨迹追踪器
+  * @param  tracker 轨迹追踪器句柄
+  * @param  track 需要走的路径数组的首地址
+  * @param  len 需要走的路径数组的长度
+  * @param  lookahead_distance 预瞄距离
+  * @param  speed 设定速度
+  */
 void Tracker_Init(TrajectoryTracker *tracker, PointType *track, uint16_t len, float lookahead_distance, float speed)
 {
     tracker->track = track;
@@ -44,12 +46,12 @@ void Tracker_Init(TrajectoryTracker *tracker, PointType *track, uint16_t len, fl
     tracker->cmd_angular = 0.0f;
 }
 
-/**************************************************************************
-函数功能：轨迹追踪器更新函数
-入口参数：tracker            :轨迹追踪器句柄
-         current_pose       :小车现在的位置
-返回  值：无，但是函数会修改tracker的cmd_linear和cmd_angular
-**************************************************************************/
+/**
+  * @brief  轨迹追踪器更新函数
+  * @param  tracker 轨迹追踪器句柄
+  * @param  current_pose 小车当前的位置
+  * @note   函数会修改tracker的cmd_linear和cmd_angular
+  */
 void Tracker_Update(TrajectoryTracker *tracker, VectorType current_pose)
 {
     if (tracker->track_length == 0)
@@ -164,7 +166,7 @@ void Tracker_Update(TrajectoryTracker *tracker, VectorType current_pose)
     float lookahead_y_v = -tracker->lookahead_bias.x * sin_theta + tracker->lookahead_bias.y * cos_theta; // 车辆坐标系下的下一个点Y坐标
 
     // **步骤4: 计算曲率和角速度 (Pure Pursuit 核心公式)**-------------------------------------------------------------------------------------
-    // 曲率 κ = 2 * y_v / (Ld²)
+    // 曲率 κ = 2 * y_v / (Ld^2)
     // 角速度 ω = v * κ
     float curvature = 2.0f * lookahead_y_v / (tracker->lookahead_distance * tracker->lookahead_distance);
 

@@ -3,8 +3,9 @@
 extern SemaphoreHandle_t xRxSemaphore, xTxSemaphore, xDataOutputSemaphore, xAtkRecevieSemaphore;
 
 /**
- * @brief 通用串口接收处理任务
- */
+  * @brief  通用串口接收处理任务
+  * @param  pvParameters FreeRTOS任务参数（未使用）
+  */
 void UartRx_Task(void *pvParameters)
 {
     uint8_t isIdle = TRUE;
@@ -40,8 +41,9 @@ void UartRx_Task(void *pvParameters)
 
 #if UART_TX_USE_BUFFER
 /**
- * @brief 串口发送任务
- */
+  * @brief  串口发送任务
+  * @param  pvParameters FreeRTOS任务参数（未使用）
+  */
 void UartTx_Task(void *pvParameters)
 {
     uint8_t isIdle = TRUE;
@@ -72,10 +74,12 @@ void UartTx_Task(void *pvParameters)
 #endif
 
 /**
- * @brief 串口发送开始回调函数
- * @param comX 串口端口号
- * @note 当有数据写入FIFO时调用，启动发送任务
- */
+  * @brief  串口接收完成回调函数
+  * @param  comX 串口端口号
+  * @param  buffer 接收数据缓冲区指针
+  * @param  length 接收数据长度
+  * @note   当串口接收完成时调用，释放接收信号量以唤醒接收任务
+  */
 void UART_ReceiveFinishCallback(UartPort_T comX, uint8_t *buffer, uint32_t length)
 {
     // 激光雷达和陀螺仪接收不参与信号量
@@ -89,10 +93,10 @@ void UART_ReceiveFinishCallback(UartPort_T comX, uint8_t *buffer, uint32_t lengt
 
 #if UART_TX_USE_BUFFER
 /**
- * @brief 串口发送开始回调函数
- * @param comX 串口端口号
- * @note 当有数据写入FIFO时调用，启动发送任务
- */
+  * @brief  串口发送开始回调函数
+  * @param  comX 串口端口号
+  * @note   当有数据写入FIFO时调用，释放发送信号量以启动发送任务
+  */
 void UART_TransmitStartCallback(UartPort_T comX)
 {
     /* 如果发送任务未运行，则启动它 */
@@ -101,8 +105,9 @@ void UART_TransmitStartCallback(UartPort_T comX)
 #endif
 
 /**
- * @brief 数据输出任务
- */
+  * @brief  数据输出任务
+  * @param  pvParameters FreeRTOS任务参数（未使用）
+  */
 void DataOutput_Task(void *pvParameters)
 {
     static uint32_t boardCastTime[COM_COUNT] = { 0 };

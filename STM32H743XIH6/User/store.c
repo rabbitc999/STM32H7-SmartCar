@@ -5,7 +5,9 @@
 
 ParamData_T g_ParamData = { 0 };
 
-/* 从参数数据加载到全局变量 */
+/**
+  * @brief  将参数数据加载到全局变量
+  */
 static void Param_ReadToGlobal(void)
 {
     g_Car.remote.wheelBase = g_ParamData.car_wheelBase;
@@ -66,8 +68,8 @@ static void Param_ReadToGlobal(void)
 }
 
 /**
- * @brief 初始化存储模块
- */
+  * @brief  初始化存储模块
+  */
 void Param_Init(void)
 {
     /* 读取数据 */
@@ -89,8 +91,9 @@ void Param_Init(void)
 }
 
 /**
- * @brief 保存数据到 SPI Flash
- */
+  * @brief  保存数据到 SPI Flash
+  * @param  saveFlags 保存标志位，指定需要保存的数据类别
+  */
 void Param_Save(uint16_t saveFlags)
 {
     /* 写入配置 */
@@ -195,9 +198,9 @@ void Param_Save(uint16_t saveFlags)
 }
 
 /**
- * @brief 从文件中读取
- * @param filePath 文件路径
- */
+  * @brief  从文件中读取参数数据
+  * @param  filePath 文件路径
+  */
 void Param_Load(char *filePath)
 {
     if (FatFS_ReadFile(filePath, (uint8_t *)&g_ParamData, sizeof(ParamData_T)) != sizeof(ParamData_T))
@@ -212,9 +215,9 @@ void Param_Load(char *filePath)
 }
 
 /**
- * @brief 从文件中保存
- * @param filePath 文件路径
- */
+  * @brief  导出参数数据到文件
+  * @param  filePath 文件路径
+  */
 void Param_Export(char *filePath)
 {
     if (FatFS_WriteFile(filePath, (uint8_t *)&g_ParamData, sizeof(ParamData_T)) != sizeof(ParamData_T))
@@ -225,8 +228,9 @@ void Param_Export(char *filePath)
 }
 
 /**
- * @brief 恢复默认设置
- */
+  * @brief  恢复默认参数设置
+  * @param  saveFlags 保存标志位，指定需要恢复的数据类别
+  */
 void Param_LoadDefault(uint16_t saveFlags)
 {
     /* 设置标志位 */
@@ -392,9 +396,9 @@ void Param_LoadDefault(uint16_t saveFlags)
 }
 
 /**
- * @brief 清理数据
- * @note 这将清除所有数据并恢复到默认设置，慎用！
- */
+  * @brief  清理参数数据并恢复到默认设置
+  * @note   这将清除所有数据并恢复到默认设置，慎用！
+  */
 void Param_Clear(void)
 {
     /* 清理数据 */
@@ -405,8 +409,9 @@ void Param_Clear(void)
 }
 
 /**
- * @brief 从参数数据加载到全局变量
- */
+  * @brief  从外部参数数据加载到全局变量
+  * @param  data 指向外部参数数据的指针
+  */
 void Param_LoadFromData(ParamData_T *data)
 {
     /* 验证指针的合法性 */
@@ -428,8 +433,9 @@ void Param_LoadFromData(ParamData_T *data)
 }
 
 /**
- * @brief 从全局变量导出到参数数据
- */
+  * @brief  从全局变量导出到参数数据
+  * @param  data 指向外部参数数据的指针
+  */
 void Param_ExportToData(ParamData_T *data)
 {
     /* 导出数据 */

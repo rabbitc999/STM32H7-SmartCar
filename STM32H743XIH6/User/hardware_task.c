@@ -5,8 +5,8 @@ extern MedianFilt_T g_FrontFilt, g_BackFilt;
 extern volatile float g_FrontUltraSonicDistance, g_BackUltraSonicDistance;
 
 /**
- * @brief 读取蓝牙配置信息
- */
+  * @brief  读取蓝牙配置信息
+  */
 void Bluetooth_ReadInfo(void)
 {
     /* 读取蓝牙配置参数 */
@@ -17,8 +17,8 @@ void Bluetooth_ReadInfo(void)
 }
 
 /**
- * @brief 读取ESP8266配置信息
- */
+  * @brief  读取ESP8266配置信息
+  */
 void ESP8266_ReadInfo(void)
 {
     /* 设置WiFi配置 */
@@ -44,8 +44,9 @@ void ESP8266_ReadInfo(void)
 }
 
 /**
- * @brief 蓝牙初始化任务
- */
+  * @brief  蓝牙初始化任务
+  * @param  pvParameters FreeRTOS任务参数（未使用）
+  */
 void BluetoothInit_Task(void *pvParameters)
 {
     while (1)
@@ -63,8 +64,9 @@ void BluetoothInit_Task(void *pvParameters)
 }
 
 /**
- * @brief ESP8266初始化任务
- */
+  * @brief  ESP8266初始化任务
+  * @param  pvParameters FreeRTOS任务参数（未使用）
+  */
 void ESP8266Init_Task(void *pvParameters)
 {
     while (1)
@@ -82,8 +84,9 @@ void ESP8266Init_Task(void *pvParameters)
 }
 
 /**
- * @brief 数据输出任务
- */
+  * @brief  数据输出任务
+  * @param  pvParameters FreeRTOS任务参数（未使用）
+  */
 void CS200A_Task(void *pvParameters)
 {
     while (1)

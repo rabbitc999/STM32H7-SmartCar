@@ -6,19 +6,19 @@ static uint32_t s_ReadOnlyPoolBuffer[MP_READONLY_BUFFER_SIZE / 4]; /* MCUÖ»¶Á»º´
 static uint32_t s_ReadOnlyPoolPtr = 0;
 
 /**
- * @brief  ³õÊ¼»¯ÄÚ´æ³Ø
- */
+  * @brief  ³õÊ¼»¯ÄÚ´æ³Ø
+  */
 void Memory_Init(void)
 {
     s_ReadOnlyPoolPtr = 0;
 }
 
 /**
- * @brief  ÄÚ´æ³Ø·ÖÅäÄÚ´æ
- * @param  select: ÄÚ´æ³ØÑ¡Ôñ
- * @param  size: ÉêÇëÄÚ´æ´óĞ¡
- * @return ÉêÇëµÄÄÚ´æÖ¸Õë
- */
+  * @brief  ÄÚ´æ³Ø·ÖÅäÄÚ´æ
+  * @param  select ÄÚ´æ³ØÑ¡Ôñ
+  * @param  size ÉêÇëÄÚ´æ´óĞ¡
+  * @retval ÉêÇëµÄÄÚ´æÖ¸Õë
+  */
 void *Memory_Malloc(MemorySource_T select, size_t size)
 {
     uint8_t *current;
@@ -54,10 +54,10 @@ void *Memory_Malloc(MemorySource_T select, size_t size)
 }
 
 /**
- * @brief  ÄÚ´æ³ØÊÍ·ÅÄÚ´æ
- * @param  select: ÄÚ´æ³ØÑ¡Ôñ
- * @param  ptr: ÊÍ·ÅµÄÄÚ´æÖ¸Õë
- */
+  * @brief  ÄÚ´æ³ØÊÍ·ÅÄÚ´æ
+  * @param  select ÄÚ´æ³ØÑ¡Ôñ
+  * @param  ptr ÊÍ·ÅµÄÄÚ´æÖ¸Õë
+  */
 void Memory_Free(MemorySource_T select, void *ptr)
 {
     switch (select)
@@ -82,12 +82,12 @@ void Memory_Free(MemorySource_T select, void *ptr)
 }
 
 /**
- * @brief  ÄÚ´æ³ØÖØĞÂ·ÖÅäÄÚ´æ
- * @param  select: ÄÚ´æ³ØÑ¡Ôñ
- * @param  ptr: ĞèÒªÖØĞÂ·ÖÅäµÄÄÚ´æÖ¸Õë
- * @param  newSize: ĞÂµÄÄÚ´æ´óĞ¡
- * @return ÖØĞÂ·ÖÅäµÄÄÚ´æÖ¸Õë (Èô·ÖÅäÊ§°ÜÔò·µ»ØÔ­Ö¸Õë)
- */
+  * @brief  ÄÚ´æ³ØÖØĞÂ·ÖÅäÄÚ´æ
+  * @param  select ÄÚ´æ³ØÑ¡Ôñ
+  * @param  ptr ĞèÒªÖØĞÂ·ÖÅäµÄÄÚ´æÖ¸Õë
+  * @param  newSize ĞÂµÄÄÚ´æ´óĞ¡
+  * @retval ÖØĞÂ·ÖÅäµÄÄÚ´æÖ¸Õë (Èô·ÖÅäÊ§°ÜÔò·µ»ØÔ­Ö¸Õë)
+  */
 void *Memory_Realloc(MemorySource_T select, void *ptr, size_t newSize)
 {
     void *newPtr = Memory_Malloc(select, newSize);
@@ -104,11 +104,11 @@ void *Memory_Realloc(MemorySource_T select, void *ptr, size_t newSize)
 }
 
 /**
- * @brief  »ñÈ¡ÄÚ´æ³ØĞÅÏ¢
- * @param  select: ÄÚ´æ³ØÑ¡Ôñ
- * @param  total: ×ÜÄÚ´æ  (KB)
- * @param  used: ÒÑÓÃÄÚ´æ  (KB)
- */
+  * @brief  »ñÈ¡ÄÚ´æ³ØĞÅÏ¢
+  * @param  select ÄÚ´æ³ØÑ¡Ôñ
+  * @param  total ×ÜÄÚ´æ  (KB)
+  * @param  used ÒÑÓÃÄÚ´æ  (KB)
+  */
 void Memory_GetInfo(MemorySource_T select, float *total, float *used)
 {
     if (select == MP_RAM_EX)
@@ -138,11 +138,11 @@ void Memory_GetInfo(MemorySource_T select, float *total, float *used)
 }
 
 /**
- * @brief ÄÚ´æ¿½±´º¯Êı
- * @param dst Ä¿±êÄÚ´æÇøÓò
- * @param src Ô´ÄÚ´æÇøÓò
- * @param size ¿½±´´óĞ¡
- */
+  * @brief  ÄÚ´æ¿½±´º¯Êı
+  * @param  dst Ä¿±êÄÚ´æÇøÓò
+  * @param  src Ô´ÄÚ´æÇøÓò
+  * @param  size ¿½±´´óĞ¡
+  */
 void Memory_Copy(void *dst, const void *src, size_t size)
 {
     uint8_t *pDst = (uint8_t *)dst;
@@ -162,11 +162,11 @@ void Memory_Copy(void *dst, const void *src, size_t size)
 }
 
 /**
- * @brief ÄÚ´æÉèÖÃº¯Êı
- * @param dst Ä¿±êÄÚ´æÇøÓò
- * @param value 8Î»ÉèÖÃÊıÖµ
- * @param size ÉèÖÃ´óĞ¡
- */
+  * @brief  ÄÚ´æÉèÖÃº¯Êı
+  * @param  dst Ä¿±êÄÚ´æÇøÓò
+  * @param  value 8Î»ÉèÖÃÊıÖµ
+  * @param  size ÉèÖÃ´óĞ¡
+  */
 void Memory_Set(void *dst, uint8_t value, size_t size)
 {
     uint8_t *pDst = (uint8_t *)dst;
@@ -174,12 +174,12 @@ void Memory_Set(void *dst, uint8_t value, size_t size)
 }
 
 /**
- * @brief  ·ÖÅä²¢¸´ÖÆ×Ö·û´®£¨°²È«°æ£©
- * @param  select: ÄÚ´æ³ØÑ¡Ôñ
- * @param  src: Ô´×Ö·û´®Ö¸Õë
- * @param  max_len: ×î´ó¸´ÖÆ³¤¶È£¨·ÀÖ¹Ô½½ç·ÃÎÊ£©
- * @retval ĞÂ·ÖÅäµÄ×Ö·û´®Ö¸Õë£¨ĞèÒªµ÷ÓÃÕßÊÍ·Å£©£¬Ê§°Ü·µ»ØNULL
- */
+  * @brief  ·ÖÅä²¢¸´ÖÆ×Ö·û´®£¨°²È«°æ£©
+  * @param  select ÄÚ´æ³ØÑ¡Ôñ
+  * @param  src Ô´×Ö·û´®Ö¸Õë
+  * @param  max_len ×î´ó¸´ÖÆ³¤¶È£¨·ÀÖ¹Ô½½ç·ÃÎÊ£©
+  * @retval ĞÂ·ÖÅäµÄ×Ö·û´®Ö¸Õë£¨ĞèÒªµ÷ÓÃÕßÊÍ·Å£©£¬Ê§°Ü·µ»ØNULL
+  */
 char *String_MallocCopy(MemorySource_T select, const char *src, uint32_t max_len)
 {
     void *newPtr = (char *)Memory_Malloc(select, (String_GetLength(src, max_len) + 1) * sizeof(char));
@@ -192,15 +192,15 @@ char *String_MallocCopy(MemorySource_T select, const char *src, uint32_t max_len
 }
 
 /**
- * @brief  °²È«×Ö·û´®¿½±´º¯Êı
- * @param  dst: Ä¿±ê»º³åÇøÖ¸Õë
- * @param  src: Ô´×Ö·û´®Ö¸Õë
- * @param  max_len: ×î´ó¿½±´³¤¶È£¨Ä¿±ê»º³åÇø×Ü´óĞ¡£¬°üº¬½áÎ²µÄ'\0'£©
- * @retval Êµ¼Ê¿½±´µÄ×Ö·ûÊı£¨²»°üº¬½áÎ²µÄ'\0'£©
- * @note   1. ×ÜÊÇÈ·±£Ä¿±ê×Ö·û´®ÒÔ'\0'½áÎ²£¬·ÀÖ¹»º³åÇøÒç³ö
- *         2. Èç¹û max_len Îª0£¬Ôò²»Ö´ĞĞÈÎºÎ²Ù×÷²¢·µ»Ø0
- *         3. Èç¹û src ³¤¶È ¡İ max_len£¬Ôò¿½±´ max_len-1 ¸ö×Ö·û²¢Ìí¼Ó'\0'
- */
+  * @brief  °²È«×Ö·û´®¿½±´º¯Êı
+  * @param  dst Ä¿±ê»º³åÇøÖ¸Õë
+  * @param  src Ô´×Ö·û´®Ö¸Õë
+  * @param  max_len ×î´ó¿½±´³¤¶È£¨Ä¿±ê»º³åÇø×Ü´óĞ¡£¬°üº¬½áÎ²µÄ'\0'£©
+  * @retval Êµ¼Ê¿½±´µÄ×Ö·ûÊı£¨²»°üº¬½áÎ²µÄ'\0'£©
+  * @note   1. ×ÜÊÇÈ·±£Ä¿±ê×Ö·û´®ÒÔ'\0'½áÎ²£¬·ÀÖ¹»º³åÇøÒç³ö
+  *         2. Èç¹û max_len Îª0£¬Ôò²»Ö´ĞĞÈÎºÎ²Ù×÷²¢·µ»Ø0
+  *         3. Èç¹û src ³¤¶È ¡İ max_len£¬Ôò¿½±´ max_len-1 ¸ö×Ö·û²¢Ìí¼Ó'\0'
+  */
 uint32_t String_Copy(char *dst, const char *src, uint32_t max_len)
 {
     /* ²ÎÊıºÏ·¨ĞÔ¼ì²é */
@@ -225,14 +225,14 @@ uint32_t String_Copy(char *dst, const char *src, uint32_t max_len)
 }
 
 /**
- * @brief  »ñÈ¡×Ö·û´®³¤¶È£¨´ø×î´ó³¤¶ÈÏŞÖÆ£©
- * @param  str: ×Ö·û´®Ö¸Õë
- * @param  max_len: ×î´óËÑË÷³¤¶È£¨·ÀÖ¹Ô½½ç·ÃÎÊ£©
- * @retval ×Ö·û´®³¤¶È£¨²»°üº¬½áÎ²µÄ'\0'£©
- * @note   1. ÔÚ [0, max_len) ·¶Î§ÄÚ²éÕÒ '\0'£¬·ÀÖ¹·ÃÎÊ·Ç·¨ÄÚ´æ
- *         2. Èç¹ûÔÚ max_len ·¶Î§ÄÚÎ´ÕÒµ½ '\0'£¬Ôò·µ»Ø max_len
- *         3. ÊÊÓÃÓÚ²»È·¶¨×Ö·û´®ÊÇ·ñÒÔ '\0' ½áÎ²µÄ³¡¾°£¬Èç½ÓÊÕ»º³åÇø
- */
+  * @brief  »ñÈ¡×Ö·û´®³¤¶È£¨´ø×î´ó³¤¶ÈÏŞÖÆ£©
+  * @param  str ×Ö·û´®Ö¸Õë
+  * @param  max_len ×î´óËÑË÷³¤¶È£¨·ÀÖ¹Ô½½ç·ÃÎÊ£©
+  * @retval ×Ö·û´®³¤¶È£¨²»°üº¬½áÎ²µÄ'\0'£©
+  * @note   1. ÔÚ [0, max_len) ·¶Î§ÄÚ²éÕÒ '\0'£¬·ÀÖ¹·ÃÎÊ·Ç·¨ÄÚ´æ
+  *         2. Èç¹ûÔÚ max_len ·¶Î§ÄÚÎ´ÕÒµ½ '\0'£¬Ôò·µ»Ø max_len
+  *         3. ÊÊÓÃÓÚ²»È·¶¨×Ö·û´®ÊÇ·ñÒÔ '\0' ½áÎ²µÄ³¡¾°£¬Èç½ÓÊÕ»º³åÇø
+  */
 uint32_t String_GetLength(const char *str, uint32_t max_len)
 {
     /* ²ÎÊıºÏ·¨ĞÔ¼ì²é */
@@ -253,12 +253,12 @@ uint32_t String_GetLength(const char *str, uint32_t max_len)
 }
 
 /**
- * @brief ÅĞ¶ÏÁ½¸ö×Ö·û´®ÊÇ·ñÏàµÈ
- * @param str1 µÚÒ»¸ö×Ö·û´®
- * @param str2 µÚ¶ş¸ö×Ö·û´®
- * @param max_len ×î´ó±È½Ï³¤¶È
- * @return 1-ÏàµÈ£¬0-²»ÏàµÈ
- */
+  * @brief  ÅĞ¶ÏÁ½¸ö×Ö·û´®ÊÇ·ñÏàµÈ
+  * @param  str1 µÚÒ»¸ö×Ö·û´®
+  * @param  str2 µÚ¶ş¸ö×Ö·û´®
+  * @param  max_len ×î´ó±È½Ï³¤¶È
+  * @retval 1-ÏàµÈ£¬0-²»ÏàµÈ
+  */
 uint32_t String_IsEqual(const char *str1, const char *str2, uint32_t max_len)
 {
     if (str1 == NULL || str2 == NULL || max_len == 0)
@@ -283,12 +283,12 @@ uint32_t String_IsEqual(const char *str1, const char *str2, uint32_t max_len)
 }
 
 /**
- * @brief ±È½ÏÁ½¸ö×Ö·û´®£¨×ÖµäĞò£©
- * @param str1 µÚÒ»¸ö×Ö·û´®
- * @param str2 µÚ¶ş¸ö×Ö·û´®
- * @param max_len ×î´ó±È½Ï³¤¶È
- * @return <0- str1<str2, 0-ÏàµÈ, >0- str1>str2
- */
+  * @brief  ±È½ÏÁ½¸ö×Ö·û´®£¨×ÖµäĞò£©
+  * @param  str1 µÚÒ»¸ö×Ö·û´®
+  * @param  str2 µÚ¶ş¸ö×Ö·û´®
+  * @param  max_len ×î´ó±È½Ï³¤¶È
+  * @retval <0-str1<str2, 0-ÏàµÈ, >0-str1>str2
+  */
 int32_t String_Compare(const char *str1, const char *str2, uint32_t max_len)
 {
     if (str1 == NULL && str2 == NULL)
@@ -326,10 +326,10 @@ int32_t String_Compare(const char *str1, const char *str2, uint32_t max_len)
 }
 
 /**
- * @brief  ×Ö·û´®×ª»»Îª´óĞ´£¨Ô­µØĞŞ¸Ä£©
- * @param  str: ´ı×ª»»µÄ×Ö·û´®Ö¸Õë
- * @param  max_len: ×î´ó×ª»»³¤¶È£¨·ÀÖ¹Ô½½ç·ÃÎÊ£©
- */
+  * @brief  ×Ö·û´®×ª»»Îª´óĞ´£¨Ô­µØĞŞ¸Ä£©
+  * @param  str ´ı×ª»»µÄ×Ö·û´®Ö¸Õë
+  * @param  max_len ×î´ó×ª»»³¤¶È£¨·ÀÖ¹Ô½½ç·ÃÎÊ£©
+  */
 void String_ToUpperCase(char *str, uint32_t max_len)
 {
     uint32_t i = 0;
@@ -345,10 +345,10 @@ void String_ToUpperCase(char *str, uint32_t max_len)
 }
 
 /**
- * @brief  ×Ö·û´®×ª»»ÎªĞ¡Ğ´£¨Ô­µØĞŞ¸Ä£©
- * @param  str: ´ı×ª»»µÄ×Ö·û´®Ö¸Õë
- * @param  max_len: ×î´ó×ª»»³¤¶È£¨·ÀÖ¹Ô½½ç·ÃÎÊ£©
- */
+  * @brief  ×Ö·û´®×ª»»ÎªĞ¡Ğ´£¨Ô­µØĞŞ¸Ä£©
+  * @param  str ´ı×ª»»µÄ×Ö·û´®Ö¸Õë
+  * @param  max_len ×î´ó×ª»»³¤¶È£¨·ÀÖ¹Ô½½ç·ÃÎÊ£©
+  */
 void String_ToLowerCase(char *str, uint32_t max_len)
 {
     uint32_t i = 0;
@@ -364,22 +364,22 @@ void String_ToLowerCase(char *str, uint32_t max_len)
 }
 
 /**
- * @brief  ×Ö·û×ª»»ÎªĞ¡Ğ´£¨¸¨Öúº¯Êı£©
- * @param  ch: ´ı×ª»»µÄ×Ö·û
- * @return ×ª»»ºóµÄ×Ö·û
- */
+  * @brief  ×Ö·û×ª»»ÎªĞ¡Ğ´£¨¸¨Öúº¯Êı£©
+  * @param  ch ´ı×ª»»µÄ×Ö·û
+  * @retval ×ª»»ºóµÄ×Ö·û
+  */
 static char Tolower(char ch)
 {
     return ch >= 'A' && ch <= 'Z' ? ch + 32 : ch;
 }
 
 /**
- * @brief ±È½ÏÁ½¸ö×Ö·û´®£¨×ÖµäĞò£¬²»Çø·Ö´óĞ¡Ğ´£©
- * @param str1 µÚÒ»¸ö×Ö·û´®
- * @param str2 µÚ¶ş¸ö×Ö·û´®
- * @param max_len ×î´ó±È½Ï³¤¶È
- * @return <0- str1<str2, 0-ÏàµÈ, >0- str1>str2
- */
+  * @brief  ±È½ÏÁ½¸ö×Ö·û´®£¨×ÖµäĞò£¬²»Çø·Ö´óĞ¡Ğ´£©
+  * @param  str1 µÚÒ»¸ö×Ö·û´®
+  * @param  str2 µÚ¶ş¸ö×Ö·û´®
+  * @param  max_len ×î´ó±È½Ï³¤¶È
+  * @retval <0-str1<str2, 0-ÏàµÈ, >0-str1>str2
+  */
 int32_t String_CompareWithoutCase(const char *str1, const char *str2, uint32_t max_len)
 {
     if (str1 == NULL && str2 == NULL)
@@ -417,12 +417,12 @@ int32_t String_CompareWithoutCase(const char *str1, const char *str2, uint32_t m
 }
 
 /**
- * @brief ×Ö·û´®Á¬½Ó£¨°²È«°æ£©
- * @param dst Ä¿±ê×Ö·û´®»º³åÇø
- * @param src Ô´×Ö·û´®
- * @param max_len Ä¿±ê»º³åÇø×Ü´óĞ¡£¨°üº¬½áÎ²µÄ'\0'£©
- * @return Á¬½ÓºóµÄ×Ö·û´®³¤¶È£¨²»°üº¬½áÎ²µÄ'\0'£©
- */
+  * @brief  ×Ö·û´®Á¬½Ó£¨°²È«°æ£©
+  * @param  dst Ä¿±ê×Ö·û´®»º³åÇø
+  * @param  src Ô´×Ö·û´®
+  * @param  max_len Ä¿±ê»º³åÇø×Ü´óĞ¡£¨°üº¬½áÎ²µÄ'\0'£©
+  * @retval Á¬½ÓºóµÄ×Ö·û´®³¤¶È£¨²»°üº¬½áÎ²µÄ'\0'£©
+  */
 uint32_t String_Concat(char *dst, const char *src, uint32_t max_len)
 {
     if (dst == NULL || src == NULL || max_len == 0)
@@ -456,13 +456,12 @@ uint32_t String_Concat(char *dst, const char *src, uint32_t max_len)
 }
 
 /**
- * @brief  KMPËã·¨Ç°×º±í¼ÆËãº¯Êı£¨Partial Match Table£©
- * @param  pattern: Ä£Ê½´®£¨×Ó´®£©
- * @param  pattern_len: Ä£Ê½´®³¤¶È
- * @param  lps: Êä³öµÄÇ°×º±íÊı×é
- * @retval ÎŞ
- * @note   Ê±¼ä¸´ÔÓ¶ÈO(m)£¬mÎªÄ£Ê½´®³¤¶È
- */
+  * @brief  KMPËã·¨Ç°×º±í¼ÆËãº¯Êı£¨Partial Match Table£©
+  * @param  pattern Ä£Ê½´®£¨×Ó´®£©
+  * @param  pattern_len Ä£Ê½´®³¤¶È
+  * @param  lps Êä³öµÄÇ°×º±íÊı×é
+  * @note   Ê±¼ä¸´ÔÓ¶ÈO(m)£¬mÎªÄ£Ê½´®³¤¶È
+  */
 static void KMP_ComputeLPS(const char *pattern, uint32_t pattern_len, uint32_t *lps)
 {
     if (pattern == NULL || lps == NULL || pattern_len == 0)
@@ -498,13 +497,13 @@ static void KMP_ComputeLPS(const char *pattern, uint32_t pattern_len, uint32_t *
 }
 
 /**
- * @brief  ²éÕÒ×Ó´®ÔÚ¸¸´®ÖĞµÄÎ»ÖÃ£¨°²È«°æ£¬´ø³¤¶ÈÏŞÖÆ£©
- * @param  parent: ¸¸´®Ö¸Õë
- * @param  sub: ×Ó´®Ö¸Õë
- * @param  parent_max_len: ¸¸´®×î´ó³¤¶È
- * @param  sub_max_len: ×Ó´®×î´ó³¤¶È
- * @return ×Ó´®ÔÚ¸¸´®ÖĞµÄÆğÊ¼Î»ÖÃË÷Òı£¬Î´ÕÒµ½·µ»Ø0xFFFFFFFF
- */
+  * @brief  ²éÕÒ×Ó´®ÔÚ¸¸´®ÖĞµÄÎ»ÖÃ£¨°²È«°æ£¬´ø³¤¶ÈÏŞÖÆ£©
+  * @param  parent ¸¸´®Ö¸Õë
+  * @param  sub ×Ó´®Ö¸Õë
+  * @param  parent_max_len ¸¸´®×î´ó³¤¶È
+  * @param  sub_max_len ×Ó´®×î´ó³¤¶È
+  * @retval ×Ó´®ÔÚ¸¸´®ÖĞµÄÆğÊ¼Î»ÖÃË÷Òı£¬Î´ÕÒµ½·µ»Ø0xFFFFFFFF
+  */
 uint32_t String_FindSubstring(const char *parent, const char *sub, uint32_t parent_max_len, uint32_t sub_max_len)
 {
     /* ²ÎÊıºÏ·¨ĞÔ¼ì²é */
@@ -607,34 +606,34 @@ uint32_t String_FindSubstring(const char *parent, const char *sub, uint32_t pare
 }
 
 /**
- * @brief  ÅĞ¶Ï×Ó´®ÊÇ·ñÎª¸¸´®µÄ×Ó´®£¨°²È«°æ£¬´ø³¤¶ÈÏŞÖÆ£©
- * @param  parent: ¸¸´®Ö¸Õë
- * @param  sub: ×Ó´®Ö¸Õë
- * @param  parent_max_len: ¸¸´®×î´ó³¤¶È
- * @param  sub_max_len: ×Ó´®×î´ó³¤¶È
- * @return 1-ÊÇ×Ó´®£¬0-²»ÊÇ×Ó´®
- */
+  * @brief  ÅĞ¶Ï×Ó´®ÊÇ·ñÎª¸¸´®µÄ×Ó´®£¨°²È«°æ£¬´ø³¤¶ÈÏŞÖÆ£©
+  * @param  parent ¸¸´®Ö¸Õë
+  * @param  sub ×Ó´®Ö¸Õë
+  * @param  parent_max_len ¸¸´®×î´ó³¤¶È
+  * @param  sub_max_len ×Ó´®×î´ó³¤¶È
+  * @retval 1-ÊÇ×Ó´®£¬0-²»ÊÇ×Ó´®
+  */
 uint32_t String_IsSubstring(const char *parent, const char *sub, uint32_t parent_max_len, uint32_t sub_max_len)
 {
     return String_FindSubstring(parent, sub, parent_max_len, sub_max_len) != 0xFFFFFFFF; /* Î´ÕÒµ½×Ó´® */
 }
 
 /**
- * @brief  ÅĞ¶Ï×Ö·ûÊÇ·ñÎª¿Õ°××Ö·û
- * @param  ch: ´ı¼ì²éµÄ×Ö·û
- * @retval 1-ÊÇ¿Õ°××Ö·û£¬0-²»ÊÇ¿Õ°××Ö·û
- */
+  * @brief  ÅĞ¶Ï×Ö·ûÊÇ·ñÎª¿Õ°××Ö·û
+  * @param  ch ´ı¼ì²éµÄ×Ö·û
+  * @retval 1-ÊÇ¿Õ°××Ö·û£¬0-²»ÊÇ¿Õ°××Ö·û
+  */
 static uint32_t String_IsWhitespace(char ch)
 {
     return (ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == '\v' || ch == '\f') ? 1 : 0;
 }
 
 /**
- * @brief  É¾³ı×Ö·û´®Ç°ºóµÄ¿Õ°××Ö·û£¨Ô­µØĞŞ¸Ä£©
- * @param  str: ´ı´¦ÀíµÄ×Ö·û´®Ö¸Õë
- * @param  max_len: ×î´ó´¦Àí³¤¶È£¨·ÀÖ¹Ô½½ç·ÃÎÊ£©
- * @retval ´¦ÀíºóµÄ×Ö·û´®³¤¶È£¨²»°üº¬½áÎ²µÄ'\0'£©
- */
+  * @brief  É¾³ı×Ö·û´®Ç°ºóµÄ¿Õ°××Ö·û£¨Ô­µØĞŞ¸Ä£©
+  * @param  str ´ı´¦ÀíµÄ×Ö·û´®Ö¸Õë
+  * @param  max_len ×î´ó´¦Àí³¤¶È£¨·ÀÖ¹Ô½½ç·ÃÎÊ£©
+  * @retval ´¦ÀíºóµÄ×Ö·û´®³¤¶È£¨²»°üº¬½áÎ²µÄ'\0'£©
+  */
 uint32_t String_Trim(char *str, uint32_t max_len)
 {
     /* ²ÎÊıºÏ·¨ĞÔ¼ì²é */
@@ -690,10 +689,11 @@ uint32_t String_Trim(char *str, uint32_t max_len)
 }
 
 /**
- * @brief  BKDR¹şÏ£º¯Êı£¨Çø·Ö´óĞ¡Ğ´£©
- * @param  str ÊäÈë×Ö·û´®
- * @return ¹şÏ£Öµ
- */
+  * @brief  BKDR¹şÏ£º¯Êı£¨Çø·Ö´óĞ¡Ğ´£©
+  * @param  str ÊäÈë×Ö·û´®
+  * @param  max_len ×î´ó´¦Àí³¤¶È
+  * @retval ¹şÏ£Öµ
+  */
 uint32_t String_HashKey(const char *str, uint32_t max_len)
 {
     uint32_t seed = 131; /* 31 131 1313 13131 131313 etc.. */
@@ -711,10 +711,11 @@ uint32_t String_HashKey(const char *str, uint32_t max_len)
 }
 
 /**
- * @brief  BKDR¹şÏ£º¯Êı£¨²»Çø·Ö´óĞ¡Ğ´£©
- * @param  str ÊäÈë×Ö·û´®
- * @return ¹şÏ£Öµ
- */
+  * @brief  BKDR¹şÏ£º¯Êı£¨²»Çø·Ö´óĞ¡Ğ´£©
+  * @param  str ÊäÈë×Ö·û´®
+  * @param  max_len ×î´ó´¦Àí³¤¶È
+  * @retval ¹şÏ£Öµ
+  */
 uint32_t String_HashKeyWithoutCase(const char *str, uint32_t max_len)
 {
     uint32_t seed = 131; /* 31 131 1313 13131 131313 etc.. */

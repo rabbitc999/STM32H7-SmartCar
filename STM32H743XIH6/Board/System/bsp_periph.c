@@ -3,11 +3,10 @@
 void Assert_Failed(char *file, uint32_t line);
 
 /**
- * @brief  使能指定 GPIO 端口的时钟
- * @param  port: GPIO 端口（如 GPIOA）
- * @retval 无
- * @note   仅内部调用，自动匹配端口对应的时钟使能函数
- */
+  * @brief  使能指定 GPIO 端口的时钟
+  * @param  port GPIO 端口（如 GPIOA）
+  * @note   仅内部调用，自动匹配端口对应的时钟使能函数
+  */
 void BSP_GPIO_ClkEnable(GPIO_TypeDef *port)
 {
     /* 参数有效性校验 */
@@ -63,13 +62,12 @@ void BSP_GPIO_ClkEnable(GPIO_TypeDef *port)
 }
 
 /**
- * @brief  使能指定定时器的外设时钟
- * @param  timInstance: 定时器实例指针（如TIM1、TIM8等）
- * @retval 无
- * @note   1. 自动匹配定时器对应的RCC时钟使能函数；
- *         2. 支持STM32H7系列常用定时器（TIM1~TIM17，STM32H7没有TIM9，TIM10，TIM11定时器）；
- *         3. 重复调用无副作用（RCC时钟使能可多次执行）
- */
+  * @brief  使能指定定时器的外设时钟
+  * @param  timInstance 定时器实例指针（如TIM1、TIM8等）
+  * @note   1. 自动匹配定时器对应的RCC时钟使能函数；
+  *         2. 支持STM32H7系列常用定时器（TIM1~TIM17，STM32H7没有TIM9，TIM10，TIM11定时器）；
+  *         3. 重复调用无副作用（RCC时钟使能可多次执行）
+  */
 void BSP_TIM_ClkEnable(TIM_TypeDef *timInstance)
 {
     /* 参数有效性校验 */
@@ -137,13 +135,12 @@ void BSP_TIM_ClkEnable(TIM_TypeDef *timInstance)
 }
 
 /**
- * @brief  使能指定I2C外设的时钟
- * @param  i2cInstance: I2C实例指针（如I2C1、I2C2等）
- * @retval 无
- * @note   1. 自动匹配I2C对应的RCC时钟使能函数；
- *         2. 支持STM32H7系列常用I2C（I2C1~I2C4）；
- *         3. 重复调用无副作用（RCC时钟使能可多次执行）
- */
+  * @brief  使能指定I2C外设的时钟
+  * @param  i2cInstance I2C实例指针（如I2C1、I2C2等）
+  * @note   1. 自动匹配I2C对应的RCC时钟使能函数；
+  *         2. 支持STM32H7系列常用I2C（I2C1~I2C4）；
+  *         3. 重复调用无副作用（RCC时钟使能可多次执行）
+  */
 void BSP_I2C_ClkEnable(I2C_TypeDef *i2cInstance)
 {
     /* 参数有效性校验 */
@@ -171,13 +168,12 @@ void BSP_I2C_ClkEnable(I2C_TypeDef *i2cInstance)
 }
 
 /**
- * @brief  使能指定SPI外设的时钟
- * @param  spiInstance: SPI实例指针（如SPI1、SPI2等）
- * @retval 无
- * @note   1. 自动匹配SPI对应的RCC时钟使能函数；
- *         2. 支持STM32H7系列常用SPI（SPI1~SPI6）；
- *         3. 重复调用无副作用（RCC时钟使能可多次执行）
- */
+  * @brief  使能指定SPI外设的时钟
+  * @param  spiInstance SPI实例指针（如SPI1、SPI2等）
+  * @note   1. 自动匹配SPI对应的RCC时钟使能函数；
+  *         2. 支持STM32H7系列常用SPI（SPI1~SPI6）；
+  *         3. 重复调用无副作用（RCC时钟使能可多次执行）
+  */
 void BSP_SPI_ClkEnable(SPI_TypeDef *spiInstance)
 {
     /* 参数有效性校验 */
@@ -213,14 +209,13 @@ void BSP_SPI_ClkEnable(SPI_TypeDef *spiInstance)
 }
 
 /**
- * @brief  使能指定串口外设的时钟
- * @param  usartInstance: 串口实例指针（如USART1、UART4等）
- * @retval 无
- * @note   1. 自动匹配串口对应的RCC时钟使能函数，兼容USART/UART前缀实例；
- *         2. 支持STM32H7系列常用串口（USART1~USART3、UART4~UART8）；
- *         3. 重复调用无副作用（RCC时钟使能可多次执行）；
- *         4. 仅支持硬件串口，不包含虚拟串口（如USB转串口）
- */
+  * @brief  使能指定串口外设的时钟
+  * @param  usartInstance 串口实例指针（如USART1、UART4等）
+  * @note   1. 自动匹配串口对应的RCC时钟使能函数，兼容USART/UART前缀实例；
+  *         2. 支持STM32H7系列常用串口（USART1~USART3、UART4~UART8）；
+  *         3. 重复调用无副作用（RCC时钟使能可多次执行）；
+  *         4. 仅支持硬件串口，不包含虚拟串口（如USB转串口）
+  */
 void BSP_USART_ClkEnable(USART_TypeDef *usartInstance)
 {
     /* 参数有效性校验 */
@@ -264,12 +259,11 @@ void BSP_USART_ClkEnable(USART_TypeDef *usartInstance)
 }
 
 /**
- * @brief  使能指定DMA控制器的时钟
- * @param  dmaInstance: DMA实例指针（如DMA1、DMA2）
- * @retval 无
- * @note   1. 支持STM32H7常用DMA控制器（DMA1、DMA2）；
- *         2. 重复调用无副作用
- */
+  * @brief  使能指定DMA控制器的时钟
+  * @param  dmaInstance DMA实例指针（如DMA1、DMA2）
+  * @note   1. 支持STM32H7常用DMA控制器（DMA1、DMA2）；
+  *         2. 重复调用无副作用
+  */
 void BSP_DMA_ClkEnable(DMA_TypeDef *dmaInstance)
 {
     if (dmaInstance == NULL)
@@ -288,12 +282,11 @@ void BSP_DMA_ClkEnable(DMA_TypeDef *dmaInstance)
 }
 
 /**
- * @brief  GPIO引脚初始化函数
- * @param  port: GPIO端口（如GPIOA）
- * @param  pin: GPIO引脚（如GPIO_PIN_0）
- * @param  mode: GPIO模式（如GPIO_MODE_OUTPUT_PP）
- * @param  pull: GPIO上下拉配置（如GPIO_PULLUP）
- */
+  * @brief  GPIO引脚初始化函数
+  * @param  port GPIO端口（如GPIOA）
+  * @param  pin GPIO引脚（如GPIO_PIN_0）
+  * @param  mode GPIO模式（如GPIO_MODE_OUTPUT_PP）
+  */
 void BSP_GPIO_Init(GPIO_TypeDef *port, uint16_t pin, GPIO_MODE_T mode)
 {
     GPIO_InitTypeDef GPIO_InitStruct = {0};
@@ -395,14 +388,12 @@ void BSP_GPIO_Init(GPIO_TypeDef *port, uint16_t pin, GPIO_MODE_T mode)
 }
 
 /**
- * @brief  GPIO引脚初始化函数
- * @param  port: GPIO端口（如GPIOA）
- * @param  pin: GPIO引脚（如GPIO_PIN_0）
- * @param  mode: GPIO模式（如GPIO_MODE_OUTPUT_PP）
- * @param  pull: GPIO上下拉配置（如GPIO_PULLUP）
- * @param  speed: GPIO速度（如GPIO_SPEED_FREQ_HIGH）
- * @param  alternate: GPIO复用功能（如GPIO_AF0_RTC_50Hz）
- */
+  * @brief  GPIO引脚初始化函数
+  * @param  port GPIO端口（如GPIOA）
+  * @param  pin GPIO引脚（如GPIO_PIN_0）
+  * @param  mode GPIO模式（如GPIO_MODE_OUTPUT_PP）
+  * @param  alternate GPIO复用功能（如GPIO_AF0_RTC_50Hz）
+  */
 void BSP_GPIO_InitEx(GPIO_TypeDef *port, uint16_t pin, GPIO_MODE_T mode, uint32_t alternate)
 {
     GPIO_InitTypeDef GPIO_InitStruct = {0};
@@ -509,14 +500,11 @@ void BSP_GPIO_InitEx(GPIO_TypeDef *port, uint16_t pin, GPIO_MODE_T mode, uint32_
 }
 
 /**
- * @brief  GPIO引脚初始化函数
- * @param  port: GPIO端口（如GPIOA）
- * @param  pin: GPIO引脚（如GPIO_PIN_0）
- * @param  mode: GPIO模式（如GPIO_MODE_OUTPUT_PP）
- * @param  pull: GPIO上下拉配置（如GPIO_PULLUP）
- * @param  speed: GPIO速度（如GPIO_SPEED_FREQ_HIGH）
- * @param  alternate: GPIO复用功能（如GPIO_AF0_RTC_50Hz）
- */
+  * @brief  GPIO引脚初始化函数
+  * @param  port GPIO端口（如GPIOA）
+  * @param  pin GPIO引脚（如GPIO_PIN_0）
+  * @param  mode GPIO模式（如GPIO_MODE_OUTPUT_PP）
+  */
 void BSP_GPIO_FastModeInit(GPIO_TypeDef *port, uint16_t pin, GPIO_MODE_T mode)
 {
     GPIO_InitTypeDef GPIO_InitStruct = {0};
@@ -599,11 +587,11 @@ void BSP_GPIO_FastModeInit(GPIO_TypeDef *port, uint16_t pin, GPIO_MODE_T mode)
 }
 
 /**
- * @brief  NVIC中断初始化，并开启中断
- * @param  irq 中断线
- * @param  preemption GPIO引脚（如GPIO_PIN_0）
- * @param  sub GPIO模式（如GPIO_MODE_OUTPUT_PP）
- */
+  * @brief  NVIC中断初始化，并开启中断
+  * @param  irq 中断线
+  * @param  preemption 抢占优先级
+  * @param  sub 子优先级
+  */
 void BSP_NVIC_Init(IRQn_Type irq, uint8_t preemption, uint8_t sub)
 {
     HAL_NVIC_SetPriority(irq, preemption, sub);
@@ -611,21 +599,21 @@ void BSP_NVIC_Init(IRQn_Type irq, uint8_t preemption, uint8_t sub)
 }
 
 /**
- * @brief 配置TIM和NVIC，用于简单的定时中断，开启定时中断。另外注意中断服务程序需要由用户应用程序实现。
- * @param TIMx : 定时器
- * @param _ulTime : 定时周期（us）。 0 表示关闭。
- * @param _PreemptionPriority : 抢占优先级
- * @param _SubPriority : 子优先级
- * @note TIM定时中断服务程序范例，必须清中断标志
-    void TIM6_DAC_IRQHandler(void)
-    {
-        if (LL_TIM_IsActiveFlag_UPDATE(TIM6))
-        {
-            //添加用户代码
-            LL_TIM_ClearFlag_UPDATE(TIM6);
-        }
-    }
- */
+  * @brief  配置TIM和NVIC，用于简单的定时中断，开启定时中断。另外注意中断服务程序需要由用户应用程序实现。
+  * @param  TIMx 定时器
+  * @param  ulTime 定时周期（us），0表示关闭
+  * @param  _PreemptionPriority 抢占优先级
+  * @param  _SubPriority 子优先级
+  * @note   TIM定时中断服务程序范例，必须清中断标志
+  *         void TIM6_DAC_IRQHandler(void)
+  *         {
+  *             if (LL_TIM_IsActiveFlag_UPDATE(TIM6))
+  *             {
+  *                 //添加用户代码
+  *                 LL_TIM_ClearFlag_UPDATE(TIM6);
+  *             }
+  *         }
+  */
 void BSP_TIM_Base_Init(TIM_TypeDef* TIMx, uint32_t ulTime, uint8_t _PreemptionPriority, uint8_t _SubPriority)
 {
 	TIM_HandleTypeDef TimHandle = {0};

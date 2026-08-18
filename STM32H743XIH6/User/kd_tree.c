@@ -6,17 +6,17 @@
 LidarPosition_T g_LidarPosition;
 
 /**
- * @brief 获取下一个可用节点的索引
- * @return 下一个可用节点的索引
- */
+  * @brief  获取下一个可用节点的索引
+  * @retval 下一个可用节点的索引
+  */
 int32_t LidarPosition_GetNextAvailableNodeIndex(void)
 {
     return g_LidarPosition.availableNodeIndex++;  // 分配后指针+1
 }
 
 /**
- * @brief 重置 KD-Tree 节点状态
- */
+  * @brief  重置 KD-Tree 节点状态
+  */
 void LidarPosition_ResetNodes(void)
 {
     Memory_Set(g_LidarPosition.NodeKDNodes, 0, sizeof(LidarNodeKD_T) * LIDAR_POSITION_MAX_NODES);
@@ -25,33 +25,35 @@ void LidarPosition_ResetNodes(void)
 }
 
 /**
- * @brief 提取x坐标的函数
- * @param p 指向 LidarPoint2D_T 的指针
- * @retval float 点的x坐标
- */
+  * @brief  按x坐标升序排序的比较函数
+  * @param  a 指向第一个点的指针
+  * @param  b 指向第二个点的指针
+  * @retval 两点的x坐标差值
+  */
 static int SortByX(const void *a, const void *b)
 {
     return ((LidarPoint2D_T *)a)->x - ((LidarPoint2D_T *)b)->x;
 }
 
 /**
- * @brief 提取y坐标的函数
- * @param p 指向 LidarPoint2D_T 的指针
- * @retval float 点的y坐标
- */
+  * @brief  按y坐标升序排序的比较函数
+  * @param  a 指向第一个点的指针
+  * @param  b 指向第二个点的指针
+  * @retval 两点的y坐标差值
+  */
 static int SortByY(const void *a, const void *b)
 {
     return ((LidarPoint2D_T *)a)->y - ((LidarPoint2D_T *)b)->y;
 }
 
 /**
- * @brief 查找中位数
- * @param points 点云数组
- * @param split 分割维度（0表示distance，1表示theta）
- * @param start 起始索引
- * @param end 结束索引
- * @return 指向中位数点的指针
- */
+  * @brief  在点云数组中查找中位数点
+  * @param  points 点云数组
+  * @param  split 分割维度（0表示x坐标，1表示y坐标）
+  * @param  start 起始索引
+  * @param  end   结束索引
+  * @retval 指向中位数点的指针
+  */
 LidarPoint2D_T *LidarPosition_FindMedian(LidarPoint2D_T points[], uint8_t split, int32_t start, int32_t end)
 {
     int32_t n = end - start + 1;
@@ -75,13 +77,13 @@ LidarPoint2D_T *LidarPosition_FindMedian(LidarPoint2D_T points[], uint8_t split,
 }
 
 /**
- * @brief 递归构建 KD-Tree
- * @param points 点云数组
- * @param depth 当前深度
- * @param start 起始索引
- * @param end 结束索引
- * @return 指向当前节点的指针
- */
+  * @brief  递归构建 KD-Tree
+  * @param  points 点云数组
+  * @param  depth  当前深度
+  * @param  start  起始索引
+  * @param  end    结束索引
+  * @retval 指向当前节点的指针
+  */
 LidarNodeKD_T *LidarPosition_BuildKDTree(LidarPoint2D_T points[], int32_t depth, int32_t start, int32_t end)
 {
     if (start <= end)
@@ -126,12 +128,12 @@ LidarNodeKD_T *LidarPosition_BuildKDTree(LidarPoint2D_T points[], int32_t depth,
 }
 
 /**
- * @brief 查找最短距离
- * @param node 当前节点
- * @param point 查询点
- * @param depth 当前深度
- * @param d_min 输出：[0]最短距离，[1]x偏移，[2]y偏移
- */
+  * @brief  在 KD-Tree 中查找查询点到最近节点的最短距离
+  * @param  node  当前节点
+  * @param  point 查询点
+  * @param  depth 当前深度
+  * @param  d_min 输出：[0]最短距离，[1]x偏移，[2]y偏移
+  */
 void LidarPosition_FindMinDistance(LidarNodeKD_T *node, LidarPoint2D_T point, int32_t depth, float d_min[])
 {
     while (node != NULL)
@@ -173,8 +175,8 @@ void LidarPosition_FindMinDistance(LidarNodeKD_T *node, LidarPoint2D_T point, in
 }
 
 /**
- * @brief 重置点云数据
- */
+  * @brief  重置点云数据
+  */
 static void LidarPosition_PointsReset(void)
 {
     LidarPosition_ResetNodes();
@@ -185,23 +187,24 @@ static void LidarPosition_PointsReset(void)
 }
 
 /**
- * @brief 从旋转矩阵提取旋转角度
- * @param rotation 旋转矩阵
- * @return 旋转角度（弧度）
- */
+  * @brief  从旋转矩阵提取旋转角度
+  * @param  rotation 旋转矩阵
+  * @retval 旋转角度（弧度）
+  */
 static float LidarPosition_ExtractRotationAngle(const Matrix2x2_T* rotation)
 {
     return atan2(rotation->m21, rotation->m11);
 }
 
 /**
- * @brief 使用搜索法估计旋转角度
- * @param targetPoints 目标点云  
- * @param pointCount 点数
- * @param searchRange 搜索范围(度)
- * @param stepSize 搜索步长(度)
- * @return 最佳旋转角度
- */
+  * @brief  在指定角度范围内搜索最佳旋转匹配角度
+  * @param  targetPoints 目标点云
+  * @param  pointCount   点数
+  * @param  startAngle   起始角度（度）
+  * @param  endAngle     结束角度（度）
+  * @param  stepSize     搜索步长（度）
+  * @retval 最佳旋转角度
+  */
 float SearchForBestRotationInRange(LidarPoint2D_T *targetPoints, int32_t pointCount, float startAngle, float endAngle, float stepSize)
 {
     float bestAngle = 0.0f;
@@ -237,6 +240,12 @@ float SearchForBestRotationInRange(LidarPoint2D_T *targetPoints, int32_t pointCo
     return bestAngle;
 }
 
+/**
+  * @brief  分层搜索点云最佳旋转角度，先粗搜再细搜
+  * @param  targetPoints 目标点云
+  * @param  pointCount   点数
+  * @retval 最佳旋转角度
+  */
 float HierarchicalRotationSearch(LidarPoint2D_T *targetPoints, int32_t pointCount)
 {
     float coarseAngle = SearchForBestRotationInRange(targetPoints, pointCount, -30.0f, 30.0f, 5.0f);
@@ -245,6 +254,13 @@ float HierarchicalRotationSearch(LidarPoint2D_T *targetPoints, int32_t pointCoun
     return fineAngle;
 }
 
+/**
+  * @brief  基于KD-Tree的激光雷达点云配准定位
+  * @param  PointList  激光雷达点云数据列表
+  * @param  currentYaw 当前偏航角
+  * @param  result     输出结果数组：[0]位置x, [1]位置y, [2]旋转z, [3]迭代次数
+  * @param  startFlag  启动标志，0表示初始化复位
+  */
 void LidarPosition_Positioning(LidarDataList_T *PointList, float currentYaw, int32_t *result, uint8_t startFlag)
 {
     static int32_t counter = 0;                   // 计数器
@@ -430,11 +446,10 @@ void LidarPosition_Positioning(LidarDataList_T *PointList, float currentYaw, int
 }
 
 /**
- * @brief 先序遍历 KD-Tree
- * @param node 当前节点
- * @param outputBuffer 输出缓冲区
- * @param length 缓冲区长度
- */
+  * @brief  先序遍历 KD-Tree 并输出点云信息到缓冲区
+  * @param  outputBuffer 输出缓冲区
+  * @param  length       缓冲区长度
+  */
 void LidarPosition_PreorderKDTree(char* outputBuffer, uint32_t length)
 {
 	if (outputBuffer == NULL || length == 0) return;

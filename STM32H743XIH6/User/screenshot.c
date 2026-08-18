@@ -55,14 +55,13 @@ GUI_DeviceInfo_T g_OLED_DeviceInfo = {
 };
 
 /**
- * @brief LCD点绘制适配器函数实现
- * @details 调用底层LCD驱动的点绘制函数
- *
- * @param deviceInfo 设备信息结构体指针
- * @param x 点的X坐标
- * @param y 点的Y坐标
- * @param color 点的颜色（32位RGB格式）
- */
+  * @brief  LCD点绘制适配器函数实现
+  * @param  deviceInfo 设备信息结构体指针
+  * @param  x 点的X坐标
+  * @param  y 点的Y坐标
+  * @param  color 点的颜色（32位RGB格式）
+  * @note   调用底层LCD驱动的点绘制函数
+  */
 void GUI_OLED_DrawPointAdapter(GUI_DeviceInfo_T *deviceInfo, uint16_t x, uint16_t y, uint32_t color)
 {
     static uint16_t Width = 0, Height = 0;
@@ -92,13 +91,12 @@ void GUI_OLED_DrawPointAdapter(GUI_DeviceInfo_T *deviceInfo, uint16_t x, uint16_
 }
 
 /**
- * @brief 内存设备绘制点回调函数
- * @param deviceInfo 设备信息结构体指针
- * @param x 目标点X坐标
- * @param y 目标点Y坐标
- * @param color 绘制颜色值
- * @note 将点绘制到内存图形缓冲区，自动进行边界检查
- */
+  * @brief  内存设备绘制点回调函数
+  * @param  x 目标点X坐标
+  * @param  y 目标点Y坐标
+  * @param  color 绘制颜色值
+  * @note   将点绘制到内存图形缓冲区，自动进行边界检查
+  */
 void Screenshot_BufferDrawPoint(uint16_t x, uint16_t y, uint32_t color)
 {
     static uint16_t Width = 0, Height = 0;
@@ -127,15 +125,14 @@ void Screenshot_BufferDrawPoint(uint16_t x, uint16_t y, uint32_t color)
 }
 
 /**
- * @brief 内存设备区域填充回调函数
- * @param deviceInfo 设备信息结构体指针
- * @param x 起始X坐标
- * @param y 起始Y坐标
- * @param Width 填充区域宽度
- * @param Height 填充区域高度
- * @param color 填充颜色值
- * @note 自动裁剪填充区域至缓冲区边界内
- */
+  * @brief  内存设备区域填充回调函数
+  * @param  x 起始X坐标
+  * @param  y 起始Y坐标
+  * @param  Width 填充区域宽度
+  * @param  Height 填充区域高度
+  * @param  color 填充颜色值
+  * @note   自动裁剪填充区域至缓冲区边界内
+  */
 void Screenshot_BufferFillColor(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, uint32_t color)
 {
     int32_t i, j;
@@ -150,15 +147,14 @@ void Screenshot_BufferFillColor(uint16_t x, uint16_t y, uint16_t Width, uint16_t
 }
 
 /**
- * @brief 内存设备区域填充回调函数
- * @param deviceInfo 设备信息结构体指针
- * @param x 起始X坐标
- * @param y 起始Y坐标
- * @param Width 填充区域宽度
- * @param Height 填充区域高度
- * @param color 填充颜色值
- * @note 自动裁剪填充区域至缓冲区边界内
- */
+  * @brief  内存设备绘制缓冲区回调函数
+  * @param  x 起始X坐标
+  * @param  y 起始Y坐标
+  * @param  buffer 图像数据缓冲区指针
+  * @param  Width 绘制区域宽度
+  * @param  Height 绘制区域高度
+  * @note   自动裁剪绘制区域至缓冲区边界内
+  */
 void Screenshot_BufferDrawBuffer(uint16_t x, uint16_t y, const uint8_t *buffer, uint16_t Width, uint16_t Height)
 {
     uint16_t i = 0, j = 0, *ptr = (uint16_t *)buffer;
@@ -173,10 +169,10 @@ void Screenshot_BufferDrawBuffer(uint16_t x, uint16_t y, const uint8_t *buffer, 
 }
 
 /**
- * @brief 生成基于时间的文件名
- * @param filename 输出文件名缓冲区
- * @param size 缓冲区大小
- */
+  * @brief  生成基于时间的文件名
+  * @param  filename 输出文件名缓冲区
+  * @param  size 缓冲区大小
+  */
 static void Screenshot_GenerateFilename(char *filename, uint32_t size)
 {
     RTC_ReadTime();
@@ -198,8 +194,11 @@ typedef struct tagTJE_WriteContext_T
 } TJE_WriteContext_T;
 
 /**
- * @brief tiny_jpeg 写入内存回调
- */
+  * @brief  tiny_jpeg 写入内存回调
+  * @param  context 写入上下文指针
+  * @param  data 待写入数据指针
+  * @param  size 待写入数据大小
+  */
 static void TJE_WriteMemory(void *context, void *data, int size)
 {
     TJE_WriteContext_T *ctx = (TJE_WriteContext_T *)context;
@@ -214,12 +213,13 @@ static void TJE_WriteMemory(void *context, void *data, int size)
 }
 
 /**
- * @brief 截取LCD/OLED当前屏幕信息
- * @param filename 输出文件名缓冲区
- * @param filenameSize 输出文件名缓冲区大小
- * @param selected 选择的屏幕输出
- * @return 转换是否成功，成功返回非零值(写入文件大小)
- */
+  * @brief  截取LCD/OLED当前屏幕信息
+  * @param  filename 输出文件名缓冲区
+  * @param  filenameSize 输出文件名缓冲区大小
+  * @param  selected 选择的屏幕输出
+  * @retval 0 转换失败
+  * @retval 非零值 转换成功，返回写入文件的大小
+  */
 uint32_t Screenshot_Run(char *filename, uint32_t filenameSize, uint8_t selected)
 {
     uint32_t writeBytes = 0;

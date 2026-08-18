@@ -40,10 +40,9 @@ static MemoryManager_T s_MemoryManager = {
 };
 
 /**
- * @brief       内存管理初始化
- * @param       memx : 所属内存块
- * @retval      无
- */
+  * @brief  内存管理初始化
+  * @param  memx 所属内存块
+  */
 void MemoryManager_Init(uint8_t memx)
 {
     uint8_t mttSize = sizeof(MT_TYPE);                                         /* 获取memmap数组的类型长度(uint16_t /uint32_t)*/
@@ -52,10 +51,10 @@ void MemoryManager_Init(uint8_t memx)
 }
 
 /**
- * @brief       获取内存使用率
- * @param       memx : 所属内存块
- * @retval      使用率(扩大了10倍,0~1000,代表0.0%~100.0%)
- */
+  * @brief  获取内存使用率
+  * @param  memx 所属内存块
+  * @retval 使用率(扩大了10倍,0~1000,代表0.0%~100.0%)
+  */
 uint16_t MemoryManager_Perused(uint8_t memx)
 {
     uint32_t used = 0;
@@ -70,13 +69,13 @@ uint16_t MemoryManager_Perused(uint8_t memx)
 }
 
 /**
- * @brief       内存分配(内部调用)
- * @param       memx : 所属内存块
- * @param       size : 要分配的内存大小(字节)
- * @retval      内存偏移地址
- *   @arg       0 ~ 0XFFFFFFFE : 有效的内存偏移地址
- *   @arg       0XFFFFFFFF     : 无效的内存偏移地址
- */
+  * @brief  内存分配(内部调用)
+  * @param  memx 所属内存块
+  * @param  size 要分配的内存大小(字节)
+  * @retval 内存偏移地址
+  *   @arg  0 ~ 0XFFFFFFFE : 有效的内存偏移地址
+  *   @arg  0XFFFFFFFF     : 无效的内存偏移地址
+  */
 static uint32_t _MemoryManager_Malloc(uint8_t memx, uint32_t size)
 {
     signed long offset = 0;
@@ -121,17 +120,17 @@ static uint32_t _MemoryManager_Malloc(uint8_t memx, uint32_t size)
 }
 
 /**
- * @brief       释放内存(内部调用) - 增强版
- * @param       memx   : 所属内存块
- * @param       offset : 内存地址偏移
- * @retval      释放结果
- *   @arg       0, 释放成功;
- *   @arg       1, 释放失败;
- *   @arg       2, 超区域了(失败);
- *   @arg       3, 地址未对齐(失败);
- *   @arg       4, 重复释放(失败);
- *   @arg       5, 释放未分配的内存(失败);
- */
+  * @brief  释放内存(内部调用) - 增强版
+  * @param  memx 所属内存块
+  * @param  offset 内存地址偏移
+  * @retval 释放结果
+  *   @arg  0, 释放成功;
+  *   @arg  1, 释放失败;
+  *   @arg  2, 超区域了(失败);
+  *   @arg  3, 地址未对齐(失败);
+  *   @arg  4, 重复释放(失败);
+  *   @arg  5, 释放未分配的内存(失败);
+  */
 static uint8_t _MemoryManager_Free(uint8_t memx, uint32_t offset)
 {
     int i;
@@ -182,13 +181,13 @@ static uint8_t _MemoryManager_Free(uint8_t memx, uint32_t offset)
 }
 
 /**
- * @brief       释放内存(外部调用) - 增强版
- * @param       memx : 所属内存块
- * @param       ptr  : 内存首地址
- * @retval      释放结果
- *   @arg       0, 释放成功;
- *   @arg       1, 释放失败(各种原因);
- */
+  * @brief  释放内存(外部调用) - 增强版
+  * @param  memx 所属内存块
+  * @param  ptr 内存首地址
+  * @retval 释放结果
+  *   @arg  0, 释放成功;
+  *   @arg  1, 释放失败(各种原因);
+  */
 uint8_t MemoryManager_Free(uint8_t memx, void *ptr)
 {
     uint32_t offset;
@@ -220,11 +219,11 @@ uint8_t MemoryManager_Free(uint8_t memx, void *ptr)
 }
 
 /**
- * @brief       分配内存(外部调用)
- * @param       memx : 所属内存块
- * @param       size : 要分配的内存大小(字节)
- * @retval      分配到的内存首地址.
- */
+  * @brief  分配内存(外部调用)
+  * @param  memx 所属内存块
+  * @param  size 要分配的内存大小(字节)
+  * @retval 分配到的内存首地址，分配失败返回NULL
+  */
 void *MemoryManager_Malloc(uint8_t memx, uint32_t size)
 {
     uint32_t offset;

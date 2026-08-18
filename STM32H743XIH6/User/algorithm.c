@@ -12,11 +12,10 @@ static int s_HeapSortSwapCount = 0; /* 交换次数计数器 */
 
 /**
   * @brief  交换两个内存块的内容
-  * @param  a: 第一个内存块的指针
-  * @param  b: 第二个内存块的指针
-  * @param  temp: 临时缓冲区指针
-  * @param  size: 每个内存块的大小
-  * @retval 无
+  * @param  a 第一个内存块的指针
+  * @param  b 第二个内存块的指针
+  * @param  temp 临时缓冲区指针
+  * @param  size 每个内存块的大小
   */
 static void HeapSort_Swap(void *a, void *b, void *temp, size_t size)
 {
@@ -28,12 +27,11 @@ static void HeapSort_Swap(void *a, void *b, void *temp, size_t size)
 
 /**
   * @brief  堆排序的下沉操作（调整堆）
-  * @param  base: 数组基地址
-  * @param  start: 开始下沉的位置
-  * @param  end: 结束位置
-  * @param  size: 元素大小
-  * @param  compare: 比较函数
-  * @retval 无
+  * @param  base 数组基地址
+  * @param  start 开始下沉的位置
+  * @param  end 结束位置
+  * @param  size 元素大小
+  * @param  compare 比较函数
   */
 static void HeapSort_SiftDown(void *base, size_t start, size_t end, size_t size, int (*compare)(const void *, const void *))
 {
@@ -86,11 +84,10 @@ static void HeapSort_SiftDown(void *base, size_t start, size_t end, size_t size,
 
 /**
   * @brief  堆排序主函数
-  * @param  base: 待排序数组的起始地址
-  * @param  nmemb: 数组中元素的数量
-  * @param  size: 每个元素的大小（字节）
-  * @param  compare: 比较函数指针
-  * @retval 无
+  * @param  base 待排序数组的起始地址
+  * @param  nmemb 数组中元素的数量
+  * @param  size 每个元素的大小（字节）
+  * @param  compare 比较函数指针
   */
 void HeapSort(void *base, size_t nmemb, size_t size, int (*compare)(const void *, const void *))
 {
@@ -124,15 +121,12 @@ void HeapSort(void *base, size_t nmemb, size_t size, int (*compare)(const void *
 }
 
 /**
- * @brief 交换两个内存块的内容
- *
- * @param a 指向第一个内存块的起始地址
- * @param b 指向第二个内存块的起始地址
- * @param size 内存块的字节大小
- *
- * @pre a 和 b 指向的内存区域不重叠且有效
- * @post a 与 b 的内容互换
- */
+  * @brief  交换两个内存块的内容
+  * @param  a 指向第一个内存块的起始地址
+  * @param  b 指向第二个内存块的起始地址
+  * @param  size 内存块的字节大小
+  * @note   要求a和b指向的内存区域不重叠且有效
+  */
 static void swapElements(char *a, char *b, size_t size)
 {
     for (size_t i = 0; i < size; ++i)
@@ -144,24 +138,17 @@ static void swapElements(char *a, char *b, size_t size)
 }
 
 /**
- * @brief 对子数组 [start, end) 执行三路分区（Dijkstra 三分法），基于 extractor 提取的数值
- *
- * 分区后数组结构为：
- *   [start, lowEnd)       : 元素 < pivot
- *   [lowEnd, highStart)   : 元素 == pivot
- *   [highStart, end)      : 元素 > pivot
- *
- * @param arr 指向整个数组的字节指针（char* 类型便于偏移计算）
- * @param start 分区起始索引（包含）
- * @param end 分区结束索引（不包含）
- * @param size 每个元素的字节大小
- * @param extract 用户提供的数值提取回调函数
- * @param[out] out_lowEnd 输出：等于 pivot 区间的起始索引
- * @param[out] out_highStart 输出：等于 pivot 区间的结束索引
- *
- * @note pivot 通过 rand() 随机选取，以保证期望线性时间复杂度
- * @pre start < end, extract != NULL, arr != NULL
- */
+  * @brief  对子数组[start, end)执行三路分区（Dijkstra三分法），基于extract提取的数值
+  * @param  arr 指向整个数组的字节指针（char*类型便于偏移计算）
+  * @param  start 分区起始索引（包含）
+  * @param  end 分区结束索引（不包含）
+  * @param  size 每个元素的字节大小
+  * @param  extract 用户提供的数值提取回调函数
+  * @param  out_lowEnd 输出参数，等于pivot区间的起始索引
+  * @param  out_highStart 输出参数，等于pivot区间的结束索引
+  * @note   分区后数组结构为：[start, lowEnd)小于pivot、[lowEnd, highStart)等于pivot、
+  *         [highStart, end)大于pivot；pivot采用三数取中法选取
+  */
 static void partition3WayByExtract(char *arr, size_t start, size_t end, size_t size, float (*extract)(const void *), size_t *out_lowEnd, size_t *out_highStart)
 {
     // 三数取中法：选择首、中、尾三个元素的中位数
@@ -224,19 +211,16 @@ static void partition3WayByExtract(char *arr, size_t start, size_t end, size_t s
 }
 
 /**
- * @brief 递归实现快速选择第 k 小元素（k 为绝对索引）
- *
- * @param arr 数组字节指针
- * @param start 当前处理区间的起始索引（包含）
- * @param end 当前处理区间的结束索引（不包含）
- * @param size 元素字节大小
- * @param extract 数值提取回调
- * @param k 目标序号（全局索引，0 <= k < 总元素数）
- * @return 提取后的 float 值
- *
- * @pre start <= k < end
- * @note 该函数假设输入合法，由上层做参数校验
- */
+  * @brief  递归实现快速选择第k小元素（k为绝对索引）
+  * @param  arr 数组字节指针
+  * @param  start 当前处理区间的起始索引（包含）
+  * @param  end 当前处理区间的结束索引（不包含）
+  * @param  size 元素字节大小
+  * @param  extract 数值提取回调
+  * @param  k 目标序号（全局索引，0 <= k < 总元素数）
+  * @retval 提取后的float值
+  * @note   该函数假设输入合法，由上层做参数校验
+  */
 static float quickSelectKthRecursive(char *arr, size_t start, size_t end, size_t size, float (*extract)(const void *), size_t k)
 {
     if (start + 1 == end)
@@ -262,26 +246,16 @@ static float quickSelectKthRecursive(char *arr, size_t start, size_t end, size_t
 }
 
 /**
- * @brief 使用 extractor 回调，原地查找数组中第 k 小的元素（k 从 0 开始）
- *
- * 该函数使用快速选择算法，在平均 O(n) 时间内返回第 k 小元素的提取值。
- *
- * @param base 指向数组起始地址（非 NULL）
- * @param count 元素总数（必须 > 0）
- * @param size 每个元素的字节大小（如 sizeof(struct MyStruct)）
- * @param extract 回调函数，用于从 const void* 提取可比较的 float 值
- * @param k 目标序号，0 <= k < count
- * @retval float 第 k 小元素对应的提取值
- * @retval 0.0 参数非法时返回（如 base==NULL, k>=count 等）
- *
- * @note
- *   - 此函数会修改原数组的元素顺序（in-place）
- *   - extractor 必须对所有元素返回语义一致的数值（如始终返回 .score 成员）
- *
- * @example
- *   float getScore(const void* p) { return ((MyStruct*)p)->score; }
- *   float third = QuickSelect_SelectKthByExtractor(arr, n, sizeof(MyStruct), getScore, 2);
- */
+  * @brief  使用extractor回调，原地查找数组中第k小的元素（k从0开始），平均O(n)时间
+  * @param  base 指向数组起始地址（非NULL）
+  * @param  count 元素总数（必须大于0）
+  * @param  size 每个元素的字节大小（如sizeof(struct MyStruct)）
+  * @param  extract 回调函数，用于从const void*提取可比较的float值
+  * @param  k 目标序号，0 <= k < count
+  * @retval 第k小元素对应的提取值；参数非法时返回0.0
+  * @note   此函数会修改原数组的元素顺序（in-place）；extractor必须对所有元素
+  *         返回语义一致的数值（如始终返回.score成员）
+  */
 float QuickSelect_SelectKthByExtractor(void *base, size_t count, size_t size, float (*extract)(const void *), size_t k)
 {
     if (base == NULL || extract == NULL || count == 0 || size == 0 || k >= count)
@@ -294,27 +268,15 @@ float QuickSelect_SelectKthByExtractor(void *base, size_t count, size_t size, fl
 }
 
 /**
- * @brief 通过 extractor 回调计算数组中位数
- *
- * 对于 n 个元素：
- * - 若 n 为奇数，返回第 n/2 小的元素（0-based）
- * - 若 n 为偶数，返回第 (n/2 - 1) 和 (n/2) 小元素的平均值
- *
- * @param base 指向数组起始地址
- * @param count 元素总数（> 0）
- * @param size 每个元素的字节大小
- * @param extract 数值提取回调函数
- * @retval float 中位数值
- * @retval 0.0 参数非法时返回
- *
- * @note
- *   - 内部调用 QuickSelect_SelectKthByExtractor 一次或两次
- *   - 同样会修改原数组顺序
- *   - 适用于 int、float、float 等可转为 float 的数值类型
- *
- * @example
- *   float median = QuickSelect_GetMedianByExtractor(records, n, sizeof(Record), getScore);
- */
+  * @brief  通过extractor回调计算数组中位数（奇数取中间值，偶数取中间两元素的平均值）
+  * @param  base 指向数组起始地址
+  * @param  count 元素总数（大于0）
+  * @param  size 每个元素的字节大小
+  * @param  extract 数值提取回调函数
+  * @retval 中位数值；参数非法时返回0.0
+  * @note   内部调用QuickSelect_SelectKthByExtractor一次或两次，同样会修改原数组顺序，
+  *         适用于int、float等可转为float的数值类型
+  */
 float QuickSelect_GetMedianByExtractor(void *base, size_t count, size_t size, float (*extract)(const void *))
 {
     if (base == NULL || extract == NULL || count == 0 || size == 0)
@@ -335,20 +297,15 @@ float QuickSelect_GetMedianByExtractor(void *base, size_t count, size_t size, fl
 }
 
 /**
- * @brief 使用 extractor 回调，原地选择第 k 小的元素，并返回其地址
- *
- * 数组会被部分重排，使得第 k 小的元素位于 base[k]。
- *
- * @param base 数组起始地址
- * @param count 元素个数（> 0）
- * @param size 每个元素字节大小
- * @param extract 提取用于比较的 float 值
- * @param k 目标序号（0 <= k < count）
- * @retval void* 指向第 k 小元素的指针
- * @retval NULL 参数非法时返回
- *
- * @note 此函数会修改原数组顺序，但不分配额外内存
- */
+  * @brief  使用extractor回调，原地选择第k小的元素，并返回其地址
+  * @param  base 数组起始地址
+  * @param  count 元素个数（大于0）
+  * @param  size 每个元素字节大小
+  * @param  extract 提取用于比较的float值的回调函数
+  * @param  k 目标序号（0 <= k < count）
+  * @retval 指向第k小元素的指针；参数非法时返回NULL
+  * @note   数组会被部分重排，使第k小的元素位于base[k]，不分配额外内存
+  */
 void *QuickSelect_GetKthElementByExtractor(void *base, size_t count, size_t size, float (*extract)(const void *), size_t k)
 {
     if (base == NULL || extract == NULL || count == 0 || size == 0 || k >= count)
@@ -364,11 +321,11 @@ void *QuickSelect_GetKthElementByExtractor(void *base, size_t count, size_t size
 }
 
 /**
- * @brief 计算两个整数的最大公约数（欧几里得算法）
- * @param a 第一个整数
- * @param b 第二个整数
- * @return 两个数的GCD
- */
+  * @brief  计算两个整数的最大公约数（欧几里得算法）
+  * @param  a 第一个整数
+  * @param  b 第二个整数
+  * @retval 两个数的GCD
+  */
 uint16_t GCD(uint16_t a, uint16_t b)
 {
     // 辗转相除法
@@ -382,11 +339,11 @@ uint16_t GCD(uint16_t a, uint16_t b)
 }
 
 /**
- * @brief 计算数组中所有元素的最大公约数
- * @param arr 输入的整数数组
- * @param arrLength 数组长度
- * @return 数组的GCD；若数组长度为0，返回1
- */
+  * @brief  计算数组中所有元素的最大公约数
+  * @param  arr 输入的整数数组
+  * @param  arrLength 数组长度
+  * @retval 数组的GCD；若数组长度为0，返回1
+  */
 uint16_t GCD_Array(uint16_t arr[], uint16_t arrLength)
 {
     // 若长度为0，则返回1作为GCD数值
@@ -434,7 +391,6 @@ static float _CalculateFrobeniusNorm(const Matrix2x2_T* matrix)
   * @param  cosAngle 余弦值输出指针
   * @param  sinAngle 正弦值输出指针
   * @param  pivot 旋转轴 (0: (1,2), 1: (2,1))
-  * @retval 无
   * @note   用于计算Givens旋转参数
   */
 static void _JacobiRotation2x2(Matrix2x2_T* matrix, float* cosAngle, float* sinAngle, uint8_t pivot)
@@ -481,7 +437,6 @@ static void _JacobiRotation2x2(Matrix2x2_T* matrix, float* cosAngle, float* sinA
   * @param  sinAngle 旋转正弦值
   * @param  pivot 旋转轴
   * @param  applyLeft 应用左旋转(1)还是右旋转(0)
-  * @retval 无
   * @note   左旋转: U^T * A, 右旋转: A * V
   */
 static void _ApplyRotation(Matrix2x2_T* matrix, float cosAngle, float sinAngle, uint8_t pivot, uint8_t applyLeft)
@@ -692,10 +647,10 @@ int8_t Matrix_SVD_ReconstructMatrix(const SVDResult_T* result, Matrix2x2_T* outp
 }
 
 /**
- * @brief 初始化平均值滤波器
- * @param *filter 平均值滤波器结构体
- * @param size 滤波器大小
- */
+  * @brief  初始化平均值滤波器
+  * @param  filter 平均值滤波器结构体指针
+  * @param  size 滤波器大小
+  */
 void AverageFilt_Init(AverageFilt_T *filter, uint16_t size)
 {
     uint8_t *buffer = NULL;
@@ -740,11 +695,11 @@ void AverageFilt_Init(AverageFilt_T *filter, uint16_t size)
 }
 
 /**
- * @brief 平均值滤波器
- * @param *filter 平均值滤波器结构体
- * @param newData 新数据点
- * @return 滤波后的平均值
- */
+  * @brief  平均值滤波器
+  * @param  filter 平均值滤波器结构体指针
+  * @param  newData 新数据点
+  * @retval 滤波后的平均值
+  */
 float AverageFilt_Filter(AverageFilt_T *filter, float newData)
 {
     /* 判断指针是否非法 */
@@ -770,9 +725,9 @@ float AverageFilt_Filter(AverageFilt_T *filter, float newData)
 }
 
 /**
- * @brief 清空平均值滤波器内部的数值
- * @param *filter 平均值滤波器结构体
- */
+  * @brief  清空平均值滤波器内部的数值
+  * @param  filter 平均值滤波器结构体指针
+  */
 void AverageFilt_Clear(AverageFilt_T *filter)
 {
     /* 判断指针是否非法 */
@@ -792,7 +747,6 @@ void AverageFilt_Clear(AverageFilt_T *filter)
   * @brief  初始化插入排序中值滤波器
   * @param  filter 滤波器结构体指针
   * @param  size 缓冲区大小
-  * @retval 无
   */
 void MedianFilt_Init(MedianFilt_T *filter, uint16_t size)
 {
@@ -949,7 +903,6 @@ float MedianFilt_Update(MedianFilt_T *filter, float newValue)
 /**
   * @brief  清空中值滤波器
   * @param  filter 滤波器结构体指针
-  * @retval 无
   */
 void MedianFilt_Clear(MedianFilt_T *filter)
 {
@@ -995,15 +948,14 @@ uint8_t MedianFilt_IsBufferFilled(const MedianFilt_T *filter)
 }
 
 /**
- * @brief  初始化卡尔曼滤波器
- * @param  kalmanFilter 卡尔曼滤波器结构体指针
- * @param  initX 初始估计值
- * @param  initP 初始估计误差协方差
- * @param  Q 过程噪声协方差
- * @param  R 测量噪声协方差
- * @retval 无
- * @note   初始化时需根据实际场景设置合理的噪声参数
- */
+  * @brief  初始化卡尔曼滤波器
+  * @param  kalmanFilter 卡尔曼滤波器结构体指针
+  * @param  initX 初始估计值
+  * @param  initP 初始估计误差协方差
+  * @param  Q 过程噪声协方差
+  * @param  R 测量噪声协方差
+  * @note   初始化时需根据实际场景设置合理的噪声参数
+  */
 void Kalman_Init(KalmanFilter_T* kalmanFilter, float initX, float initP, float Q, float R)
 {
     if (kalmanFilter == NULL)
@@ -1025,12 +977,12 @@ void Kalman_Init(KalmanFilter_T* kalmanFilter, float initX, float initP, float Q
 }
 
 /**
- * @brief  卡尔曼滤波更新步骤
- * @param  kalmanFilter 卡尔曼滤波器结构体指针
- * @param  measurement 测量值
- * @retval 滤波后的估计值
- * @note   根据测量值修正预测结果，更新估计值和误差协方差
- */
+  * @brief  卡尔曼滤波更新步骤
+  * @param  kalmanFilter 卡尔曼滤波器结构体指针
+  * @param  measurement 测量值
+  * @retval 滤波后的估计值
+  * @note   根据测量值修正预测结果，更新估计值和误差协方差
+  */
 float Kalman_Update(KalmanFilter_T* kalmanFilter, float measurement)
 {
     if (kalmanFilter == NULL)
@@ -1057,12 +1009,10 @@ float Kalman_Update(KalmanFilter_T* kalmanFilter, float measurement)
 }
 
 /**
- * @brief  重置卡尔曼滤波器状态
- * @param  kalman 滤波器结构体指针
- * @param  resetX 重置后的初始状态估计值
- * @param  resetP 重置后的初始协方差
- * @note   用于系统重启、状态突变等场景，保留过程噪声和测量噪声配置
- */
+  * @brief  重置卡尔曼滤波器状态
+  * @param  kalmanFilter 滤波器结构体指针
+  * @note   用于系统重启、状态突变等场景，保留过程噪声和测量噪声配置
+  */
 void Kalman_Clear(KalmanFilter_T *kalmanFilter)
 {
     if (kalmanFilter == NULL) return;
@@ -1077,9 +1027,8 @@ void Kalman_Clear(KalmanFilter_T *kalmanFilter)
 
 /**
   * @brief  设置过程噪声协方差
-  * @param  kf: 卡尔曼滤波器结构体指针
-  * @param  Q: 过程噪声协方差
-  * @retval 无
+  * @param  kf 卡尔曼滤波器结构体指针
+  * @param  Q 过程噪声协方差
   */
 void Kalman_SetProcessNoise(KalmanFilter_T* kf, float Q)
 {
@@ -1090,9 +1039,8 @@ void Kalman_SetProcessNoise(KalmanFilter_T* kf, float Q)
 
 /**
   * @brief  设置测量噪声协方差
-  * @param  kf: 卡尔曼滤波器结构体指针
-  * @param  R: 测量噪声协方差
-  * @retval 无
+  * @param  kf 卡尔曼滤波器结构体指针
+  * @param  R 测量噪声协方差
   */
 void Kalman_SetMeasurementNoise(KalmanFilter_T* kf, float R)
 {
@@ -1101,8 +1049,9 @@ void Kalman_SetMeasurementNoise(KalmanFilter_T* kf, float R)
 }
 
 /**
- * @brief 清除PID控制器的所有状态
- */
+  * @brief  清除PID控制器的所有状态
+  * @param  pid PID控制器结构体指针
+  */
 void PID_Clear(PID_T *pid)
 {
     if (pid == NULL) return;
@@ -1117,8 +1066,11 @@ void PID_Clear(PID_T *pid)
 }
 
 /**
- * @brief 执行带积分分离的PID控制算法
- */
+  * @brief  执行带积分分离的PID控制算法
+  * @param  pid PID控制器结构体指针
+  * @param  deltaTime 控制周期时间增量
+  * @retval PID输出值（经积分限幅、输出限幅和一阶低通滤波后）
+  */
 float PID_Control(PID_T *pid, float deltaTime)
 {
     if (pid == NULL) return 0.0f;
@@ -1175,8 +1127,10 @@ float PID_Control(PID_T *pid, float deltaTime)
 }
 
 /**
- * @brief 复制PID参数（不包括运行状态）
- */
+  * @brief  复制PID参数（不包括运行状态）
+  * @param  dst 目标PID控制器结构体指针
+  * @param  src 源PID控制器结构体指针
+  */
 void PID_Copy(PID_T *dst, PID_T *src)
 {
     if (src == NULL || dst == NULL) return;
@@ -1189,8 +1143,10 @@ void PID_Copy(PID_T *dst, PID_T *src)
 }
 
 /**
- * @brief 复制PID参数（不包括运行状态）
- */
+  * @brief  从参数结构体设置PID参数（不包括运行状态）
+  * @param  dst 目标PID控制器结构体指针
+  * @param  src 源PID参数结构体指针
+  */
 void PID_SetParam(PID_T *dst, PidParam_T *src)
 {
     if (src == NULL || dst == NULL) return;
@@ -1204,16 +1160,15 @@ void PID_SetParam(PID_T *dst, PidParam_T *src)
 
 
 /**
- * @brief 获取FreeRTOS任务系统信息并写入字符串缓冲区
- * @param info 存储任务信息的字符串缓冲区
- * @param len 缓冲区最大长度
- * @note 需要FreeRTOS开启以下配置：
- *         configUSE_TRACE_FACILITY        1
- *         configUSE_STATS_FORMATTING_FUNCTIONS 1
- *         configGENERATE_RUN_TIME_STATS   1  (用于运行时间统计)
- *         configUSE_TRACE_FACILITY        1
- *         configUSE_MUTEXES               1
- */
+  * @brief  获取FreeRTOS任务系统信息并写入字符串缓冲区
+  * @param  info 存储任务信息的字符串缓冲区
+  * @param  len 缓冲区最大长度
+  * @note   需要FreeRTOS开启以下配置：
+  *         configUSE_TRACE_FACILITY        1
+  *         configUSE_STATS_FORMATTING_FUNCTIONS 1
+  *         configGENERATE_RUN_TIME_STATS   1  (用于运行时间统计)
+  *         configUSE_MUTEXES               1
+  */
 void FreeRTOS_TaskGetInfo(char *info, uint32_t len)
 {
     if (info == NULL || len == 0)

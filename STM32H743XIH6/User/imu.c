@@ -13,9 +13,9 @@ static void IMU_UartSend(uint8_t *p_data, uint32_t uiSize);
 static void IMU_Delay_ms(uint16_t ucMs);
 
 /**
- * @brief  初始化陀螺仪
- * @note   初始化IMU硬件和相关组件，设置数据更新回调函数和串口发送函数
- */
+  * @brief  初始化陀螺仪
+  * @note   初始化IMU硬件和相关组件，设置数据更新回调函数和串口发送函数
+  */
 void IMU_Init(void)
 {
     /* 初始化ATK-MS901M */
@@ -26,11 +26,12 @@ void IMU_Init(void)
 }
 
 /**
- * @brief 更新IMU数据
- * @param uiReg 寄存器地址
- * @param uiRegNum 寄存器数量
- * @note 该函数在接收到新的IMU数据时被调用，更新全局IMU控制结构体中的数据，并进行必要的处理，如滤波等
- */
+  * @brief  更新IMU数据
+  * @param  uiReg 寄存器地址
+  * @param  uiRegNum 寄存器数量
+  * @note   该函数在接收到新的IMU数据时被调用，更新全局IMU控制结构体中的数据，
+  * 并进行必要的处理，如滤波等
+  */
 static void IMU_DataUpdate(uint32_t uiReg, uint32_t uiRegNum)
 {
     int i;
@@ -62,21 +63,21 @@ static void IMU_DataUpdate(uint32_t uiReg, uint32_t uiRegNum)
 }
 
 /**
- * @brief  串口发送函数
- * @param  p_data 待发送数据指针
- * @param  uiSize 待发送数据长度
- * @note   该函数用于通过串口发送数据，实际发送操作由注册的串口发送函数实现
- */
+  * @brief  串口发送函数
+  * @param  p_data 待发送数据指针
+  * @param  uiSize 待发送数据长度
+  * @note   该函数用于通过串口发送数据，实际发送操作由注册的串口发送函数实现
+  */
 static void IMU_UartSend(uint8_t *p_data, uint32_t uiSize)
 {
     UART_SendArray(COM5, p_data, uiSize);
 }
 
 /**
- * @brief  延时函数，支持FreeRTOS调度器和裸机环境
- * @param  ucMs 延时时间，单位为毫秒
- * @note   在FreeRTOS环境下使用vTaskDelay，在裸机环境下使用DWT_DelayMs实现延时
- */
+  * @brief  延时函数，支持FreeRTOS调度器和裸机环境
+  * @param  ucMs 延时时间，单位为毫秒
+  * @note   在FreeRTOS环境下使用vTaskDelay，在裸机环境下使用DWT_DelayMs实现延时
+  */
 static void IMU_Delay_ms(uint16_t ucMs)
 {
     if (xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED)
@@ -90,9 +91,9 @@ static void IMU_Delay_ms(uint16_t ucMs)
 }
 
 /**
- * @brief  重置运动学信息
- * @note   重置速度、位置等运动相关参数
- */
+  * @brief  重置运动学信息
+  * @note   重置速度、位置等运动相关参数
+  */
 void IMU_ResetOrientation(void)
 {
     g_IMU.StartAngleZ = g_IMU.Yaw;
@@ -110,10 +111,9 @@ void IMU_ResetOrientation(void)
 }
 
 /**
- * @brief  IMU主循环函数，处理数据采集和校准状态机
- * @retval 下次执行间隔
- * @note   处理不同运行状态下的IMU操作
- */
+  * @brief  IMU主循环函数，处理数据采集和校准状态机
+  * @note   处理不同运行状态下的IMU操作
+  */
 void IMU_Loop(void)
 {
     /* 判断是否需要更新里程计 */
@@ -186,9 +186,9 @@ void IMU_Loop(void)
 }
 
 /**
- * @brief 更新FIFO数据，从串口接收缓冲区读取数据并传递给IMU数据处理函数
- * @note 该函数用于更新IMU FIFO缓冲区中的数据，确保数据的连续性和实时性
- */
+  * @brief  更新FIFO数据，从串口接收缓冲区读取数据并传递给IMU数据处理函数
+  * @note   该函数用于更新IMU FIFO缓冲区中的数据，确保数据的连续性和实时性
+  */
 void IMU_FifoUpdate(void)
 {
     uint8_t buffer[512];
@@ -204,9 +204,10 @@ void IMU_FifoUpdate(void)
 }
 
 /**
- * @brief 获取IMU数据并更新全局IMU控制结构体
- * @note 该函数从全局寄存器数组中读取最新的IMU数据，并根据数据更新全局IMU控制结构体中的加速度、陀螺仪、磁力计和姿态角等信息
- */
+  * @brief  获取IMU数据并更新全局IMU控制结构体
+  * @note   该函数从全局寄存器数组中读取最新的IMU数据，并根据数据更新全局IMU控制
+  * 结构体中的加速度、陀螺仪、磁力计和姿态角等信息
+  */
 void IMU_GetData(void)
 {
     if (!s_cDataUpdate) { return; }
@@ -253,8 +254,9 @@ void IMU_GetData(void)
 }
 
 /**
- * @brief IMU循环任务
- */
+  * @brief  IMU循环任务
+  * @param  pvParameters FreeRTOS任务参数（未使用）
+  */
 void IMU_Task(void *pvParameters)
 {
     /* 初始化，延时100ms */

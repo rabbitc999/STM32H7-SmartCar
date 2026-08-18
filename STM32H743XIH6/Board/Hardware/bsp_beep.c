@@ -9,8 +9,8 @@
 static volatile Beep_T s_Beep = { 0 };
 
 /**
- * @brief 初始化蜂鸣器相关的GPIO引脚
- */
+  * @brief  初始化蜂鸣器相关的GPIO引脚
+  */
 void Beep_Init(void)
 {
     /* 配置GPIO引脚 */
@@ -21,25 +21,25 @@ void Beep_Init(void)
 }
 
 /**
- * @brief 蜂鸣器开启
- */
+  * @brief  蜂鸣器开启（受使能开关s_Beep.enable控制）
+  */
 void Beep_On(void)
 {
     BSP_GPIO_WritePin(BEEP_GPIO_PORT, BEEP_GPIO_PIN, s_Beep.enable);
 }
 
 /**
- * @brief 蜂鸣器关闭
- */
+  * @brief  蜂鸣器关闭
+  */
 void Beep_Off(void)
 {
     BSP_GPIO_WritePin(BEEP_GPIO_PORT, BEEP_GPIO_PIN, 0);
 }
 
 /**
- * @brief 蜂鸣器定时器回调函数
- * @note 该函数应在5ms定时器中断中调用
- */
+  * @brief  蜂鸣器定时器回调函数（按开/关时间交替控制蜂鸣）
+  * @note   该函数应在5ms定时器中断中调用
+  */
 void Beep_Tick(void)
 {
     /* 蜂鸣器未激活时关闭蜂鸣器并直接返回 */
@@ -74,9 +74,11 @@ void Beep_Tick(void)
 }
 
 /**
- * @brief 发送蜂鸣控制命令
- * @param onTime 蜂鸣持续时间(ms)
- */
+  * @brief  发送蜂鸣控制命令
+  * @param  onTime 蜂鸣持续时间(ms)
+  * @param  offTime 两次蜂鸣之间的间隔时间(ms)
+  * @param  cycles 蜂鸣重复次数
+  */
 void Beep_Play(uint32_t onTime, uint32_t offTime, uint32_t cycles)
 {
     if (s_Beep.cycles > 0) { return; }
@@ -90,8 +92,8 @@ void Beep_Play(uint32_t onTime, uint32_t offTime, uint32_t cycles)
 }
 
 /**
- * @brief 立即停止蜂鸣
- */
+  * @brief  立即停止蜂鸣
+  */
 void Beep_Stop(void)
 {
     /* 停止蜂鸣器 */
@@ -100,8 +102,8 @@ void Beep_Stop(void)
 }
 
 /**
- * @brief 禁止蜂鸣
- */
+  * @brief  禁止蜂鸣（蜂鸣器输出恒为低电平）
+  */
 void Beep_Disable(void)
 {
     /* 停止蜂鸣器 */
@@ -109,8 +111,8 @@ void Beep_Disable(void)
 }
 
 /**
- * @brief 允许蜂鸣
- */
+  * @brief  允许蜂鸣（恢复蜂鸣器输出）
+  */
 void Beep_Enable(void)
 {
     /* 停止蜂鸣器 */

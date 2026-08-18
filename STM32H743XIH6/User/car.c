@@ -23,8 +23,8 @@ extern volatile float g_FrontUltraSonicDistance;  // 假设前方超声波距离全局变量
 extern uint8_t g_SleepFlag;
 
 /**
- * @brief 使能小车电机
- */
+  * @brief  使能小车电机
+  */
 void Car_MotorEnable(void)
 {
     Motor_Enable(MOTOR_A);
@@ -34,8 +34,8 @@ void Car_MotorEnable(void)
 }
 
 /**
- * @brief 禁止小车电机
- */
+  * @brief  禁止小车电机
+  */
 void Car_MotorDisable(void)
 {
     Motor_Disable(MOTOR_A);
@@ -45,8 +45,8 @@ void Car_MotorDisable(void)
 }
 
 /**
- * @brief 初始化小车运动控制相关的硬件和状态。
- */
+  * @brief  初始化小车运动控制相关的硬件和状态
+  */
 void Car_Init(void)
 {
     /* 设置停止状态 */
@@ -58,8 +58,8 @@ void Car_Init(void)
 }
 
 /**
- * @brief 停止小车运动
- */
+  * @brief  停止小车运动
+  */
 void Car_Stop(void)
 {
     /* 停止状态直接切换 */
@@ -97,10 +97,10 @@ void Car_Stop(void)
 }
 
 /**
- * @brief 设置小车的运行状态
- * @param newState 新的运行状态
- * @note 状态切换请求会被标记，实际切换将在主循环中处理
- */
+  * @brief  设置小车的运行状态
+  * @param  newState 新的运行状态
+  * @note   状态切换请求会被标记，实际切换将在主循环中处理
+  */
 void Car_SetMode(CarMode_T newState)
 {
     g_Car.remote.targetSpeedX = 0;
@@ -157,11 +157,11 @@ void Car_SetMode(CarMode_T newState)
 }
 
 /**
- * @brief 设置小车速度
- * @param ctrlSpeedX X方向速度
- * @param ctrlSpeedT 转向方向速度
- * @note 该函数用于设置避障模式中的目标引力方向
- */
+  * @brief  设置小车速度
+  * @param  ctrlSpeedX X方向速度
+  * @param  ctrlSpeedT 转向方向速度
+  * @note   该函数用于设置避障模式中的目标引力方向
+  */
 void Car_SetSpeed(float ctrlSpeedX, float ctrlSpeedT)
 {
     /* 设置避障模块的目标方向 */
@@ -177,9 +177,10 @@ void Car_SetSpeed(float ctrlSpeedX, float ctrlSpeedT)
 }
 
 /**
- * @brief 设置小车速度
- * @note 该函数用于设置避障模式中的目标引力方向
- */
+  * @brief  设置小车转向增量
+  * @param  deltaYaw 偏航角增量
+  * @note   该函数用于设置避障模式中的目标引力方向
+  */
 void Car_Turn(float deltaYaw)
 {
     /* 设置避障模块的目标方向 */
@@ -187,9 +188,10 @@ void Car_Turn(float deltaYaw)
 }
 
 /**
- * @brief 设置小车速度
- * @note 该函数用于设置避障模式中的目标引力方向
- */
+  * @brief  设置小车目标方向
+  * @param  directionYaw 目标方向偏航角
+  * @note   该函数用于设置避障模式中的目标引力方向
+  */
 void Car_SetDirection(float directionYaw)
 {
     /* 设置避障模块的目标方向 */
@@ -197,9 +199,9 @@ void Car_SetDirection(float directionYaw)
 }
 
 /**
- * @brief 停止避障模式
- * @note 将避障模式切换回遥控模式
- */
+  * @brief  停止避障模式
+  * @note   将避障模式切换回遥控模式
+  */
 void Car_StopAvoidance(void)
 {
     /* 小车状态切换回遥控模式 */
@@ -207,18 +209,18 @@ void Car_StopAvoidance(void)
 }
 
 /**
- * @brief 获取小车当前状态
- * @return 当前状态
- */
+  * @brief  获取小车当前状态
+  * @retval 当前状态
+  */
 CarMode_T Car_GetMode(void)
 {
     return g_Car.state;
 }
 
 /**
- * @brief 获取小车运行时间
- * @return 运行时间
- */
+  * @brief  获取小车运行时间
+  * @retval 运行时间（秒）
+  */
 float Car_GetRunTime(void)
 {
     return (float)Timer_GetDiffMs(g_Car.startTick) / 1000.0f;
@@ -238,8 +240,8 @@ enum
 };
 
 /**
- * @brief 灯光状态机
- */
+  * @brief  灯光状态机
+  */
 void Car_LightStateMachine(void)
 {
     static uint8_t state = LIGHT_STATE_OFF, timer = 0;
@@ -303,8 +305,8 @@ void Car_LightStateMachine(void)
 }
 
 /**
- * @brief 小车运动控制函数
- */
+  * @brief  小车运动控制函数
+  */
 void Car_Tick(void)
 {
     static uint8_t ledCount = 0;
@@ -345,10 +347,10 @@ void Car_Tick(void)
 }
 
 /**
- * @brief  角度规范化到[-180, 180]范围
- * @param  angle 输入角度（度）
- * @return 规范化后的角度
- */
+  * @brief  角度规范化到[-180, 180]范围
+  * @param  angle 输入角度（度）
+  * @retval 规范化后的角度
+  */
 static inline float NormalizeAngle(float angle)
 {
     angle = fmodf(angle, 360.0f);
@@ -356,11 +358,11 @@ static inline float NormalizeAngle(float angle)
 }
 
 /**
- * @brief  设置电机PWM输出
- * @param  motorIndex 电机索引
- * @param  pwmValue PWM值
- * @retval 无
- */
+  * @brief  设置电机PWM输出
+  * @param  remote 遥控控制结构体指针
+  * @param  motorIndex 电机索引
+  * @param  pwmValue PWM值
+  */
 void CarControl_MotorSetPWM(CarControl_T *remote, CarIndex_T motorIndex, float pwmValue)
 {
     if (motorIndex >= CAR_MAX_INDEX) { return; }
@@ -373,10 +375,11 @@ void CarControl_MotorSetPWM(CarControl_T *remote, CarIndex_T motorIndex, float p
 }
 
 /**
- * @brief  获取编码器计数值
- * @param  encoderIndex 编码器索引
- * @retval 编码器计数值
- */
+  * @brief  获取编码器计数值
+  * @param  remote 遥控控制结构体指针
+  * @param  encoderIndex 编码器索引
+  * @retval 编码器计数值
+  */
 int32_t CarControl_EncoderGetCount(CarControl_T *remote, CarIndex_T encoderIndex)
 {
     if (encoderIndex >= CAR_MAX_INDEX) { return 0; }
@@ -389,11 +392,11 @@ int32_t CarControl_EncoderGetCount(CarControl_T *remote, CarIndex_T encoderIndex
 }
 
 /**
- * @brief  设置舵机角度
- * @param  servoIndex 舵机索引
- * @param  angle 角度值(度)
- * @retval 无
- */
+  * @brief  设置舵机角度
+  * @param  remote 遥控控制结构体指针
+  * @param  servoIndex 舵机索引
+  * @param  angle 角度值(度)
+  */
 void CarControl_ServoSetAngle(CarControl_T *remote, ServoSelect_T servoIndex, float angle)
 {
     float actualAngle = angle;
@@ -401,30 +404,31 @@ void CarControl_ServoSetAngle(CarControl_T *remote, ServoSelect_T servoIndex, fl
 }
 
 /**
- * @brief  设置底盘类型
- * @param  remote 遥控控制结构体指针
- * @param  chassisType 底盘类型
- * @retval 无
- */
+  * @brief  设置底盘类型
+  * @param  remote 遥控控制结构体指针
+  * @param  chassisType 底盘类型
+  */
 void CarControl_SetChassisType(CarControl_T *remote, ChassisType_T chassisType)
 {
     g_ParamData.car_chassisType = chassisType;
 }
 
 /**
- * @brief  获取底盘类型
- * @param  remote 遥控控制结构体指针
- * @retval 底盘类型
- */
+  * @brief  获取底盘类型
+  * @param  remote 遥控控制结构体指针
+  * @retval 底盘类型
+  */
 ChassisType_T CarControl_GetChassisType(CarControl_T *remote)
 {
     return g_ParamData.car_chassisType;
 }
 
 /**
- * @brief 设置遥控模式速度
- * @param remote 遥控控制结构体指针
- */
+  * @brief  设置遥控模式速度
+  * @param  remote 遥控控制结构体指针
+  * @param  speedX X方向速度
+  * @param  speedT 转向方向速度
+  */
 void CarControl_SetSpeed(CarControl_T *remote, float speedX, float speedT)
 {
     remote->targetSpeedX = speedX;
@@ -432,9 +436,10 @@ void CarControl_SetSpeed(CarControl_T *remote, float speedX, float speedT)
 }
 
 /**
- * @brief 设置遥控模式速度
- * @param remote 遥控控制结构体指针
- */
+  * @brief  设置遥控模式目标方向
+  * @param  remote 遥控控制结构体指针
+  * @param  directionYaw 目标方向偏航角
+  */
 void CarControl_SetDirection(CarControl_T *remote, float directionYaw)
 {
     remote->pidYaw.Target = directionYaw;
@@ -443,9 +448,10 @@ void CarControl_SetDirection(CarControl_T *remote, float directionYaw)
 }
 
 /**
- * @brief 设置遥控模式速度
- * @param remote 遥控控制结构体指针
- */
+  * @brief  设置遥控模式转向增量
+  * @param  remote 遥控控制结构体指针
+  * @param  deltaYaw 偏航角增量
+  */
 void CarControl_SetTurn(CarControl_T *remote, float deltaYaw)
 {
     remote->pidYaw.Target += deltaYaw;
@@ -454,18 +460,19 @@ void CarControl_SetTurn(CarControl_T *remote, float deltaYaw)
 }
 
 /**
- * @brief 设置遥控模式速度
- * @param remote 遥控控制结构体指针
- */
+  * @brief  判断是否处于转向状态
+  * @param  remote 遥控控制结构体指针
+  * @retval 1-处于转向状态，0-非转向状态
+  */
 uint8_t CarControl_IsTurnState(CarControl_T *remote)
 {
     return remote->currentState == CAR_STATE_DIRECTION;
 }
 
 /**
- * @brief 加载当前PID学习状态
- * @param remote 遥控控制结构体指针
- */
+  * @brief  停止遥控控制
+  * @param  remote 遥控控制结构体指针
+  */
 void CarControl_Stop(CarControl_T *remote)
 {
     remote->targetSpeedX = 0;
@@ -473,11 +480,11 @@ void CarControl_Stop(CarControl_T *remote)
 }
 
 /**
- * @brief  打滑度检测函数
- * @param  x 第一个输入值
- * @param  y 第二个输入值
- * @retval 无
- */
+  * @brief  打滑度检测函数
+  * @param  x 第一个输入值
+  * @param  y 第二个输入值
+  * @retval 打滑度值（0~1）
+  */
 static float SlipFunction(float x, float y)
 {
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -492,13 +499,18 @@ static float SlipFunction(float x, float y)
 }
 
 /**
- * @brief  打滑度计算函数
- * @param  remote 遥控控制结构体指针
- * @param  sT 时间系数
- * @param  vA[x] 实际速度
- * @param  vO[x] 输出速度
- * @retval 无
- */
+  * @brief  打滑度计算函数
+  * @param  remote 遥控控制结构体指针
+  * @param  sT 时间系数
+  * @param  vA1 第一轮实际速度
+  * @param  vA2 第二轮实际速度
+  * @param  vA3 第三轮实际速度
+  * @param  vA4 第四轮实际速度
+  * @param  vO1 第一轮输出速度
+  * @param  vO2 第二轮输出速度
+  * @param  vO3 第三轮输出速度
+  * @param  vO4 第四轮输出速度
+  */
 static void SlipCalc(CarControl_T *remote, float sT, float vA1, float vA2, float vA3, float vA4, float vO1, float vO2, float vO3, float vO4)
 {
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -534,10 +546,9 @@ static void SlipCalc(CarControl_T *remote, float sT, float vA1, float vA2, float
 }
 
 /**
- * @brief  遥控控制更新函数
- * @param  remote 遥控控制结构体指针
- * @retval 无
- */
+  * @brief  遥控控制更新函数
+  * @param  remote 遥控控制结构体指针
+  */
 void CarControl_Update(CarControl_T *remote)
 {
     /* 基本数据计算 */
@@ -679,10 +690,9 @@ void CarControl_Update(CarControl_T *remote)
 }
 
 /**
- * @brief  更新位置和偏航角信息
- * @param  remote 遥控控制结构体指针
- * @retval 无
- */
+  * @brief  更新位置和偏航角信息
+  * @param  remote 遥控控制结构体指针
+  */
 void CarControl_UpdateLocation(CarControl_T *remote)
 {
     if (remote->useIntervalControl)
@@ -696,10 +706,9 @@ void CarControl_UpdateLocation(CarControl_T *remote)
 }
 
 /**
- * @brief  初始化遥控控制结构体
- * @param  remote 遥控控制结构体指针
- * @retval 无
- */
+  * @brief  初始化遥控控制结构体
+  * @param  remote 遥控控制结构体指针
+  */
 void CarControl_Init(CarControl_T *remote)
 {
     /* 初始化时间戳 */
@@ -735,11 +744,11 @@ void CarControl_Init(CarControl_T *remote)
 }
 
 /**
- * @brief  判断角度是否在前方避障范围内
- * @param  angle 角度（0-360度）
- * @param  frontAngleRange 前方角度范围（总宽度）
- * @return 1表示在前方范围内，0表示不在
- */
+  * @brief  判断角度是否在前方避障范围内
+  * @param  angle 角度（0-360度）
+  * @param  frontAngleRange 前方角度范围（总宽度）
+  * @retval 1表示在前方范围内，0表示不在
+  */
 static uint8_t IsAngleInFrontRange(float angle, float frontAngleRange)
 {
     float halfRange = frontAngleRange;
@@ -756,19 +765,19 @@ static uint8_t IsAngleInFrontRange(float angle, float frontAngleRange)
 }
 
 /**
- * @brief  避障模块初始化
- * @param  avoidance 避障模块结构体指针
- * @param  remote 遥控模块指针
- */
+  * @brief  避障模块初始化
+  * @param  avoidance 避障模块结构体指针
+  * @param  remote 遥控模块指针
+  */
 void Avoidance_Init(Avoidance_T *avoidance, CarControl_T *remote)
 {
     avoidance->baseRemote = remote;
 }
 
 /**
- * @brief  处理后退时的偏航角修正
- * @param  avoidance 避障模块结构体指针
- */
+  * @brief  处理后退时的偏航角修正
+  * @param  avoidance 避障模块结构体指针
+  */
 static void HandleReverseYawCorrection(Avoidance_T *avoidance)
 {
     // 检测速度方向变化
@@ -787,10 +796,10 @@ static void HandleReverseYawCorrection(Avoidance_T *avoidance)
 }
 
 /**
- * @brief  超声波障碍物检测
- * @param  avoidance 避障模块结构体指针
- * @note   在避障中调用此函数，传入超声波测量值
- */
+  * @brief  超声波障碍物检测
+  * @param  avoidance 避障模块结构体指针
+  * @note   在避障中调用此函数，传入超声波测量值
+  */
 static void UltraSonicCheck(Avoidance_T *avoidance)
 {
     // 仅在运行且距离小于阈值时触发避障
@@ -806,9 +815,9 @@ static void UltraSonicCheck(Avoidance_T *avoidance)
 }
 
 /**
- * @brief  避障模块主循环处理
- * @param  avoidance 避障模块结构体指针
- */
+  * @brief  避障模块主循环处理
+  * @param  avoidance 避障模块结构体指针
+  */
 void Avoidance_Tick(Avoidance_T *avoidance)
 {
     /* 初始化障碍物检测计数器 */

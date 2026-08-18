@@ -23,11 +23,11 @@ uint8_t map_detect_switch = DISABLE;
 
 // 缓冲区操作--------------------------------------------------------------
 /**
- * @brief 从指定的行缓冲区中读取第 x 个点的 2bit 状态
- * @param row 指向一行地图数据的指针 (uint8_t*)
- * @param x   点的列索引 (0 ~ 199)
- * @return    该点的状态值 (0, 1, 2, 或 3)
- */
+  * @brief  从指定的行缓冲区中读取第 x 个点的 2bit 状态
+  * @param  row 指向一行地图数据的指针
+  * @param  x   点的列索引 (0 ~ 199)
+  * @retval 该点的状态值 (0, 1, 2, 或 3)
+  */
 static inline uint8_t GetStateFromBuf(uint8_t *row, int x)
 {
     /* * 1. 寻找字节偏移 (Byte Offset): x >> 2
@@ -50,11 +50,11 @@ static inline uint8_t GetStateFromBuf(uint8_t *row, int x)
 }
 
 /**
- * @brief 在指定的行缓冲区中修改第 x 个点的 2bit 状态
- * @param row   指向一行地图数据的指针
- * @param x     点的列索引
- * @param state 要写入的新状态值 (0~3)
- */
+  * @brief  在指定的行缓冲区中修改第 x 个点的 2bit 状态
+  * @param  row   指向一行地图数据的指针
+  * @param  x     点的列索引
+  * @param  state 要写入的新状态值 (0~3)
+  */
 static inline void SetStateToBuf(uint8_t *row, int x, uint8_t state)
 {
     /* * 1. 定位逻辑与读取一致
@@ -78,13 +78,13 @@ static inline void SetStateToBuf(uint8_t *row, int x, uint8_t state)
 
 // 坐标变换--------------------------------------------------------------
 /**
- * @brief 内部私有函数：将物理坐标(m)转换为地图索引
- * @param x:物理坐标的x
- * @param y:物理坐标的y
- * @param grid_x:地图索引x
- * @param grid_y:地图索引y
- * @return 0: 转换成功且在范围内, -1: 超出地图边界
- */
+  * @brief  将物理坐标(m)转换为地图索引
+  * @param  x      物理坐标的x
+  * @param  y      物理坐标的y
+  * @param  grid_x 输出地图索引x
+  * @param  grid_y 输出地图索引y
+  * @retval 0: 转换成功且在范围内, -1: 超出地图边界
+  */
 static int8_t WorldToMapIdx(float x, float y, int *grid_x, int *grid_y)
 {
     // 1. 计算相对于中心的偏移格数 (四舍五入)，而不是正常的向0取整
@@ -105,11 +105,11 @@ static int8_t WorldToMapIdx(float x, float y, int *grid_x, int *grid_y)
 
 // 地图读写操作 像素级读取--------------------------------------------------------------
 /**
- * @brief 在全局地图 car_map 中修改指定 (x, y) 坐标点的状态
- * @param x 横坐标 (像素索引)
- * @param y 纵坐标 (行索引)
- * @param state 要写入的状态 (0:未知, 1:空闲, 2:轮廓, 3:障碍)
- */
+  * @brief  在全局地图中修改指定像素坐标点的状态
+  * @param  x     横坐标 (像素索引)
+  * @param  y     纵坐标 (行索引)
+  * @param  state 要写入的状态 (0:未知, 1:空闲, 2:轮廓, 3:障碍)
+  */
 void SetMapValue_ByPixel(int x, int y, uint8_t state)
 {
     // 1. 鲁棒性检查：防止坐标越界导致 OOB (Out of Bounds) 错误
@@ -124,11 +124,11 @@ void SetMapValue_ByPixel(int x, int y, uint8_t state)
 }
 
 /**
- * @brief 直接通过像素坐标(Grid Index)获取地图状态
- * @param x 像素列索引 (0 ~ CAR_MAP_SIZE-1)
- * @param y 像素行索引 (0 ~ CAR_MAP_SIZE-1)
- * @return 该点的状态值 (0~3)，若越界返回 0
- */
+  * @brief  通过像素坐标获取地图状态
+  * @param  x 像素列索引 (0 ~ CAR_MAP_SIZE-1)
+  * @param  y 像素行索引 (0 ~ CAR_MAP_SIZE-1)
+  * @retval 该点的状态值 (0~3)，若越界返回 0
+  */
 uint8_t GetMapValue_ByPixel(int x, int y)
 {
     // 1. 边界检查，防止内存非法访问
@@ -145,11 +145,11 @@ uint8_t GetMapValue_ByPixel(int x, int y)
 // 地图读写操作 真实物理坐标--------------------------------------------------------------
 
 /**
- * @brief 通过真实物理坐标，设置地图指定格点的状态
- * @param x 真实物理坐标x
- * @param y 真实物理坐标y
- * @param state 要写入的状态 (0:未知, 1:空闲, 2:轮廓, 3:障碍)
- */
+  * @brief  通过真实物理坐标设置地图指定格点的状态
+  * @param  x     真实物理坐标x
+  * @param  y     真实物理坐标y
+  * @param  state 要写入的状态 (0:未知, 1:空闲, 2:轮廓, 3:障碍)
+  */
 void SetMapValue(float x, float y, uint8_t state)
 {
     int grid_x, grid_y;
@@ -174,11 +174,11 @@ void SetMapValue(float x, float y, uint8_t state)
 }
 
 /**
- * @brief 通过真实物理坐标，对地图指定格点的值进行增减
- * @param x 真实物理坐标x
- * @param y 真实物理坐标y
- * @param delta 要增减的数值
- */
+  * @brief  通过真实物理坐标对地图指定格点的值进行增减
+  * @param  x     真实物理坐标x
+  * @param  y     真实物理坐标y
+  * @param  delta 要增减的数值
+  */
 void UpdateMapValue(float x, float y, int8_t delta)
 {
     // 1. 获取当前格子的值 (复用 GetMapValue 逻辑)
@@ -202,11 +202,11 @@ void UpdateMapValue(float x, float y, int8_t delta)
 }
 
 /**
- * @brief 通过真实物理坐标，获取地图指定格点的数值
- * @param x 真实物理坐标x
- * @param y 真实物理坐标y
- * @return 该点的状态值 (0~3)，若越界返回 0
- */
+  * @brief  通过真实物理坐标获取地图指定格点的数值
+  * @param  x 真实物理坐标x
+  * @param  y 真实物理坐标y
+  * @retval 该点的状态值 (0~3)，若越界返回 0
+  */
 uint8_t GetMapValue(float x, float y)
 {
     int grid_x, grid_y;
@@ -224,8 +224,8 @@ uint8_t GetMapValue(float x, float y)
 
 // 射线追踪建图任务------------------------------------------------------
 /**
- * @brief 射线追踪建图任务
- */
+  * @brief  射线追踪建图任务
+  */
 void Update_Map(void)
 {
     if (map_detect_switch == ENABLE)
@@ -284,8 +284,8 @@ void Update_Map(void)
 // 图像处理-----------------------------------------------------------------------
 
 /**
- * @brief 对car_map中state1部分进行腐蚀操作，其余部分清除为state0
- */
+  * @brief  对地图中空闲区(state1)进行腐蚀操作，其余部分清除为state0
+  */
 void erode_map()
 {
     // --- 第一阶段：全图腐蚀 (Erosion) ---
@@ -345,8 +345,8 @@ void erode_map()
 }
 
 /**
- * @brief 对car_map的state1部分进行膨胀操作，其余部分清除为state0
- */
+  * @brief  对地图的空闲区(state1)进行膨胀操作，其余部分清除为state0
+  */
 void dilate_map()
 {
     // --- 第二阶段：全图膨胀 (Dilation) ---
@@ -392,10 +392,9 @@ void dilate_map()
 
 
 /**
- * @brief 将地图最外圈 3 像素区域强制清零 (State 0)
- * @details 这样做是为了给 Map_Generate_Boundary_Contour 提供 3 像素的缓冲带，
- * 确保即使空闲区 (State 1) 贴着边缘，算法也能在距离边缘 3 像素处激发出 State 3。
- */
+  * @brief  将地图最外圈 3 像素区域强制清零
+  * @note   为生成轮廓线提供 3 像素缓冲带，确保空闲区贴边时也能在距边缘 3 像素处激发出轮廓
+  */
 void Map_Deep_Boundary_Clear(void)
 {
     // 1. 强制清空顶部 3 行和底部 3 行 (State 0)
@@ -422,9 +421,8 @@ void Map_Deep_Boundary_Clear(void)
 }
 
 /**
- * @brief 在空闲区域外围 2 像素处生成一圈 State 3 的轮廓线
- * 内存消耗：约 400 字节 (8行缓冲区)
- */
+  * @brief  在空闲区域外围 3 像素处生成一圈轮廓线(state3)
+  */
 void Map_Generate_Boundary_Contour(void)
 {
     Map_Deep_Boundary_Clear();
@@ -519,8 +517,8 @@ void Map_Generate_Boundary_Contour(void)
 }
 
 /**
- * @brief car_map图像处理函数
- */
+  * @brief  地图图像处理：膨胀、腐蚀、膨胀、生成轮廓线
+  */
 void Map_Global_Opening_InPlace(void)
 {
     // 最开始运行开运算后，噪声变成一个一个圆点，像是椒噪声
@@ -533,13 +531,10 @@ void Map_Global_Opening_InPlace(void)
 
 // 图像压缩和测试图像的生成-----------------------------------------------------------------------
 /**
- * @brief 将 200x200 的原图按照meter_pixel压缩，然后取左上角64*64放到压缩后的图像
- * @note
- * 主要作用时在建图完成后在显示OLED的时候可以直接使用car_map_compressed缓存内容，增快main函数执行速度，减小卡顿
- * 原本在弄路径规划那边的时候，为了减少栈溢出导致运行时死机，因此更改了startup_stm32f103xb.s的EQU大小从0x400变成0x600
- * 但是加了car_map_compressed后RAM又爆了，因此把EQU大小改回默认值0x400
- * @note  只有当METER_PIXEL=32，SHOW_CENTER_X=64，SHOW_CENTER_Y=32时，也就是设定为显示整张地图时，压缩地图相关代码才能正常工作
- */
+  * @brief  将 200x200 原图按指定比例压缩为 64x64 的缩略图
+  * @param  meter_pixel 缩放比例参数
+  * @note   压缩结果存入 car_map_compressed，供 OLED 显示使用以减小主循环开销
+  */
 void Map_Compress_Process(int meter_pixel)
 {
     // 清空压缩地图
@@ -590,12 +585,8 @@ void Map_Compress_Process(int meter_pixel)
 }
 
 /**
- * @brief 生成一个带空心路径的 'C' 型障碍物
- * @details
- * - 内部空心区域填充 State 1
- * - 墙体填充 State 3
- * - 右下角末端位于地图中心 (100, 100)
- */
+  * @brief  生成一个带空心路径的 C 型障碍物测试图像
+  */
 void Map_Generate_Test_C_Shape_Advanced(void)
 {
     for (int y = 0; y < CAR_MAP_SIZE; y++)

@@ -78,7 +78,7 @@ void ESP8266_SetSslConfig(const char *serverIp, const char *serverPort)
 /**
   * @brief  构建MQTT连接包
   * @param  buffer 输出缓冲区
-  * @return 数据包长度
+  * @retval 数据包长度
   */
 static uint16_t ESP8266_BuildMqttConnectPacket(uint8_t *buffer)
 {
@@ -392,7 +392,7 @@ void ESP8266_Init(void)
 
 /**
   * @brief  检查初始化是否完成
-  * @return 完成返回1，未完成返回0
+  * @retval 完成返回1，未完成返回0
   */
 uint8_t ESP8266_IsInitComplete(void)
 {

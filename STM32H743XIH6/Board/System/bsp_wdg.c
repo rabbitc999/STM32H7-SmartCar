@@ -10,13 +10,12 @@ static IWDG_HandleTypeDef s_IwdgHandle; /* 独立看门狗句柄 */
 uint32_t g_CPU_Serial[3];
 
 /**
- * @brief       初始化独立看门狗
- * @param       prer  : IWDG_PRESCALER_4~IWDG_PRESCALER_256,对应4~256分频
- *   @arg       分频因子 = 4 * 2^prer. 但最大值只能是256!
- * @param       rlr   : 自动重装载值,0~0XFFF.
- * @note        时间计算(大概):Tout=((4 * 2^prer) * rlr) / 32 (ms)
- * @retval      无
- */
+  * @brief  初始化独立看门狗
+  * @param  prer IWDG分频系数，IWDG_PRESCALER_4~IWDG_PRESCALER_256，对应4~256分频
+  *   @arg  分频因子 = 4 * 2^prer. 但最大值只能是256!
+  * @param  rlr 自动重装载值，0~0XFFF
+  * @note   时间计算(大概):Tout=((4 * 2^prer) * rlr) / 32 (ms)，同时读取CPU唯一ID到g_CPU_Serial
+  */
 void IWDG_Init(uint32_t prer, uint16_t rlr)
 {
     /* STM32H7系列的唯一ID地址 */
@@ -37,10 +36,8 @@ void IWDG_Init(uint32_t prer, uint16_t rlr)
 }
 
 /**
- * @brief       喂狗
- * @param       无
- * @retval      无
- */
+  * @brief  喂狗（重载独立看门狗计数器）
+  */
 void IWDG_Feed(void)
 {
 #if IWDG_ENABLE_WWDG

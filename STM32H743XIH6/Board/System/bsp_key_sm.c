@@ -9,11 +9,10 @@
 #define KEY_REPEAT_INTERVAL_MS   50   /* 连击间隔时间（毫秒） */
 
 /**
- * @brief 状态机初始化函数
- * @param sm 指向按键状态机结构体的指针
- *
- * @details 初始化按键状态机，设置初始状态为空闲状态
- */
+  * @brief  状态机初始化函数
+  * @param  sm 指向按键状态机结构体的指针
+  * @param  inputFunc 按键输入函数指针
+  */
 void KeySM_Init(KeySM_T *sm, uint8_t (*inputFunc)(void))
 {
     /* 初始化状态机状态 */
@@ -40,9 +39,10 @@ void KeySM_Init(KeySM_T *sm, uint8_t (*inputFunc)(void))
 }
 
 /**
- * @brief 按键状态机处理函数
- * @details 处理所有按键的状态机逻辑，应在主循环中定期调用
- */
+  * @brief  按键状态机处理函数
+  * @param  sm 指向按键状态机的指针
+  * @note   处理所有按键的状态机逻辑，应在主循环中定期调用
+  */
 void KeySM_Process(KeySM_T *sm)
 {
     if (sm->InitFlag == 0) return;
@@ -211,10 +211,10 @@ void KeySM_Process(KeySM_T *sm)
 }
 
 /**
- * @brief 设置按键输入函数
- * @param sm 指向按键状态机的指针
- * @param inputFunc 按键输入函数指针
- */
+  * @brief  设置按键输入函数
+  * @param  sm 指向按键状态机的指针
+  * @param  inputFunc 按键输入函数指针
+  */
 void KeySM_SetInputFunc(KeySM_T *sm, uint8_t (*inputFunc)(void))
 {
     if (sm != NULL)
@@ -224,10 +224,10 @@ void KeySM_SetInputFunc(KeySM_T *sm, uint8_t (*inputFunc)(void))
 }
 
 /**
- * @brief 设置按键释放回调函数
- * @param sm 指向按键状态机的指针
- * @param callback 回调函数指针
- */
+  * @brief  设置按键释放回调函数
+  * @param  sm 指向按键状态机的指针
+  * @param  callback 回调函数指针
+  */
 void KeySM_SetUpCallback(KeySM_T *sm, void (*callback)(void))
 {
     if (sm != NULL)
@@ -237,10 +237,10 @@ void KeySM_SetUpCallback(KeySM_T *sm, void (*callback)(void))
 }
 
 /**
- * @brief 设置按键按下回调函数
- * @param sm 指向按键状态机的指针
- * @param callback 回调函数指针
- */
+  * @brief  设置按键按下回调函数
+  * @param  sm 指向按键状态机的指针
+  * @param  callback 回调函数指针
+  */
 void KeySM_SetDownCallback(KeySM_T *sm, void (*callback)(void))
 {
     if (sm != NULL)
@@ -250,10 +250,10 @@ void KeySM_SetDownCallback(KeySM_T *sm, void (*callback)(void))
 }
 
 /**
- * @brief 设置单击回调函数
- * @param sm 指向按键状态机的指针
- * @param callback 回调函数指针
- */
+  * @brief  设置单击回调函数
+  * @param  sm 指向按键状态机的指针
+  * @param  callback 回调函数指针
+  */
 void KeySM_SetClickCallback(KeySM_T *sm, void (*callback)(void))
 {
     if (sm != NULL)
@@ -263,10 +263,10 @@ void KeySM_SetClickCallback(KeySM_T *sm, void (*callback)(void))
 }
 
 /**
- * @brief 设置长按回调函数
- * @param sm 指向按键状态机的指针
- * @param callback 回调函数指针
- */
+  * @brief  设置长按回调函数
+  * @param  sm 指向按键状态机的指针
+  * @param  callback 回调函数指针
+  */
 void KeySM_SetLongCallback(KeySM_T *sm, void (*callback)(void))
 {
     if (sm != NULL)
@@ -276,10 +276,10 @@ void KeySM_SetLongCallback(KeySM_T *sm, void (*callback)(void))
 }
 
 /**
- * @brief 设置双击回调函数
- * @param sm 指向按键状态机的指针
- * @param callback 回调函数指针
- */
+  * @brief  设置双击回调函数
+  * @param  sm 指向按键状态机的指针
+  * @param  callback 回调函数指针
+  */
 void KeySM_SetDoubleClickCallback(KeySM_T *sm, void (*callback)(void))
 {
     if (sm != NULL)
@@ -289,10 +289,10 @@ void KeySM_SetDoubleClickCallback(KeySM_T *sm, void (*callback)(void))
 }
 
 /**
- * @brief 设置连击回调函数
- * @param sm 指向按键状态机的指针
- * @param callback 回调函数指针
- */
+  * @brief  设置连击回调函数
+  * @param  sm 指向按键状态机的指针
+  * @param  callback 回调函数指针
+  */
 void KeySM_SetRepeatCallback(KeySM_T *sm, void (*callback)(void))
 {
     if (sm != NULL)
@@ -302,10 +302,10 @@ void KeySM_SetRepeatCallback(KeySM_T *sm, void (*callback)(void))
 }
 
 /**
- * @brief 设置空闲回调函数
- * @param sm 指向按键状态机的指针
- * @param callback 回调函数指针
- */
+  * @brief  设置空闲回调函数
+  * @param  sm 指向按键状态机的指针
+  * @param  callback 回调函数指针
+  */
 void KeySM_SetIdleCallback(KeySM_T *sm, void (*callback)(void))
 {
     if (sm != NULL)
@@ -315,10 +315,10 @@ void KeySM_SetIdleCallback(KeySM_T *sm, void (*callback)(void))
 }
 
 /**
- * @brief 设置连击功能使能
- * @param sm 指向按键状态机的指针
- * @param enable 使能标志（1-使能，0-禁用）
- */
+  * @brief  设置连击功能使能
+  * @param  sm 指向按键状态机的指针
+  * @param  enable 使能标志（1-使能，0-禁用）
+  */
 void KeySM_SetRepeatEnable(KeySM_T *sm, uint8_t enable)
 {
     if (sm != NULL)
@@ -328,10 +328,10 @@ void KeySM_SetRepeatEnable(KeySM_T *sm, uint8_t enable)
 }
 
 /**
- * @brief 设置双击功能使能
- * @param sm 指向按键状态机的指针
- * @param enable 使能标志（1-使能，0-禁用）
- */
+  * @brief  设置双击功能使能
+  * @param  sm 指向按键状态机的指针
+  * @param  enable 使能标志（1-使能，0-禁用）
+  */
 void KeySM_SetDoubleEnable(KeySM_T *sm, uint8_t enable)
 {
     if (sm != NULL)
@@ -341,10 +341,10 @@ void KeySM_SetDoubleEnable(KeySM_T *sm, uint8_t enable)
 }
 
 /**
- * @brief 检测按键单击事件
- * @param sm 指向按键状态机的指针
- * @return uint8_t 1-检测到单击事件，0-未检测到
- */
+  * @brief  检测按键单击事件
+  * @param  sm 指向按键状态机的指针
+  * @retval 1-检测到单击事件，0-未检测到
+  */
 uint8_t KeySM_IsClicked(KeySM_T *sm)
 {
     if (sm == NULL) return 0;
@@ -357,10 +357,10 @@ uint8_t KeySM_IsClicked(KeySM_T *sm)
 }
 
 /**
- * @brief 检测按键双击事件
- * @param sm 指向按键状态机的指针
- * @return uint8_t 1-检测到双击事件，0-未检测到
- */
+  * @brief  检测按键双击事件
+  * @param  sm 指向按键状态机的指针
+  * @retval 1-检测到双击事件，0-未检测到
+  */
 uint8_t KeySM_IsDoubleClicked(KeySM_T *sm)
 {
     if (sm == NULL) return 0;
@@ -373,10 +373,10 @@ uint8_t KeySM_IsDoubleClicked(KeySM_T *sm)
 }
 
 /**
- * @brief 检测按键长按事件
- * @param sm 指向按键状态机的指针
- * @return uint8_t 1-检测到长按事件，0-未检测到
- */
+  * @brief  检测按键长按事件
+  * @param  sm 指向按键状态机的指针
+  * @retval 1-检测到长按事件，0-未检测到
+  */
 uint8_t KeySM_IsLongPressed(KeySM_T *sm)
 {
     if (sm == NULL) return 0;
@@ -389,10 +389,10 @@ uint8_t KeySM_IsLongPressed(KeySM_T *sm)
 }
 
 /**
- * @brief 检测按键连击事件
- * @param sm 指向按键状态机的指针
- * @return uint8_t 1-检测到连击事件，0-未检测到
- */
+  * @brief  检测按键连击事件
+  * @param  sm 指向按键状态机的指针
+  * @retval 1-检测到连击事件，0-未检测到
+  */
 uint8_t KeySM_IsRepeated(KeySM_T *sm)
 {
     if (sm == NULL) return 0;
@@ -405,11 +405,11 @@ uint8_t KeySM_IsRepeated(KeySM_T *sm)
 }
 
 /**
- * @brief 检测按键特定事件
- * @param sm 指向按键状态机的指针
- * @param event 事件类型
- * @return uint8_t 1-检测到指定事件，0-未检测到
- */
+  * @brief  检测按键特定事件
+  * @param  sm 指向按键状态机的指针
+  * @param  event 事件类型
+  * @retval 1-检测到指定事件，0-未检测到
+  */
 uint8_t KeySM_HasEvent(KeySM_T *sm, KeyEvent_T event)
 {
     if (sm == NULL) return 0;
@@ -422,10 +422,10 @@ uint8_t KeySM_HasEvent(KeySM_T *sm, KeyEvent_T event)
 }
 
 /**
- * @brief 检测按键是否具有事件
- * @param sm 指向按键状态机的指针
- * @return uint8_t 1-检测到指定事件，0-未检测到
- */
+  * @brief  检测按键是否具有事件
+  * @param  sm 指向按键状态机的指针
+  * @retval 1-检测到指定事件，0-未检测到
+  */
 uint8_t KeySM_IsAction(KeySM_T *sm)
 {
     if (sm == NULL) return 0;
@@ -435,10 +435,10 @@ uint8_t KeySM_IsAction(KeySM_T *sm)
 }
 
 /**
- * @brief 清除按键特定事件
- * @param sm 指向按键状态机的指针
- * @param event 要清除的事件类型
- */
+  * @brief  清除按键特定事件
+  * @param  sm 指向按键状态机的指针
+  * @param  event 要清除的事件类型
+  */
 void KeySM_ClearEvent(KeySM_T *sm, KeyEvent_T event)
 {
     if (sm != NULL)
@@ -448,11 +448,9 @@ void KeySM_ClearEvent(KeySM_T *sm, KeyEvent_T event)
 }
 
 /**
- * @brief 重置按键状态机为初始状态
- * @param sm 指向按键状态机的指针
- *
- * @details 此函数将状态机重置为初始状态(KEY_IDLE)。
- */
+  * @brief  重置按键状态机为初始状态
+  * @param  sm 指向按键状态机的指针
+  */
 void KeySM_ResetState(KeySM_T *sm)
 {
     if (sm != NULL)
@@ -463,13 +461,11 @@ void KeySM_ResetState(KeySM_T *sm)
 }
 
 /**
- * @brief 设置按键特定事件
- * @param sm 指向按键状态机的指针
- * @param event 要设置的事件类型
- *
- * @details 此函数用于设置指定的事件标志，常用于虚拟按键的事件触发。
- *          与KeySM_ClearEvent功能相反，用于模拟按键事件的发生。
- */
+  * @brief  设置按键特定事件
+  * @param  sm 指向按键状态机的指针
+  * @param  event 要设置的事件类型
+  * @note   常用于虚拟按键的事件触发，与KeySM_ClearEvent功能相反
+  */
 void KeySM_SetEvent(KeySM_T *sm, KeyEvent_T event)
 {
     if (sm != NULL)

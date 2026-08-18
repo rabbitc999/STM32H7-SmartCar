@@ -19,8 +19,8 @@ static float gammaincc(float x, float a);
 float sinQuarterTable[QUARTER_TABLE_SIZE + 1] = {0};
 
 /**
- * @brief 初始化数学库
- */
+  * @brief  初始化数学库，预计算正弦查找表
+  */
 void Math_Init(void)
 {
     for (int i = 0; i <= QUARTER_TABLE_SIZE; i++)
@@ -31,10 +31,10 @@ void Math_Init(void)
 }
 
 /**
- * @brief 将角度归一化到0-360度
- * @param x 输入角度
- * @return 归一化后的角度
- */
+  * @brief  将角度归一化到0-360度
+  * @param  x 输入角度
+  * @retval 归一化后的角度
+  */
 static float Math_NormalizeAngle(float x)
 {
     if (!isfinite(x)) {
@@ -50,10 +50,10 @@ static float Math_NormalizeAngle(float x)
 }
 
 /**
- * @brief 通过查表法计算正弦值
- * @param x 输入角度值，单位为度
- * @return 计算得到的正弦值
- */
+  * @brief  通过查表法计算正弦值
+  * @param  x 输入角度值，单位为度
+  * @retval 计算得到的正弦值
+  */
 float Math_Sin(float x)
 {
     if (!isfinite(x)) {
@@ -94,22 +94,22 @@ float Math_Sin(float x)
 }
 
 /**
- * @brief 通过查表法计算余弦值
- * @param x 输入角度值，单位为度
- * @return 计算得到的余弦值
- * @note 利用三角函数关系 cos(x) = sin(x + 90°)
- */
+  * @brief  通过查表法计算余弦值
+  * @param  x 输入角度值，单位为度
+  * @retval 计算得到的余弦值
+  * @note   利用三角函数关系 cos(x) = sin(x + 90°)
+  */
 float Math_Cos(float x)
 {
     return Math_Sin(x + 90.0f);
 }
 
 /**
- * @brief 通过查表法计算正切值
- * @param x 输入角度值，单位为度
- * @return 计算得到的正切值
- * @note 增加除零保护
- */
+  * @brief  通过查表法计算正切值
+  * @param  x 输入角度值，单位为度
+  * @retval 计算得到的正切值
+  * @note   增加除零保护
+  */
 float Math_Tan(float x)
 {
     /* 处理NaN和无穷大 */
@@ -128,11 +128,11 @@ float Math_Tan(float x)
 }
 
 /**
- * @brief 计算指数函数值
- * @param x 输入值
- * @return 输入浮点数的指数函数值
- * @note 使用floor分离整数和小数部分，并用预计算表避免循环
- */
+  * @brief  计算指数函数值
+  * @param  x 输入值
+  * @retval 输入浮点数的指数函数值
+  * @note   使用floor分离整数和小数部分，并用预计算表避免循环
+  */
 float Math_Exp(float x)
 {
     /* 处理NaN和无穷大 */
@@ -173,11 +173,11 @@ float Math_Exp(float x)
 }
 
 /**
- * @brief 计算（自然）对数函数值
- * @param x 输入值，需为正数
- * @return 输入浮点数的自然对数值
- * @note 使用除法将输入值转换到1-2范围内，避免递归调用
- */
+  * @brief  计算自然对数函数值
+  * @param  x 输入值，需为正数
+  * @retval 输入浮点数的自然对数值
+  * @note   使用除法将输入值转换到1-2范围内，避免递归调用
+  */
 float Math_Log(float x)
 {
     /* 处理NaN和无穷大 */
@@ -213,10 +213,10 @@ float Math_Log(float x)
 }
 
 /**
- * @brief 快速计算浮点数的倒数平方根
- * @param x 输入的浮点数
- * @return 输入浮点数的倒数平方根
- */
+  * @brief  快速计算浮点数的倒数平方根
+  * @param  x 输入的浮点数
+  * @retval 输入浮点数的倒数平方根
+  */
 float Math_InvSqrt(float x)
 {
     /* 处理NaN和无穷大 */
@@ -238,10 +238,10 @@ float Math_InvSqrt(float x)
 }
 
 /**
- * @brief 快速计算浮点数的平方根
- * @param number 输入的浮点数
- * @return 输入浮点数的平方根近似值
- */
+  * @brief  快速计算浮点数的平方根
+  * @param  x 输入的浮点数
+  * @retval 输入浮点数的平方根近似值
+  */
 float Math_Sqrt(float x)
 {
     /* 处理NaN和无穷大 */
@@ -252,12 +252,12 @@ float Math_Sqrt(float x)
 }
 
 /**
- * @brief 快速计算反正切函数 (y/x)
- * @param y Y坐标分量
- * @param x X坐标分量
- * @return 角度值 [-90, 90]
- * @note 使用多项式近似实现
- */
+  * @brief  快速计算反正切函数 (y/x)
+  * @param  y Y坐标分量
+  * @param  x X坐标分量
+  * @retval 角度值 [-90, 90]
+  * @note   使用多项式近似实现
+  */
 float Math_Atan2(float y, float x)
 {
     /* 处理NaN和无穷大 */
@@ -295,11 +295,11 @@ float Math_Atan2(float y, float x)
 }
 
 /**
- * @brief 快速计算反正弦函数
- * @param x 输入值，范围[-1, 1]
- * @return 弧度值，范围[-π/2, π/2]
- * @note 使用关系式 asin(x) = atan2(x, sqrt(1 - x?))
- */
+  * @brief  快速计算反正弦函数
+  * @param  x 输入值，范围[-1, 1]
+  * @retval 弧度值，范围[-π/2, π/2]
+  * @note   使用关系式 asin(x) = atan2(x, sqrt(1 - x?))
+  */
 float Math_Asin(float x)
 {
     /* 处理NaN和无穷大 */
@@ -318,11 +318,11 @@ float Math_Asin(float x)
 }
 
 /**
- * @brief 快速计算反余弦函数
- * @param x 输入值，范围[-1, 1]
- * @return 弧度值，范围[0, π]
- * @note 使用关系式 acos(x) = atan2(sqrt(1 - x?), x)
- */
+  * @brief  快速计算反余弦函数
+  * @param  x 输入值，范围[-1, 1]
+  * @retval 弧度值，范围[0, π]
+  * @note   使用关系式 acos(x) = atan2(sqrt(1 - x?), x)
+  */
 float Math_Acos(float x)
 {
     /* 处理NaN和无穷大 */
@@ -339,12 +339,12 @@ float Math_Acos(float x)
 }
 
 /**
- * @brief 计算F分布的右尾概率
- * @param F F统计量的值
- * @param m 自由度1
- * @param n 自由度2
- * @return 右尾概率p值
- */
+  * @brief  计算F分布的右尾概率
+  * @param  F F统计量的值
+  * @param  m 自由度1
+  * @param  n 自由度2
+  * @retval 右尾概率p值
+  */
 float Math_FDist(float F, float m, float n)
 {
     if (m <= 0 || n <= 0) { return -1; }
@@ -356,11 +356,11 @@ float Math_FDist(float F, float m, float n)
 }
 
 /**
- * @brief 计算T分布的右尾概率
- * @param t T统计量的值
- * @param n 自由度
- * @return 右尾概率p值
- */
+  * @brief  计算T分布的右尾概率
+  * @param  t T统计量的值
+  * @param  n 自由度
+  * @retval 右尾概率p值
+  */
 float Math_TDist(float t, float n)
 {
     if (n <= 0) { return -1; }
@@ -372,11 +372,11 @@ float Math_TDist(float t, float n)
 }
 
 /**
- * @brief 计算卡方分布的右尾概率
- * @param x 卡方统计量的值
- * @param n 自由度
- * @return 右尾概率p值
- */
+  * @brief  计算卡方分布的右尾概率
+  * @param  x 卡方统计量的值
+  * @param  n 自由度
+  * @retval 右尾概率p值
+  */
 float Math_ChiDist(float x, float n)
 {
     if (n <= 0 || x < 0) { return -1; }
@@ -386,10 +386,10 @@ float Math_ChiDist(float x, float n)
 }
 
 /**
- * @brief 计算正态分布的右尾概率
- * @param x 正态统计量的值
- * @return 右尾概率p值
- */
+  * @brief  计算标准正态分布的右尾概率
+  * @param  x 正态统计量的值
+  * @retval 右尾概率p值
+  */
 float Math_NormDist(float x)
 {
     // 使用误差函数计算标准正态分布的CDF
@@ -411,53 +411,53 @@ float Math_NormDist(float x)
 }
 
 /**
- * @brief 计算gamma函数的对数值
- * @param x 自变量x
- * @return gamma函数的对数值
- */
+  * @brief  计算gamma函数的对数值
+  * @param  x 自变量x
+  * @retval gamma函数的对数值
+  */
 float Math_LnGamma(float x)
 {
     return ln_gamma(x);
 }
 
 /**
- * @brief 计算gamma函数
- * @param x 自变量x
- * @return gamma函数的对数值
- */
+  * @brief  计算gamma函数值
+  * @param  x 自变量x
+  * @retval gamma函数值
+  */
 float Math_Gamma(float x)
 {
     return Math_Exp(ln_gamma(x));
 }
 
 /**
- * @brief 计算Beta函数
- * @param z 参数z
- * @param w 参数w
- * @return Beta函数值
- */
+  * @brief  计算Beta函数值
+  * @param  z 参数z
+  * @param  w 参数w
+  * @retval Beta函数值
+  */
 float Math_Beta(float z, float w)
 {
     return beta(z, w);
 }
 
 /**
- * @brief 计算上不完全Gamma函数（正则化）
- * @param x 下限
- * @param a 形状参数
- * @return Q(a,x) = Γ(a,x)/Γ(a)
- */
+  * @brief  计算上不完全Gamma函数（正则化）
+  * @param  x 下限
+  * @param  a 形状参数
+  * @retval Q(a,x) = Γ(a,x)/Γ(a)
+  */
 static float gammaincc(float x, float a)
 {
     return 1.0 - gammainc(x, a);
 }
 
 /**
- * @brief 使用级数展开计算下不完全Gamma函数
- * @param x 上限
- * @param a 形状参数
- * @return P(a,x)
- */
+  * @brief  使用级数展开计算下不完全Gamma函数
+  * @param  x 上限
+  * @param  a 形状参数
+  * @retval P(a,x)
+  */
 static float gammainc_series(float x, float a)
 {
     int n;
@@ -479,11 +479,11 @@ static float gammainc_series(float x, float a)
 }
 
 /**
- * @brief 使用连分式计算上不完全Gamma函数
- * @param x 下限
- * @param a 形状参数
- * @return Q(a,x)
- */
+  * @brief  使用连分式计算上不完全Gamma函数
+  * @param  x 下限
+  * @param  a 形状参数
+  * @retval Q(a,x)
+  */
 static float gammaincc_contfrac(float x, float a)
 {
     int n;
@@ -512,11 +512,11 @@ static float gammaincc_contfrac(float x, float a)
 }
 
 /**
- * @brief 计算下不完全Gamma函数（正则化）
- * @param x 上限
- * @param a 形状参数
- * @return P(a,x) = γ(a,x)/Γ(a)
- */
+  * @brief  计算下不完全Gamma函数（正则化）
+  * @param  x 上限
+  * @param  a 形状参数
+  * @retval P(a,x) = γ(a,x)/Γ(a)
+  */
 static float gammainc(float x, float a)
 {
     if (x < 0 || a <= 0) return 0.0;
@@ -526,12 +526,12 @@ static float gammainc(float x, float a)
 }
 
 /**
- * @brief 计算不完全Beta函数的反函数
- * @param p 不完全Beta函数的值
- * @param a 参数a
- * @param b 参数b
- * @return 使得betainc(x,a,b)=p的x值
- */
+  * @brief  计算不完全Beta函数的反函数
+  * @param  p 不完全Beta函数的值
+  * @param  a 参数a
+  * @param  b 参数b
+  * @retval 使得betainc(x,a,b)=p的x值
+  */
 static float betainv(float p, float a, float b)
 {
     const int count_max_limit = 100;
@@ -573,11 +573,11 @@ static float betainv(float p, float a, float b)
 }
 
 /**
- * @brief 计算Beta函数
- * @param z 参数z
- * @param w 参数w
- * @return Beta函数值
- */
+  * @brief  计算Beta函数值
+  * @param  z 参数z
+  * @param  w 参数w
+  * @retval Beta函数值
+  */
 static float beta(float z, float w)
 {
     int m, n, k, l, j;
@@ -630,12 +630,12 @@ static float beta(float z, float w)
 }
 
 /**
- * @brief 计算不完全Beta函数
- * @param x 自变量x
- * @param a 参数a
- * @param b 参数b
- * @return 不完全Beta函数值
- */
+  * @brief  计算不完全Beta函数
+  * @param  x 自变量x
+  * @param  a 参数a
+  * @param  b 参数b
+  * @retval 不完全Beta函数值
+  */
 static float betainc(float x, float a, float b) /* 不完全Beta函数 */
 {
     float y, BT, AAA;
@@ -653,12 +653,12 @@ static float betainc(float x, float a, float b) /* 不完全Beta函数 */
 }
 
 /**
- * @brief 计算Beta函数的连分式部分
- * @param a 参数a
- * @param b 参数b
- * @param x 自变量x
- * @return 连分式部分值
- */
+  * @brief  计算Beta函数的连分式部分
+  * @param  a 参数a
+  * @param  b 参数b
+  * @param  x 自变量x
+  * @retval 连分式部分值
+  */
 static float beta_cf(float a, float b, float x)
 {
     const int count_max = 100;
@@ -698,10 +698,10 @@ static float beta_cf(float a, float b, float x)
 }
 
 /**
- * @brief 计算gamma函数的对数值
- * @param x 自变量x
- * @return gamma函数的对数值
- */
+  * @brief  计算gamma函数的对数值
+  * @param  x 自变量x
+  * @retval gamma函数的对数值
+  */
 static float ln_gamma(float x)
 {
     const float coef_const[7] = { 0, 76.18009173f, -86.50532033f, 24.01409822f, -1.231739516f, 0.00120858003f, -0.00000536382f };

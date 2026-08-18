@@ -28,8 +28,8 @@
 static QSPI_HandleTypeDef s_QspiHandle; /* 定义QSPI句柄，这里保留使用cubeMX生成的变量命名，方便用户参考和移植 */
 
 /**
- * @brief  初始化 QSPI 配置
- */
+  * @brief  初始化 QSPI 配置
+  */
 void W25QXX_QSPI_Init(void)
 {
     s_QspiHandle.Instance = QUADSPI; /* QSPI外设 */
@@ -105,9 +105,9 @@ void W25QXX_QSPI_Init(void)
 }
 
 /**
- * @brief  初始化W25Q64
- * @return W25QXX_OK - 初始化成功，W25QXX_ERROR_INIT - 初始化错误
- */
+  * @brief  初始化W25Q64
+  * @retval W25QXX_OK-初始化成功, W25QXX_ERROR_INIT-初始化错误
+  */
 int8_t W25QXX_Init(void)
 {
     W25QXX_QSPI_Init(); /* 初始化 QSPI 配置 */
@@ -124,10 +124,10 @@ int8_t W25QXX_Init(void)
 }
 
 /**
- * @brief  自动轮询等待内存准备就绪
- * @return W25QXX_OK - 通信正常结束，W25QXX_ERROR_AUTOPOLLING - 轮询等待无响应
- * @note   每一次通信都应该调用此函数，等待通信结束，避免错误的操作
- */
+  * @brief  自动轮询等待内存准备就绪
+  * @retval W25QXX_OK-通信正常结束, W25QXX_ERROR_AUTOPOLLING-轮询等待无响应
+  * @note   每一次通信都应该调用此函数，等待通信结束，避免错误的操作
+  */
 int8_t W25QXX_AutoPollingMemReady(void)
 {
     QSPI_CommandTypeDef sCommand;    /* QSPI传输配置 */
@@ -165,9 +165,9 @@ int8_t W25QXX_AutoPollingMemReady(void)
 }
 
 /**
- * @brief  复位 W25Q64
- * @return W25QXX_OK - 复位成功，其他 - 复位失败
- */
+  * @brief  复位 W25Q64
+  * @retval W25QXX_OK-复位成功, 其他-复位失败
+  */
 int8_t W25QXX_Reset(void)
 {
     QSPI_CommandTypeDef sCommand; /* QSPI传输配置 */
@@ -209,9 +209,9 @@ int8_t W25QXX_Reset(void)
 }
 
 /**
- * @brief  读取 W25Q64 器件ID
- * @return W25QXX_ID - 读取到的器件ID，其他 - 读取失败
- */
+  * @brief  读取 W25Q64 器件ID
+  * @retval 读取到的器件ID, 其他-读取失败
+  */
 uint32_t W25QXX_ReadId(void)
 {
     QSPI_CommandTypeDef sCommand; /* QSPI传输配置 */
@@ -247,10 +247,10 @@ uint32_t W25QXX_ReadId(void)
 }
 
 /**
- * @brief  将QSPI设置为内存映射模式
- * @return W25QXX_OK - 设置成功，其他 - 设置失败
- * @note   设置为内存映射模式时，只能读，不能写！！！
- */
+  * @brief  将QSPI设置为内存映射模式
+  * @retval W25QXX_OK-设置成功, 其他-设置失败
+  * @note   设置为内存映射模式时，只能读，不能写！！！
+  */
 int8_t W25QXX_MemoryMappedMode(void)
 {
     QSPI_CommandTypeDef sCommand;           /* QSPI传输配置 */
@@ -282,9 +282,9 @@ int8_t W25QXX_MemoryMappedMode(void)
 }
 
 /**
- * @brief  发送写使能命令
- * @return W25QXX_OK - 写使能成功，W25QXX_ERROR_WRITE_ENABLE - 写使能失败
- */
+  * @brief  发送写使能命令
+  * @retval W25QXX_OK-写使能成功, W25QXX_ERROR_WRITE_ENABLE-写使能失败
+  */
 int8_t W25QXX_WriteEnable(void)
 {
     QSPI_CommandTypeDef sCommand;    /* QSPI传输配置 */
@@ -331,16 +331,14 @@ int8_t W25QXX_WriteEnable(void)
 }
 
 /**
- * @brief  扇区擦除，每次擦除4K字节
- * @param  sectorAddress - 要擦除的扇区地址
- * @return W25QXX_OK - 擦除成功，W25QXX_ERROR_ERASE - 擦除失败
- *         W25QXX_ERROR_AUTOPOLLING - 轮询等待无响应
- * @note   擦除操作是不可逆的，请谨慎使用
- * @note   按照 W25Q64JV 数据手册给出的擦除参考时间，典型值为
- * 45ms，最大值为400ms
- * @note   实际的擦除速度可能大于45ms，也可能小于45ms
- * @note   flash使用的时间越长，擦除所需时间也会越长
- */
+  * @brief  扇区擦除，每次擦除4K字节
+  * @param  sectorAddress 要擦除的扇区地址
+  * @retval W25QXX_OK-擦除成功, W25QXX_ERROR_ERASE-擦除失败, W25QXX_ERROR_AUTOPOLLING-轮询等待无响应
+  * @note   擦除操作是不可逆的，请谨慎使用
+  * @note   按照 W25Q64JV 数据手册给出的擦除参考时间，典型值为45ms，最大值为400ms
+  * @note   实际的擦除速度可能大于45ms，也可能小于45ms
+  * @note   flash使用的时间越长，擦除所需时间也会越长
+  */
 int8_t W25QXX_SectorErase(uint32_t sectorAddress)
 {
     QSPI_CommandTypeDef sCommand; /* QSPI传输配置 */
@@ -376,16 +374,14 @@ int8_t W25QXX_SectorErase(uint32_t sectorAddress)
 }
 
 /**
- * @brief  块擦除，每次擦除32K字节
- * @param  sectorAddress - 要擦除的扇区地址
- * @return W25QXX_OK - 擦除成功，W25QXX_ERROR_ERASE - 擦除失败
- *         W25QXX_ERROR_AUTOPOLLING - 轮询等待无响应
- * @note   擦除操作是不可逆的，请谨慎使用
- * @note   按照 W25Q64JV 数据手册给出的擦除参考时间，典型值为
- * 120ms，最大值为1600ms
- * @note   实际的擦除速度可能大于120ms，也可能小于120ms
- * @note   flash使用的时间越长，擦除所需时间也会越长
- */
+  * @brief  块擦除，每次擦除32K字节
+  * @param  sectorAddress 要擦除的扇区地址
+  * @retval W25QXX_OK-擦除成功, W25QXX_ERROR_ERASE-擦除失败, W25QXX_ERROR_AUTOPOLLING-轮询等待无响应
+  * @note   擦除操作是不可逆的，请谨慎使用
+  * @note   按照 W25Q64JV 数据手册给出的擦除参考时间，典型值为120ms，最大值为1600ms
+  * @note   实际的擦除速度可能大于120ms，也可能小于120ms
+  * @note   flash使用的时间越长，擦除所需时间也会越长
+  */
 int8_t W25QXX_BlockErase32k(uint32_t sectorAddress)
 {
     QSPI_CommandTypeDef sCommand; /* QSPI传输配置 */
@@ -421,16 +417,14 @@ int8_t W25QXX_BlockErase32k(uint32_t sectorAddress)
 }
 
 /**
- * @brief  块擦除，每次擦除64K字节
- * @param  sectorAddress - 要擦除的扇区地址
- * @return W25QXX_OK - 擦除成功，W25QXX_ERROR_ERASE - 擦除失败
- *         W25QXX_ERROR_AUTOPOLLING - 轮询等待无响应
- * @note   擦除操作是不可逆的，请谨慎使用
- * @note   按照 W25Q64JV 数据手册给出的擦除参考时间，典型值为
- * 150ms，最大值为2000ms
- * @note   实际的擦除速度可能大于150ms，也可能小于150ms
- * @note   flash使用的时间越长，擦除所需时间也会越长
- */
+  * @brief  块擦除，每次擦除64K字节
+  * @param  sectorAddress 要擦除的扇区地址
+  * @retval W25QXX_OK-擦除成功, W25QXX_ERROR_ERASE-擦除失败, W25QXX_ERROR_AUTOPOLLING-轮询等待无响应
+  * @note   擦除操作是不可逆的，请谨慎使用
+  * @note   按照 W25Q64JV 数据手册给出的擦除参考时间，典型值为150ms，最大值为2000ms
+  * @note   实际的擦除速度可能大于150ms，也可能小于150ms
+  * @note   flash使用的时间越长，擦除所需时间也会越长
+  */
 int8_t W25QXX_BlockErase64k(uint32_t sectorAddress)
 {
     QSPI_CommandTypeDef sCommand; /* QSPI传输配置 */
@@ -466,14 +460,13 @@ int8_t W25QXX_BlockErase64k(uint32_t sectorAddress)
 }
 
 /**
- * @brief  整片擦除
- * @return W25QXX_OK - 擦除成功，W25QXX_ERROR_ERASE - 擦除失败
- *         W25QXX_ERROR_AUTOPOLLING - 轮询等待无响应
- * @note   擦除操作是不可逆的，请谨慎使用
- * @note   按照 W25Q64JV 数据手册给出的擦除参考时间，典型值为 20s，最大值为100s
- * @note   实际的擦除速度可能大于20s，也可能小于20s
- * @note   flash使用的时间越长，擦除所需时间也会越长
- */
+  * @brief  整片擦除
+  * @retval W25QXX_OK-擦除成功, W25QXX_ERROR_ERASE-擦除失败, W25QXX_ERROR_AUTOPOLLING-轮询等待无响应
+  * @note   擦除操作是不可逆的，请谨慎使用
+  * @note   按照 W25Q64JV 数据手册给出的擦除参考时间，典型值为20s，最大值为100s
+  * @note   实际的擦除速度可能大于20s，也可能小于20s
+  * @note   flash使用的时间越长，擦除所需时间也会越长
+  */
 int8_t W25QXX_ChipErase(void)
 {
     QSPI_CommandTypeDef sCommand;    /* QSPI传输配置 */
@@ -528,21 +521,17 @@ int8_t W25QXX_ChipErase(void)
 }
 
 /**
- * @brief  按页写入数据
- * @param  pBuffer - 要写入的数据
- * @param  writeAddr - 要写入的地址
- * @param  numByteToWrite - 要写入的数据长度
- * @return W25QXX_OK - 写数据成功，W25QXX_ERROR_WRITE_ENABLE - 写使能失败
- *         W25QXX_ERROR_TRANSMIT - 传输失败，W25QXX_ERROR_AUTOPOLLING -
- * 轮询等待无响应
- * @note   在数据写入之前，请务必完成擦除操作
- * @note
- * Flash的写入时间和擦除时间一样，是限定的，并不是说QSPI驱动时钟133M就可以以这个速度进行写入
- * @note   按照 W25Q64JV 数据手册给出的 页(256字节) 写入参考时间，典型值为
- * 0.4ms，最大值为3ms
- * @note   实际的写入速度可能大于0.4ms，也可能小于0.4ms
- * @note   Flash使用的时间越长，写入所需时间也会越长
- */
+  * @brief  按页写入数据
+  * @param  pBuffer 要写入的数据
+  * @param  writeAddr 要写入的地址
+  * @param  numByteToWrite 要写入的数据长度
+  * @retval W25QXX_OK-写数据成功, W25QXX_ERROR_WRITE_ENABLE-写使能失败, W25QXX_ERROR_TRANSMIT-传输失败, W25QXX_ERROR_AUTOPOLLING-轮询等待无响应
+  * @note   在数据写入之前，请务必完成擦除操作
+  * @note   Flash的写入时间和擦除时间一样，是限定的，并不是说QSPI驱动时钟133M就可以以这个速度进行写入
+  * @note   按照 W25Q64JV 数据手册给出的页(256字节)写入参考时间，典型值为0.4ms，最大值为3ms
+  * @note   实际的写入速度可能大于0.4ms，也可能小于0.4ms
+  * @note   Flash使用的时间越长，写入所需时间也会越长
+  */
 int8_t W25QXX_WritePage(uint8_t *pBuffer, uint32_t writeAddr,
                         uint16_t numByteToWrite)
 {
@@ -587,22 +576,17 @@ int8_t W25QXX_WritePage(uint8_t *pBuffer, uint32_t writeAddr,
 }
 
 /**
- * @brief  写入数据
- * @param  pBuffer - 要写入的数据
- * @param  writeAddr - 要写入 W25Qxx 的地址
- * @param  size - 数据长度，最大不能超过flash芯片的大小
- * @return W25QXX_OK - 写数据成功
- *         W25QXX_ERROR_WRITE_ENABLE - 写使能失败
- *         W25QXX_ERROR_TRANSMIT - 传输失败
- *         W25QXX_ERROR_AUTOPOLLING - 轮询等待无响应
- * @note   在数据写入之前，请务必完成擦除操作
- * @note
- * Flash的写入时间和擦除时间一样，是限定的，并不是说QSPI驱动时钟133M就可以以这个速度进行写入
- * @note   按照 W25Q64JV 数据手册给出的 页(256字节) 写入参考时间，典型值为
- * 0.4ms，最大值为3ms
- * @note   实际的写入速度可能大于0.4ms，也可能小于0.4ms
- * @note   Flash使用的时间越长，写入所需时间也会越长
- */
+  * @brief  写入数据
+  * @param  pBuffer 要写入的数据
+  * @param  writeAddr 要写入W25Qxx的地址
+  * @param  size 数据长度，最大不能超过flash芯片的大小
+  * @retval W25QXX_OK-写数据成功, W25QXX_ERROR_WRITE_ENABLE-写使能失败, W25QXX_ERROR_TRANSMIT-传输失败, W25QXX_ERROR_AUTOPOLLING-轮询等待无响应
+  * @note   在数据写入之前，请务必完成擦除操作
+  * @note   Flash的写入时间和擦除时间一样，是限定的，并不是说QSPI驱动时钟133M就可以以这个速度进行写入
+  * @note   按照 W25Q64JV 数据手册给出的页(256字节)写入参考时间，典型值为0.4ms，最大值为3ms
+  * @note   实际的写入速度可能大于0.4ms，也可能小于0.4ms
+  * @note   Flash使用的时间越长，写入所需时间也会越长
+  */
 static int8_t __W25QXX_WriteBuffer(uint8_t *pBuffer, uint32_t writeAddr, uint32_t size)
 {
     uint32_t endAddr, currentSize, currentAddr;
@@ -640,30 +624,19 @@ static int8_t __W25QXX_WriteBuffer(uint8_t *pBuffer, uint32_t writeAddr, uint32_
 }
 
 /**
- * @brief  读取数据
- * @param  pBuffer - 要读取的数据
- * @param  readAddr - 要读取 W25Qxx 的地址
- * @param  numByteToRead - 数据长度，最大不能超过flash芯片的大小
- * @return W25QXX_OK - 读数据成功
- *         W25QXX_ERROR_TRANSMIT - 传输失败
- *         W25QXX_ERROR_AUTOPOLLING - 轮询等待无响应
- * @note   Flash的读取速度取决于QSPI的通信时钟，最大不能超过133M
- * @note   这里使用的是1-4-4模式下(1线指令4线地址4线数据)，快速读取指令 Fast
- * Read Quad I/O
- * @note   使用快速读取指令是有空周期的，具体参考W25Q64JV的手册  Fast Read Quad
- * I/O  (0xEB)指令
- * @note   实际使用中，是否使用DMA、编译器的优化等级以及数据存储区的位置(内部
- * TCM SRAM 或者 AXI SRAM)都会影响读取的速度
- * @note
- * 在本例程中，使用的是库函数进行直接读写，keil版本5.30，编译器AC6.14，编译等级Oz
- * image size，读取速度为 7M字节/S，数据放在 TCM SRAM 或者 AXI SRAM
- * 都是差不多的结果
- * @note   直接使用HAL库进行读写，速度很慢，使用MDMA进行读取，可以达到 50M字节/S
- * 以上
- * @note   W25Q64JV
- * 所允许的最高驱动频率为133MHz，743的QSPI最高驱动频率也是133MHz
- * ，但是对于HAL库函数直接读取而言，驱动时钟超过15M已经不会对性能有提升，对速度要求高的场合可以用MDMA的方式
- */
+  * @brief  读取数据
+  * @param  pBuffer 要读取的数据
+  * @param  readAddr 要读取W25Qxx的地址
+  * @param  numByteToRead 数据长度，最大不能超过flash芯片的大小
+  * @retval W25QXX_OK-读数据成功, W25QXX_ERROR_TRANSMIT-传输失败, W25QXX_ERROR_AUTOPOLLING-轮询等待无响应
+  * @note   Flash的读取速度取决于QSPI的通信时钟，最大不能超过133M
+  * @note   这里使用的是1-4-4模式下(1线指令4线地址4线数据)，快速读取指令Fast Read Quad I/O
+  * @note   使用快速读取指令是有空周期的，具体参考W25Q64JV的手册Fast Read Quad I/O (0xEB)指令
+  * @note   实际使用中，是否使用DMA、编译器的优化等级以及数据存储区的位置(内部TCM SRAM或者AXI SRAM)都会影响读取的速度
+  * @note   在本例程中，使用的是库函数进行直接读写，keil版本5.30，编译器AC6.14，编译等级Oz image size，读取速度为7M字节/S，数据放在TCM SRAM或者AXI SRAM都是差不多的结果
+  * @note   直接使用HAL库进行读写，速度很慢，使用MDMA进行读取，可以达到50M字节/S以上
+  * @note   W25Q64JV所允许的最高驱动频率为133MHz，743的QSPI最高驱动频率也是133MHz，但是对于HAL库函数直接读取而言，驱动时钟超过15M已经不会对性能有提升，对速度要求高的场合可以用MDMA的方式
+  */
 int8_t W25QXX_ReadBuffer(uint8_t *pBuffer, uint32_t readAddr,
                          uint32_t numByteToRead)
 {
@@ -704,14 +677,12 @@ int8_t W25QXX_ReadBuffer(uint8_t *pBuffer, uint32_t readAddr,
 }
 
 /**
- * @brief  按扇区号和数量进行范围擦除（智能加速版）
- * @param  startSector: 起始扇区号 (以 4KB 为 1 个扇区单位)
- * @param  sectorCount: 需要擦除的扇区数量
- * @return int8_t: W25QXX_OK - 成功, 其他 - 错误码
- *
- * @note   策略: 优先64K大块擦除 -> 其次32K中块擦除 -> 最后4K小扇区擦除
- *         速度最快，且兼容任意起始位置和任意长度。
- */
+  * @brief  按扇区号和数量进行范围擦除（智能加速版）
+  * @param  startSector 起始扇区号(以4KB为1个扇区单位)
+  * @param  sectorCount 需要擦除的扇区数量
+  * @retval W25QXX_OK-成功, 其他-错误码
+  * @note   策略: 优先64K大块擦除->其次32K中块擦除->最后4K小扇区擦除，速度最快，且兼容任意起始位置和任意长度
+  */
 int8_t W25QXX_EraseBySectorRange(uint32_t startSector, uint32_t sectorCount)
 {
     uint32_t currentSector = startSector;
@@ -767,18 +738,13 @@ int8_t W25QXX_EraseBySectorRange(uint32_t startSector, uint32_t sectorCount)
 }
 
 /**
- * @brief  智能自动写入数据（包含擦除逻辑）
- * @param  pData:      要写入的数据指针
- * @param  writeAddr:  写入的起始物理地址
- * @param  size:       要写入的字节数
- * @return int8_t:     W25QXX_OK - 成功, 其他 - 错误码
- *
- * @note   内部逻辑流程：
- *          1. 参数检查（空指针、地址越界）
- *          2. 计算写入范围覆盖的“逻辑扇区” (4KB为单位)
- *          3. 调用 W25QXX_EraseBySectorRange 进行智能擦除 (64K/32K/4K)
- *          4. 调用 W25QXX_WriteBuffer 写入新数据
- */
+  * @brief  智能自动写入数据（包含擦除逻辑）
+  * @param  pData 要写入的数据指针
+  * @param  writeAddr 写入的起始物理地址
+  * @param  size 要写入的字节数
+  * @retval W25QXX_OK-成功, 其他-错误码
+  * @note   内部逻辑流程：1.参数检查(空指针、地址越界) 2.计算写入范围覆盖的"逻辑扇区"(4KB为单位) 3.调用W25QXX_EraseBySectorRange进行智能擦除(64K/32K/4K) 4.调用W25QXX_WriteBuffer写入新数据
+  */
 int8_t W25QXX_WriteBuffer(uint8_t *pData, uint32_t writeAddr, uint32_t size)
 {
     // 1. 参数合法性检查

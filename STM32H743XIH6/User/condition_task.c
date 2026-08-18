@@ -11,9 +11,9 @@ ConditionManager_T g_ConditionManager = { 0 };
 extern uint8_t g_ConditionBeepFlag, g_ConditionCancelFlag;
 
 /**
- * @brief  初始化条件域管理器
- * @note   清空所有条件域状态，设置初始化标志
- */
+  * @brief  初始化条件域管理器
+  * @note   清空所有条件域状态，设置初始化标志
+  */
 void Condition_Init(void)
 {
     /* 清空管理器 */
@@ -39,8 +39,9 @@ void Condition_Init(void)
 }
 
 /**
- * @brief 释放表达式内存
- */
+  * @brief  释放指定条件域的表达式内存
+  * @param  domainId 域ID (0-31)
+  */
 void Condition_FreeExpression(uint8_t domainId)
 {
     if (domainId >= CONDITION_DOMAIN_COUNT)
@@ -68,8 +69,12 @@ void Condition_FreeExpression(uint8_t domainId)
 }
 
 /**
- * @brief 设置表达式（动态分配内存）
- */
+  * @brief  设置条件域的表达式（动态分配内存）
+  * @param  domainId    域ID (0-31)
+  * @param  condExpr    条件表达式字符串
+  * @param  triggerExpr 触发表达式字符串
+  * @retval TRUE: 成功, FALSE: 失败
+  */
 uint8_t Condition_SetExpression(uint8_t domainId, const char *condExpr, const char *triggerExpr)
 {
     if (domainId >= CONDITION_DOMAIN_COUNT || condExpr == NULL || triggerExpr == NULL)
@@ -121,12 +126,13 @@ uint8_t Condition_SetExpression(uint8_t domainId, const char *condExpr, const ch
 }
 
 /**
- * @brief  配置条件域
- * @param  domainId    域ID (0-31)
- * @param  condExpr  条件表达式字符串
- * @param  durationMs  持续时间(ms)，0xFFFFFFFF表示永久
- * @retval TRUE: 成功, FALSE: 失败
- */
+  * @brief  配置条件域
+  * @param  domainId    域ID (0-31)
+  * @param  condExpr    条件表达式字符串
+  * @param  triggerExpr 触发表达式字符串
+  * @param  durationMs  持续时间(ms)，0xFFFFFFFF表示永久
+  * @retval TRUE: 成功, FALSE: 失败
+  */
 uint8_t Condition_Configure(uint8_t domainId, const char *condExpr, const char *triggerExpr, uint32_t durationMs)
 {
     if (!Condition_SetExpression(domainId, condExpr, triggerExpr))
@@ -149,10 +155,10 @@ uint8_t Condition_Configure(uint8_t domainId, const char *condExpr, const char *
 }
 
 /**
- * @brief  启用条件域
- * @param  domainId 域ID (0-31)
- * @retval TRUE: 成功, FALSE: 失败
- */
+  * @brief  启用条件域
+  * @param  domainId 域ID (0-31)
+  * @retval TRUE: 成功, FALSE: 失败
+  */
 uint8_t Condition_Enable(uint8_t domainId)
 {
     if (domainId >= CONDITION_DOMAIN_COUNT)
@@ -175,10 +181,10 @@ uint8_t Condition_Enable(uint8_t domainId)
 }
 
 /**
- * @brief  禁用条件域
- * @param  domainId 域ID (0-31)
- * @retval TRUE: 成功, FALSE: 失败
- */
+  * @brief  禁用条件域
+  * @param  domainId 域ID (0-31)
+  * @retval TRUE: 成功, FALSE: 失败
+  */
 uint8_t Condition_Disable(uint8_t domainId)
 {
     if (domainId >= CONDITION_DOMAIN_COUNT)
@@ -193,10 +199,10 @@ uint8_t Condition_Disable(uint8_t domainId)
 }
 
 /**
- * @brief  重置条件域状态
- * @param  domainId 域ID (0-31)
- * @retval TRUE: 成功, FALSE: 失败
- */
+  * @brief  重置条件域状态
+  * @param  domainId 域ID (0-31)
+  * @retval TRUE: 成功, FALSE: 失败
+  */
 uint8_t Condition_Reset(uint8_t domainId)
 {
     if (domainId >= CONDITION_DOMAIN_COUNT)
@@ -217,10 +223,10 @@ uint8_t Condition_Reset(uint8_t domainId)
 }
 
 /**
- * @brief  更新条件域的内部变量值
- * @param  domainId 域ID (0-31)
- * @retval TRUE: 成功, FALSE: 失败
- */
+  * @brief  更新条件域的内部变量值
+  * @param  domainId 域ID (0-31)
+  * @retval TRUE: 成功, FALSE: 失败
+  */
 uint8_t Condition_UpdateVariables(uint8_t domainId)
 {
     if (domainId >= CONDITION_DOMAIN_COUNT)
@@ -282,11 +288,11 @@ uint8_t Condition_UpdateVariables(uint8_t domainId)
 }
 
 /**
- * @brief  评估条件域表达式
- * @param  domainId 域ID (0-31)
- * @param  result   评估结果输出
- * @retval TRUE: 评估成功, FALSE: 失败
- */
+  * @brief  评估条件域表达式
+  * @param  domainId 域ID (0-31)
+  * @param  result   评估结果输出
+  * @retval TRUE: 评估成功, FALSE: 失败
+  */
 uint8_t Condition_Evaluate(uint8_t domainId, uint8_t *result)
 {
     if (domainId >= CONDITION_DOMAIN_COUNT || result == NULL)
@@ -344,11 +350,11 @@ uint8_t Condition_Evaluate(uint8_t domainId, uint8_t *result)
 }
 
 /**
- * @brief  获取条件域状态
- * @param  domainId 域ID (0-31)
- * @param  state    状态输出
- * @retval TRUE: 成功, FALSE: 失败
- */
+  * @brief  获取条件域状态
+  * @param  domainId 域ID (0-31)
+  * @param  state    状态输出
+  * @retval TRUE: 成功, FALSE: 失败
+  */
 uint8_t Condition_GetState(uint8_t domainId, ConditionState_T *state)
 {
     if (domainId >= CONDITION_DOMAIN_COUNT || state == NULL)
@@ -361,15 +367,15 @@ uint8_t Condition_GetState(uint8_t domainId, ConditionState_T *state)
 }
 
 /**
- * @brief  获取条件域触发信息
- * @param  domainId  域ID (0-31)
- * @param  deltaX     X变化量输出
- * @param  deltaY     Y变化量输出
- * @param  deltaZ     Z变化量输出
- * @param  deltaYaw   偏航角变化量输出
- * @param  deltaTime  时间变化量输出
- * @retval TRUE: 成功, FALSE: 失败
- */
+  * @brief  获取条件域触发信息
+  * @param  domainId  域ID (0-31)
+  * @param  deltaX    X变化量输出
+  * @param  deltaY    Y变化量输出
+  * @param  deltaZ    Z变化量输出
+  * @param  deltaYaw  偏航角变化量输出
+  * @param  deltaTime 时间变化量输出
+  * @retval TRUE: 成功, FALSE: 失败
+  */
 uint8_t Condition_GetTriggerInfo(uint8_t domainId, float *deltaX, float *deltaY, float *deltaZ, float *deltaYaw, float *deltaTime)
 {
     if (domainId >= CONDITION_DOMAIN_COUNT)
@@ -388,10 +394,10 @@ uint8_t Condition_GetTriggerInfo(uint8_t domainId, float *deltaX, float *deltaY,
 }
 
 /**
- * @brief  检查条件域是否已触发
- * @param  domainId 域ID (0-31)
- * @retval TRUE: 已触发, FALSE: 未触发或无效
- */
+  * @brief  检查条件域是否已触发
+  * @param  domainId 域ID (0-31)
+  * @retval TRUE: 已触发, FALSE: 未触发或无效
+  */
 uint8_t Condition_IsTriggered(uint8_t domainId)
 {
     if (domainId >= CONDITION_DOMAIN_COUNT)
@@ -404,12 +410,12 @@ uint8_t Condition_IsTriggered(uint8_t domainId)
 }
 
 /**
- * @brief  获取条件域表达式
- * @param  domainId   域ID (0-31)
- * @param  buffer     输出缓冲区
- * @param  bufferSize 缓冲区大小
- * @retval TRUE: 成功, FALSE: 失败
- */
+  * @brief  获取条件域表达式
+  * @param  domainId   域ID (0-31)
+  * @param  buffer     输出缓冲区
+  * @param  bufferSize 缓冲区大小
+  * @retval TRUE: 成功, FALSE: 失败
+  */
 uint8_t Condition_GetExpression(uint8_t domainId, char *buffer, uint32_t bufferSize)
 {
     if (domainId >= CONDITION_DOMAIN_COUNT || buffer == NULL || bufferSize == 0)
@@ -431,9 +437,9 @@ uint8_t Condition_GetExpression(uint8_t domainId, char *buffer, uint32_t bufferS
 }
 
 /**
- * @brief  更新所有条件域状态
- * @note   在主循环中调用，用于定期评估所有条件域
- */
+  * @brief  更新所有条件域状态
+  * @note   在主循环中调用，用于定期评估所有条件域
+  */
 void Condition_UpdateAllDomains(void)
 {
     uint32_t currentTick = HAL_GetTick();
@@ -500,10 +506,10 @@ void Condition_UpdateAllDomains(void)
 }
 
 /**
- * @brief  检查条件域是否已触发
- * @param  domainId 域ID (0-31)
- * @retval TRUE: 已触发, FALSE: 未触发或无效
- */
+  * @brief  计算并执行条件域的触发表达式
+  * @param  domainId 域ID (0-31)
+  * @retval TRUE: 成功, FALSE: 失败
+  */
 uint8_t Condition_CalcTriggerExpr(uint8_t domainId)
 {
     /* 判断ID数值的合法性 */
@@ -548,10 +554,10 @@ uint8_t Condition_CalcTriggerExpr(uint8_t domainId)
 }
 
 /**
- * @brief  打印条件域状态信息
- * @param  buffer     输出缓冲区
- * @param  bufferSize 缓冲区大小
- */
+  * @brief  打印条件域状态信息到缓冲区
+  * @param  buffer     输出缓冲区
+  * @param  bufferSize 缓冲区大小
+  */
 void Condition_PrintStatus(char *buffer, uint32_t bufferSize)
 {
     if (buffer == NULL || bufferSize == 0)
@@ -628,8 +634,9 @@ void Condition_PrintStatus(char *buffer, uint32_t bufferSize)
 }
 
 /**
- * @brief 条件域执行小车被设置了最大/最小速度任务
- */
+  * @brief  条件域任务，根据触发的条件域执行最大/最小速度限制等操作
+  * @param  pvParameters 任务参数（未使用）
+  */
 void Condition_Task(void *pvParameters)
 {
     static uint32_t triggerTick = 0;

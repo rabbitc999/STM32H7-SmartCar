@@ -47,10 +47,9 @@ SD_HandleTypeDef g_SdHandle;               /* SD卡句柄 */
 HAL_SD_CardInfoTypeDef g_SdCardInfoHandle; /* SD卡信息结构体 */
 
 /**
- * @brief       初始化SD卡
- * @param       无
- * @retval      返回值: HAL_OK 初始化正确；其他值，初始化错误
- */
+  * @brief  初始化SD卡
+  * @retval HAL_OK 初始化正确；其他值，初始化错误
+  */
 uint8_t SDMMC_SD_Init(void)
 {
     /* SD1_D0引脚模式设置 */
@@ -103,10 +102,9 @@ uint8_t SDMMC_SD_Init(void)
 }
 
 /**
- * @brief       获取卡信息函数
- * @param       cardInfo:SD卡信息句柄
- * @retval      返回值:读取卡信息状态值
- */
+  * @brief  获取卡信息函数
+  * @retval 读取卡信息状态值
+  */
 uint8_t SDMMC_GetCardInfo(void)
 {
     uint8_t state;
@@ -115,23 +113,21 @@ uint8_t SDMMC_GetCardInfo(void)
 }
 
 /**
- * @brief       判断SD卡是否可以传输(读写)数据
- * @param       无
- * @retval      返回值: SD_TRANSFER_OK      传输完成，可以继续下一次传输
- *                      SD_TRANSFER_BUSY    SD卡正忙，不可以进行下一次传输
- */
+  * @brief  判断SD卡是否可以传输(读写)数据
+  * @retval SD_TRANSFER_OK 传输完成，可以继续下一次传输；SD_TRANSFER_BUSY SD卡正忙，不可以进行下一次传输
+  */
 uint8_t SDMMC_GetCardState(void)
 {
     return ((HAL_SD_GetCardState(&g_SdHandle) == HAL_SD_CARD_TRANSFER) ? SD_TRANSFER_OK : SD_TRANSFER_BUSY);
 }
 
 /**
- * @brief       读SD卡(fatfs/usb调用)
- * @param       pBuf  : 数据缓存区
- * @param       sAddr : 扇区地址
- * @param       cnt   : 扇区个数
- * @retval      0, 正常;  其他, 错误代码(详见SD_Error定义);
- */
+  * @brief  读SD卡(fatfs/usb调用)
+  * @param  pBuf 数据缓存区
+  * @param  sAddr 扇区地址
+  * @param  cnt 扇区个数
+  * @retval 0 正常；其他 错误代码(详见SD_Error定义)
+  */
 uint8_t SDMMC_ReadDisk(uint8_t *pBuf, uint32_t sAddr, uint32_t cnt)
 {
     uint8_t state = HAL_OK;
@@ -154,12 +150,12 @@ uint8_t SDMMC_ReadDisk(uint8_t *pBuf, uint32_t sAddr, uint32_t cnt)
 }
 
 /**
- * @brief       写SD卡(fatfs/usb调用)
- * @param       pBuf  : 数据缓存区
- * @param       sAddr : 扇区地址
- * @param       cnt   : 扇区个数
- * @retval      0, 正常;  其他, 错误代码(详见SD_Error定义);
- */
+  * @brief  写SD卡(fatfs/usb调用)
+  * @param  pBuf 数据缓存区
+  * @param  sAddr 扇区地址
+  * @param  cnt 扇区个数
+  * @retval 0 正常；其他 错误代码(详见SD_Error定义)
+  */
 uint8_t SDMMC_WriteDisk(uint8_t *pBuf, uint32_t sAddr, uint32_t cnt)
 {
     uint8_t state = HAL_OK;
@@ -182,20 +178,19 @@ uint8_t SDMMC_WriteDisk(uint8_t *pBuf, uint32_t sAddr, uint32_t cnt)
 }
 
 /**
- * @brief SDMMC中断处理函数
- */
+  * @brief  SDMMC中断处理函数
+  */
 void SDMMC1_IRQHandler(void)
 {
     HAL_SD_IRQHandler(&g_SdHandle);
 }
 
 /**
- * @brief       收集SD卡相关信息并写入指定缓冲区
- * @param       info : 输出缓冲区，用于存储SD卡信息字符串
- * @param       size : 输出缓冲区的最大容量（字节数），避免溢出
- * @retval      无
- * @note        信息格式与原串口打印一致，包含卡类型、制造商ID、容量等关键参数
- */
+  * @brief  收集SD卡相关信息并写入指定缓冲区
+  * @param  info 输出缓冲区，用于存储SD卡信息字符串
+  * @param  size 输出缓冲区的最大容量（字节数），避免溢出
+  * @note   信息格式与原串口打印一致，包含卡类型、制造商ID、容量等关键参数
+  */
 void SDMMC_GetInfo(char *info, uint32_t size)
 {
     uint64_t cardCapacity; /* SD卡容量 */

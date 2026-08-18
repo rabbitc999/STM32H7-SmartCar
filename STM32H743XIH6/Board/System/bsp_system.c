@@ -1,8 +1,8 @@
 #include "bsp_system.h"
 
 /**
- * @brief 系统时钟配置函数
- */
+  * @brief  系统时钟配置函数（配置电源、HSE/PLL振荡器、总线时钟及外设时钟）
+  */
 void System_ClockConfig(void)
 {
     RCC_OscInitTypeDef rccOscInitStruct = { 0 };
@@ -93,8 +93,8 @@ void System_ClockConfig(void)
 }
 
 /**
- * @brief 配置MPU
- */
+  * @brief  配置MPU内存保护单元（设置XSPI HyperRAM区域的缓存属性）
+  */
 void MPU_Config(void)
 {
     MPU_Region_InitTypeDef mpuInitStruct;
@@ -119,11 +119,10 @@ void MPU_Config(void)
 }
 
 /**
- * @brief 断言失败处理函数
- * @param file 发生断言失败的文件名，以字符串形式传入
- * @param line 发生断言失败的代码行号，无符号32位整数
- * @retval 无
- */
+  * @brief  断言失败处理函数，打印出错文件名和行号
+  * @param  file 发生断言失败的文件名，以字符串形式传入
+  * @param  line 发生断言失败的代码行号，无符号32位整数
+  */
 void Assert_Failed(char *file, uint32_t line)
 {
     printf("Assert Failed: %s(%d)\r\n", file, line);
@@ -133,8 +132,8 @@ void Assert_Failed(char *file, uint32_t line)
 #define INIT_INFO(INFO)     LCD_ShowString(0, (g_LCD.TftFlag ? 20 : 24) * (line++), INFO " Init...", LCD_YELLOW, LCD_BLACK)
 
 /**
- * @brief 板级初始化
- */
+  * @brief  板级初始化（依次完成时钟、MPU、缓存及各外设驱动初始化并显示进度）
+  */
 void Board_Init(void)
 {
     uint8_t line = 1;

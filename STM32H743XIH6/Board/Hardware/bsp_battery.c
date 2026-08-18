@@ -32,8 +32,8 @@ BatterySOC_Table SOC_Table[] = {
 #define SOC_TABLE_LEN (sizeof(SOC_Table) / sizeof(BatterySOC_Table))
 
 /**
- * @brief 初始化电池电压检测所需的ADC模块
- */
+  * @brief  初始化电池电压检测所需的ADC模块
+  */
 void Battery_Init(void)
 {
     GPIO_InitTypeDef gpioInitStruct = { 0 };
@@ -105,9 +105,9 @@ void Battery_Init(void)
 }
 
 /**
- * @brief 获取电池电压值
- * @return 电池电压
- */
+  * @brief  获取电池电压值（启动一次ADC转换并读取）
+  * @retval ADC采样换算后的电压值（V）
+  */
 float Battery_GetVoltage(void)
 {
     /* 开始ADC转换 */
@@ -119,10 +119,10 @@ float Battery_GetVoltage(void)
 }
 
 /**
- * @brief 根据电压计算SOC（电池电量百分比）
- * @param voltage 电池电压
- * @return 电池电压百分比
- */
+  * @brief  根据电压计算SOC（电池电量百分比），采用电压-SOC特征表线性插值
+  * @param  voltage 电池电压
+  * @retval 电池电量百分比（0-100）
+  */
 uint8_t Battery_GetPercent(float voltage)
 {
     // 边界处理：超过满电/低于欠压

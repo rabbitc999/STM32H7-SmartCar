@@ -2,19 +2,15 @@
 #include "bsp_system.h"
 
 /**
- * @brief  This function handles NMI exception.
- * @param  None
- * @retval None
- */
+  * @brief  NMI不可屏蔽中断处理函数
+  */
 void NMI_Handler(void)
 {
 }
 
 /**
- * @brief  This function handles Memory Manage exception.
- * @param  None
- * @retval None
- */
+  * @brief  存储器管理异常处理函数，发生该异常时进入死循环
+  */
 void MemManage_Handler(void)
 {
     /* Go to infinite loop when Memory Manage exception occurs */
@@ -24,10 +20,8 @@ void MemManage_Handler(void)
 }
 
 /**
- * @brief  This function handles Bus Fault exception.
- * @param  None
- * @retval None
- */
+  * @brief  总线错误异常处理函数，发生该异常时进入死循环
+  */
 void BusFault_Handler(void)
 {
     /* Go to infinite loop when Bus Fault exception occurs */
@@ -37,10 +31,8 @@ void BusFault_Handler(void)
 }
 
 /**
- * @brief  This function handles Usage Fault exception.
- * @param  None
- * @retval None
- */
+  * @brief  用法错误异常处理函数，发生该异常时进入死循环
+  */
 void UsageFault_Handler(void)
 {
     /* Go to infinite loop when Usage Fault exception occurs */
@@ -50,20 +42,16 @@ void UsageFault_Handler(void)
 }
 
 /**
- * @brief  This function handles Debug Monitor exception.
- * @param  None
- * @retval None
- */
+  * @brief  调试监视器异常处理函数
+  */
 void DebugMon_Handler(void)
 {
 }
 
 #if 1
 /**
- * @brief  This function handles SysTick Handler.
- * @param  None
- * @retval None
- */
+  * @brief  SysTick滴答定时器中断处理函数
+  */
 void SysTick_Handler(void)
 {
 }
@@ -71,19 +59,15 @@ void SysTick_Handler(void)
 
 #if 0
 /**
- * @brief  This function handles PendSVC exception.
- * @param  None
- * @retval None
- */
+  * @brief  PendSV可挂起服务异常处理函数
+  */
 void PendSV_Handler(void)
 {
 }
 
 /**
- * @brief  This function handles SVC all exception.
- * @param  None
- * @retval None
- */
+  * @brief  SVC系统服务调用异常处理函数
+  */
 void SVC_Handler(void)
 {
 }

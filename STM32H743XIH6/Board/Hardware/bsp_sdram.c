@@ -4,8 +4,8 @@ static SDRAM_HandleTypeDef s_SdramHandle;  /* SDRAM_HandleTypeDef 结构体变量 */
 static FMC_SDRAM_CommandTypeDef s_Command; /* 控制指令 */
 
 /**
- * @brief 初始化sdram引脚
- */
+  * @brief  初始化sdram引脚
+  */
 static void HAL_FMC_MspInit(void)
 {
     GPIO_InitTypeDef gpioInitStruct = { 0 };
@@ -82,19 +82,19 @@ static void HAL_FMC_MspInit(void)
 }
 
 /**
- * @brief SDRAM MSP初始化
- * @param hsdram SDRAM_HandleTypeDef定义的变量，即表示定义的sdram
- */
+  * @brief  SDRAM MSP初始化
+  * @param  hsdram SDRAM_HandleTypeDef定义的变量，即表示定义的sdram
+  */
 void HAL_SDRAM_MspInit(SDRAM_HandleTypeDef *hsdram)
 {
     HAL_FMC_MspInit();
 }
 
 /**
- * @brief SDRAM 初始化序列
- * @param hsdram SDRAM_HandleTypeDef定义的变量，即表示定义的sdram
- * @param command 控制指令
- */
+  * @brief  SDRAM 初始化序列
+  * @param  hsdram SDRAM_HandleTypeDef定义的变量，即表示定义的sdram
+  * @param  command 控制指令
+  */
 void SDRAM_InitializationSequence(SDRAM_HandleTypeDef *hsdram, FMC_SDRAM_CommandTypeDef *command)
 {
     __IO uint32_t tmpmrd = 0;
@@ -139,8 +139,8 @@ void SDRAM_InitializationSequence(SDRAM_HandleTypeDef *hsdram, FMC_SDRAM_Command
 }
 
 /**
- * @brief SDRAM 初始化
- */
+  * @brief  SDRAM 初始化
+  */
 void SDRAM_Init(void)
 {
     FMC_SDRAM_TimingTypeDef sdramTiming = { 0 };

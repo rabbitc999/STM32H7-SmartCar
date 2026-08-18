@@ -9,8 +9,9 @@ uint8_t g_WirelessControlFlag = 0, g_AvoidanceAutoFlag = 0;
 #define LIMIT_SIGNED(x) ((x) > 1 ? 1 : ((x) < -1 ? -1 : (x)))
 
 /**
- * @brief 遥控器控制解算任务
- */
+  * @brief  遥控器控制解算任务
+  * @param  pvParameters FreeRTOS任务参数（未使用）
+  */
 void NRF24L01_Task(void *pvParameters)
 {
     /* 设置模式 */

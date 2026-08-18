@@ -2,11 +2,12 @@
 #include "bsp_system.h"
 
 /**
- * @brief 初始化FIFO
- * @param buffer 数据缓冲区指针
- * @param elementSize 每个元素的大小（字节）
- * @param elementCount 元素数量
- */
+  * @brief  初始化FIFO
+  * @param  fifo FIFO结构体指针
+  * @param  buffer 数据缓冲区指针
+  * @param  elementSize 每个元素的大小（字节）
+  * @param  elementCount 元素数量
+  */
 void FIFO_Init(FIFO_T *fifo, uint8_t *buffer, uint32_t elementSize, uint32_t elementCount)
 {
     fifo->buffer = buffer;
@@ -18,20 +19,20 @@ void FIFO_Init(FIFO_T *fifo, uint8_t *buffer, uint32_t elementSize, uint32_t ele
 }
 
 /**
- * @brief 获取FIFO总大小
- * @param fifo FIFO结构体指针
- * @return FIFO总大小
- */
+  * @brief  获取FIFO总大小
+  * @param  fifo FIFO结构体指针
+  * @retval FIFO总大小
+  */
 uint32_t FIFO_GetCapacity(FIFO_T *fifo)
 {
     return fifo->count;
 }
 
 /**
- * @brief 获取FIFO中元素数量
- * @param fifo FIFO结构体指针
- * @return 当前元素数量
- */
+  * @brief  获取FIFO中元素数量
+  * @param  fifo FIFO结构体指针
+  * @retval 当前元素数量
+  */
 uint32_t FIFO_GetLength(FIFO_T *fifo)
 {
     uint32_t start = atomic_load(&fifo->start);
@@ -41,10 +42,10 @@ uint32_t FIFO_GetLength(FIFO_T *fifo)
 }
 
 /**
- * @brief 检查FIFO是否为空
- * @param fifo FIFO结构体指针
- * @return 1-空，0-非空
- */
+  * @brief  检查FIFO是否为空
+  * @param  fifo FIFO结构体指针
+  * @retval 1-空，0-非空
+  */
 uint32_t FIFO_IsEmpty(FIFO_T *fifo)
 {
     uint32_t start = atomic_load(&fifo->start);
@@ -53,10 +54,10 @@ uint32_t FIFO_IsEmpty(FIFO_T *fifo)
 }
 
 /**
- * @brief 获取FIFO剩余空间
- * @param fifo FIFO结构体指针
- * @return 剩余可存储元素数量
- */
+  * @brief  获取FIFO剩余空间
+  * @param  fifo FIFO结构体指针
+  * @retval 剩余可存储元素数量
+  */
 uint32_t FIFO_GetRemain(FIFO_T *fifo)
 {
     /* 修复：计算剩余字节数，再转换为元素数，确保esize!=1时正确 */
@@ -68,22 +69,22 @@ uint32_t FIFO_GetRemain(FIFO_T *fifo)
 }
 
 /**
- * @brief 检查FIFO是否已满
- * @param fifo FIFO结构体指针
- * @return 1-满，0-未满
- */
+  * @brief  检查FIFO是否已满
+  * @param  fifo FIFO结构体指针
+  * @retval 1-满，0-未满
+  */
 uint32_t FIFO_IsFull(FIFO_T *fifo)
 {
     return FIFO_GetRemain(fifo) == 0;
 }
 
 /**
- * @brief 使用CAS操作向FIFO添加多个元素（批量操作）
- * @param fifo FIFO结构体指针
- * @param element 要添加的元素数组指针
- * @param count 要添加的元素数量
- * @return 操作状态码
- */
+  * @brief  使用CAS操作向FIFO添加多个元素（批量操作）
+  * @param  fifo FIFO结构体指针
+  * @param  element 要添加的元素数组指针
+  * @param  count 要添加的元素数量
+  * @retval 操作状态码
+  */
 uint8_t FIFO_WriteBuffer(FIFO_T *fifo, void *element, uint32_t count)
 {
     /* 如果数量为0，直接返回成功 */
@@ -122,12 +123,12 @@ uint8_t FIFO_WriteBuffer(FIFO_T *fifo, void *element, uint32_t count)
 }
 
 /**
- * @brief 使用CAS操作从FIFO获取多个元素（批量操作）
- * @param fifo FIFO结构体指针
- * @param element 存储获取元素的数组指针(传入NULL不写入，仅移除元素)
- * @param count 要获取的元素数量
- * @return 实际读取的元素数量
- */
+  * @brief  使用CAS操作从FIFO获取多个元素（批量操作）
+  * @param  fifo FIFO结构体指针
+  * @param  element 存储获取元素的数组指针(传入NULL不写入，仅移除元素)
+  * @param  count 要获取的元素数量
+  * @retval 实际读取的元素数量
+  */
 uint32_t FIFO_ReadBuffer(FIFO_T *fifo, void *element, uint32_t count)
 {
     /* 如果数量为0，直接返回0 */
@@ -171,13 +172,13 @@ uint32_t FIFO_ReadBuffer(FIFO_T *fifo, void *element, uint32_t count)
 }
 
 /**
- * @brief 查看FIFO中的多个元素（不移除，不需要CAS）
- * @param fifo FIFO结构体指针
- * @param element 存储查看元素的数组指针
- * @param index 起始索引
- * @param count 要查看的元素数量
- * @return 实际查看的元素数量
- */
+  * @brief  查看FIFO中的多个元素（不移除，不需要CAS）
+  * @param  fifo FIFO结构体指针
+  * @param  element 存储查看元素的数组指针
+  * @param  index 起始索引
+  * @param  count 要查看的元素数量
+  * @retval 实际查看的元素数量
+  */
 uint32_t FIFO_GetBuffer(FIFO_T *fifo, void *element, uint32_t index, uint32_t count)
 {
     /* 如果数量为0，直接返回0 */
@@ -208,13 +209,13 @@ uint32_t FIFO_GetBuffer(FIFO_T *fifo, void *element, uint32_t index, uint32_t co
 }
 
 /**
- * @brief 移动FIFO中的多个元素（删除count个元素后再添加count个元素）
- * @param fifo FIFO结构体指针
- * @param element 存储移动的数组指针
- * @param count 要移动的元素数量
- * @return 实际移动的元素数量
- * @detail 修复：重写逻辑以确保原子性和正确性，避免并发问题
- */
+  * @brief  移动FIFO中的多个元素（删除count个元素后再添加count个元素）
+  * @param  fifo FIFO结构体指针
+  * @param  element 存储移动的数组指针
+  * @param  count 要移动的元素数量
+  * @retval 实际移动的元素数量
+  * @note   重写逻辑以确保原子性和正确性，避免并发问题
+  */
 uint32_t FIFO_MoveBuffer(FIFO_T *fifo, void *element, uint32_t count)
 {
     /* 如果数量为0，直接返回0 */
@@ -273,13 +274,13 @@ uint32_t FIFO_MoveBuffer(FIFO_T *fifo, void *element, uint32_t count)
 }
 
 /**
- * @brief 写入数据或移动元素（队列满时自动覆盖）
- * @param fifo FIFO结构体指针
- * @param element 要写入的元素数组指针
- * @param count 要写入的元素数量
- * @return 实际写入的元素数量
- * @detail 当队列有足够空间时直接写入，空间不足时先移动元素再写入
- */
+  * @brief  写入数据或移动元素（队列满时自动覆盖）
+  * @param  fifo FIFO结构体指针
+  * @param  element 要写入的元素数组指针
+  * @param  count 要写入的元素数量
+  * @retval 实际写入的元素数量
+  * @note   当队列有足够空间时直接写入，空间不足时先移动元素再写入
+  */
 uint32_t FIFO_WriteOrMove(FIFO_T *fifo, void *element, uint32_t count)
 {
     /* 如果数量为0，直接返回0 */
@@ -361,22 +362,21 @@ uint32_t FIFO_WriteOrMove(FIFO_T *fifo, void *element, uint32_t count)
 }
 
 /**
- * @brief 清空FIFO
- * @param fifo FIFO结构体指针
- */
+  * @brief  清空FIFO
+  * @param  fifo FIFO结构体指针
+  */
 void FIFO_Clear(FIFO_T *fifo)
 {
     /* 使用原子交换确保清空操作的原子性 */
     atomic_exchange(&fifo->end, 0);
     atomic_store(&fifo->start, 0);
 }/**
- * @brief KMP算法前缀函数(Partial Match Table)
- * @param pattern: 模式串
- * @param patternSize: 模式串长度
- * @param lps: 输出的前缀表数组
- * @retval 无
- * @note 时间复杂度O(m)，m为模式串长度
- */
+  * @brief  KMP算法前缀函数(Partial Match Table)
+  * @param  pattern 模式串
+  * @param  patternSize 模式串长度
+  * @param  lps 输出的前缀表数组
+  * @note   时间复杂度O(m)，m为模式串长度
+  */
 static void KMP_ComputeLPS(const uint8_t *pattern, uint32_t patternSize, uint32_t *lps)
 {
     if (pattern == NULL || lps == NULL || patternSize == 0)
@@ -412,13 +412,13 @@ static void KMP_ComputeLPS(const uint8_t *pattern, uint32_t patternSize, uint32_
 }
 
 /**
- * @brief  查找FIFO中是否包含指定的字节序列 (原子操作版)
- * @param  FIFO: FIFO结构体指针
- * @param  pattern: 要查找的字节序列
- * @param  patternSize: 字节序列长度
- * @retval 查找状态 (FIFO_FIND / FIFO_NOT_FIND)，可对应文档中的 FIFO_OK 和 FIFO_ERROR_EMPTY 等
- * @note   使用KMP算法实现。本函数首先原子地获取FIFO状态快照，基于此快照进行搜索，保证线程安全。
- */
+  * @brief  查找FIFO中是否包含指定的字节序列 (原子操作版)
+  * @param  FIFO FIFO结构体指针
+  * @param  pattern 要查找的字节序列
+  * @param  patternSize 字节序列长度
+  * @retval 查找状态 (FIFO_FIND / FIFO_NOT_FIND)，可对应文档中的 FIFO_OK 和 FIFO_ERROR_EMPTY 等
+  * @note   使用KMP算法实现。本函数首先原子地获取FIFO状态快照，基于此快照进行搜索，保证线程安全。
+  */
 uint32_t FIFO_IsContains(FIFO_T *FIFO, const void *pattern, uint32_t patternSize)
 {
     if (FIFO == NULL || pattern == NULL || patternSize == 0)

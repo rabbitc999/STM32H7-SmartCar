@@ -12,9 +12,8 @@
 #define PCA_I2C_REG_PRESCALE    0xFE
 
 /**
- * @brief  PCA9685 ³õÊ¼»¯º¯Êı
- * @param  hz: PWM ÆµÂÊ£¬µ¥Î»ÎªºÕ×È
- */
+  * @brief  PCA9685³õÊ¼»¯º¯Êı£¨¸´Î»²¢ÉèÖÃ200Hz PWMÆµÂÊ£¬¹Ø±Õ¸÷Í¨µÀÊä³ö£©
+  */
 void PCA9685_Init(void)
 {
     PCA9685_Write(PCA_I2C_REG_MODEL, 0x00);
@@ -33,31 +32,31 @@ void PCA9685_Init(void)
 }
 
 /**
- * @brief  PCA9685 Ğ´¼Ä´æÆ÷º¯Êı
- * @param  addr: ¼Ä´æÆ÷µØÖ·
- * @param  data: ÒªĞ´ÈëµÄÊı¾İ
- */
+  * @brief  PCA9685Ğ´¼Ä´æÆ÷º¯Êı
+  * @param  addr ¼Ä´æÆ÷µØÖ·
+  * @param  data ÒªĞ´ÈëµÄÊı¾İ
+  */
 void PCA9685_Write(uint8_t addr, uint8_t data)  //   addr ±íÊ¾ÒªĞ´ÈëÊı¾İµÄ¼Ä´æÆ÷µØÖ·£¬data ±íÊ¾ÒªĞ´ÈëµÄÊı¾İ
 {
     SoftI2C_WriteByte(PCA_I2C_ADDRESS, addr, data);
 }
 
 /**
- * @brief  PCA9685 ¶Á¼Ä´æÆ÷º¯Êı
- * @param  addr: ¼Ä´æÆ÷µØÖ·
- * @return ´ÓÖ¸¶¨¼Ä´æÆ÷¶ÁÈ¡µ½µÄÊı¾İ
- */
+  * @brief  PCA9685¶Á¼Ä´æÆ÷º¯Êı
+  * @param  addr ¼Ä´æÆ÷µØÖ·
+  * @retval ´ÓÖ¸¶¨¼Ä´æÆ÷¶ÁÈ¡µ½µÄÊı¾İ
+  */
 uint8_t PCA9685_Read(uint8_t addr)  //   addr ±íÊ¾Òª¶ÁÈ¡Êı¾İµÄ¼Ä´æÆ÷µØÖ·
 {
     return SoftI2C_ReadReg(PCA_I2C_ADDRESS, addr);  //   ·µ»Ø¶ÁÈ¡µ½µÄÊı¾İ¡£
 }
 
 /**
- * @brief  PCA9685 ÉèÖÃ PWM Êä³öº¯Êı
- * @param  num: PWM Í¨µÀºÅ£¬·¶Î§Îª 0-15
- * @param  on: PWM µÄÆğÊ¼Î»ÖÃ£¬·¶Î§Îª 0-4095
- * @param  off: PWM µÄ½áÊøÎ»ÖÃ£¬·¶Î§Îª 0-4095
- */
+  * @brief  PCA9685ÉèÖÃPWMÊä³öº¯Êı
+  * @param  num PWMÍ¨µÀºÅ£¬·¶Î§Îª0-15
+  * @param  on PWMµÄÆğÊ¼Î»ÖÃ£¬·¶Î§Îª0-4095
+  * @param  off PWMµÄ½áÊøÎ»ÖÃ£¬·¶Î§Îª0-4095
+  */
 void PCA9685_SetPWM(uint8_t num, uint32_t on, uint32_t off)  // num ±íÊ¾ PWM Í¨µÀºÅ£¬on ±íÊ¾ PWM µÄÆğÊ¼Î»ÖÃ£¬off ±íÊ¾ PWM µÄ½áÊøÎ»ÖÃ£¨¼´´Ó¸ßµçÆ½ÇĞ»»µ½µÍµçÆ½µÄÊ±¿Ì£©
 {
     uint8_t SendArray[] = { on & 0xFF, on >> 8, off & 0xFF, off >> 8 };
@@ -65,9 +64,9 @@ void PCA9685_SetPWM(uint8_t num, uint32_t on, uint32_t off)  // num ±íÊ¾ PWM Í¨µ
 }
 
 /**
- * @brief  PCA9685 ÉèÖÃ PWM ÆµÂÊº¯Êı
- * @param  freq: PWM ÆµÂÊ£¬µ¥Î»ÎªºÕ×È
- */
+  * @brief  PCA9685ÉèÖÃPWMÆµÂÊº¯Êı
+  * @param  freq PWMÆµÂÊ£¬µ¥Î»ÎªºÕ×È
+  */
 void PCA9685_SetFreq(float freq)
 {
     uint8_t prescale, oldmode, newmode;         // ¶¨ÒåÁËÈı¸öÎŞ·ûºÅ 8 Î»ÕûĞÍ±äÁ¿ ÓÃÓÚ´æ´¢Ô¤·ÖÆµÆ÷Öµ¡¢¾ÉµÄÄ£Ê½¼Ä´æÆ÷ÖµºÍĞÂµÄÄ£Ê½¼Ä´æÆ÷Öµ
