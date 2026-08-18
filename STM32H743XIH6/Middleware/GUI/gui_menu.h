@@ -9,7 +9,6 @@
 
 /* 菜单UI信息 */
 #define GUI_MENU_DEPTH      4   /* 菜单调用深度 */
-#define GUI_PAGE_DEPTH      4   /* 页面调用深度 */
 #define GUI_MAX_VALUE_COUNT 256 /* 最大变量个数 */
 
 #ifdef __cplusplus
@@ -193,7 +192,10 @@ typedef struct __GUI_Device_T
     
     /* 栈管理 */
     GUI_Menu_T *menuStack[GUI_MENU_DEPTH]; /* 菜单栈数组 */
-    GUI_Page_T pageStack[GUI_MENU_DEPTH];  /* 页面栈数组 */
+
+    /* 页面管理（页面跳转模型） */
+    GUI_Page_T currentPage; /* 当前页面 */
+    GUI_Page_T returnPage;  /* 返回页面（保存上一页面状态） */
 
     /* 显示配置 */
     GUI_MenuPainter_T menuPainter; /* 菜单绘制器配置 */
@@ -206,7 +208,6 @@ typedef struct __GUI_Device_T
     uint8_t pageLastRunFlag;   /* 上次页面运行标志 */
     uint8_t changeUnit;     /* 当前调节单位 */
     uint16_t menuStackTop;  /* 菜单栈顶位置 */
-    uint16_t pageStackTop;  /* 页面栈顶位置 */
 } GUI_Device_T;
 
 /* 函数定义 */

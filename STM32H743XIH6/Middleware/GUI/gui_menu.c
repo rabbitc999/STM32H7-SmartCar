@@ -186,17 +186,13 @@ GUI_Menu_T *GUI_GetCurrentMenu(GUI_Device_T *baseUI)
 }
 
 /**
- * @brief 获取当前活动的菜单
- * @param baseUI 指向菜单设备的指针，该设备包含菜单栈和栈顶信息
- * @return GUI_Menu_T* 返回当前活动的菜单的指针
- */
+  * @brief 获取当前活动的页面
+  * @param baseUI 指向菜单设备的指针，包含当前页面信息
+  * @return GUI_Page_T* 返回当前活动的页面的指针
+  */
 GUI_Page_T *GUI_GetCurrentPage(GUI_Device_T *baseUI)
 {
-    if (baseUI->pageStackTop >= 0)
-    {
-        return &baseUI->pageStack[baseUI->pageStackTop];
-    }
-    return NULL;
+    return &baseUI->currentPage;
 }
 
 /**
@@ -329,12 +325,12 @@ void GUI_MenuItemBack(GUI_Device_T *baseUI, GUI_BaseItem_T *pThis)
 
         /* 设置为主函数运行 */
         baseUI->menuStackTop = 0;
-        baseUI->pageStackTop = 0;
         baseUI->updateAllFlag = TRUE;
         baseUI->pageRunFlag = TRUE;
-        baseUI->pageStack[0].page = baseUI->mainPage;
-        baseUI->pageStack[0].userState = 0;
-        baseUI->pageStack[0].InitFlag = TRUE;
+        baseUI->currentPage.page = baseUI->mainPage;
+        baseUI->currentPage.userState = 0;
+        baseUI->currentPage.InitFlag = TRUE;
+        baseUI->returnPage.page = NULL;
     }
 }
 
@@ -361,47 +357,42 @@ void GUI_MenuItemJump(GUI_Device_T *baseUI, GUI_BaseItem_T *pThis, GUI_Menu_T *p
 }
 
 /**
- * @brief 设置运行函数
- * @param baseUI 指向菜单设备的指针
- * @param runPage 要设置的运行函数指针
- * @return void 无返回值
- */
+  * @brief 设置运行函数
+  * @param baseUI 指向菜单设备的指针
+  * @param runPage 要设置的运行函数指针
+  * @return void 无返回值
+  */
 void GUI_ChangeRunPage(GUI_Device_T *baseUI, GUI_MenuPageCallback_T runPage)
 {
     GUI_ASSERT(runPage != NULL);
 
-    if (baseUI->pageStackTop < GUI_PAGE_DEPTH - 1)
-    {
-        GUI_Page_T *pagePtr = GUI_GetCurrentPage(baseUI);
-        pagePtr->page = runPage;
-        pagePtr->userState = 0;
-        pagePtr->InitFlag = TRUE;
-        baseUI->pageRunFlag = TRUE;
-        baseUI->pageChangeFlag = TRUE;
-    }
+    GUI_Page_T *pagePtr = GUI_GetCurrentPage(baseUI);
+    pagePtr->page = runPage;
+    pagePtr->userState = 0;
+    pagePtr->InitFlag = TRUE;
+    baseUI->pageRunFlag = TRUE;
+    baseUI->pageChangeFlag = TRUE;
 }
 
 /**
- * @brief 进入页面函数
- * @param baseUI 指向菜单设备的指针
- * @param runPage 要设置的运行函数指针
- * @return 0:进入失败 1:进入成功
- */
+  * @brief 进入页面函数
+  * @param baseUI 指向菜单设备的指针
+  * @param runPage 要设置的运行函数指针
+  * @return 0:进入失败 1:进入成功
+  */
 uint8_t GUI_EnterPage(GUI_Device_T *baseUI, GUI_MenuPageCallback_T runPage)
 {
-    if (baseUI->pageStackTop < GUI_PAGE_DEPTH - 1)
-    {
-        baseUI->pageRunFlag = TRUE;
-        baseUI->pageStackTop += 1;
-        baseUI->pageChangeFlag = TRUE;
+    /* 保存当前页面为返回页面 */
+    baseUI->returnPage = baseUI->currentPage;
 
-        GUI_Page_T *pagePtr = GUI_GetCurrentPage(baseUI);
-        pagePtr->page = runPage;
-        pagePtr->userState = 0;
-        pagePtr->InitFlag = TRUE;
-        return 1;
-    }
-    return 0;
+    baseUI->pageRunFlag = TRUE;
+    baseUI->pageChangeFlag = TRUE;
+
+    GUI_Page_T *pagePtr = GUI_GetCurrentPage(baseUI);
+    pagePtr->page = runPage;
+    pagePtr->userState = 0;
+    pagePtr->InitFlag = TRUE;
+    return 1;
 }
 
 /**
@@ -431,10 +422,10 @@ uint8_t GUI_HasRootMenu(GUI_Device_T *baseUI)
 }
 
 /**
- * @brief 退出页面
- * @param baseUI 指向菜单设备的指针
- * @return 0:退出失败 1:退出到页面 2:退出到菜单
- */
+  * @brief 退出页面
+  * @param baseUI 指向菜单设备的指针
+  * @return 0:退出失败 1:退出到页面 2:退出到菜单
+  */
 uint8_t GUI_ExitPage(GUI_Device_T *baseUI)
 {
     if (baseUI == NULL)
@@ -442,15 +433,13 @@ uint8_t GUI_ExitPage(GUI_Device_T *baseUI)
         return 0;
     }
 
-    /* 情况1：在页面栈中，退出到上一页面 */
-    if (baseUI->pageStackTop > 0)
+    /* 情况1：有返回页面，退出到上一页面 */
+    if (baseUI->returnPage.page != NULL)
     {
-        baseUI->pageStackTop--;
-
-        /* 重置当前页面状态 */
-        GUI_Page_T *currentPage = &baseUI->pageStack[baseUI->pageStackTop];
-        currentPage->userState = 0;
-        currentPage->InitFlag = TRUE;
+        baseUI->currentPage = baseUI->returnPage;
+        baseUI->currentPage.userState = 0;
+        baseUI->currentPage.InitFlag = TRUE;
+        baseUI->returnPage.page = NULL;
         return 1;
     }
 
@@ -462,11 +451,11 @@ uint8_t GUI_ExitPage(GUI_Device_T *baseUI)
     }
 
     /* 情况3：单页面情况，检查是否在主页面 */
-    if (baseUI->pageStack[0].page != baseUI->mainPage)
+    if (baseUI->currentPage.page != baseUI->mainPage)
     {
-        baseUI->pageStack[0].page = baseUI->mainPage;
-        baseUI->pageStack[0].userState = 0;
-        baseUI->pageStack[0].InitFlag = TRUE;
+        baseUI->currentPage.page = baseUI->mainPage;
+        baseUI->currentPage.userState = 0;
+        baseUI->currentPage.InitFlag = TRUE;
         baseUI->pageChangeFlag = TRUE;
         return 1;
     }
@@ -1119,11 +1108,13 @@ void GUI_MenuDeviceInit(GUI_Device_T *baseUI, GUI_MenuPageCallback_T mainPage)
     baseUI->pageChangeFlag = FALSE;
     baseUI->changeUnit = 0;
 
-    /* 设置页面栈顶指针为0 */
-    baseUI->pageStackTop = 0;
-    baseUI->pageStack[0].page = mainPage;
-    baseUI->pageStack[0].userState = 0;
-    baseUI->pageStack[0].InitFlag = TRUE;
+    /* 设置当前页面为主页面 */
+    baseUI->currentPage.page = mainPage;
+    baseUI->currentPage.userState = 0;
+    baseUI->currentPage.InitFlag = TRUE;
+    baseUI->returnPage.page = NULL;
+    baseUI->returnPage.userState = 0;
+    baseUI->returnPage.InitFlag = FALSE;
 
     /* 菜单栈保持未初始化状态 */
     baseUI->menuStackTop = 0;

@@ -132,10 +132,10 @@ static void funcItemEnter(GUI_BaseItem_T *pThis)
         if (pItem->callback.page != NULL)
         {
             baseUI->pageRunFlag = TRUE;
-            baseUI->pageStackTop = 0;
-            baseUI->pageStack[0].page = pItem->callback.page;
-            baseUI->pageStack[0].userState = 0;
-            baseUI->pageStack[0].InitFlag = TRUE;
+            baseUI->currentPage.page = pItem->callback.page;
+            baseUI->currentPage.userState = 0;
+            baseUI->currentPage.InitFlag = TRUE;
+            baseUI->returnPage.page = NULL;
             GUI_MenuClearShow(baseUI);
         }
     }
