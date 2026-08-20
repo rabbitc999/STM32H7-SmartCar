@@ -1,3 +1,13 @@
+/**
+ * @file simple_task.h
+ * @brief 轻量级协作式任务调度器（支持硬实时任务扩展）
+ * @version 2.0
+ * @date 2026-08-20
+ * 
+ * 本调度器采用时间触发、协作运行模式，适用于资源受限的MCU。
+ * 支持普通任务（在主循环中调度）和硬实时任务（在定时器中断中直接执行）。
+ */
+
 #ifndef __SIMPLE_TASK_H
 #define __SIMPLE_TASK_H
 
@@ -6,236 +16,598 @@
 #include <stdlib.h>
 
 /* =================================================================================== */
-/* 系统配置 */
+/* 系统配置（用户可根据需要修改） */
 /* =================================================================================== */
 
-/* 用户头文件 */
-#include "bsp_system.h" /* 包含板级支持包(BSP)的系统头文件，提供底层硬件（如定时器、中断等）相关的定义和函数接口，是任务调度器与硬件交互的基础 */
+/**
+ * @defgroup TaskConfig 任务调度器配置宏
+ * @{
+ */
 
-/* 任务配置宏 */
-#define TASK_MAX_COUNT            16                /* 系统支持的最大任务数量，即最多可创建16个任务 */
-#define TASK_TICK_PERIOD          1                 /* Task_Tick函数的调用周期（单位：ms），该函数用于更新任务计时和状态，1ms表示每1毫秒触发一次任务计时更新 */
-#define TASK_QUEUE_TIMEOUT        1000              /* 当启用消息队列（TASK_USE_QUENE=1）时，任务在队列中等待的超时时间（单位：ms），超过此时间未被执行会触发超时处理 */
-#define TASK_MS_THRESHOLD         1000              /* 毫秒级时间差值的判断阈值（单位：ms），当时间差值超过此值时，系统会切换计时基准（如从微秒级计时切换为毫秒级计时），用于平衡计时精度和效率 */
-#define TASK_DEBUG_MODE           1                 /* 是否启用调试模式。若为1，会在Task_DelayInterrupt等函数中使用IDLE状态的相关指令，便于调试；若为0，则可能优化空闲状态处理（如CPU睡眠） */
-#define TASK_USE_USER_TIMER       1                 /* 任务调度器是否使用用户自定义的计时器（1=启用，0=禁用）。启用后会使用用户提供的高精度计时接口（如DWT）进行时间计算 */
-#define TASK_USE_QUENE            1                 /* 是否启用消息队列功能（1=启用，0=禁用）。启用后任务通过队列进行调度，支持任务入队、出队和超时管理 */
-#define TASK_USE_TASK_TIMER       1                 /* 是否启用任务计时器功能（1=启用，0=禁用）。启用后会记录任务的运行时间（如单次运行时长、总运行时长），用于任务性能统计 */
-#define TASK_USE_IDLE_FLAG        1                 /* 是否启用空闲任务标志（1=启用，0=禁用）。启用后通过标志位标识系统是否处于空闲状态，可用于触发CPU睡眠等节能操作 */
-#define TASK_USE_STATE_ONCE       0                 /* 是否启用任务单次运行状态（1=启用，0=禁用）。启用后任务可设置为仅运行一次，运行后自动进入禁用状态 */
-#define TASK_USE_STATE_DISABLE    1                 /* 是否启用任务禁用状态（1=启用，0=禁用）。启用后支持将任务设置为禁用状态，禁用状态的任务不参与调度 */
-#define TASK_USE_USER_STATE       0                 /* 是否启用任务的用户自定义状态（1=启用，0=禁用）。启用后任务可保存自定义状态变量，供任务回调函数使用 */
-#define TASK_USE_USER_PARAM       0                 /* 是否启用任务的用户参数（1=启用，0=禁用）。启用后可向任务传递自定义参数（指针类型），增强任务的灵活性 */
-#define TASK_USE_TASK_NAME        1                 /* 是否启用任务名称功能（1=启用，0=禁用）。启用后可给任务命名，便于调试和任务信息展示（如Task_GetInfo函数） */
-#define TASK_USE_ADVANCE_FUNCTION 1                 /* 是否启用任务高级功能（1=启用，0=禁用）。启用后支持Task_DelayUntil、Task_DelayInterrupt等高级延时和中断处理函数 */
-#define TASK_USE_REAL_TASK_TIMER  1                 /* 是否启用实时任务计时功能 */
-#define TASK_READ_TASK_PEROID     20                /* 实时任务定时器的定时毫秒数 */
+/** @brief 用户板级支持包头文件，提供底层硬件接口（定时器、中断、DWT等） */
+#include "bsp_system.h"
 
-/* 系统配置 */
-#define TASK_ENABLE_TIMER_IRQ()   LL_TIM_EnableIT_UPDATE(TIM6)  /* 使能TIM6定时器的更新中断，用于释放定时器中断锁。在任务调度的临界区操作（如队列操作）结束后调用，允许定时器中断继续触发 */
-#define TASK_DISABLE_TIMER_IRQ()  LL_TIM_DisableIT_UPDATE(TIM6) /* 禁用TIM6定时器的更新中断，用于加上定时器中断锁。在任务调度的临界区操作（如队列操作）前调用，防止中断干扰临界资源 */
-#define TASK_CPU_SLEEP()          __WFI()                       /* CPU睡眠指令（Wait For Interrupt），用于系统空闲时让CPU进入低功耗状态，等待中断（如定时器中断）唤醒后继续执行调度器 */
+/** @brief 系统支持的最大普通任务数量（静态分配） */
+#define TASK_MAX_COUNT            16
 
-/* 用户高精度定时器配置宏（如DWT） */
+/** @brief 系统节拍周期（单位：ms），即 Task_Tick() 的调用间隔 */
+#define TASK_TICK_PERIOD          1
+
+/** @brief 任务在队列中等待的超时时间（单位：ms），超时后触发错误回调 */
+#define TASK_QUEUE_TIMEOUT        1000
+
+/** @brief 毫秒级时间差值阈值（单位：ms），超过此值切换计时基准 */
+#define TASK_MS_THRESHOLD         1000
+
+/** @brief 调试模式开关（1=启用，0=禁用），影响空闲时CPU睡眠行为 */
+#define TASK_DEBUG_MODE           1
+
+/** @brief 是否使用用户高精度定时器（如DWT）进行微秒级计时 */
+#define TASK_USE_USER_TIMER       1
+
+/** @brief 是否启用FIFO队列调度（1=启用，0=轮询模式） */
+#define TASK_USE_QUENE            1
+
+/** @brief 是否启用任务运行时间统计（个体占用率、总占用率） */
+#define TASK_USE_TASK_TIMER       1
+
+/** @brief 是否启用空闲标志（可用于CPU睡眠） */
+#define TASK_USE_IDLE_FLAG        1
+
+/** @brief 是否启用任务“单次执行”状态（运行一次后自动禁用） */
+#define TASK_USE_STATE_ONCE       0
+
+/** @brief 是否启用任务“禁用”状态（不参与调度） */
+#define TASK_USE_STATE_DISABLE    1
+
+/** @brief 是否启用用户自定义状态（由任务回调维护） */
+#define TASK_USE_USER_STATE       0
+
+/** @brief 是否启用用户参数指针（可指向任意数据结构） */
+#define TASK_USE_USER_PARAM       0
+
+/** @brief 是否启用任务名称（便于调试和信息输出） */
+#define TASK_USE_TASK_NAME        1
+
+/** @brief 是否启用高级功能（Task_DelayUntil、Task_DelayInterrupt） */
+#define TASK_USE_ADVANCE_FUNCTION 1
+
+/** @brief 是否启用实时任务计时（测量代码段执行时间） */
+#define TASK_USE_REAL_TASK_TIMER  1
+
+/** @brief 实时任务计时周期（单位：ms），用于Task_GetInfo显示 */
+#define TASK_READ_TASK_PEROID     20
+
+/**
+ * @brief 是否启用硬实时任务（在中断中执行，保证严格周期性）
+ * @note 启用后需配置 TASK_HARD_REAL_TIME_MAX_COUNT
+ */
+#define TASK_USE_HARD_REAL_TIME_TASK    1
+
+/** @brief 最大硬实时任务数量（推荐1~2，过多会增加中断处理时间） */
+#define TASK_HARD_REAL_TIME_MAX_COUNT   2
+
+/** @} */ /* End of TaskConfig */
+
+/* =================================================================================== */
+/* 底层硬件抽象（需根据MCU移植） */
+/* =================================================================================== */
+
+/**
+ * @defgroup HardwareAbstraction 硬件抽象层
+ * @{
+ */
+
+/** @brief 使能定时器中断（解锁临界区） */
+#define TASK_ENABLE_TIMER_IRQ()   LL_TIM_EnableIT_UPDATE(TIM6)
+
+/** @brief 禁用定时器中断（锁定临界区） */
+#define TASK_DISABLE_TIMER_IRQ()  LL_TIM_DisableIT_UPDATE(TIM6)
+
+/** @brief CPU睡眠指令（WFI），空闲时进入低功耗 */
+#define TASK_CPU_SLEEP()          __WFI()
+
+/** @} */ /* End of HardwareAbstraction */
+
+/* =================================================================================== */
+/* 用户高精度定时器接口（如DWT） */
+/* =================================================================================== */
+
 #if TASK_USE_USER_TIMER
-#define TASK_TIMER_GET_TICK()               DWT_GetTick()                 /* 获取用户定时器的计数器值（高精度计时），用于记录任务运行的起始/结束时间点，依赖DWT（数据观察点和跟踪单元）实现 */
-#define TASK_TIMER_CALC_DIFF_US(start, end) DWT_GetTimeDiffUs(start, end) /* 计算两个时间点（start和end）的差值（单位：us），用于精确测量任务运行时长，基于DWT的计时差值计算实现 */
+/**
+ * @brief 获取当前高精度定时器计数值（单位：tick）
+ * @note 需由用户实现，通常使用DWT或硬件定时器
+ */
+#define TASK_TIMER_GET_TICK()               DWT_GetTick()
+
+/**
+ * @brief 计算两个时间点的差值（单位：微秒）
+ * @param start 起始计数值
+ * @param end   结束计数值
+ * @return 时间差（us）
+ */
+#define TASK_TIMER_CALC_DIFF_US(start, end) DWT_GetTimeDiffUs(start, end)
 #endif
 
 #ifndef __STATIC_INLINE
 #define __STATIC_INLINE static inline
 #endif
 
-/* 任务标签类型 */
+/* =================================================================================== */
+/* 类型定义 */
+/* =================================================================================== */
+
+/** @brief 任务标签类型（保留，未使用） */
 typedef uint8_t TaskListTag_T;
+
+/**
+ * @brief 任务控制块结构体（前向声明）
+ */
 typedef struct tagTask_T Task_T;
 
-/* 任务系统状态枚举 */
-typedef enum tagTaskSystemState_T
-{
-    TASK_SYSTEM_STATE_RUN,   /* 正在运行 */
-    TASK_SYSTEM_STATE_WAIT,  /* 等待运行 */
-    TASK_SYSTEM_STATE_READY, /* 准备运行 */
+/**
+ * @brief 任务系统状态枚举
+ */
+typedef enum tagTaskSystemState_T {
+    TASK_SYSTEM_STATE_RUN,     /**< 正在运行（内部使用） */
+    TASK_SYSTEM_STATE_WAIT,    /**< 等待下一次调度（计时中） */
+    TASK_SYSTEM_STATE_READY,   /**< 就绪（可立即执行） */
 #if TASK_USE_STATE_DISABLE
-    TASK_SYSTEM_STATE_DISABLE, /* 禁用 */
+    TASK_SYSTEM_STATE_DISABLE, /**< 禁用（不参与调度） */
 #endif
 #if TASK_USE_STATE_ONCE
-    TASK_SYSTEM_STATE_ONCE /* 单次运行 */
+    TASK_SYSTEM_STATE_ONCE     /**< 单次执行（执行后自动禁用） */
 #endif
 } TaskSystemState_T;
 
-/* 任务返回值结构体 */
-typedef struct tagTaskRet_T
-{
-    uint32_t state;      /* 下一次状态 */
-    uint16_t nextPeriod; /* 下一次周期值 */
+/**
+ * @brief 任务返回值结构体
+ * @note 由任务回调函数返回，决定下一次行为
+ */
+typedef struct tagTaskRet_T {
+    uint32_t state;      /**< 用户自定义状态（下次回调时传入） */
+    uint16_t nextPeriod; /**< 下次执行周期（单位：ms），设为 TASK_RETURN_EXIT 可禁用任务 */
 } TaskRet_T;
 
-/* 任务函数参数结构体 */
-typedef struct tagTaskParam_T
-{
-    Task_T *currentTask;    /* 当前任务 */
-    uint16_t currentPeriod; /* 此次运行周期 */
+/**
+ * @brief 任务回调函数参数结构体
+ */
+typedef struct tagTaskParam_T {
+    Task_T *currentTask;    /**< 当前任务控制块指针 */
+    uint16_t currentPeriod; /**< 本次执行的实际周期（ms） */
 #if TASK_USE_TASK_NAME
-    const char *taskName; /* 任务名称 */
+    const char *taskName;   /**< 任务名称 */
 #endif
 #if TASK_USE_USER_STATE
-    uint32_t userState; /* 此次用户状态 */
+    uint32_t userState;     /**< 用户状态（由上次返回值传入） */
 #endif
 #if TASK_USE_USER_PARAM
-    void *userParam; /* 用户参数 */
+    void *userParam;        /**< 用户参数指针 */
 #endif
 } TaskParam_T;
 
+/**
+ * @brief 任务回调函数类型
+ * @param param 任务参数（包含状态、名称、参数等）
+ * @return 任务返回值（包含下次状态和周期）
+ */
 typedef TaskRet_T (*TaskCallback)(TaskParam_T *param);
+
+/**
+ * @brief 延时心跳回调函数类型（用于 Task_DelayInterrupt）
+ * @return 0=继续延时，非0=打断延时
+ */
 typedef uint8_t (*TimerDelayCallback)(void);
 
+/**
+ * @brief 系统时间类型（根据配置自动选择64位或32位）
+ */
 #if TASK_USE_USER_TIMER && TASK_USE_TASK_TIMER
-typedef uint64_t TaskTick_T; /* 运行时间统计（单位：us） */
+typedef uint64_t TaskTick_T; /**< 微秒级时间戳（64位） */
 #else
-typedef uint32_t TaskTick_T; /* 运行时间统计（单位：ms） */
+typedef uint32_t TaskTick_T; /**< 毫秒级时间戳（32位） */
 #endif
 
-/* 任务控制块结构体 */
-typedef struct tagTask_T
-{
-    /* 用户定义区域 */
-    TaskCallback callback; /* 任务回调函数指针 */
+/* =================================================================================== */
+/* 普通任务控制块 */
+/* =================================================================================== */
 
-    /* 系统变量区域 */
-    uint16_t tickCount;  /* 当前计时值（单位：ms） */
-    uint16_t realPeriod; /* 实际触发周期 */
+/**
+ * @brief 普通任务控制块结构体
+ * @note 所有任务静态分配，在任务池中管理
+ */
+struct tagTask_T {
+    /* 用户配置 */
+    TaskCallback callback;          /**< 任务回调函数指针 */
+
+    /* 调度参数 */
+    uint16_t tickCount;             /**< 当前累计计数值（ms） */
+    uint16_t realPeriod;            /**< 当前实际周期（ms），由回调返回更新 */
+
 #if TASK_USE_USER_STATE
-    uint32_t userState; /* 用户自定义状态（由回调函数维护） */
+    uint32_t userState;             /**< 用户自定义状态 */
 #endif
+
 #if TASK_USE_TASK_TIMER
-    TaskTick_T lastRunTick;  /* 上次任务运行时间（单位：us） */
-    TaskTick_T totalRunTick; /* 总共任务运行时间（单位：us） */
+    TaskTick_T lastRunTick;         /**< 上次运行耗时（us） */
+    TaskTick_T totalRunTick;        /**< 累计运行总耗时（us） */
 #endif
+
 #if TASK_USE_TASK_NAME
-    const char *taskName; /* 任务名称 */
+    const char *taskName;           /**< 任务名称（字符串常量） */
 #endif
+
 #if TASK_USE_USER_PARAM
-    void *userParam; /* 用户参数 */
+    void *userParam;                /**< 用户参数指针 */
 #endif
 
-    /* 标志位 */
-    volatile uint8_t isUsed;                /* 任务是否已分配 (1-已分配, 0-未使用) */
-    volatile TaskSystemState_T systemState; /* 任务当前状态（见TaskSystemState_T） */
+    /* 状态标志 */
+    volatile uint8_t isUsed;                /**< 任务是否已分配（1=有效） */
+    volatile TaskSystemState_T systemState; /**< 当前系统状态 */
 #if TASK_USE_QUENE
-    volatile uint8_t isInMsgQuene; /* 任务是否在就绪队列 */
-    uint16_t tickTimeout;          /* 队列超时计数器（单位：次数） */
+    volatile uint8_t isInMsgQuene;          /**< 是否在就绪队列中 */
+    uint16_t tickTimeout;                   /**< 队列超时计数器 */
 #endif
-} Task_T;
+};
 
-/* 任务错误回调函数类型（队列超时且任务已在队列时触发） */
+/* =================================================================================== */
+/* 硬实时任务控制块（新增） */
+/* =================================================================================== */
+
+#if TASK_USE_HARD_REAL_TIME_TASK
+/**
+ * @brief 硬实时任务控制块结构体
+ * @note 在中断上下文中执行，保证严格周期性
+ */
+typedef struct tagHardRealTimeTask_T {
+    TaskCallback callback;          /**< 任务回调函数指针 */
+    uint16_t period;                /**< 当前周期（ms） */
+    uint16_t tickCount;             /**< 累计计数值 */
+    volatile uint8_t isUsed;        /**< 是否已分配 */
+
+#if TASK_USE_USER_STATE
+    uint32_t userState;             /**< 用户状态 */
+#endif
+
+#if TASK_USE_USER_PARAM
+    void *userParam;                /**< 用户参数指针 */
+#endif
+
+#if TASK_USE_TASK_NAME
+    const char *taskName;           /**< 任务名称 */
+#endif
+} HardRealTimeTask_T;
+#endif /* TASK_USE_HARD_REAL_TIME_TASK */
+
+/* =================================================================================== */
+/* 错误回调类型 */
+/* =================================================================================== */
+
+/**
+ * @brief 任务错误回调函数类型（队列超时时触发）
+ * @param taskPtr 发生超时的任务控制块指针
+ */
 typedef void (*TaskErrorCallback)(Task_T *taskPtr);
 
-/* 任务列表结构体 */
-typedef struct tagTaskList_T
-{
-    /* 任务基础 */
-    Task_T taskPool[TASK_MAX_COUNT]; /* 任务池 */
-    uint8_t isIdleFlag;              /* 是否为空闲状态 */
-    uint16_t maxTaskId;              /* 任务最大ID编号 */
-    TaskTick_T systemTick;           /* 任务调度器运行时间 */
-    TaskTick_T realTimeTaskStartTick, realTimeTaskLastTick;
-    TaskTick_T realTimeTotalTick;
+/* =================================================================================== */
+/* 调度器全局数据结构 */
+/* =================================================================================== */
+
+/**
+ * @brief 任务列表结构体（包含所有任务池和调度状态）
+ * @note 全局唯一实例 s_TaskList
+ */
+typedef struct tagTaskList_T {
+    /* 普通任务池 */
+    Task_T taskPool[TASK_MAX_COUNT];    /**< 静态任务池 */
+    uint8_t isIdleFlag;                 /**< 空闲标志（1=无任务执行） */
+    uint16_t maxTaskId;                 /**< 当前最大任务ID（用于遍历） */
+    TaskTick_T systemTick;              /**< 系统运行时间（ms或us） */
+
+    /* 实时任务计时（用于测量代码段执行时间） */
+    TaskTick_T realTimeTaskStartTick;   /**< 实时任务开始时间戳 */
+    TaskTick_T realTimeTaskLastTick;    /**< 上次实时任务耗时 */
+    TaskTick_T realTimeTotalTick;       /**< 实时任务累计耗时 */
+
 #if TASK_USE_TASK_TIMER
-    TaskTick_T taskRunTick; /* 任务总运行时间 */
-    uint8_t taskNestDepth;  /* 任务调用深度 */
+    TaskTick_T taskRunTick;             /**< 所有任务累计运行时间 */
+    uint8_t taskNestDepth;              /**< 任务嵌套深度（用于统计隔离） */
 #endif
-    /* 调度FIFO相关 */
+
 #if TASK_USE_QUENE
-    TaskErrorCallback errorCallback;      /* 队列错误回调函数 */
-    Task_T *runQuene[TASK_MAX_COUNT + 1]; /* 循环队列 */
-    uint8_t runQueneFirst, runQueneRear;  /* 首尾指针 */
+    TaskErrorCallback errorCallback;           /**< 队列超时错误回调 */
+    Task_T *runQuene[TASK_MAX_COUNT + 1];      /**< 循环队列缓冲区 */
+    uint8_t runQueneFirst, runQueneRear;       /**< 队列头尾指针 */
+#endif
+
+#if TASK_USE_HARD_REAL_TIME_TASK
+    HardRealTimeTask_T hardRealTimePool[TASK_HARD_REAL_TIME_MAX_COUNT]; /**< 硬实时任务池 */
 #endif
 } TaskList_T;
 
+/* =================================================================================== */
+/* 特殊常量 */
+/* =================================================================================== */
+
 #if TASK_USE_STATE_DISABLE
-/* 任务回调返回值 */
-#define TASK_RETURN_EXIT 0xFFFF /* 返回时下次禁用任务 */
+/**
+ * @brief 任务返回值中的特殊周期值，表示禁用任务
+ */
+#define TASK_RETURN_EXIT 0xFFFF
 #endif
 
-/* 系统接口函数声明 */
+/* =================================================================================== */
+/* 普通任务 API 声明 */
+/* =================================================================================== */
+
+/**
+ * @defgroup TaskAPI 普通任务管理接口
+ * @{
+ */
+
+/**
+ * @brief 添加新任务
+ * @param callback 任务回调函数
+ * @param ...（可选参数：任务名称、用户参数，取决于配置宏）
+ * @return 任务控制块指针，失败返回 NULL
+ * @note 任务添加后默认处于 READY 状态，需设置周期才会参与调度
+ */
 #if TASK_USE_TASK_NAME && TASK_USE_USER_PARAM
-Task_T *Task_Add(TaskCallback callback, const char *taskName, void *userParam); /* 添加新任务 */
+Task_T *Task_Add(TaskCallback callback, const char *taskName, void *userParam);
 #elif TASK_USE_TASK_NAME
-Task_T *Task_Add(TaskCallback callback, const char *taskName); /* 添加新任务 */
+Task_T *Task_Add(TaskCallback callback, const char *taskName);
 #elif TASK_USE_USER_PARAM
-Task_T *Task_Add(TaskCallback callback, void *userParam); /* 添加新任务 */
+Task_T *Task_Add(TaskCallback callback, void *userParam);
 #else
-Task_T *Task_Add(TaskCallback callback); /* 添加新任务 */
+Task_T *Task_Add(TaskCallback callback);
 #endif
 
-void Task_Delete(Task_T *taskPtr); /* 删除任务 */
+/**
+ * @brief 删除任务
+ * @param taskPtr 任务控制块指针
+ * @note 删除后不再参与调度，任务槽可复用
+ */
+void Task_Delete(Task_T *taskPtr);
 
-void Task_Init(void);     /* 初始化任务调度器 */
-void Task_Tick(void);     /* 系统节拍处理（定时器中断调用） */
-uint16_t Task_Loop(void); /* 任务调度主循环（主循环调用） */
+/**
+ * @brief 初始化调度器
+ * @note 必须在所有其他 API 之前调用
+ */
+void Task_Init(void);
 
-#if TASK_USE_REAL_TASK_TIMER
-void Task_ReadTimeTaskBegin(void);            /* 开始实时任务 */
-void Task_ReadTimeTaskEnd(void);              /* 关闭实时任务 */
-TaskTick_T Task_GetReadTimeTaskRunTick(void); /* 获取实时任务运行周期 */
-#endif
+/**
+ * @brief 系统节拍处理（在定时器中断中调用）
+ * @note 更新任务计时，将到期任务置为就绪状态并加入队列
+ */
+void Task_Tick(void);
 
-#if TASK_USE_USER_STATE
-void Task_SetUserState(Task_T *taskPtr, uint16_t state); /* 设置任务用户状态 */
-uint16_t Task_GetUserState(Task_T *taskPtr);             /* 获取任务用户状态 */
-#endif
+/**
+ * @brief 任务调度主循环（在主循环中反复调用）
+ * @return 所有就绪任务中最小的周期值（用于动态调频）
+ * @note 执行所有就绪任务，并更新任务状态
+ */
+uint16_t Task_Loop(void);
 
-#if TASK_USE_USER_PARAM
-void Task_SetUserParam(Task_T *taskPtr, void *userParam); /* 设置任务用户参数 */
-void *Task_GetUserParam(Task_T *taskPtr);                 /* 获取任务用户参数 */
-#endif
+/**
+ * @brief 立即执行指定任务（强制变为就绪状态）
+ * @param taskPtr 任务控制块指针
+ * @note 任务将在下次 Task_Loop 中被调度
+ */
+void Task_RunImmediately(Task_T *taskPtr);
 
-#if TASK_USE_TASK_NAME
-void Task_SetTaskName(Task_T *taskPtr, const char *taskName); /* 设置任务名称 */
-const char *Task_GetTaskName(Task_T *taskPtr);                /* 获取任务名称 */
-#endif
-
-TaskTick_T Task_GetSystemTick(void); /* 获取系统周期 */
-#if TASK_USE_TASK_TIMER
-TaskTick_T Task_GetTaskRunTick(void);           /* 获取任务运行周期 */
-float Task_GetIndividualUsage(Task_T *taskPtr); /* 获取任务个体使用率 */
-#endif
-
-char *Task_GetTaskStateString(Task_T *taskPtr); /* 获取当前任务运行状态标签字符串 */
-void Task_RunImmediately(Task_T *taskPtr);      /* 立即执行任务 */
-
+/**
+ * @brief 启用任务（仅当支持 DISABLE 状态时）
+ * @param taskPtr 任务控制块指针
+ */
 #if TASK_USE_STATE_DISABLE
-void Task_Enable(Task_T *taskPtr);  /* 启用任务 */
-void Task_Disable(Task_T *taskPtr); /* 禁用任务 */
+void Task_Enable(Task_T *taskPtr);
+
+/**
+ * @brief 禁用任务（不参与调度）
+ * @param taskPtr 任务控制块指针
+ */
+void Task_Disable(Task_T *taskPtr);
+
 #if TASK_USE_STATE_ONCE
-void Task_RunOnce(Task_T *taskPtr); /* 单次执行任务 */
+/**
+ * @brief 单次执行任务（执行后自动禁用）
+ * @param taskPtr 任务控制块指针
+ */
+void Task_RunOnce(Task_T *taskPtr);
 #endif
 #endif
 
-uint16_t Task_GetList(Task_T *taskListPtr, uint16_t count); /* 获取任务列表 */
+/**
+ * @brief 获取当前系统运行时间
+ * @return 系统运行时间（单位：ms 或 us，取决于配置）
+ */
+TaskTick_T Task_GetSystemTick(void);
 
-TaskRet_T Task_Return(uint32_t state, uint16_t nextPeriod); /* 返回用户状态和下次调用周期 */
-TaskRet_T Task_Delay(uint16_t nextPeriod);                  /* 仅返回下次调用周期 */
+#if TASK_USE_TASK_TIMER
+/**
+ * @brief 获取所有任务的累计运行时间
+ * @return 累计时间（单位：us）
+ */
+TaskTick_T Task_GetTaskRunTick(void);
+
+/**
+ * @brief 获取指定任务的个体 CPU 占用率（百分比，扩大100倍）
+ * @param taskPtr 任务控制块指针
+ * @return 占用率（单位：%），例如 12.34 表示 12.34%
+ */
+float Task_GetIndividualUsage(Task_T *taskPtr);
+#endif
+
+/**
+ * @brief 获取任务状态字符串（用于调试输出）
+ * @param taskPtr 任务控制块指针
+ * @return 状态字符串（如 "等待"、"就绪"）
+ */
+char *Task_GetTaskStateString(Task_T *taskPtr);
+
+/**
+ * @brief 获取任务列表（拷贝到用户缓冲区）
+ * @param taskListPtr 用户缓冲区指针
+ * @param count 缓冲区大小（最多可存放的任务数）
+ * @return 实际拷贝的任务数量
+ */
+uint16_t Task_GetList(Task_T *taskListPtr, uint16_t count);
+
+/**
+ * @brief 构造完整返回值（同时设置状态和周期）
+ * @param state 用户状态
+ * @param nextPeriod 下次执行周期（ms）
+ * @return 任务返回值结构体
+ */
+TaskRet_T Task_Return(uint32_t state, uint16_t nextPeriod);
+
+/**
+ * @brief 构造仅含周期的返回值（状态置0）
+ * @param nextPeriod 下次执行周期（ms）
+ * @return 任务返回值结构体
+ */
+TaskRet_T Task_Delay(uint16_t nextPeriod);
+
 #if TASK_USE_STATE_DISABLE
-TaskRet_T Task_Exit(void); /* 退出任务运行 */
+/**
+ * @brief 构造退出返回值（禁用任务）
+ * @return 任务返回值（nextPeriod = TASK_RETURN_EXIT）
+ */
+TaskRet_T Task_Exit(void);
 #endif
 
 #if TASK_USE_IDLE_FLAG
-uint8_t Task_IsIdle(void); /* 判断调度是否空闲 */
+/**
+ * @brief 判断系统是否空闲（无任务执行）
+ * @return 1=空闲，0=忙碌
+ */
+uint8_t Task_IsIdle(void);
 #endif
 
 #if TASK_USE_ADVANCE_FUNCTION
-void Task_DelayUntil(uint32_t delayMs, TimerDelayCallback callback);        /* 任务调度延时 */
-uint8_t Task_DelayInterrupt(uint32_t delayMs, TimerDelayCallback callback); /* 任务调度延时（带打断） */
+/**
+ * @brief 协程式延时（阻塞当前任务，但允许其他任务执行）
+ * @param delayMs 延时时间（单位：ms）
+ * @param callback 每次循环调用的心跳回调（可选）
+ * @note 仅限在普通任务回调中使用，硬实时任务中禁止调用
+ */
+void Task_DelayUntil(uint32_t delayMs, TimerDelayCallback callback);
+
+/**
+ * @brief 协程式延时（带打断功能）
+ * @param delayMs 延时时间（ms）
+ * @param callback 心跳回调，返回非0则立即退出延时
+ * @return 回调返回的值（0=正常完成，非0=被打断）
+ */
+uint8_t Task_DelayInterrupt(uint32_t delayMs, TimerDelayCallback callback);
 #endif
 
-void Task_Schedule(void); /* 开启任务调度 */
+/**
+ * @brief 启动调度器（无限循环执行 Task_Loop）
+ * @note 调用后不会返回
+ */
+void Task_Schedule(void);
 
+/**
+ * @brief 获取系统状态信息（格式化字符串）
+ * @param info 输出缓冲区
+ * @param len 缓冲区大小
+ * @note 输出任务列表、CPU占用率、运行时间等
+ */
 void Task_GetInfo(char *info, uint32_t len);
 
 #if TASK_USE_QUENE
-void Task_SetErrorCallback(TaskErrorCallback callback); /* 设置队列错误回调 */
+/**
+ * @brief 设置队列超时错误回调
+ * @param callback 错误回调函数指针
+ */
+void Task_SetErrorCallback(TaskErrorCallback callback);
 #endif
 
-#endif /* __FF_TASK_H */
+#if TASK_USE_USER_STATE
+/**
+ * @brief 设置任务用户状态
+ */
+void Task_SetUserState(Task_T *taskPtr, uint16_t state);
+uint16_t Task_GetUserState(Task_T *taskPtr);
+#endif
+
+#if TASK_USE_USER_PARAM
+void Task_SetUserParam(Task_T *taskPtr, void *userParam);
+void *Task_GetUserParam(Task_T *taskPtr);
+#endif
+
+#if TASK_USE_TASK_NAME
+void Task_SetTaskName(Task_T *taskPtr, const char *taskName);
+const char *Task_GetTaskName(Task_T *taskPtr);
+#endif
+
+#if TASK_USE_REAL_TASK_TIMER
+void Task_ReadTimeTaskBegin(void);
+void Task_ReadTimeTaskEnd(void);
+TaskTick_T Task_GetReadTimeTaskRunTick(void);
+#endif
+
+/** @} */ /* End of TaskAPI */
+
+/* =================================================================================== */
+/* 硬实时任务 API 声明（新增） */
+/* =================================================================================== */
+
+#if TASK_USE_HARD_REAL_TIME_TASK
+/**
+ * @defgroup HardRealTimeAPI 硬实时任务管理接口
+ * @brief 在中断中执行的任务，保证严格周期性，适合PWM、ADC触发等
+ * @{
+ */
+
+/**
+ * @brief 添加硬实时任务
+ * @param callback 任务回调函数（必须在中断中快速执行）
+ * @param ... （可选参数：名称、用户参数）
+ * @return 硬实时任务控制块指针，失败返回 NULL
+ * @note 回调中禁止调用 Task_DelayUntil 等阻塞函数
+ */
+#if TASK_USE_TASK_NAME && TASK_USE_USER_PARAM
+HardRealTimeTask_T* Task_AddHardRealTime(TaskCallback callback, const char *taskName, void *userParam);
+#elif TASK_USE_TASK_NAME
+HardRealTimeTask_T* Task_AddHardRealTime(TaskCallback callback, const char *taskName);
+#elif TASK_USE_USER_PARAM
+HardRealTimeTask_T* Task_AddHardRealTime(TaskCallback callback, void *userParam);
+#else
+HardRealTimeTask_T* Task_AddHardRealTime(TaskCallback callback);
+#endif
+
+/**
+ * @brief 删除硬实时任务
+ * @param task 硬实时任务控制块指针
+ */
+void Task_DeleteHardRealTime(HardRealTimeTask_T *task);
+
+/**
+ * @brief 设置硬实时任务周期
+ * @param task 任务指针
+ * @param period 周期（单位：ms，最小为1）
+ * @note 立即生效（重置 tickCount）
+ */
+void Task_SetHardRealTimePeriod(HardRealTimeTask_T *task, uint16_t period);
+
+#if TASK_USE_USER_STATE
+void Task_SetHardRealTimeUserState(HardRealTimeTask_T *task, uint32_t state);
+uint32_t Task_GetHardRealTimeUserState(HardRealTimeTask_T *task);
+#endif
+
+#if TASK_USE_USER_PARAM
+void Task_SetHardRealTimeUserParam(HardRealTimeTask_T *task, void *userParam);
+void *Task_GetHardRealTimeUserParam(HardRealTimeTask_T *task);
+#endif
+
+#if TASK_USE_TASK_NAME
+const char *Task_GetHardRealTimeTaskName(HardRealTimeTask_T *task);
+#endif
+
+/** @} */ /* End of HardRealTimeAPI */
+
+#endif /* TASK_USE_HARD_REAL_TIME_TASK */
+
+#endif /* __SIMPLE_TASK_H */
