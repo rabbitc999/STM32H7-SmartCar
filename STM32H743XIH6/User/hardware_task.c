@@ -1,4 +1,5 @@
 #include "uart_task.h"
+#include "simple_task.h"
 #include "store.h"
 
 extern MedianFilt_T g_FrontFilt, g_BackFilt;
@@ -47,60 +48,39 @@ void ESP8266_ReadInfo(void)
   * @brief  蓝牙初始化任务
   * @param  pvParameters FreeRTOS任务参数（未使用）
   */
-void BluetoothInit_Task(void *pvParameters)
+TaskRet_T BluetoothInit_Task(TaskParam_T *param)
 {
-    while (1)
-    {
-        Bluetooth_StateMachine();
-
-        /* 检测蓝牙初始化是否完成 */
-        if (Bluetooth_IsInitComplete())
-        {
-            vTaskDelete(NULL);
-        }
+    Bluetooth_StateMachine();
         
-        vTaskDelay(100);
-    }
+    return Task_Delay(100);
 }
 
 /**
   * @brief  ESP8266初始化任务
   * @param  pvParameters FreeRTOS任务参数（未使用）
   */
-void ESP8266Init_Task(void *pvParameters)
+TaskRet_T ESP8266Init_Task(TaskParam_T *param)
 {
-    while (1)
-    {
-        ESP8266_StateMachine();
-
-        /* 检测ESP8266初始化是否完成 */
-        if (ESP8266_IsInitComplete())
-        {
-            vTaskDelete(NULL);
-        }
-        
-        vTaskDelay(100);
-    }
+    ESP8266_StateMachine();
+    
+    return Task_Delay(100);
 }
 
 /**
   * @brief  数据输出任务
   * @param  pvParameters FreeRTOS任务参数（未使用）
   */
-void CS200A_Task(void *pvParameters)
+TaskRet_T CS200A_Task(TaskParam_T *param)
 {
-    while (1)
-    {
-        /* 开始新的测量 */
-        CS100A_SendTrigger();
-        
-        if (g_CS100A_FrontDistance < 12.0f) { g_CS100A_FrontDistance = 12.0f; }
-        if (g_CS100A_BackDistance < 12.0f) { g_CS100A_BackDistance = 12.0f; }
+    /* 开始新的测量 */
+    CS100A_SendTrigger();
+    
+    if (g_CS100A_FrontDistance < 12.0f) { g_CS100A_FrontDistance = 12.0f; }
+    if (g_CS100A_BackDistance < 12.0f) { g_CS100A_BackDistance = 12.0f; }
 
-        /* 滤波得到新的测量距离 */
-        g_FrontUltraSonicDistance = MedianFilt_Update(&g_FrontFilt, g_CS100A_FrontDistance);
-        g_BackUltraSonicDistance = MedianFilt_Update(&g_BackFilt, g_CS100A_BackDistance);
+    /* 滤波得到新的测量距离 */
+    g_FrontUltraSonicDistance = MedianFilt_Update(&g_FrontFilt, g_CS100A_FrontDistance);
+    g_BackUltraSonicDistance = MedianFilt_Update(&g_BackFilt, g_CS100A_BackDistance);
 
-        vTaskDelay(20);
-    }
+    return Task_Delay(20);
 }

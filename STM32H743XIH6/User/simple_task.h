@@ -55,13 +55,13 @@
 #define TASK_USE_IDLE_FLAG        1
 
 /** @brief 是否启用任务“单次执行”状态（运行一次后自动禁用） */
-#define TASK_USE_STATE_ONCE       0
+#define TASK_USE_STATE_ONCE       1
 
 /** @brief 是否启用任务“禁用”状态（不参与调度） */
 #define TASK_USE_STATE_DISABLE    1
 
 /** @brief 是否启用用户自定义状态（由任务回调维护） */
-#define TASK_USE_USER_STATE       0
+#define TASK_USE_USER_STATE       1
 
 /** @brief 是否启用用户参数指针（可指向任意数据结构） */
 #define TASK_USE_USER_PARAM       0
@@ -127,6 +127,13 @@
  * @return 时间差（us）
  */
 #define TASK_TIMER_CALC_DIFF_US(start, end) DWT_GetTimeDiffUs(start, end)
+#endif
+
+/**
+ * @brief 判断函数指针是否合法
+ */
+#ifndef IS_VALID_FUNCTION_POINTER
+#define IS_VALID_FUNCTION_POINTER(x)  ((x) != NULL)
 #endif
 
 #ifndef __STATIC_INLINE
@@ -530,6 +537,7 @@ void Task_SetErrorCallback(TaskErrorCallback callback);
  */
 void Task_SetUserState(Task_T *taskPtr, uint16_t state);
 uint16_t Task_GetUserState(Task_T *taskPtr);
+#define T_STA(x) ((x)->currentTask->userState)
 #endif
 
 #if TASK_USE_USER_PARAM

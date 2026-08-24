@@ -157,18 +157,12 @@ int8_t SoftI2C_Init(void)
     return SOFT_I2C_RESULT_OK;
 }
 
-extern SemaphoreHandle_t xSoftI2cMutex;
-
 /**
   * @brief  ¿ªÆô»¥³âËø
   */
 void SoftI2C_Lock(void)
 {
-    /* ¿ªÆô»¥³âËø */
-    if (xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED)
-    {
-        xSemaphoreTake(xSoftI2cMutex, portMAX_DELAY);
-    }
+    
 }
 
 /**
@@ -176,11 +170,7 @@ void SoftI2C_Lock(void)
   */
 void SoftI2C_UnLock(void)
 {
-    /* ¿ªÆô»¥³âËø */
-    if (xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED)
-    {
-        xSemaphoreGive(xSoftI2cMutex);
-    }
+    
 }
 
 /**

@@ -3,6 +3,7 @@
 #include "fast_math.h"
 #include "store.h"
 #include "car.h"
+#include "simple_task.h"
 
 ImuControl_T g_IMU = { 0 };
 static volatile char s_cDataUpdate = 0, s_cCmd = 0xff;
@@ -80,14 +81,7 @@ static void IMU_UartSend(uint8_t *p_data, uint32_t uiSize)
   */
 static void IMU_Delay_ms(uint16_t ucMs)
 {
-    if (xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED)
-    {
-        vTaskDelay(pdMS_TO_TICKS(ucMs));
-    }
-    else
-    {
-        DWT_DelayMs(ucMs);
-    }
+    Task_DelayUntil(ucMs, NULL);
 }
 
 /**
@@ -257,25 +251,27 @@ void IMU_GetData(void)
   * @brief  IMU循环任务
   * @param  pvParameters FreeRTOS任务参数（未使用）
   */
-void IMU_Task(void *pvParameters)
+TaskRet_T IMU_Task(TaskParam_T *param)
 {
     /* 初始化，延时100ms */
-    IMU_Init();
-    vTaskDelay(pdMS_TO_TICKS(100));
-
-    /* 设置数据更新内容 */
-    WIT_SetContent(WIT_RSW_ACC | WIT_RSW_GYRO | WIT_RSW_ANGLE | WIT_RSW_MAG | WIT_RSW_Q);
-
-    /* 主循环 */
-    static TickType_t xLastWakeTime;
-    TickType_t xFrequency = pdMS_TO_TICKS(10);
-    xLastWakeTime = xTaskGetTickCount();  // 初始化上次唤醒时间
-
-    while (1)
+    switch (T_STA(param))
+    {
+    case 0:
+    {
+        IMU_Init();
+        return Task_Return(1, 100);
+    }
+    case 1:
+    {
+        WIT_SetContent(WIT_RSW_ACC | WIT_RSW_GYRO | WIT_RSW_ANGLE | WIT_RSW_MAG | WIT_RSW_Q);
+        return Task_Return(2, 100);
+    }
+    default:
     {
         IMU_FifoUpdate();  // 更新FIFO数据
         IMU_GetData();
         IMU_Loop();
-        vTaskDelayUntil(&xLastWakeTime, xFrequency);  // 周期性延时10ms
+        return Task_Delay(10);  // 周期性延时10ms
+    }
     }
 }

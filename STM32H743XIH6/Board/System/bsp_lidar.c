@@ -793,6 +793,7 @@ void Lidar_ProcessBuffer(void)
         if (currentType == LIDAR_TYPE_UNKNOWN)
         {
             // 如果因某些原因仍未设置，则强制设置为固定类型（保险）
+            Lidar_AutoConnect();
             g_LidarState.currentLidarType = LIDAR_FIXED_TYPE;
             currentType = LIDAR_FIXED_TYPE;
         }

@@ -149,14 +149,7 @@ uint64_t Timer_GetTicks(void)
 void HAL_Delay(uint32_t Delay)
 {
     // 假设每次循环迭代需要一定时钟周期，这里需要校准
-    if (xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED)
-    {
-        vTaskDelay(pdMS_TO_TICKS(Delay));
-    }
-    else
-    {
-        DWT_DelayMs(Delay);
-    }
+    DWT_DelayMs(Delay);
 }
 
 /**

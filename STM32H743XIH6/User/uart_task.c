@@ -1,42 +1,31 @@
 #include "uart_task.h"
+#include "simple_task.h"
 
-extern SemaphoreHandle_t xRxSemaphore, xTxSemaphore, xDataOutputSemaphore, xAtkRecevieSemaphore;
+extern Task_T *g_UartRxTask, *g_UartTxTask;
 
 /**
   * @brief  通用串口接收处理任务
   * @param  pvParameters FreeRTOS任务参数（未使用）
   */
-void UartRx_Task(void *pvParameters)
+TaskRet_T UartRx_Task(TaskParam_T *param)
 {
-    uint8_t isIdle = TRUE;
-
-    while (1)
+    T_STA(param) = 1;
+    for (UartPort_T port = COM1; port < COM_COUNT; port++)
     {
-        if (isIdle)
-        {
-            /* 若无法获取信号量，则删除自身任务 */
-            if (xSemaphoreTake(xRxSemaphore, portMAX_DELAY) != pdTRUE)
-            {
-                vTaskDelay(NULL);
-            }
-        }
-        isIdle = TRUE;
-        for (UartPort_T port = COM1; port < COM_COUNT; port++)
-        {
-            /* 如果是激光雷达的串口，应跳过处理 */
-            if (port == COM3 || port == COM5) { continue; }
+        /* 如果是激光雷达的串口，应跳过处理 */
+        if (port == COM3 || port == COM5) { continue; }
 
-            /* 若蓝牙或ESP8266未初始化，则忽略该串口帧 */
-            if (port == COM4 && (!Bluetooth_IsInitComplete() || !ESP8266_IsInitComplete())) { continue; }
+        /* 若蓝牙或ESP8266未初始化，则忽略该串口帧 */
+        if (port == COM4 && (!Bluetooth_IsInitComplete() || !ESP8266_IsInitComplete())) { continue; }
 
-            UartRxState_T state = UART_ProcessRx(port);
-            if (state == UART_RX_STATE_BUSY || state == UART_RX_STATE_HAS_DATA)
-            {
-                isIdle = FALSE;
-            }
+        UartRxState_T state = UART_ProcessRx(port);
+        if (state == UART_RX_STATE_BUSY || state == UART_RX_STATE_HAS_DATA)
+        {
+            T_STA(param) = 0;
         }
-        if (!isIdle) { vTaskDelay(10); }
     }
+    if (T_STA(param) == 0) { return Task_Delay(5); }
+    else { return Task_Exit(); }
 }
 
 #if UART_TX_USE_BUFFER
@@ -44,32 +33,20 @@ void UartRx_Task(void *pvParameters)
   * @brief  串口发送任务
   * @param  pvParameters FreeRTOS任务参数（未使用）
   */
-void UartTx_Task(void *pvParameters)
+TaskRet_T UartTx_Task(TaskParam_T *param)
 {
-    uint8_t isIdle = TRUE;
-
-    while (1)
+    T_STA(param) = 1;
+    for (UartPort_T port = COM1; port < COM_COUNT; port++)
     {
-        if (isIdle)
+        /* 处理串口接收 */
+        UartTxState_T state = UART_ProcessTx(port);
+        if (state == UART_TX_STATE_BUSY || state == UART_TX_STATE_HAS_DATA)
         {
-            /* 若无法获取信号量，则删除自身任务 */
-            if (xSemaphoreTake(xTxSemaphore, portMAX_DELAY) != pdTRUE)
-            {
-                vTaskDelay(NULL);
-            }
+            T_STA(param) = 0;
         }
-        isIdle = TRUE;
-        for (UartPort_T port = COM1; port < COM_COUNT; port++)
-        {
-            /* 处理串口接收 */
-            UartTxState_T state = UART_ProcessTx(port);
-            if (state == UART_TX_STATE_BUSY || state == UART_TX_STATE_HAS_DATA)
-            {
-                isIdle = FALSE;
-            }
-        }
-        if (!isIdle) { vTaskDelay(10); }
     }
+    if (T_STA(param) == 0) { return Task_Delay(5); }
+    else { return Task_Exit(); }
 }
 #endif
 
@@ -86,9 +63,7 @@ void UART_ReceiveFinishCallback(UartPort_T comX, uint8_t *buffer, uint32_t lengt
     if (comX == COM3 || comX == COM5) { return; }
 
     /* 如果启动发送任务未运行，且不用于激光雷达，此时直接使用命令系统 */
-    BaseType_t xHigherPriorityTaskWoken = pdFALSE;
-    xSemaphoreGiveFromISR(xRxSemaphore, &xHigherPriorityTaskWoken);
-    portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
+    Task_Enable(g_UartRxTask);
 }
 
 #if UART_TX_USE_BUFFER
@@ -100,7 +75,7 @@ void UART_ReceiveFinishCallback(UartPort_T comX, uint8_t *buffer, uint32_t lengt
 void UART_TransmitStartCallback(UartPort_T comX)
 {
     /* 如果发送任务未运行，则启动它 */
-    xSemaphoreGive(xTxSemaphore);
+    Task_Enable(g_UartTxTask);
 }
 #endif
 
@@ -108,53 +83,42 @@ void UART_TransmitStartCallback(UartPort_T comX)
   * @brief  数据输出任务
   * @param  pvParameters FreeRTOS任务参数（未使用）
   */
-void DataOutput_Task(void *pvParameters)
+TaskRet_T DataOutput_Task(TaskParam_T *param)
 {
     static uint32_t boardCastTime[COM_COUNT] = { 0 };
     static uint16_t castTimeArray[COM_COUNT] = { 0 };
     uint8_t castCount = 0;
-    TickType_t xLastTick = xTaskGetTickCount();
     
-    while (1)
+    /* 串口输出 */
+    for (UartPort_T port = COM1; port < COM_COUNT; port++)
     {
-        /* 上次示例数=0，则检测信号量 */
-        if (castCount == 0)
+        /* 如果是激光雷达的串口，应跳过处理 */
+        if (port == g_CMD.lidarReceiveCom) { continue; }
+
+        /* 若蓝牙或ESP8266未初始化，应跳过处理 */
+        if (port == COM4 && (!Bluetooth_IsInitComplete() || !ESP8266_IsInitComplete())) { continue; }
+
+        /* 输出串口数据 */
+        if ((g_CMD.comBoardCast & (0x01 << port)) != 0 || g_CMD.dataOutputShowFlag[port] != 0)
         {
-            /* 若无法获取信号量，则删除自身任务 */
-            if (xSemaphoreTake(xDataOutputSemaphore, portMAX_DELAY) != pdTRUE)
+            if (Timer_GetDiffMs(boardCastTime[port]) >= g_CMD.comBoardCastDeltaTime[port])
             {
-                vTaskDelay(NULL);
+                CMD_OutputData(port);
             }
-            xLastTick = xTaskGetTickCount();
+            castTimeArray[castCount++] = g_CMD.comBoardCastDeltaTime[port];
         }
-        castCount = 0;
-        /* 串口输出 */
-        for (UartPort_T port = COM1; port < COM_COUNT; port++)
-        {
-            /* 如果是激光雷达的串口，应跳过处理 */
-            if (port == g_CMD.lidarReceiveCom) { continue; }
+    }
 
-            /* 若蓝牙或ESP8266未初始化，应跳过处理 */
-            if (port == COM4 && (!Bluetooth_IsInitComplete() || !ESP8266_IsInitComplete())) { continue; }
-
-            /* 输出串口数据 */
-            if ((g_CMD.comBoardCast & (0x01 << port)) != 0 || g_CMD.dataOutputShowFlag[port] != 0)
-            {
-                if (Timer_GetDiffMs(boardCastTime[port]) >= g_CMD.comBoardCastDeltaTime[port])
-                {
-                    CMD_OutputData(port);
-                }
-                castTimeArray[castCount++] = g_CMD.comBoardCastDeltaTime[port];
-            }
-        }
-
-        if (castCount != 0)
-        {
-            /* 计算最大公约数，用作任务延时时间 */
-            uint16_t delayTime = GCD_Array(castTimeArray, castCount);
-            /* 设置最小任务延时时间，保证其他任务得到调度 */
-            delayTime = delayTime > 5 ? delayTime : 5;
-            vTaskDelayUntil(&xLastTick, delayTime);
-        }
+    if (castCount != 0)
+    {
+        /* 计算最大公约数，用作任务延时时间 */
+        uint16_t delayTime = GCD_Array(castTimeArray, castCount);
+        /* 设置最小任务延时时间，保证其他任务得到调度 */
+        delayTime = delayTime > 5 ? delayTime : 5;
+        return Task_Delay(delayTime);
+    }
+    else
+    {
+        return Task_Exit();
     }
 }

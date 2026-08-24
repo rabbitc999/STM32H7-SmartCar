@@ -3,6 +3,7 @@
 #include "car.h"
 #include "bsp_system.h"
 #include "fast_math.h"
+#include "simple_task.h"
 #include "store.h"
 #include <string.h>
 
@@ -637,106 +638,103 @@ void Condition_PrintStatus(char *buffer, uint32_t bufferSize)
   * @brief  条件域任务，根据触发的条件域执行最大/最小速度限制等操作
   * @param  pvParameters 任务参数（未使用）
   */
-void Condition_Task(void *pvParameters)
+TaskRet_T Condition_Task(TaskParam_T *param)
 {
     static uint32_t triggerTick = 0;
-    uint8_t speedX_SetMaxFlag = FALSE, speedX_SetMinFlag = FALSE, speedT_SetMaxFlag = FALSE, speedT_SetMinFlag = FALSE;
+    static uint8_t speedX_SetMaxFlag = FALSE, speedX_SetMinFlag = FALSE, speedT_SetMaxFlag = FALSE, speedT_SetMinFlag = FALSE;
 
-    while (1)
+    speedX_SetMaxFlag = FALSE;
+    speedX_SetMinFlag = FALSE;
+    speedT_SetMaxFlag = FALSE;
+    speedT_SetMinFlag = FALSE;
+    Condition_UpdateAllDomains();
+
+    /* 查找已经触发的条件域信息 */
+    for (uint8_t i = 0; i < CONDITION_DOMAIN_COUNT; i++)
     {
-        speedX_SetMaxFlag = FALSE;
-        speedX_SetMinFlag = FALSE;
-        speedT_SetMaxFlag = FALSE;
-        speedT_SetMinFlag = FALSE;
-        Condition_UpdateAllDomains();
+        Condition_T *domain = &g_ConditionManager.domains[i];
 
-        /* 查找已经触发的条件域信息 */
-        for (uint8_t i = 0; i < CONDITION_DOMAIN_COUNT; i++)
+        /* 评估条件表达式 */
+        if (domain->state == CONDITION_DOMAIN_STATE_TRIGGERED)
         {
-            Condition_T *domain = &g_ConditionManager.domains[i];
-
-            /* 评估条件表达式 */
-            if (domain->state == CONDITION_DOMAIN_STATE_TRIGGERED)
+            if (g_Car.state == CAR_MODE_REMOTE && !g_ConditionBeepFlag && !g_ConditionCancelFlag)
             {
-                if (g_Car.state == CAR_MODE_REMOTE && !g_ConditionBeepFlag && !g_ConditionCancelFlag)
-                {
-                    g_ConditionBeepFlag = TRUE;
-                    triggerTick = HAL_GetTick();
-                    Beep_Play(100, 200, 5);
-                }
-                if (g_Car.state == CAR_MODE_AVOIDANCE)
-                {
-                    Condition_CalcTriggerExpr(i);
+                g_ConditionBeepFlag = TRUE;
+                triggerTick = HAL_GetTick();
+                Beep_Play(100, 200, 5);
+            }
+            if (g_Car.state == CAR_MODE_AVOIDANCE)
+            {
+                Condition_CalcTriggerExpr(i);
 
-                    float tempValue = 0;
-                    if (Expr_GetVariable("max_x", &tempValue) && fabsf(tempValue) > EXPR_FLOAT_EPSILON)
+                float tempValue = 0;
+                if (Expr_GetVariable("max_x", &tempValue) && fabsf(tempValue) > EXPR_FLOAT_EPSILON)
+                {
+                    if (tempValue < g_Car.remote.remoteMaxSpeedX)
                     {
-                        if (tempValue < g_Car.remote.remoteMaxSpeedX)
-                        {
-                            g_Car.remote.remoteMaxSpeedX = tempValue;
-                        }
-                        speedX_SetMaxFlag = TRUE;
+                        g_Car.remote.remoteMaxSpeedX = tempValue;
                     }
-                    if (Expr_GetVariable("max_w", &tempValue) && fabsf(tempValue) > EXPR_FLOAT_EPSILON)
-                    { 
-                        if (tempValue < g_Car.remote.remoteMaxSpeedT)
-                        {
-                            g_Car.remote.remoteMaxSpeedT = tempValue;
-                        }
-                        speedT_SetMaxFlag = TRUE;
-                    }
-                    if (Expr_GetVariable("min_x", &tempValue) && fabsf(tempValue) > EXPR_FLOAT_EPSILON)
-                    { 
-                        if (tempValue > g_Car.avoidance.minSpeedX)
-                        {
-                            g_Car.avoidance.minSpeedX = tempValue;
-                        }
-                        speedX_SetMinFlag = TRUE;
-                    }
-                    if (Expr_GetVariable("min_w", &tempValue) && fabsf(tempValue) > EXPR_FLOAT_EPSILON)
-                    { 
-                        if (tempValue > g_Car.avoidance.minSpeedT)
-                        {
-                            g_Car.avoidance.minSpeedT = tempValue;
-                        }
-                        speedT_SetMinFlag = TRUE;
-                    }
-                    if (Expr_GetVariable("stop_flag", &tempValue) && fabsf(tempValue) > EXPR_FLOAT_EPSILON)
+                    speedX_SetMaxFlag = TRUE;
+                }
+                if (Expr_GetVariable("max_w", &tempValue) && fabsf(tempValue) > EXPR_FLOAT_EPSILON)
+                { 
+                    if (tempValue < g_Car.remote.remoteMaxSpeedT)
                     {
-                        if (tempValue > g_Car.avoidance.minSpeedT)
-                        {
-                            g_Car.remote.remoteMaxSpeedX = 0;
-                            g_Car.remote.remoteMaxSpeedT = 0;
-                            g_Car.avoidance.minSpeedX = 0;
-                            g_Car.avoidance.minSpeedT = 0;
-                        }
-                        speedX_SetMaxFlag = TRUE;
-                        speedT_SetMaxFlag = TRUE;
+                        g_Car.remote.remoteMaxSpeedT = tempValue;
                     }
+                    speedT_SetMaxFlag = TRUE;
+                }
+                if (Expr_GetVariable("min_x", &tempValue) && fabsf(tempValue) > EXPR_FLOAT_EPSILON)
+                { 
+                    if (tempValue > g_Car.avoidance.minSpeedX)
+                    {
+                        g_Car.avoidance.minSpeedX = tempValue;
+                    }
+                    speedX_SetMinFlag = TRUE;
+                }
+                if (Expr_GetVariable("min_w", &tempValue) && fabsf(tempValue) > EXPR_FLOAT_EPSILON)
+                { 
+                    if (tempValue > g_Car.avoidance.minSpeedT)
+                    {
+                        g_Car.avoidance.minSpeedT = tempValue;
+                    }
+                    speedT_SetMinFlag = TRUE;
+                }
+                if (Expr_GetVariable("stop_flag", &tempValue) && fabsf(tempValue) > EXPR_FLOAT_EPSILON)
+                {
+                    if (tempValue > g_Car.avoidance.minSpeedT)
+                    {
+                        g_Car.remote.remoteMaxSpeedX = 0;
+                        g_Car.remote.remoteMaxSpeedT = 0;
+                        g_Car.avoidance.minSpeedX = 0;
+                        g_Car.avoidance.minSpeedT = 0;
+                    }
+                    speedX_SetMaxFlag = TRUE;
+                    speedT_SetMaxFlag = TRUE;
                 }
             }
         }
-
-        /* 如果小车没有被设置了最大/最小速度，则使用默认速度 */
-        if (!speedX_SetMaxFlag) { g_Car.remote.remoteMaxSpeedX = g_ParamData.car_MaxSpeedX; }
-        if (!speedT_SetMaxFlag) { g_Car.remote.remoteMaxSpeedT = g_ParamData.car_MaxSpeedT; }
-        if (!speedX_SetMinFlag) { g_Car.avoidance.minSpeedX = 0; }
-        if (!speedT_SetMinFlag) { g_Car.avoidance.minSpeedT = 0; }
-
-        /* 取消条件域时，取消蜂鸣器蜂鸣 */
-        if (g_Car.state == CAR_MODE_REMOTE && g_ConditionCancelFlag)
-        {
-            g_ConditionBeepFlag = FALSE;
-            Beep_Stop();
-        }
-
-        /* 定时取消蜂鸣数值 */
-        if (g_ConditionBeepFlag && Timer_GetDiffMs(triggerTick) > 1500)
-        {
-            g_ConditionBeepFlag = FALSE;
-            Beep_Stop();
-        }
-
-        vTaskDelay(50);
     }
+
+    /* 如果小车没有被设置了最大/最小速度，则使用默认速度 */
+    if (!speedX_SetMaxFlag) { g_Car.remote.remoteMaxSpeedX = g_ParamData.car_MaxSpeedX; }
+    if (!speedT_SetMaxFlag) { g_Car.remote.remoteMaxSpeedT = g_ParamData.car_MaxSpeedT; }
+    if (!speedX_SetMinFlag) { g_Car.avoidance.minSpeedX = 0; }
+    if (!speedT_SetMinFlag) { g_Car.avoidance.minSpeedT = 0; }
+
+    /* 取消条件域时，取消蜂鸣器蜂鸣 */
+    if (g_Car.state == CAR_MODE_REMOTE && g_ConditionCancelFlag)
+    {
+        g_ConditionBeepFlag = FALSE;
+        Beep_Stop();
+    }
+
+    /* 定时取消蜂鸣数值 */
+    if (g_ConditionBeepFlag && Timer_GetDiffMs(triggerTick) > 1500)
+    {
+        g_ConditionBeepFlag = FALSE;
+        Beep_Stop();
+    }
+
+    return Task_Delay(100);
 }

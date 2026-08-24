@@ -9,23 +9,12 @@
 #include "imu.h"
 #include "car.h"
 #include "store.h"
-#include "freertos_task.h"
-
-#include "FreeRTOS.h"
-#include "task.h"
-#include "queue.h"
-#include "semphr.h"
+#include "run_tasks.h"
 
 void Program_PrintInfo(void);
 void IMU_ProgramInit(void);
 void Bluetooth_ReadInfo(void);
 void ESP8266_ReadInfo(void);
-
-/* START_TASK »ŒŒÒ ≈‰÷√ */
-#define START_TASK_PRIO 1
-#define START_STK_SIZE  1024
-extern TaskHandle_t StartTask_Handler;
-void Start_Task(void *pvParameters);
 
 void USB_DetectMode(void);
 

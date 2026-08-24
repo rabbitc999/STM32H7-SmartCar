@@ -65,8 +65,6 @@ void (*LCD_OFF)(void);
 
 
 LTDC_HandleTypeDef hltdc;    // LTDC句柄
-extern SemaphoreHandle_t xLcdSemaphore;
-extern SemaphoreHandle_t xLcdMutex;
 
 /**
   * @brief  判断指定点是否在指定多边形内部

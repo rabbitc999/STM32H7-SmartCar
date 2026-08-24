@@ -84,14 +84,18 @@ void PCA9685_SetFreq(float freq)
     PCA9685_Write(PCA_I2C_REG_PRESCALE, prescale);  // 将计算得到的预分频器值写入 PCA9685 的预分频器寄存器。
     PCA9685_Write(PCA_I2C_REG_MODEL, oldmode);      // 恢复旧的模式值。
 
+#if STSTEM_USE_RTOS
     if (xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED)
     {
         vTaskDelay(5);  // 延时 5 毫秒，等待 PCA9685 完全启动
     }
     else
     {
-        DWT_DelayMs(5);
+#endif
+    DWT_DelayMs(5);
+#if STSTEM_USE_RTOS
     }
+#endif
 
     PCA9685_Write(PCA_I2C_REG_MODEL, oldmode | 0xa1);  // 将模式值的最高位和第 1 位设为1，表示将 PCA9685 设置为正常工作模式。
 }

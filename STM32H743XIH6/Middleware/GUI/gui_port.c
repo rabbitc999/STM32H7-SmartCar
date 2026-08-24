@@ -5,10 +5,7 @@
 #include "car.h"
 #include "cmd.h"
 
-#include "FreeRTOS.h"
-#include "task.h"
-#include "queue.h"
-#include "semphr.h"
+#include "simple_task.h"
 
 /**
  * @brief LCD设备信息结构体实例
@@ -268,14 +265,18 @@ void GUI_Init(void)
     GUI_MenuInit();
 }
 
-void GUI_Task(void *pvParameters)
+TaskRet_T GUI_Task(TaskParam_T *param)
 {
-    uint8_t counter = 0;
+    static uint8_t counter = 0;
 
-    GUI_Init();
 
     // 3. 统一主循环
-    while (1)
+    if (T_STA(param) == 0)
+    {
+        GUI_Init();
+        return Task_Return(1, 10);
+    }
+    else
     {
         /* 公共逻辑：LED 心跳 */
         if (++counter >= 10)
@@ -290,6 +291,6 @@ void GUI_Task(void *pvParameters)
         /* TFT屏幕直接输出缓冲区数据 */
         LCD_ShowImage(0, 0, GUI_SCREEN_WIDTH, GUI_SCREEN_HEIGHT, (uint8_t*)LCD_TFT_CACHE_MEM);
 
-        vTaskDelay(10);
+        return Task_Return(1, 50);
     }
 }

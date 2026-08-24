@@ -31,7 +31,7 @@ const char *g_FrTable[] = {
 
 static FATFS s_W25q64FileSystem = { 0 }; /* 定义文件系统对象 */
 static FATFS s_SdioFileSystem = { 0 };   /* 定义文件系统对象 */
-static SemaphoreHandle_t xFatFsMutex;
+//static SemaphoreHandle_t xFatFsMutex;
 uint8_t g_FileMountFlag = 0;
 
 /**
@@ -54,8 +54,8 @@ FatFsStatus_T FatFS_Init(void)
         g_FileMountFlag = 1;
     }
     
-    /* 创建互斥锁 */
-    xFatFsMutex = xSemaphoreCreateMutex();
+//    /* 创建互斥锁 */
+//    xFatFsMutex = xSemaphoreCreateMutex();
 
     return g_FileMountFlag == 1 ? FATFS_RET_OK : FATFS_RET_ERROR_FATFS;
 }
@@ -65,10 +65,9 @@ FatFsStatus_T FatFS_Init(void)
   */
 void FatFS_Lock(void)
 {
-    if (xTaskGetSchedulerState() == taskSCHEDULER_NOT_STARTED) { return; }
-    if (xSemaphoreTake(xFatFsMutex, portMAX_DELAY) == pdTRUE) { return; }
-    vTaskDelete(NULL);
-    
+//    if (xTaskGetSchedulerState() == taskSCHEDULER_NOT_STARTED) { return; }
+//    if (xSemaphoreTake(xFatFsMutex, portMAX_DELAY) == pdTRUE) { return; }
+//    vTaskDelete(NULL);
 }
 
 /**
@@ -76,8 +75,8 @@ void FatFS_Lock(void)
   */
 void FatFS_UnLock(void)
 {
-    if (xTaskGetSchedulerState() == taskSCHEDULER_NOT_STARTED) { return; }
-    xSemaphoreGive(xFatFsMutex);
+//    if (xTaskGetSchedulerState() == taskSCHEDULER_NOT_STARTED) { return; }
+//    xSemaphoreGive(xFatFsMutex);
 }
 
 /**

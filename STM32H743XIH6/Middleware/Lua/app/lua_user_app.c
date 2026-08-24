@@ -4,8 +4,7 @@
 #include "lua_task.h"
 #include "cmd.h"
 
-#include "FreeRTOS.h"
-#include "task.h"
+#include "simple_task.h"
 
 volatile LuaGuiModeState_t g_LuaRunState; /* Lua运行状态 */
 static uint8_t s_LuaModeKeyInterruptFlag = true;
@@ -45,7 +44,7 @@ static int Lua_Wait(lua_State *L)
     while (delayMs > 0)
     {
         Lua_KeyInterrupt(L);
-        vTaskDelay(10);
+        Task_DelayUntil(10, NULL);
         delayMs -= 10;
     }
 
@@ -63,7 +62,7 @@ static int Lua_RunOK(lua_State *L)
     }
     
     /* 运行任务保障任务的实时性 */
-    vTaskDelay(10);
+    Task_DelayUntil(10, NULL);
     
     /* LED闪烁表示程序还在运行 */
     LED1_Turn();

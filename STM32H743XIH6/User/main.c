@@ -1,8 +1,7 @@
 #include "main.h"
+#include "simple_task.h"
 
 volatile uint32_t g_RunTimerTicks = 0UL;
-
-TaskHandle_t StartTask_Handler;
 static uint8_t line = 1;
 
 /**
@@ -35,26 +34,6 @@ int main(void)
     CMD_Init();
     Math_Init();
     
-    /* 创建开始任务 */
-    xTaskCreate((TaskFunction_t)Start_Task,
-                (const char *)"Start_Task",
-                (uint16_t)START_STK_SIZE,
-                (void *)NULL,
-                (UBaseType_t)START_TASK_PRIO,
-                (TaskHandle_t *)&StartTask_Handler);
-    
-    /* 启动调度器 */
-    vTaskStartScheduler();
-    
-    while (1);
-}
-
-/**
-  * @brief  开始任务
-  * @param  pvParameters FreeRTOS任务参数（未使用）
-  */
-void Start_Task(void *pvParameters)
-{
     /* 判断是否使能NRF24L01无线模块接收 */
     if ((g_ParamData.app_UseDevice & 0x03) == 0x02)
     {
@@ -81,9 +60,7 @@ void Start_Task(void *pvParameters)
     /* 初始化GUI和运行任务 */
     INIT_INFO("Program Task");
     
-    taskENTER_CRITICAL();
     ProgramTask_Init();
-    taskEXIT_CRITICAL();
 
     /* 开启看门狗 */
     IWDG_Init(IWDG_PRESCALER_64, 500);
@@ -91,7 +68,11 @@ void Start_Task(void *pvParameters)
     /* 显示程序运行信息 */
     Program_PrintInfo();
     
-    vTaskDelete(NULL);
+    /* 启动调度器 */
+    while(1)
+    {
+        Task_Loop();
+    }
 }
 
 /**
@@ -199,12 +180,8 @@ void TIM6_DAC_IRQHandler(void)
     
     if (LL_TIM_IsActiveFlag_UPDATE(TIM6))
     {
-        /* OS开始跑了,才执行正常的调度处理 */
-        if (xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED)
-        {
-            extern void xPortSysTickHandler(void);
-            xPortSysTickHandler();
-        }
+        /* 调度处理 */
+        Task_Tick();
         
         /* 每20ms处理一次按键 */
         if (++EventCount > 20)

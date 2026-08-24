@@ -5,55 +5,50 @@
 #include "gui.h"
 
 extern LidarDataList_T g_LidarDataList;
-extern SemaphoreHandle_t xLidarMutex;
 
 /* 获取雷达数据点 */
 int Lua_LidarGetPoints(lua_State *L)
 {
     LidarDataList_T *points = &g_LidarDataList;
-    
+
     if (points != NULL && points->count > 0)
     {
-        if (xSemaphoreTake(xLidarMutex, portMAX_DELAY) == pdTRUE)
+        /* 创建一个新的Lua表来存储所有点 */
+        lua_newtable(L);
+        
+        for (uint32_t i = 0; i < points->count; i++)
         {
-            /* 创建一个新的Lua表来存储所有点 */
+            /* 为每个点创建一个子表 */
             lua_newtable(L);
             
-            for (uint32_t i = 0; i < points->count; i++)
-            {
-                /* 为每个点创建一个子表 */
-                lua_newtable(L);
-                
-                /* 添加角度 */
-                lua_pushstring(L, "angle");
-                lua_pushnumber(L, points->buffer[i].angle);
-                lua_settable(L, -3);
-                
-                /* 添加距离 */
-                lua_pushstring(L, "distance");
-                lua_pushnumber(L, points->buffer[i].distance);
-                lua_settable(L, -3);
-                
-                /* 添加点类型 */
-                lua_pushstring(L, "type");
-                lua_pushinteger(L, points->buffer[i].pointType);
-                lua_settable(L, -3);
-                
-                /* 将子表放入主表的指定位置 */
-                lua_rawseti(L, -2, i + 1); /* Lua索引从1开始 */
-            }
-            
-            /* 添加总点数 */
-            lua_pushstring(L, "count");
-            lua_pushinteger(L, points->count);
+            /* 添加角度 */
+            lua_pushstring(L, "angle");
+            lua_pushnumber(L, points->buffer[i].angle);
             lua_settable(L, -3);
             
-            /* 添加雷达类型 */
-            lua_pushstring(L, "lidarType");
-            lua_pushinteger(L, points->type);
+            /* 添加距离 */
+            lua_pushstring(L, "distance");
+            lua_pushnumber(L, points->buffer[i].distance);
             lua_settable(L, -3);
-            xSemaphoreGive(xLidarMutex);
+            
+            /* 添加点类型 */
+            lua_pushstring(L, "type");
+            lua_pushinteger(L, points->buffer[i].pointType);
+            lua_settable(L, -3);
+            
+            /* 将子表放入主表的指定位置 */
+            lua_rawseti(L, -2, i + 1); /* Lua索引从1开始 */
         }
+        
+        /* 添加总点数 */
+        lua_pushstring(L, "count");
+        lua_pushinteger(L, points->count);
+        lua_settable(L, -3);
+        
+        /* 添加雷达类型 */
+        lua_pushstring(L, "lidarType");
+        lua_pushinteger(L, points->type);
+        lua_settable(L, -3);
         return 1; /* 返回表 */
     }
     else
@@ -112,35 +107,31 @@ int Lua_LidarGetDirectionPoints(lua_State *L)
     lua_newtable(L);
     int32_t resultIndex = 1;
     
-    if (xSemaphoreTake(xLidarMutex, portMAX_DELAY) == pdTRUE)
+    for (uint32_t i = 0; i < points->count; i++)
     {
-        for (uint32_t i = 0; i < points->count; i++)
+        if ((points->buffer[i].pointType & direction) == direction)
         {
-            if ((points->buffer[i].pointType & direction) == direction)
-            {
-                /* 创建子表 */
-                lua_newtable(L);
-                
-                /* 角度 */
-                lua_pushstring(L, "angle");
-                lua_pushnumber(L, points->buffer[i].angle);
-                lua_settable(L, -3);
-                
-                /* 距离 */
-                lua_pushstring(L, "distance");
-                lua_pushnumber(L, points->buffer[i].distance);
-                lua_settable(L, -3);
-                
-                /* 添加点类型 */
-                lua_pushstring(L, "type");
-                lua_pushinteger(L, points->buffer[i].pointType);
-                lua_settable(L, -3);
-                
-                /* 添加到结果表 */
-                lua_rawseti(L, -2, resultIndex++);
-            }
+            /* 创建子表 */
+            lua_newtable(L);
+            
+            /* 角度 */
+            lua_pushstring(L, "angle");
+            lua_pushnumber(L, points->buffer[i].angle);
+            lua_settable(L, -3);
+            
+            /* 距离 */
+            lua_pushstring(L, "distance");
+            lua_pushnumber(L, points->buffer[i].distance);
+            lua_settable(L, -3);
+            
+            /* 添加点类型 */
+            lua_pushstring(L, "type");
+            lua_pushinteger(L, points->buffer[i].pointType);
+            lua_settable(L, -3);
+            
+            /* 添加到结果表 */
+            lua_rawseti(L, -2, resultIndex++);
         }
-        xSemaphoreGive(xLidarMutex);
     }
     
     return 1;

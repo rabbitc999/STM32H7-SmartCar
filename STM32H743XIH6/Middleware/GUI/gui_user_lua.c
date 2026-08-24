@@ -10,6 +10,7 @@
 #include "file.h"
 #include "car.h"
 #include "store.h"
+#include "simple_task.h"
 
 /* 外部函数 */
 uint16_t Main_Run(GUI_FuncItem_T *sender, GUI_MenuParam_T *param);
@@ -22,7 +23,6 @@ static FileSelector_T s_FileSelector; /* 文件选择器 */
 static char s_ErrorMsg[128];          /* Lua错误信息 */
 static uint8_t s_InitFlag = 0;
 static GUI_Device_T *s_MenuUi; /* 文件选择器 */
-extern SemaphoreHandle_t xLuaSemaphore;
 
 void LuaRunner_FinishRun(void)
 {
@@ -79,7 +79,7 @@ void LuaRunner_CheckAndRunAutoBoot(void)
             LuaRunner_ExecuteFile(g_ParamData.lua_autoBootPath);
             
             /* 使用延时是为了显示运行结果 */
-            vTaskDelay(3000);
+            HAL_Delay(3000);
             
             /* 清理状态 */
             g_LuaRunState = LUA_MODE_IDLE;
@@ -289,10 +289,6 @@ void LuaRunner_ExecuteFile(const char *fileName)
     g_LuaRunState = LUA_MODE_RUNNING;
 
     bool submitResult = Lua_ExcuteFile(fileName);
-    if (xSemaphoreTake(xLuaSemaphore, portMAX_DELAY) != pdTRUE)
-    {
-        vTaskDelete(NULL);
-    }
     
     LuaRunner_FinishRun();
 
@@ -449,7 +445,7 @@ uint16_t LuaRunner_Function(GUI_FuncItem_T *sender, GUI_MenuParam_T *param)
             LuaRunner_CancelAutoBoot();
             GUI_LCD_FillColor(COL(0), ROW(1) + 5, MENU_AREA_WIDTH, 24, GUI_BLACK);
             GUI_LCD_ShowString(COL(0), ROW(1) + 5, "自启动已取消!", GUI_YELLOW, GUI_BLACK);
-            vTaskDelay(3000);
+            Task_DelayUntil(3000, NULL);
             LuaRunner_ShowFileList(&s_FileSelector);
             return LUA_RUN_SELECT;
         }
@@ -509,12 +505,12 @@ uint16_t LuaRunner_Function(GUI_FuncItem_T *sender, GUI_MenuParam_T *param)
             case LUA_SELECT_MENU_SET_AUTO:
                 LuaRunner_SetAutoBoot(fileName);
                 GUI_LCD_ShowString(COL(0), ROW(8) + 3, s_ErrorMsg, GUI_GREEN, GUI_BLACK);
-                vTaskDelay(3000);
+                Task_DelayUntil(3000, NULL);
                 break;
             case LUA_SELECT_MENU_CANCEL_AUTO:
                 LuaRunner_CancelAutoBoot();
                 GUI_LCD_ShowString(COL(0), ROW(8) + 3, s_ErrorMsg, GUI_GREEN, GUI_BLACK);
-                vTaskDelay(3000);
+                Task_DelayUntil(3000, NULL);
                 break;
             }
             LuaRunner_ShowFileList(&s_FileSelector);

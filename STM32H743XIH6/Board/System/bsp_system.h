@@ -19,7 +19,7 @@
 
 #define SYSTEM_CLOCK_MHZ  480 /* 系统时钟频率(MHz) */
 #define SYSTEM_DEBUG_MODE 0   /* 系统调试标志 */
-#define STSTEM_USE_RTOS   1   /* 是否使用RTOS */
+#define STSTEM_USE_RTOS   0   /* 是否使用RTOS */
 
 #ifndef __STATIC_INLINE
 #define __STATIC_INLINE static inline

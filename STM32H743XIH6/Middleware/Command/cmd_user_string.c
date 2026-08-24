@@ -6,9 +6,7 @@
 #include "imu.h"
 #include "expression.h"
 #include "condition_task.h"
-
-#include "FreeRTOS.h"
-#include "task.h"
+#include "simple_task.h"
 
 #define CMD_COMPARE_WITHOUT_CASE(str1, str2) String_CompareWithoutCase(str1, str2, sizeof(str2) - 1)
 #define CMD_STR_ADD(STR, FUN, NUM, DETAIL) assert(CMD_StrAdd(STR, FUN, NUM, DETAIL) == CMD_NO_ERROR)
@@ -651,9 +649,7 @@ static uint16_t CMD_TaskInfo(uint8_t comX, CmdStringDataPacket_T *packet)
         UART_SendString(comX, "错误: 内存分配失败，无法获取任务信息\r\n");
         return CMD_ERROR_EXCUTE;
     }
-    
-    void FreeRTOS_TaskGetInfo(char *info, uint32_t len);
-    FreeRTOS_TaskGetInfo(tempBuffer, TASK_STRING_LEN);
+    Task_GetInfo(tempBuffer, TASK_STRING_LEN);
     UART_Printf(comX, "%s\r\n", tempBuffer);
     Memory_Free(MP_RAM_EX, tempBuffer);
     return CMD_NO_ERROR;

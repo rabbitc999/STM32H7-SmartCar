@@ -41,21 +41,6 @@ void Lua_Init(void);
 const char *Lua_GetLastError(void);
 uint8_t Lua_IsRunning(void);
 
-/* Lua任务消息类型枚举 */
-typedef enum tagLuaMsgType_T
-{
-    LUA_MSG_RUN_CODE,   /* 运行字符串代码 */
-    LUA_MSG_RUN_FILE    /* 运行文件中的代码 */
-} LuaMsgType_T;
-
-/* Lua任务消息结构体 (已存在，补充说明) */
-typedef struct tagLuaMsg_T
-{
-    LuaMsgType_T msgType; /* 消息类型: 运行代码 或 运行文件 */
-    char *data;           /* 指向代码字符串或文件路径的指针 */
-    uint8_t readFileFlag; /* 文件读取标志 (可能在原结构体中已定义，用于其他用途，此处可整合或保留) */
-} LuaMsg_T;
-
 uint8_t Lua_ExcuteFile(const char *filePath);
 uint8_t Lua_RunCode(const char *luaCode);
 
