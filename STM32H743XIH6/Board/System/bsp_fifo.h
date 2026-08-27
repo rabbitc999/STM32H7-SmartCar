@@ -51,7 +51,7 @@ typedef struct __FIFO_T {
     volatile uint32_t size;   /* 缓冲区总大小 */
     volatile uint32_t count;  /* 元素数量 */
     volatile uint32_t esize;  /* 每个元素的大小（字节） */
-    uint8_t *buffer;          /* 数据缓冲区指针 */
+    volatile uint8_t *buffer; /* 数据缓冲区指针 */
 } FIFO_T;
 
 void FIFO_Init(FIFO_T *fifo, uint8_t *buffer, uint32_t elementSize, uint32_t elementCount);

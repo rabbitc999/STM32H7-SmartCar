@@ -241,7 +241,7 @@ void GUI_CoordinateGraphDeinit(GUI_CoordinateGraph_T *graph)
     {
         if (graph->Curves[i].FIFO.buffer)
         {
-            Memory_Free(MP_RAM_EX, graph->Curves[i].FIFO.buffer);
+            Memory_Free(MP_RAM_EX, (void*)graph->Curves[i].FIFO.buffer);
             graph->Curves[i].FIFO.buffer = NULL;
         }
     }
