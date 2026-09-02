@@ -207,3 +207,97 @@ void Board_Init(void)
     
     LCD_Fill(0, 0, 800, 480, LCD_BLACK);
 }
+
+/**
+ * @brief  内存拷贝函数（优化：4字节对齐访问，处理重叠）
+ * @param  dst  目标内存区域
+ * @param  src  源内存区域
+ * @param  size 拷贝大小（字节数）
+ */
+void Memory_Copy(void *dst, const void *src, size_t size)
+{
+    uint8_t  *pDst = (uint8_t *)dst;
+    const uint8_t *pSrc = (const uint8_t *)src;
+
+    if (size == 0) return;
+
+    /* ---- 处理重叠：从后往前拷贝 ---- */
+    if (pDst > pSrc && pDst < pSrc + size) {
+        // 从后往前，按字节处理（重叠时无法安全使用对齐拷贝，因为可能破坏未拷贝数据）
+        pDst += size;
+        pSrc += size;
+        while (size--) {
+            *--pDst = *--pSrc;
+        }
+        return;
+    }
+
+    /* ---- 非重叠或正向拷贝，尝试 4 字节对齐 ---- */
+    // 1. 先处理头部的未对齐字节（使 dst 对齐到 4 字节）
+    while (size && ((uintptr_t)pDst & 3)) {
+        *pDst++ = *pSrc++;
+        size--;
+    }
+
+    // 2. 主循环：以 4 字节为单位拷贝（要求 src 也对齐，否则仍用字节）
+    if (size >= 4 && ((uintptr_t)pSrc & 3) == 0) {
+        uint32_t *pDst32 = (uint32_t *)pDst;
+        const uint32_t *pSrc32 = (const uint32_t *)pSrc;
+        size_t count = size / 4;
+        while (count--) {
+            *pDst32++ = *pSrc32++;
+        }
+        pDst = (uint8_t *)pDst32;
+        pSrc = (const uint8_t *)pSrc32;
+        size %= 4;
+    } else {
+        // 若 src 未对齐，仍使用字节拷贝避免未对齐访问（部分平台会异常）
+        // 但也可逐字节处理尾部，但这里直接字节拷贝剩余所有
+        while (size--) {
+            *pDst++ = *pSrc++;
+        }
+        return;
+    }
+
+    // 3. 处理剩余不足 4 字节的尾部
+    while (size--) {
+        *pDst++ = *pSrc++;
+    }
+}
+
+/**
+ * @brief  内存设置函数（优化：4字节对齐写入）
+ * @param  dst   目标内存区域
+ * @param  value 8位设置数值（低字节有效）
+ * @param  size  设置大小（字节数）
+ */
+void Memory_Set(void *dst, uint8_t value, size_t size)
+{
+    uint8_t *pDst = (uint8_t *)dst;
+
+    if (size == 0) return;
+
+    // 1. 处理头部未对齐字节（使 pDst 对齐到 4 字节）
+    while (size && ((uintptr_t)pDst & 3)) {
+        *pDst++ = value;
+        size--;
+    }
+
+    // 2. 主循环：按 4 字节写入
+    if (size >= 4) {
+        // 将 value 扩展为 32 位重复值 (0x01010101 模式)
+        uint32_t pattern = value | (value << 8) | (value << 16) | (value << 24);
+        uint32_t *pDst32 = (uint32_t *)pDst;
+        size_t count = size / 4;
+        while (count--) {
+            *pDst32++ = pattern;
+        }
+        pDst = (uint8_t *)pDst32;
+        size %= 4;
+    }
+
+    // 3. 处理剩余不足 4 字节的尾部
+    while (size--) {
+        *pDst++ = value;
+    }
+}

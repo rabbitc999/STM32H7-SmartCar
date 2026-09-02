@@ -138,42 +138,6 @@ void Memory_GetInfo(MemorySource_T select, float *total, float *used)
 }
 
 /**
-  * @brief  内存拷贝函数
-  * @param  dst 目标内存区域
-  * @param  src 源内存区域
-  * @param  size 拷贝大小
-  */
-void Memory_Copy(void *dst, const void *src, size_t size)
-{
-    uint8_t *pDst = (uint8_t *)dst;
-    const uint8_t *pSrc = (const uint8_t *)src;
-
-    /* 处理内存重叠：如果目标在源之后且有重叠，从后往前拷贝 */
-    if (pDst > pSrc && pDst < pSrc + size)
-    {
-        pDst += size;
-        pSrc += size;
-        while (size--) { *--pDst = *--pSrc; }
-    }
-    else
-    {
-        while (size--) { *pDst++ = *pSrc++; }
-    }
-}
-
-/**
-  * @brief  内存设置函数
-  * @param  dst 目标内存区域
-  * @param  value 8位设置数值
-  * @param  size 设置大小
-  */
-void Memory_Set(void *dst, uint8_t value, size_t size)
-{
-    uint8_t *pDst = (uint8_t *)dst;
-    while (size--) { *pDst++ = value; }
-}
-
-/**
   * @brief  分配并复制字符串（安全版）
   * @param  select 内存池选择
   * @param  src 源字符串指针

@@ -61,6 +61,9 @@ void MPU_Config(void);
 void Board_Init(void);
 void Assert_Failed(char *file, uint32_t line);
 
+void Memory_Copy(void *dst, const void *src, size_t size);
+void Memory_Set(void *dst, uint8_t value, size_t size);
+
 #ifdef __cplusplus
 }
 #endif
