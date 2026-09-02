@@ -849,7 +849,7 @@ UartRxState_T UART_ProcessRx(UartPort_T comX)
     /* 调用原始数据回调 */
     if (dataLength > 0)
     {
-        UART_RawDataProtocolHandler(block->PortNumber, s_UartBuffer, dataLength);
+        UART_RxCpltCallback(block->PortNumber, s_UartBuffer, dataLength);
         if (FIFO_GetLength(&block->RxFIFO) > 0) { return UART_RX_STATE_HAS_DATA; }
         else { return UART_RX_STATE_COMPLETE; }
     }
@@ -1243,3 +1243,10 @@ void UART7_IRQHandler(void)
     UART_ClearFlagIrq(&s_Uart7Block.UART_Handle);
 }
 #endif
+
+/**
+  * @brief   接收完成回调函数
+  */
+__WEAK void UART_RxCpltCallback(UartPort_T comX, uint8_t *buffer, uint32_t length)
+{
+}

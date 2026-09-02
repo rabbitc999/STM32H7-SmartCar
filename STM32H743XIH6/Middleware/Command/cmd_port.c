@@ -45,7 +45,7 @@ void CMD_Printf(uint16_t comX, char *format, ...)
  * @param array 数据数组
  * @param size 数据大小
  */
-void UART_RawDataProtocolHandler(UartPort_T comX, uint8_t *array, uint32_t size)
+void UART_RxCpltCallback(UartPort_T comX, uint8_t *array, uint32_t size)
 {
     /* 如果size<1，则忽略该数据帧 */
     if (size < 1 || array == NULL) { return; }

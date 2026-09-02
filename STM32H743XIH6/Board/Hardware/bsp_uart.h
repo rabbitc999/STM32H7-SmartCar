@@ -121,7 +121,7 @@ void UART_SetStopBits(UartPort_T comX, uint32_t stopBits);
 UartBlock_T *UART_FindBlockByPort(UartPort_T comX);
 
 /* »Øµ÷º¯Êý */
-void UART_RawDataProtocolHandler(UartPort_T comX, uint8_t *array, uint32_t size);
+void UART_RxCpltCallback(UartPort_T comX, uint8_t *buffer, uint32_t length);
 void UART_SetReceiveFinishCallback(UartPort_T comX, void (*finishCallback)(UartPort_T comX, uint8_t *buffer, uint32_t length));
 void UART_SetTransmitStartCallback(UartPort_T comX, void (*finishCallback)(UartPort_T comX));
 void UART_SetTransmitFinishCallback(UartPort_T comX, void (*finishCallback)(UartPort_T comX));
