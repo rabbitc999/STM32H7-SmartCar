@@ -1,0 +1,5 @@
+print("H7_TEST_BEGIN")
+print("uart_cfg="..type(uart_cfg))
+print("uart_send="..type(uart_send))
+print("uart_recive="..type(uart_recive))
+print("H7_TEST_END")

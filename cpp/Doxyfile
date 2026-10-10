@@ -1,0 +1,14 @@
+PROJECT_NAME = "H7-TOOL C++ MCP"
+PROJECT_NUMBER = 0.2.0
+OUTPUT_DIRECTORY = cpp/docs
+INPUT = cpp/h7tooltypes.h cpp/h7toolmcp.cpp cpp/h7tooladvanced.h cpp/h7toolluatemplates.h cpp/h7tooltests.h
+INPUT_ENCODING = UTF-8
+EXTRACT_ALL = YES
+EXTRACT_PRIVATE = YES
+GENERATE_HTML = YES
+GENERATE_LATEX = NO
+HAVE_DOT = NO
+QUIET = YES
+WARN_IF_UNDOCUMENTED = NO
+WARN_IF_DOC_ERROR = YES
+WARN_LOGFILE = cpp/doxygen-warnings.log
