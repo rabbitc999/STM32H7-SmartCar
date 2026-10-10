@@ -141,9 +141,9 @@ typedef struct __ParamData_T
     /* 电机控制模式 */
     uint8_t motor_controlMode;
     
-    /* Lua代码程序自启动 */
-    uint8_t lua_autoBootEnabled;
-    char lua_autoBootPath[128];
+    /* Reserved bytes: preserve the persisted parameter layout. */
+    uint8_t reserved_scriptEnabled;
+    char reserved_scriptPath[128];
 } ParamData_T;
 
 void Param_Init(void);

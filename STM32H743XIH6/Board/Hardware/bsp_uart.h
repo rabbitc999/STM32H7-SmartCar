@@ -61,11 +61,20 @@ typedef struct __UartBlock_T
     const uint16_t RxDMA_Request;       /* 串口DMA请求 */
 
     /* 其他成员 */
+    DMA_HandleTypeDef TxDMA_IRQnHandle;
+    IRQn_Type TxDMA_IRQnIrqn;
+    uint16_t TxDMA_Request;
+    volatile uint32_t TxBytes, TxErrors, TxDroppedBytes, TxCompleteEvents;
+    uint16_t TxPendingLength;
+
+    volatile uint32_t RxDmaPosition;
+    volatile uint32_t RxBytes, RxDroppedBytes, RxErrors;
+    volatile uint32_t RxIdleEvents, RxHalfEvents, RxFullEvents;
     uint32_t RxSendTick;   /* 接收时间 */
     UartPort_T PortNumber; /* 目标端口号 */
 #if UART_TX_USE_BUFFER
     uint32_t TxSendTick;   /* 发送时间 */
-    uint8_t TxBusyFlag;       /* 串口发送空闲标志 */
+    volatile uint8_t TxBusyFlag;       /* 串口发送空闲标志 */
 #endif
     const uint8_t RxEnable;         /* 接收使能 */
     const uint8_t TxEnable;         /* 发送使能 */

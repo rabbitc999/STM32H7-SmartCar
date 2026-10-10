@@ -17,7 +17,7 @@ void Beep_Init(void)
     BSP_GPIO_Init(BEEP_GPIO_PORT, BEEP_GPIO_PIN, OUT_PP);
 
     /* 设置默认电平 */
-    BSP_GPIO_WritePin(BEEP_GPIO_PORT, BEEP_GPIO_PIN, 1);
+    BSP_GPIO_WritePin(BEEP_GPIO_PORT, BEEP_GPIO_PIN, 0);
 }
 
 /**
@@ -108,6 +108,7 @@ void Beep_Disable(void)
 {
     /* 停止蜂鸣器 */
     s_Beep.enable = 0;
+    Beep_Stop();
 }
 
 /**

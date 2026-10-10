@@ -71,7 +71,6 @@ extern "C" {
 #define HAL_LTDC_MODULE_ENABLED
 // #define HAL_MDIOS_MODULE_ENABLED
 #define HAL_MDMA_MODULE_ENABLED
-#define HAL_MMC_MODULE_ENABLED
 // #define HAL_NAND_MODULE_ENABLED
 // #define HAL_NOR_MODULE_ENABLED
 // #define HAL_OPAMP_MODULE_ENABLED
@@ -86,8 +85,6 @@ extern "C" {
 #define HAL_RNG_MODULE_ENABLED
 #define HAL_RTC_MODULE_ENABLED
 #define HAL_SAI_MODULE_ENABLED
-#define HAL_SD_MODULE_ENABLED
-#define HAL_SDIO_MODULE_ENABLED
 #define HAL_SDRAM_MODULE_ENABLED
 // #define HAL_SMARTCARD_MODULE_ENABLED
 // #define HAL_SMBUS_MODULE_ENABLED
@@ -387,9 +384,6 @@ extern "C" {
 #include "stm32h7xx_hal_mdios.h"
 #endif /* HAL_MDIOS_MODULE_ENABLED */
 
-#ifdef HAL_MMC_MODULE_ENABLED
-#include "stm32h7xx_hal_mmc.h"
-#endif /* HAL_MMC_MODULE_ENABLED */
 
 #ifdef HAL_LPTIM_MODULE_ENABLED
 #include "stm32h7xx_hal_lptim.h"
@@ -439,13 +433,7 @@ extern "C" {
 #include "stm32h7xx_hal_sai.h"
 #endif /* HAL_SAI_MODULE_ENABLED */
 
-#ifdef HAL_SD_MODULE_ENABLED
-#include "stm32h7xx_hal_sd.h"
-#endif /* HAL_SD_MODULE_ENABLED */
 
-#ifdef HAL_SDIO_MODULE_ENABLED
-#include "stm32h7xx_hal_sdio.h"
-#endif /* HAL_SDIO_MODULE_ENABLED */
 
 #ifdef HAL_SDRAM_MODULE_ENABLED
 #include "stm32h7xx_hal_sdram.h"

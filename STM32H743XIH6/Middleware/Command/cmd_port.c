@@ -4,12 +4,6 @@
 #include "imu.h"
 #include "car.h"
 
-/* √¸¡Ó¿‡–Õ√∂æŸ */
-typedef enum __LuaCmdType_T
-{
-    CMD_TYPE_NONE = 0,
-    CMD_TYPE_QUIT,
-} LuaCmdType_T;
 
 void CMD_HexShow(uint16_t comX, CmdHexDataPacket_T *packet);
 

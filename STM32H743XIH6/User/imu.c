@@ -187,13 +187,18 @@ void IMU_FifoUpdate(void)
 {
     uint8_t buffer[512];
     UartBlock_T *block = UART_FindBlockByPort(COM5);
-    int16_t len = FIFO_ReadBuffer(&block->RxFIFO, buffer, sizeof(buffer));
-
-    if (len <= 0) { return; }
-
-    for (uint32_t i = 0; i < len; i++)
+    /* Drain the backlog after a long cooperative GUI/SD task. */
+    uint32_t budget = block->RxFIFO.size;
+    while (budget != 0)
     {
-        WIT_SerialDataIn(buffer[i]);
+        uint32_t request = budget < sizeof(buffer) ? budget : sizeof(buffer);
+        uint32_t primask = __get_PRIMASK();
+        __disable_irq();
+        uint32_t length = FIFO_ReadBuffer(&block->RxFIFO, buffer, request);
+        __set_PRIMASK(primask);
+        if (length == 0) { break; }
+        budget -= length;
+        for (uint32_t i = 0; i < length; i++) { WIT_SerialDataIn(buffer[i]); }
     }
 }
 

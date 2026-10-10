@@ -1177,6 +1177,8 @@ GUI_Menu_T *GUI_CreateMenu(GUI_Device_T *baseUI, const char *title)
     /* 获取当前要初始化的菜单指针 */
     GUI_Menu_T *pMenu = GUI_MenuMalloc(sizeof(GUI_Menu_T));
     GUI_ASSERT_WITH_RETURN(pMenu != NULL, NULL);
+    /* Reused pool storage must not retain old list pointers or flags. */
+    memset(pMenu, 0, sizeof(*pMenu));
 
     /* 设置菜单的标题 */
     pMenu->title = title;

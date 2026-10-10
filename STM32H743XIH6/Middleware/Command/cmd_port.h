@@ -2,7 +2,6 @@
 #define __CMD_PORT_H
 
 #include "bsp_uart.h"
-#include "cmd_string.h"
 
 #define CMD_RECEIVE_DATA_BUFFER_SIZE 512
 

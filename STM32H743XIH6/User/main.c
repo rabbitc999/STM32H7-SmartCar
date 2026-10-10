@@ -1,5 +1,6 @@
 #include "main.h"
 #include "simple_task.h"
+#include "logger.h"
 
 volatile uint32_t g_RunTimerTicks = 0UL;
 static uint8_t line = 1;
@@ -15,6 +16,8 @@ int main(void)
     
     /* 板级初始化 */
     Board_Init();
+    Log_Init();
+    Log_Write(LOG_INFO, "BOOT", "board initialized");
 
     /* 使能全局中断 */
     BSP_ENABLE_INT();

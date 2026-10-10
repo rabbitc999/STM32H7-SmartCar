@@ -1,4 +1,5 @@
 #include "bsp_key.h"
+#include "bsp_timer.h"
 #include "bsp_key_sm.h"
 #include "bsp_periph.h"
 #include "stm32h7xx_ll_gpio.h"
@@ -156,13 +157,21 @@ KeyVolatge_T Key_GetVoltage(KeyEnum_T key)
   * @brief  按键状态机处理函数
   * @note   处理所有按键的状态机逻辑，应在主循环中定期调用
   */
+volatile uint32_t g_KeyScanCount = 0;
+volatile uint32_t g_KeyLastScanUs = 0;
+volatile uint32_t g_KeyMaxScanUs = 0;
+
 void Key_Tick(void)
 {
+    uint64_t startTick = Timer_GetTicks();
     /* 调用状态机处理函数 */
     KeySM_Process(&s_KeySm[KEY_MODE]);
     KeySM_Process(&s_KeySm[KEY_ENTER]);
     KeySM_Process(&s_KeySm[KEY_UP]);
     KeySM_Process(&s_KeySm[KEY_DOWN]);
+    g_KeyLastScanUs = (uint32_t)(Timer_GetTicks() - startTick);
+    if (g_KeyLastScanUs > g_KeyMaxScanUs) { g_KeyMaxScanUs = g_KeyLastScanUs; }
+    g_KeyScanCount++;
 }
 
 /**

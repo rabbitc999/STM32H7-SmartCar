@@ -1,4 +1,4 @@
-﻿// HexFrame.cs
+// HexFrame.cs
 namespace SerialControlApp.Protocol
 {
     /// <summary>
@@ -15,6 +15,8 @@ namespace SerialControlApp.Protocol
         /// 功能ID
         /// </summary>
         public byte FunctionId { get; set; }
+
+        public ulong TimestampMs { get; set; }
 
         /// <summary>
         /// 数据有效载荷

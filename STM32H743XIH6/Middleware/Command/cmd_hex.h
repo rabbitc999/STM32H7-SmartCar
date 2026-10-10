@@ -1,31 +1,13 @@
 #ifndef __CMD_HEX_H
 #define __CMD_HEX_H
 
-#include "cmd.h"
+#include "cmd_config.h"
+#include <stdint.h>
+#include <stddef.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-/* 状态机接收状态定义 */
-typedef enum __CmdState_T
-{
-    CMD_STATE_HEX_IDLE,
-    CMD_STATE_HEX_START,
-    CMD_STATE_HEX_CMD_ID,
-    CMD_STATE_HEX_FUNC_ID,
-    CMD_STATE_HEX_LEN_H,
-    CMD_STATE_HEX_LEN_L,
-    CMD_STATE_HEX_DATA,
-    CMD_STATE_HEX_CRC_1,
-    CMD_STATE_HEX_CRC_2,
-    CMD_STATE_HEX_CRC_3,
-    CMD_STATE_HEX_CRC_4,
-    CMD_STATE_HEX_RECEIVE,
-    CMD_STATE_HEX_END_1,
-    CMD_STATE_HEX_END_2,
-    CMD_STATE_STR_RECEIVE,
-} CmdState_T;
 
 /* HEX数据包声明 */
 typedef struct __CmdHexDataPacket_T
@@ -34,6 +16,7 @@ typedef struct __CmdHexDataPacket_T
     uint8_t funcId;
     uint8_t *data;
     uint16_t dataLength;
+    uint64_t timestampMs;
 } CmdHexDataPacket_T;
 
 /* HEX回调函数声明 */
@@ -59,7 +42,6 @@ void CMD_HexProcess(uint16_t comX, CmdHexDataPacket_T *packet);
 void CMD_HexTransmitOk(uint16_t comX, uint8_t commandId);
 void CMD_HexTransmitError(uint16_t comX, uint8_t commandId, uint8_t errorCode);
 void CMD_HexTransmitData(uint16_t comX, CmdHexDataPacket_T *packet);
-uint8_t CMD_ProcessDFA(uint8_t comX, uint8_t *rxData, uint16_t rxDataLength, uint8_t strictMode);
 uint32_t CMD_CalcCRC32(const uint8_t *data, size_t len);
 
 void CMD_HexSetNotFoundCallback(CmdHexCallback_T callback);

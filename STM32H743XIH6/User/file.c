@@ -30,7 +30,6 @@ const char *g_FrTable[] = {
 };
 
 static FATFS s_W25q64FileSystem = { 0 }; /* 定义文件系统对象 */
-static FATFS s_SdioFileSystem = { 0 };   /* 定义文件系统对象 */
 //static SemaphoreHandle_t xFatFsMutex;
 uint8_t g_FileMountFlag = 0;
 

@@ -1,4 +1,4 @@
-﻿// HexProtocolParser.cs
+// HexProtocolParser.cs
 using System;
 using System.Collections.Generic;
 
@@ -15,13 +15,15 @@ namespace SerialControlApp.Protocol
         private enum ParserState
         {
             Idle, Header1, Header2, CmdId, FuncId, DataLenH, DataLenL,
-            Data, Crc1, Crc2, Crc3, Crc4, Footer1, Footer2
+            Timestamp, Data, Crc1, Crc2, Crc3, Crc4, Footer1, Footer2
         }
 
         private ParserState _state = ParserState.Idle;
         private byte _cmdId, _funcId;
         private ushort _dataLen;
         private uint _receivedCrc;
+        private ulong _timestampMs;
+        private int _timestampBytes;
         private byte[]? _dataBuffer;
         private int _dataBytesReceived = 0;
 
@@ -44,7 +46,7 @@ namespace SerialControlApp.Protocol
                     if (b == 0x55) _state = ParserState.Header1;
                     break;
                 case ParserState.Header1:
-                    _state = (b == 0xAA) ? ParserState.CmdId : ParserState.Idle;
+                    _state = (b == 0xAA) ? ParserState.CmdId : (b == 0x55 ? ParserState.Header1 : ParserState.Idle);
                     break;
                 case ParserState.CmdId:
                     _cmdId = b;
@@ -60,16 +62,22 @@ namespace SerialControlApp.Protocol
                     break;
                 case ParserState.DataLenL:
                     _dataLen |= b;
-                    if (_dataLen > 0)
+                    if (_dataLen > 4084)
                     {
-                        _dataBuffer = new byte[_dataLen];
-                        _dataBytesReceived = 0;
-                        _state = ParserState.Data;
+                        ErrorOccurred?.Invoke("Payload exceeds 4084 bytes");
+                        _state = ParserState.Idle;
+                        break;
                     }
-                    else
-                    {
-                        _state = ParserState.Crc1; // 无数据，直接跳到CRC
-                    }
+                    _dataBuffer = new byte[_dataLen];
+                    _dataBytesReceived = 0;
+                    _timestampMs = 0;
+                    _timestampBytes = 0;
+                    _state = ParserState.Timestamp;
+                    break;
+                case ParserState.Timestamp:
+                    _timestampMs = (_timestampMs << 8) | b;
+                    if (++_timestampBytes == 8)
+                        _state = _dataLen == 0 ? ParserState.Crc1 : ParserState.Data;
                     break;
                 case ParserState.Data:
                     _dataBuffer![_dataBytesReceived++] = b;
@@ -95,11 +103,13 @@ namespace SerialControlApp.Protocol
                     // 校验CRC
                     // 注意：CRC计算范围从CmdId到Data结束
                     // 1(cmd) + 1(func) + 2(len) + dataLen
-                    int crcCalcLen = 4 + _dataLen;
+                    int crcCalcLen = 12 + _dataLen;
                     // 这里需要一个临时数组来计算CRC，或者修改Crc32类以支持流式计算
                     // 为了简单，我们构建一个临时数组
                     var tempBuffer = new List<byte> { _cmdId, _funcId, (byte)(_dataLen >> 8), (byte)(_dataLen & 0xFF) };
-                    if (_dataLen > 0) tempBuffer.AddRange(_dataBuffer);
+                    for (int shift = 56; shift >= 0; shift -= 8)
+                        tempBuffer.Add((byte)(_timestampMs >> shift));
+                    if (_dataLen > 0) tempBuffer.AddRange(_dataBuffer!);
 
                     ulong calculatedCrc = Crc32.Compute(tempBuffer.ToArray(), 0, crcCalcLen);
 
@@ -124,6 +134,7 @@ namespace SerialControlApp.Protocol
                         {
                             CommandId = _cmdId,
                             FunctionId = _funcId,
+                            TimestampMs = _timestampMs,
                             Data = _dataBuffer ?? Array.Empty<byte>()
                         });
                     }

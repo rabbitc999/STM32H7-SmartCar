@@ -1,4 +1,4 @@
-﻿using SerialControlApp.Protocol;
+using SerialControlApp.Protocol;
 using SerialControlApp.Serial;
 using System;
 using System.Collections;
@@ -36,14 +36,18 @@ namespace SerialControlApp.Sender
         /// <summary>
         /// 发送带指定命令ID和功能ID的Hex数据
         /// </summary>
-        public void Send(byte commandId, byte functionId, byte[] payload)
+        public void Send(byte commandId, byte functionId, byte[] payload, ulong timestampMs = 0)
         {
             if (!IsConnected) return;
 
             try
             {
+                if (payload == null || payload.Length > 4084)
+                    throw new ArgumentException("Payload must contain 0..4084 bytes");
+                if (timestampMs != 0 && (commandId != 0x02 || functionId != 0 || payload.Length != 0))
+                    throw new ArgumentException("Only time setting accepts a nonzero host timestamp");
                 ushort payloadLen = (ushort)payload.Length;
-                int totalFrameSize = 2 + 1 + 1 + 2 + payloadLen + 4 + 2;
+                int totalFrameSize = 20 + payloadLen;
                 byte[] frame = new byte[totalFrameSize];
                 int idx = 0;
 
@@ -59,6 +63,10 @@ namespace SerialControlApp.Sender
                 frame[idx++] = (byte)(payloadLen >> 8);
                 frame[idx++] = (byte)(payloadLen & 0xFF);
 
+                // 64-bit milliseconds, big endian; ordinary host requests use zero.
+                for (int shift = 56; shift >= 0; shift -= 8)
+                    frame[idx++] = (byte)(timestampMs >> shift);
+
                 // 数据
                 if (payloadLen > 0)
                 {
@@ -67,7 +75,7 @@ namespace SerialControlApp.Sender
                 }
 
                 // 计算CRC32：从命令ID到数据结束
-                ulong crc = Crc32.Compute(frame, 2, 1 + 1 + 2 + payloadLen);
+                ulong crc = Crc32.Compute(frame, 2, 12 + payloadLen);
 
                 // CRC32 (大端序)
                 frame[idx++] = (byte)(crc >> 24);

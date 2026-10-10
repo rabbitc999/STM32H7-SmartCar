@@ -1,4 +1,6 @@
-#include "cmd.h"
+#include "cmd_string.h"
+#include "cmd_config.h"
+#include "cmd_port.h"
 #include "cmd_string.h"
 
 /* ÃüÁî×¢²á½á¹¹ */

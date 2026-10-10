@@ -17,6 +17,8 @@ uint64_t Timer_GetUsTicks(void);
 void Timer_ClearUsTicks(void);
 
 uint64_t Timer_GetTicks(void);
+uint64_t Timer_GetTimestampMs(void);
+void Timer_SetTimestampMs(uint64_t timestamp);
 
 extern uint32_t g_SystemTick;
 

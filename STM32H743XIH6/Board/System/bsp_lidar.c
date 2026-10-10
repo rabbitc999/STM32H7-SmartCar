@@ -782,7 +782,10 @@ extern UartBlock_T LIDAR_UART_BLOCK;
 void Lidar_ProcessBuffer(void)
 {
     static uint8_t buffer[1024];
+    uint32_t primask = __get_PRIMASK();
+    __disable_irq();
     uint16_t length = FIFO_ReadBuffer(&LIDAR_UART_BLOCK.RxFIFO, buffer, 1024);
+    __set_PRIMASK(primask);
     
     while (length != 0)
     {
@@ -853,7 +856,10 @@ void Lidar_ProcessBuffer(void)
             break;
         }
         
+        primask = __get_PRIMASK();
+        __disable_irq();
         length = FIFO_ReadBuffer(&LIDAR_UART_BLOCK.RxFIFO, buffer, 1024);
+        __set_PRIMASK(primask);
     }
 }
 

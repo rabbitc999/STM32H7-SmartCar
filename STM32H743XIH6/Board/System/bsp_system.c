@@ -192,8 +192,7 @@ void Board_Init(void)
     }
     
     INIT_INFO("BEEP");
-    Beep_Enable();
-    Beep_Play(200, 50, 2);
+    Beep_Disable();
     LCD_ShowString(0, 0, "Board System OK! ", LCD_CYAN, LCD_BLACK);
     LCD_ShowString(0, 24 * (line++), "Wait To Next Init...", LCD_CYAN, LCD_BLACK);
     

@@ -6,7 +6,9 @@
 void Delay_Init(uint16_t sysclk);
 
 /* 全局变量定义 */
-static uint32_t s_OverflowCount1, s_OverflowCount2;
+static volatile uint64_t s_OverflowCount1;
+static volatile uint32_t s_OverflowCount2;
+static uint64_t s_TimeBaseMs, s_TimeBaseTicks;
 extern volatile uint32_t g_RunTimerTicks;
 
 /**
@@ -16,8 +18,8 @@ void Timer_Init(void)
 {
     BSP_TIM_Base_Init(TIM6, 1000, 6, 0);
     BSP_TIM_Base_Init(TIM7, 20000, 6, 0);
-    BSP_TIM_Base_Init(TIM16, 0xFFFF, 6, 0);
-    BSP_TIM_Base_Init(TIM17, 0xFFFF, 6, 0);
+    BSP_TIM_Base_Init(TIM16, 0x10000, 6, 0);
+    BSP_TIM_Base_Init(TIM17, 0x10000, 6, 0);
 }
 
 /**
@@ -125,20 +127,36 @@ void Timer_ClearUsTicks(void)
   */
 uint64_t Timer_GetTicks(void)
 {
-    uint32_t overflow, counter;
-    uint64_t ticks;
-    
-    /* 为了避免在读取过程中发生中断导致数据不一致，禁用中断来原子地读取这些值 */
+    uint32_t primask = __get_PRIMASK();
     __disable_irq();
-    overflow = s_OverflowCount1;
-    counter = LL_TIM_GetCounter(TIM16);
-    __enable_irq();
-    
-    /* 计算总计数 = 溢出次数 * 65536 + 当前计数值 */
-    ticks = (uint64_t)overflow * 65536ULL + counter;
-    
-    /* 转换为微秒（因为每个计数是1微秒） */
-    return ticks;
+    uint64_t overflow = s_OverflowCount1;
+    uint32_t counter = LL_TIM_GetCounter(TIM16);
+    /* Account for rollover that occurred before its IRQ could run. */
+    if (LL_TIM_IsActiveFlag_UPDATE(TIM16))
+    {
+        overflow++;
+        counter = LL_TIM_GetCounter(TIM16);
+    }
+    __set_PRIMASK(primask);
+    return overflow * 65536ULL + counter;
+}
+
+uint64_t Timer_GetTimestampMs(void)
+{
+    uint32_t primask = __get_PRIMASK();
+    __disable_irq();
+    uint64_t result = s_TimeBaseMs + (Timer_GetTicks() - s_TimeBaseTicks) / 1000ULL;
+    __set_PRIMASK(primask);
+    return result;
+}
+
+void Timer_SetTimestampMs(uint64_t timestamp)
+{
+    uint32_t primask = __get_PRIMASK();
+    __disable_irq();
+    s_TimeBaseTicks = Timer_GetTicks();
+    s_TimeBaseMs = timestamp;
+    __set_PRIMASK(primask);
 }
 
 /**

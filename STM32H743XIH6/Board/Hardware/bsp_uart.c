@@ -56,7 +56,7 @@
 #endif
 
 #if defined(UART5_ENABLE) && UART5_ENABLE != 0
-#define UART5_RX_BUFFER_SIZE      1024   /* 缓冲区大小 */
+#define UART5_RX_BUFFER_SIZE      (8 * 1024)   /* 缓冲区大小 */
 #define UART5_RX_TEMP_BUFFER_SIZE 1024   /* 临时缓冲区大小 */
 #define UART5_TX_BUFFER_SIZE      1024   /* 缓冲区大小 */
 #define UART5_TX_TEMP_BUFFER_SIZE 1024   /* 临时缓冲区大小 */
@@ -86,13 +86,16 @@
 
 #if defined(UART1_ENABLE) && UART1_ENABLE != 0
 static uint8_t s_Uart1RxBuffer[UART1_RX_BUFFER_SIZE];
-static uint8_t s_Uart1RxTempBuffer[UART1_RX_TEMP_BUFFER_SIZE];
+static uint8_t s_Uart1RxTempBuffer[UART1_RX_TEMP_BUFFER_SIZE] __attribute__((aligned(32)));
 #if UART_TX_USE_BUFFER
 static uint8_t s_Uart1TxBuffer[UART1_TX_BUFFER_SIZE];
-static uint8_t s_Uart1TxTempBuffer[UART1_TX_TEMP_BUFFER_SIZE];
+static uint8_t s_Uart1TxTempBuffer[UART1_TX_TEMP_BUFFER_SIZE] __attribute__((aligned(32)));
 #endif
 static UartBlock_T s_Uart1Block = {
     .UART_Handle.Instance = USART1,
+    .TxDMA_IRQnHandle.Instance = DMA1_Stream5,
+    .TxDMA_IRQnIrqn = DMA1_Stream5_IRQn,
+    .TxDMA_Request = DMA_REQUEST_USART1_TX,
     .RxDMA_IRQnHandle.Instance = DMA1_Stream0,
     .RxDMA_IRQnIrqn = DMA1_Stream0_IRQn,
     .RxDMA_Request = DMA_REQUEST_USART1_RX,
@@ -117,13 +120,16 @@ static UartBlock_T s_Uart1Block = {
 
 #if defined(UART2_ENABLE) && UART2_ENABLE != 0
 static uint8_t s_Uart2RxBuffer[UART2_RX_BUFFER_SIZE];
-static uint8_t s_Uart2RxTempBuffer[UART2_RX_TEMP_BUFFER_SIZE];
+static uint8_t s_Uart2RxTempBuffer[UART2_RX_TEMP_BUFFER_SIZE] __attribute__((aligned(32)));
 #if UART_TX_USE_BUFFER
 static uint8_t s_Uart2TxBuffer[UART2_TX_BUFFER_SIZE];
-static uint8_t s_Uart2TxTempBuffer[UART2_TX_TEMP_BUFFER_SIZE];
+static uint8_t s_Uart2TxTempBuffer[UART2_TX_TEMP_BUFFER_SIZE] __attribute__((aligned(32)));
 #endif
 static UartBlock_T s_Uart2Block = {
     .UART_Handle.Instance = USART2,
+    .TxDMA_IRQnHandle.Instance = DMA1_Stream6,
+    .TxDMA_IRQnIrqn = DMA1_Stream6_IRQn,
+    .TxDMA_Request = DMA_REQUEST_USART2_TX,
     .RxDMA_IRQnHandle.Instance = DMA1_Stream1,
     .RxDMA_IRQnIrqn = DMA1_Stream1_IRQn,
     .RxDMA_Request = DMA_REQUEST_USART2_RX,
@@ -148,17 +154,20 @@ static UartBlock_T s_Uart2Block = {
 
 #if defined(UART3_ENABLE) && UART3_ENABLE != 0
 static uint8_t s_Uart3RxBuffer[UART3_RX_BUFFER_SIZE];
-static uint8_t s_Uart3RxTempBuffer[UART3_RX_TEMP_BUFFER_SIZE];
+static uint8_t s_Uart3RxTempBuffer[UART3_RX_TEMP_BUFFER_SIZE] __attribute__((aligned(32)));
 #if UART_TX_USE_BUFFER
 static uint8_t s_Uart3TxBuffer[UART3_TX_BUFFER_SIZE];
-static uint8_t s_Uart3TxTempBuffer[UART3_TX_TEMP_BUFFER_SIZE];
+static uint8_t s_Uart3TxTempBuffer[UART3_TX_TEMP_BUFFER_SIZE] __attribute__((aligned(32)));
 #endif
 //static UartBlock_T s_Uart3Block = {
 UartBlock_T s_Uart3Block = {
     .UART_Handle.Instance = USART3,
+    .TxDMA_IRQnHandle.Instance = DMA1_Stream7,
+    .TxDMA_IRQnIrqn = DMA1_Stream7_IRQn,
+    .TxDMA_Request = DMA_REQUEST_USART3_TX,
     .RxDMA_Request = DMA_REQUEST_USART3_RX,
-//    .RxDMA_IRQnHandle.Instance = DMA1_Stream2,
-//    .RxDMA_IRQnIrqn = DMA1_Stream2_IRQn,
+    .RxDMA_IRQnHandle.Instance = DMA1_Stream2,
+    .RxDMA_IRQnIrqn = DMA1_Stream2_IRQn,
     .PortNumber = COM3,
     .RxFIFO.buffer = s_Uart3RxBuffer,
     .RxFIFO.size = UART3_RX_BUFFER_SIZE,
@@ -180,13 +189,16 @@ UartBlock_T s_Uart3Block = {
 
 #if defined(UART4_ENABLE) && UART4_ENABLE != 0
 static uint8_t s_Uart4RxBuffer[UART4_RX_BUFFER_SIZE];
-static uint8_t s_Uart4RxTempBuffer[UART4_RX_TEMP_BUFFER_SIZE];
+static uint8_t s_Uart4RxTempBuffer[UART4_RX_TEMP_BUFFER_SIZE] __attribute__((aligned(32)));
 #if UART_TX_USE_BUFFER
 static uint8_t s_Uart4TxBuffer[UART4_TX_BUFFER_SIZE];
-static uint8_t s_Uart4TxTempBuffer[UART4_TX_TEMP_BUFFER_SIZE];
+static uint8_t s_Uart4TxTempBuffer[UART4_TX_TEMP_BUFFER_SIZE] __attribute__((aligned(32)));
 #endif
 static UartBlock_T s_Uart4Block = {
     .UART_Handle.Instance = UART4,
+    .TxDMA_IRQnHandle.Instance = DMA2_Stream1,
+    .TxDMA_IRQnIrqn = DMA2_Stream1_IRQn,
+    .TxDMA_Request = DMA_REQUEST_UART4_TX,
     .RxDMA_Request = DMA_REQUEST_UART4_RX,
     .RxDMA_IRQnHandle.Instance = DMA1_Stream3,
     .RxDMA_IRQnIrqn = DMA1_Stream3_IRQn,
@@ -211,14 +223,17 @@ static UartBlock_T s_Uart4Block = {
 
 #if defined(UART5_ENABLE) && UART5_ENABLE != 0
 static uint8_t s_Uart5RxBuffer[UART5_RX_BUFFER_SIZE];
-static uint8_t s_Uart5RxTempBuffer[UART5_RX_TEMP_BUFFER_SIZE];
+static uint8_t s_Uart5RxTempBuffer[UART5_RX_TEMP_BUFFER_SIZE] __attribute__((aligned(32)));
 #if UART_TX_USE_BUFFER
 static uint8_t s_Uart5TxBuffer[UART5_TX_BUFFER_SIZE];
-static uint8_t s_Uart5TxTempBuffer[UART5_TX_TEMP_BUFFER_SIZE];
+static uint8_t s_Uart5TxTempBuffer[UART5_TX_TEMP_BUFFER_SIZE] __attribute__((aligned(32)));
 #endif
 // static UartBlock_T s_Uart5Block = {
 UartBlock_T s_Uart5Block = {
     .UART_Handle.Instance = UART5,
+    .TxDMA_IRQnHandle.Instance = DMA2_Stream2,
+    .TxDMA_IRQnIrqn = DMA2_Stream2_IRQn,
+    .TxDMA_Request = DMA_REQUEST_UART5_TX,
     .RxDMA_Request = DMA_REQUEST_UART5_RX,
     .RxDMA_IRQnHandle.Instance = DMA1_Stream4,
     .RxDMA_IRQnIrqn = DMA1_Stream4_IRQn,
@@ -243,13 +258,15 @@ UartBlock_T s_Uart5Block = {
 
 #if defined(UART6_ENABLE) && UART6_ENABLE != 0
 static uint8_t s_Uart6RxBuffer[UART6_RX_BUFFER_SIZE];
-static uint8_t s_Uart6RxTempBuffer[UART6_RX_TEMP_BUFFER_SIZE];
+static uint8_t s_Uart6RxTempBuffer[UART6_RX_TEMP_BUFFER_SIZE] __attribute__((aligned(32)));
 #if UART_TX_USE_BUFFER
 static uint8_t s_Uart6TxBuffer[UART6_TX_BUFFER_SIZE];
 static uint8_t s_Uart6TxTempBuffer[UART5_TX_TEMP_BUFFER_SIZE];
 #endif
 static UartBlock_T s_Uart6Block = {
     .UART_Handle.Instance = USART6,
+    .RxDMA_IRQnHandle.Instance = DMA2_Stream3,
+    .RxDMA_IRQnIrqn = DMA2_Stream3_IRQn,
     .RxDMA_Request = DMA_REQUEST_USART6_RX,
     .PortNumber = COM6,
     .RxFIFO.buffer = s_Uart6RxBuffer,
@@ -272,13 +289,15 @@ static UartBlock_T s_Uart6Block = {
 
 #if defined(UART7_ENABLE) && UART7_ENABLE != 0
 static uint8_t s_Uart7RxBuffer[UART7_RX_BUFFER_SIZE];
-static uint8_t s_Uart7RxTempBuffer[UART7_RX_TEMP_BUFFER_SIZE];
+static uint8_t s_Uart7RxTempBuffer[UART7_RX_TEMP_BUFFER_SIZE] __attribute__((aligned(32)));
 #if UART_TX_USE_BUFFER
 static uint8_t s_Uart7TxBuffer[UART7_TX_BUFFER_SIZE];
 static uint8_t s_Uart7TxTempBuffer[UART5_TX_TEMP_BUFFER_SIZE];
 #endif
 static UartBlock_T s_Uart7Block = {
     .UART_Handle.Instance = UART7,
+    .RxDMA_IRQnHandle.Instance = DMA2_Stream4,
+    .RxDMA_IRQnIrqn = DMA2_Stream4_IRQn,
     .RxDMA_Request = DMA_REQUEST_UART7_RX,
     .PortNumber = COM7,
     .RxFIFO.buffer = s_Uart7RxBuffer,
@@ -301,6 +320,7 @@ static UartBlock_T s_Uart7Block = {
 
 /* 串口接收缓存 */
 static uint8_t s_UartBuffer[UART_BUFFER_SIZE];
+static uint8_t s_UartRxBuffer[UART_BUFFER_SIZE];
 
 /**
   * @brief  根据串口号查找对应的控制块结构体
@@ -361,17 +381,20 @@ UartBlock_T *UART_FindBlockByPort(UartPort_T comX)
   */
 static void UART_ReceiveToIdle(UartBlock_T *block)
 {
-    LL_USART_EnableIT_IDLE(block->UART_Handle.Instance);
+    if (block == NULL || block->UART_Handle.RxState != HAL_UART_STATE_READY) { return; }
+    block->RxDmaPosition = 0;
     block->RxSendTick = HAL_GetTick();
-
     if (block->RxDMA_IRQnHandle.Instance == NULL)
     {
-        HAL_UARTEx_ReceiveToIdle_IT(&block->UART_Handle, block->RxTempBuffer, block->RxTempBufferSize - 1);
+        HAL_UARTEx_ReceiveToIdle_IT(&block->UART_Handle, block->RxTempBuffer, block->RxTempBufferSize);
     }
     else
     {
-        HAL_UARTEx_ReceiveToIdle_DMA(&block->UART_Handle, block->RxTempBuffer, block->RxTempBufferSize - 1);
-        __HAL_DMA_DISABLE_IT(&block->RxDMA_IRQnHandle, DMA_IT_HT);
+        /* Dedicated, aligned RX storage: DMA must not see dirty cache lines. */
+        SCB_CleanInvalidateDCache_by_Addr((uint32_t *)block->RxTempBuffer, block->RxTempBufferSize);
+        if (HAL_UARTEx_ReceiveToIdle_DMA(&block->UART_Handle, block->RxTempBuffer,
+                                       block->RxTempBufferSize) != HAL_OK) { block->RxErrors++; }
+        /* Keep HT and TC: a continuous stream may never generate IDLE. */
     }
 }
 
@@ -390,7 +413,7 @@ void UART_SetBaudRate(UartPort_T comX, uint32_t newBaud)
     uint32_t usartClk = 0;
     UartBlock_T *block = UART_FindBlockByPort(comX);
     if (block == NULL) { return; }
-    if (block->RxDMA_IRQnHandle.Instance != NULL) { HAL_UART_DMAStop(&block->UART_Handle); }
+    if (block->RxDMA_IRQnHandle.Instance != NULL) { HAL_UART_AbortReceive(&block->UART_Handle); }
     USART_TypeDef *USARTx = block->UART_Handle.Instance;
     
     /* 获取USART时钟源频率 */
@@ -433,7 +456,7 @@ void UART_SetParity(UartPort_T comX, uint32_t parity)
 {
     UartBlock_T *block = UART_FindBlockByPort(comX);
     if (block == NULL) { return; }
-    if (block->RxDMA_IRQnHandle.Instance != NULL) { HAL_UART_DMAStop(&block->UART_Handle); }
+    if (block->RxDMA_IRQnHandle.Instance != NULL) { HAL_UART_AbortReceive(&block->UART_Handle); }
     USART_TypeDef *USARTx = block->UART_Handle.Instance;
     
     /* 必须先Disable */
@@ -467,7 +490,7 @@ void UART_SetStopBits(UartPort_T comX, uint32_t stopBits)
 {
     UartBlock_T *block = UART_FindBlockByPort(comX);
     if (block == NULL) { return; }
-    if (block->RxDMA_IRQnHandle.Instance != NULL) { HAL_UART_DMAStop(&block->UART_Handle); }
+    if (block->RxDMA_IRQnHandle.Instance != NULL) { HAL_UART_AbortReceive(&block->UART_Handle); }
     USART_TypeDef *USARTx = block->UART_Handle.Instance;
     
     /* 必须先Disable */
@@ -605,7 +628,10 @@ void UART_SendArray(UartPort_T comX, uint8_t *array, uint16_t size)
     
 #if UART_TX_USE_BUFFER
     /* 处理写入缓冲区 */
-    FIFO_WriteBuffer(&block->TxFIFO, array, size);
+    if (FIFO_WriteBuffer(&block->TxFIFO, array, size) != FIFO_OK)
+    {
+        block->TxDroppedBytes += size;
+    }
 
     /* 调用串口接收回调函数 */
     if (block->transmitStartCallback != NULL)
@@ -791,17 +817,25 @@ UartTxState_T UART_ProcessTx(UartPort_T comX)
     }
 
     /* 尝试从FIFO读取数据 */
-    uint16_t dataLength = FIFO_ReadBuffer(&block->TxFIFO, block->TxTempBuffer, block->TxTempBufferSize);
+    if (block->TxPendingLength == 0)
+    {
+        block->TxPendingLength = FIFO_ReadBuffer(&block->TxFIFO, block->TxTempBuffer, block->TxTempBufferSize);
+    }
+    uint16_t dataLength = block->TxPendingLength;
 
     if (dataLength > 0)
     {
         /* 有数据需要发送，启动发送 */
         block->TxBusyFlag = TRUE;
-        HAL_StatusTypeDef status = HAL_UART_Transmit_IT(&block->UART_Handle, block->TxTempBuffer, dataLength);
+        SCB_CleanDCache_by_Addr((uint32_t *)block->TxTempBuffer, (dataLength + 31U) & ~31U);
+        HAL_StatusTypeDef status = HAL_UART_Transmit_DMA(&block->UART_Handle, block->TxTempBuffer, dataLength);
 
         /* 发送完成处理 */
         if (status == HAL_OK)
         {
+            block->TxBytes += dataLength;
+            block->TxPendingLength = 0;
+            __HAL_DMA_DISABLE_IT(&block->TxDMA_IRQnHandle, DMA_IT_HT);
             /* 检查FIFO中是否还有剩余数据 */
             if (FIFO_GetLength(&block->TxFIFO) > 0)
             {
@@ -813,7 +847,8 @@ UartTxState_T UART_ProcessTx(UartPort_T comX)
         {
             /* 发送启动失败，重置标志 */
             block->TxBusyFlag = FALSE;
-            return UART_TX_STATE_ERROR;
+            block->TxErrors++;
+            return UART_TX_STATE_HAS_DATA;
         }
     }
     else
@@ -842,14 +877,15 @@ UartRxState_T UART_ProcessRx(UartPort_T comX)
     if (block == NULL || block->RxFIFO.size == 0) { return UART_RX_STATE_ERROR; }
 
     /* 判断数据长度，只有在有数据时才进行接收 */
-    HAL_NVIC_DisableIRQ(block->UART_IRQn);
-    uint16_t dataLength = FIFO_ReadBuffer(&block->RxFIFO, s_UartBuffer, UART_BUFFER_SIZE);
-    HAL_NVIC_EnableIRQ(block->UART_IRQn);
+    uint32_t rxPrimask = __get_PRIMASK();
+    __disable_irq();
+    uint16_t dataLength = FIFO_ReadBuffer(&block->RxFIFO, s_UartRxBuffer, UART_BUFFER_SIZE);
+    __set_PRIMASK(rxPrimask);
 
     /* 调用原始数据回调 */
     if (dataLength > 0)
     {
-        UART_RxCpltCallback(block->PortNumber, s_UartBuffer, dataLength);
+        UART_RxCpltCallback(block->PortNumber, s_UartRxBuffer, dataLength);
         if (FIFO_GetLength(&block->RxFIFO) > 0) { return UART_RX_STATE_HAS_DATA; }
         else { return UART_RX_STATE_COMPLETE; }
     }
@@ -907,7 +943,9 @@ void UART_BaseInit(UartPort_T comX)
     HAL_NVIC_DisableIRQ(block->RxDMA_IRQnIrqn);
     
     /* 停止当前传输 */
-    HAL_UART_DMAStop(&block->UART_Handle);
+    HAL_UART_Abort(&block->UART_Handle);
+    block->TxBusyFlag = FALSE;
+    block->TxPendingLength = 0;
     HAL_UART_Abort(&block->UART_Handle);
     
     /* 反初始化 */
@@ -959,9 +997,31 @@ void UART_BaseInit(UartPort_T comX)
     /* 使能中断 */
     LL_USART_EnableIT_IDLE(block->UART_Handle.Instance);
 
+    /* TX uses normal DMA: only queued bytes are sent, with no repetition. */
+    if (block->TxEnable && block->TxDMA_IRQnHandle.Instance != NULL)
+    {
+        __HAL_RCC_DMA1_CLK_ENABLE();
+        __HAL_RCC_DMA2_CLK_ENABLE();
+        DMA_HandleTypeDef *dma = &block->TxDMA_IRQnHandle;
+        dma->Init.Request = block->TxDMA_Request;
+        dma->Init.Direction = DMA_MEMORY_TO_PERIPH;
+        dma->Init.PeriphInc = DMA_PINC_DISABLE;
+        dma->Init.MemInc = DMA_MINC_ENABLE;
+        dma->Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+        dma->Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+        dma->Init.Mode = DMA_NORMAL;
+        dma->Init.Priority = DMA_PRIORITY_LOW;
+        dma->Init.FIFOMode = DMA_FIFOMODE_DISABLE;
+        if (HAL_DMA_Init(dma) != HAL_OK) Assert_Failed(__FILE__, __LINE__);
+        __HAL_LINKDMA(&block->UART_Handle, hdmatx, block->TxDMA_IRQnHandle);
+        BSP_NVIC_Init(block->TxDMA_IRQnIrqn, 7, 0);
+    }
+
     /* RX DMA初始化 */
     if (block->RxDMA_IRQnHandle.Instance != NULL)
     {
+        __HAL_RCC_DMA1_CLK_ENABLE();
+        __HAL_RCC_DMA2_CLK_ENABLE();
         HAL_DMA_DeInit(&block->RxDMA_IRQnHandle);
         
         block->RxDMA_IRQnHandle.Init.Request = block->RxDMA_Request;
@@ -970,7 +1030,7 @@ void UART_BaseInit(UartPort_T comX)
         block->RxDMA_IRQnHandle.Init.MemInc = DMA_MINC_ENABLE;
         block->RxDMA_IRQnHandle.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
         block->RxDMA_IRQnHandle.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
-        block->RxDMA_IRQnHandle.Init.Mode = DMA_NORMAL;
+        block->RxDMA_IRQnHandle.Init.Mode = DMA_CIRCULAR;
         block->RxDMA_IRQnHandle.Init.Priority = DMA_PRIORITY_VERY_HIGH;
         block->RxDMA_IRQnHandle.Init.FIFOMode = DMA_FIFOMODE_DISABLE;
 
@@ -1072,25 +1132,61 @@ void UART_Init(void)
   * @param  huart UART句柄
   * @param  size 应用接收缓冲区中可用的数据量
   */
+static void UART_PublishRx(UartBlock_T *block, uint32_t offset, uint32_t length)
+{
+    if (length == 0) { return; }
+    uint8_t *data = block->RxTempBuffer + offset;
+    if (block->RxDMA_IRQnHandle.Instance != NULL)
+    {
+        uintptr_t first = (uintptr_t)data & ~(uintptr_t)31;
+        uintptr_t end = ((uintptr_t)data + length + 31) & ~(uintptr_t)31;
+        SCB_InvalidateDCache_by_Addr((uint32_t *)first, end - first);
+    }
+    if (FIFO_WriteBuffer(&block->RxFIFO, data, length) != FIFO_OK)
+    {
+        block->RxDroppedBytes += length;
+        return;
+    }
+    block->RxBytes += length;
+    if (block->receiveFinishCallback != NULL)
+    {
+        block->receiveFinishCallback(block->PortNumber, data, length);
+    }
+}
+
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t size)
 {
     UartBlock_T *block = UART_FindBlockByDevice(huart->Instance);
-
     if (block == NULL) { return; }
-    if (block->RxDMA_IRQnHandle.Instance != NULL) { HAL_UART_DMAStop(&block->UART_Handle); }
-    
-    /* 重新启动接收 */
-    UART_ReceiveToIdle(block);
-    LL_USART_ClearFlag_IDLE(block->UART_Handle.Instance);
-
-    /* 写入FIFO数据 (数据满则覆盖) */
-    FIFO_WriteOrMove(&block->RxFIFO, block->RxTempBuffer, size);
-
-    /* 调用完成回调函数 */
-    if (block->receiveFinishCallback != NULL)
+    uint32_t primask = __get_PRIMASK();
+    __disable_irq();
+    HAL_UART_RxEventTypeTypeDef event = HAL_UARTEx_GetRxEventType(huart);
+    if (event == HAL_UART_RXEVENT_IDLE) { block->RxIdleEvents++; }
+    else if (event == HAL_UART_RXEVENT_HT) { block->RxHalfEvents++; }
+    else if (event == HAL_UART_RXEVENT_TC) { block->RxFullEvents++; }
+    block->RxSendTick = HAL_GetTick();
+    if (block->RxDMA_IRQnHandle.Instance != NULL)
     {
-        block->receiveFinishCallback(block->PortNumber, block->RxTempBuffer, size);
+        /* Read the live cursor so a delayed HT IRQ cannot replay an older IDLE span. */
+        uint32_t capacity = block->RxTempBufferSize;
+        uint32_t position = capacity - __HAL_DMA_GET_COUNTER(&block->RxDMA_IRQnHandle);
+        if (position == capacity) { position = 0; }
+        uint32_t previous = block->RxDmaPosition;
+        if (position < previous)
+        {
+            UART_PublishRx(block, previous, capacity - previous);
+            previous = 0;
+        }
+        if (position > previous) { UART_PublishRx(block, previous, position - previous); }
+        block->RxDmaPosition = position;
+        /* Circular DMA stays enabled across HT, TC and IDLE. */
     }
+    else
+    {
+        UART_PublishRx(block, 0, size);
+        UART_ReceiveToIdle(block);
+    }
+    __set_PRIMASK(primask);
 }
 
 #if UART_TX_USE_BUFFER
@@ -1102,6 +1198,7 @@ void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
 {
     UartBlock_T *block = UART_FindBlockByDevice(huart->Instance);
     if (block == NULL) { return; }
+    block->TxCompleteEvents++;
     block->TxBusyFlag = FALSE;
 }
 #endif
@@ -1113,8 +1210,15 @@ void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
 void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 {
     UartBlock_T *block = UART_FindBlockByDevice(huart->Instance);
-    UART_ReceiveToIdle(block);
-    LL_USART_ClearFlag_ORE(huart->Instance);
+    if (block == NULL) { return; }
+    block->RxErrors++;
+    if ((huart->ErrorCode & HAL_UART_ERROR_DMA) != 0U && huart->gState == HAL_UART_STATE_READY)
+    {
+        block->TxErrors++;
+        block->TxBusyFlag = FALSE;
+    }
+    __HAL_UART_CLEAR_FLAG(huart, UART_CLEAR_OREF | UART_CLEAR_NEF | UART_CLEAR_FEF | UART_CLEAR_PEF);
+    if (huart->RxState == HAL_UART_STATE_READY) { UART_ReceiveToIdle(block); }
 }
 
 /**
@@ -1250,3 +1354,51 @@ void UART7_IRQHandler(void)
 __WEAK void UART_RxCpltCallback(UartPort_T comX, uint8_t *buffer, uint32_t length)
 {
 }
+#if defined(UART1_ENABLE) && UART1_ENABLE != 0
+void DMA1_Stream5_IRQHandler(void)
+{
+    HAL_DMA_IRQHandler(&s_Uart1Block.TxDMA_IRQnHandle);
+}
+#endif
+
+#if defined(UART2_ENABLE) && UART2_ENABLE != 0
+void DMA1_Stream6_IRQHandler(void)
+{
+    HAL_DMA_IRQHandler(&s_Uart2Block.TxDMA_IRQnHandle);
+}
+#endif
+
+#if defined(UART3_ENABLE) && UART3_ENABLE != 0
+void DMA1_Stream7_IRQHandler(void)
+{
+    HAL_DMA_IRQHandler(&s_Uart3Block.TxDMA_IRQnHandle);
+}
+#endif
+
+#if defined(UART4_ENABLE) && UART4_ENABLE != 0
+void DMA2_Stream1_IRQHandler(void)
+{
+    HAL_DMA_IRQHandler(&s_Uart4Block.TxDMA_IRQnHandle);
+}
+#endif
+
+#if defined(UART5_ENABLE) && UART5_ENABLE != 0
+void DMA2_Stream2_IRQHandler(void)
+{
+    HAL_DMA_IRQHandler(&s_Uart5Block.TxDMA_IRQnHandle);
+}
+#endif
+
+#if defined(UART6_ENABLE) && UART6_ENABLE != 0
+void DMA2_Stream3_IRQHandler(void)
+{
+    HAL_DMA_IRQHandler(&s_Uart6Block.RxDMA_IRQnHandle);
+}
+#endif
+
+#if defined(UART7_ENABLE) && UART7_ENABLE != 0
+void DMA2_Stream4_IRQHandler(void)
+{
+    HAL_DMA_IRQHandler(&s_Uart7Block.RxDMA_IRQnHandle);
+}
+#endif

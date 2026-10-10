@@ -1,4 +1,6 @@
 #include "gui.h"
+#include "gui_runtime.h"
+#include "gui_capture.h"
 
 #include "store.h"
 #include "file.h"
@@ -127,7 +129,7 @@ void GUI_LCD_DrawBufferAdapter(GUI_DeviceInfo_T *deviceInfo, uint16_t x, uint16_
  */
 void *GUI_MenuMalloc(size_t size)
 {
-    return Memory_Malloc(MP_ROM_IN, size);
+    return GUI_RuntimeAllocate(size);
 }
 
 /**
@@ -137,7 +139,7 @@ void *GUI_MenuMalloc(size_t size)
  */
 void GUI_MenuFree(void *block)
 {
-    UNUSED(block);
+    GUI_RuntimeFree(block);
 }
 
 uint32_t GUI_GetTick(void)
@@ -157,9 +159,7 @@ uint32_t GUI_GetDiffMs(uint32_t current)
  */
 uint32_t GUI_MenuGetMallocTotal(void)
 {
-    float total, used;
-    Memory_GetInfo(MP_ROM_IN, &total, &used);
-    return (uint32_t)(total * 1024);
+    return GUI_RuntimeCapacity();
 }
 
 /**
@@ -169,9 +169,7 @@ uint32_t GUI_MenuGetMallocTotal(void)
  */
 uint32_t GUI_MenuGetMallocUsed(void)
 {
-    float total, used;
-    Memory_GetInfo(MP_ROM_IN, &total, &used);
-    return (uint32_t)(used * 1024);
+    return GUI_RuntimeUsed();
 }
 
 /**
@@ -248,8 +246,12 @@ void GUI_Loop(void)
 /**
  * @brief GUI初始化函数
  */
+static uint64_t s_GuiArena[64 * 1024 / sizeof(uint64_t)];
+
 void GUI_Init(void)
 {
+    /* Small menu objects stay in AXI SRAM; only frame history uses SDRAM. */
+    GUI_RuntimeInit(s_GuiArena, sizeof(s_GuiArena), (void *)0xC0400000, 1024 * 1024);
     /* 初始化字库 */
     GUI_FontInitAll();
     GUI_LCD_SetShowFont(GUI_FONT_TYPE_GB2312);
@@ -265,32 +267,51 @@ void GUI_Init(void)
     GUI_MenuInit();
 }
 
+volatile uint32_t g_GUIFrameCount = 0;
+volatile uint32_t g_GUILastFrameUs = 0;
+volatile uint32_t g_GUIMaxFrameUs = 0;
+
+volatile uint32_t g_GUILastServiceUs = 0;
+volatile uint32_t g_GUIMaxServiceUs = 0;
+
+static int GUI_WriteBand(uint16_t y, uint16_t width, uint16_t rows, const uint8_t *pixels)
+{
+    LCD_ShowImage(0, y, width, rows, pixels);
+    return g_LCD.FinishFlag != 0;
+}
+
 TaskRet_T GUI_Task(TaskParam_T *param)
 {
-    static uint8_t counter = 0;
-
-
-    // 3. 统一主循环
+    static uint32_t nextFrame;
+    static uint8_t flushing;
     if (T_STA(param) == 0)
     {
         GUI_Init();
+        nextFrame = HAL_GetTick();
         return Task_Return(1, 10);
     }
-    else
+    uint64_t serviceStart = Timer_GetTicks();
+    if (flushing)
     {
-        /* 公共逻辑：LED 心跳 */
-        if (++counter >= 10)
-        {
-            LED1_Turn();
-            counter = 0;
-        }
-
-        /* 差异化逻辑：执行当前 UI 的主循环 */
-        GUI_Loop();
-        
-        /* TFT屏幕直接输出缓冲区数据 */
-        LCD_ShowImage(0, 0, GUI_SCREEN_WIDTH, GUI_SCREEN_HEIGHT, (uint8_t*)LCD_TFT_CACHE_MEM);
-
-        return Task_Return(1, 50);
+        flushing = GUI_RuntimeService(GUI_WriteBand);
     }
+    else if ((int32_t)(HAL_GetTick() - nextFrame) >= 0)
+    {
+        uint64_t frameStart = Timer_GetTicks();
+        GUI_Loop();
+        /* DMA2D bypasses the CPU cache. Refresh it before comparing pixels. */
+        SCB_InvalidateDCache_by_Addr((uint32_t *)LCD_TFT_CACHE_MEM, GUI_SCREEN_WIDTH * GUI_SCREEN_HEIGHT * 2);
+        if (g_LCD.TftFlag)
+            flushing = GUI_RuntimePresent(LCD_TFT_CACHE_MEM, GUI_SCREEN_WIDTH, GUI_SCREEN_HEIGHT);
+        else
+            LCD_ShowImage(0, 0, GUI_SCREEN_WIDTH, GUI_SCREEN_HEIGHT, (uint8_t *)LCD_TFT_CACHE_MEM);
+        g_GUILastFrameUs = (uint32_t)(Timer_GetTicks() - frameStart);
+        if (g_GUILastFrameUs > g_GUIMaxFrameUs) g_GUIMaxFrameUs = g_GUILastFrameUs;
+        if (++g_GUIFrameCount % 10 == 0) LED1_Turn();
+        nextFrame = HAL_GetTick() + 33;
+    }
+    GUI_CaptureService();
+    g_GUILastServiceUs = (uint32_t)(Timer_GetTicks() - serviceStart);
+    if (g_GUILastServiceUs > g_GUIMaxServiceUs) g_GUIMaxServiceUs = g_GUILastServiceUs;
+    return Task_Return(1, 1);
 }

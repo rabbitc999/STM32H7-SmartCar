@@ -1,5 +1,7 @@
 #include "cmd.h"
 #include "cmd_user_hex.h"
+#include "cmd_file_transfer.h"
+#include "gui_capture.h"
 #include "bsp_system.h"
 #include "car.h"
 #include "imu.h"
@@ -75,43 +77,15 @@ static void CMD_HexBeep(uint16_t comX, CmdHexDataPacket_T *packet)
     }
 }
 
-/**
- * @brief RTC控制命令（二进制）
- * @param comX: 串口号
- * @param packet: HEX数据包
- * @note
- *
- * 格式: 设置RTC时间
- *  数据长度: 4字节
- *  功能码: 0x00
- *  数据: [时间戳(4字节)]
- *  说明:
- *    - 时间戳: uint32_t, Unix时间戳(从1970-01-01开始的秒数)
- *    - 必须 >= 946627200 (2000-01-01 UTC)
- *  示例: 0x65 0x3B 0x9A 0xCA
- *        表示: 时间戳 1700000000 (2023-11-14 22:13:20 UTC)
- */
+/* Command 0x02: 64-bit milliseconds in the frame timestamp, empty payload. */
 static void CMD_HexRtc(uint16_t comX, CmdHexDataPacket_T *packet)
 {
-    if (packet->dataLength < 4)
+    if (packet->funcId != 0 || packet->dataLength != 0)
     {
         CMD_HexTransmitError(comX, packet->commandId, CMD_HEX_ERROR_DATA_LENGTH);
         return;
     }
-
-    uint32_t rtcTime = CMD_HexReadUint32(packet, 0);
-
-    if (rtcTime < 946656000)  /* 2000-01-01 UTC */
-    {
-        CMD_HexTransmitError(comX, packet->commandId, CMD_HEX_ERROR_DATA_FORMAT);
-        return;
-    }
-
-    if (rtcTime - RTC_GetTimestamp() > 60)  /* 原始时间与真实时间差距60秒，此时更新时间 */
-    {
-        RTC_SetTimestamp(rtcTime);
-    }
-    
+    Timer_SetTimestampMs(packet->timestampMs);
     CMD_HexTransmitOk(comX, packet->commandId);
 }
 
@@ -971,6 +945,61 @@ static void CMD_HexSetConditionCancelFlag(uint16_t comX, CmdHexDataPacket_T *pac
 /**
  * @brief 初始化二进制命令处理
  */
+static void CMD_HexScreenshot(uint16_t comX, CmdHexDataPacket_T *packet)
+{
+    CmdHexDataPacket_T response = { 0 };
+    response.commandId = packet->commandId;
+    response.funcId = packet->funcId;
+    response.data = s_HexSendArray;
+    if (packet->funcId <= 1)
+    {
+        if (packet->dataLength != 0)
+        {
+            CMD_HexTransmitError(comX, packet->commandId, CMD_HEX_ERROR_DATA_LENGTH);
+            return;
+        }
+        if (packet->funcId == 0) { GUI_CaptureRequest(); }
+        response.dataLength = 22;
+        response.data[0] = g_GUICaptureState;
+        CMD_HexWriteUint16(&response, 1, g_GUICaptureWidth);
+        CMD_HexWriteUint16(&response, 3, g_GUICaptureHeight);
+        response.data[5] = 1; /* RGB565, high byte first, row-major top to bottom. */
+        CMD_HexWriteUint32(&response, 6, g_GUICaptureBytes);
+        CMD_HexWriteUint32(&response, 10, g_GUICaptureId);
+        for (uint8_t i = 0; i < 8; i++)
+        {
+            response.data[14 + i] = (uint8_t)(g_GUICaptureTimestampMs >> (56 - 8 * i));
+        }
+    }
+    else if (packet->funcId == 2)
+    {
+        if (packet->dataLength != 10)
+        {
+            CMD_HexTransmitError(comX, packet->commandId, CMD_HEX_ERROR_DATA_LENGTH);
+            return;
+        }
+        uint32_t id = CMD_HexReadUint32(packet, 0);
+        uint32_t offset = CMD_HexReadUint32(packet, 4);
+        uint16_t count = CMD_HexReadUint16(packet, 8);
+        if (g_GUICaptureState != 2 || id != g_GUICaptureId || count == 0 || count > GUI_CAPTURE_CHUNK_MAX ||
+            offset > g_GUICaptureBytes || count > g_GUICaptureBytes - offset)
+        {
+            CMD_HexTransmitError(comX, packet->commandId, CMD_HEX_ERROR_DATA_FORMAT);
+            return;
+        }
+        response.dataLength = count + 8;
+        CMD_HexWriteUint32(&response, 0, id);
+        CMD_HexWriteUint32(&response, 4, offset);
+        memcpy(response.data + 8, GUI_CAPTURE_BUFFER + offset, count);
+    }
+    else
+    {
+        CMD_HexTransmitError(comX, packet->commandId, CMD_HEX_ERROR_DATA_FORMAT);
+        return;
+    }
+    CMD_HexTransmitData(comX, &response);
+}
+
 void CMD_HexProcInit(void)
 {
     /* 分配命令表内存 */
@@ -991,6 +1020,8 @@ void CMD_HexProcInit(void)
         { 0x0D, CMD_HexSetIntervalControl}, /* 小车设置内部解算命令 */
         { 0x0E, CMD_HexSetLightPWM },         /* 设置灯光亮度 */
         { 0x0F, CMD_HexSetServoAngle },       /* 设置舵机角度 */
+        { 0x12, CMD_FileTransfer },           /* Binary file transfer. */
+        { 0x11, CMD_HexScreenshot },          /* Buffered screenshot request/status/chunk. */
         { 0x10, CMD_HexSetConditionCancelFlag }, /* 设置条件取消标志 */
     };
 

@@ -1,7 +1,11 @@
-#include "cmd.h"
+#include "cmd_string.h"
+#include "cmd_config.h"
+#include "cmd_port.h"
 
 #include "bsp_system.h"
 #include "file.h"
+#include "storage.h"
+#include "logger.h"
 #include "car.h"
 #include "imu.h"
 #include "expression.h"
@@ -1313,9 +1317,26 @@ static uint16_t CMD_SetConditionCancelFlag(uint8_t comX, CmdStringDataPacket_T *
 /**
  * @brief 初始化字符串命令
  */
+static uint16_t CMD_Storage(uint8_t comX, CmdStringDataPacket_T *packet)
+{
+    if (packet->varList[0].type != CMD_STR_VAR_STRING) { return CMD_ERROR_PARAMENER_FORMAT; }
+    if (packet->count > 1 && packet->varList[1].type != CMD_STR_VAR_STRING) { return CMD_ERROR_PARAMENER_FORMAT; }
+    const char *path = packet->count > 1 ? packet->varList[1].string : NULL;
+    return Storage_Command(comX, packet->varList[0].string, path) ? CMD_NO_ERROR : CMD_ERROR_PARAMENER_FORMAT;
+}
+
+static uint16_t CMD_Log(uint8_t port, CmdStringDataPacket_T *packet)
+{
+    if (packet->varList[0].type != CMD_STR_VAR_STRING) return CMD_ERROR_PARAMENER_FORMAT;
+    return Log_Command(port, packet->varList[0].string) ? CMD_NO_ERROR : CMD_ERROR_PARAMENER_FORMAT;
+}
+
 void CMD_StringProcInit(void)
 {
     CMD_StrBaseInit();
+    CMD_STR_ADD("log", CMD_Log, 1, "log on|off|status|debug|info|warn|error|quiet|test");
+    CMD_STR_ADD("storage", CMD_Storage, 1, "storage info|bounds|guard");
+    CMD_STR_ADD("storage", CMD_Storage, 2, "storage test|verify 0:/new-file.bin");
 
     CMD_STR_ADD("task_info", CMD_TaskInfo, 0, "task_info - 列出任务运行情况");
     CMD_STR_ADD("beep", CMD_Beep, 3, "beep [开启时间] [关闭时间] [循环次数] - 蜂鸣器循环鸣响");

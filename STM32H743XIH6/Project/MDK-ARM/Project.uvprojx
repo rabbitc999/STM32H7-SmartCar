@@ -342,7 +342,7 @@
  -Wno-nonportable-include-path -Wno-invalid-source-encoding -Wno-unknown-pragmas -Wno-ignored-attributes -Wno-typedef-redefinition</MiscControls>
               <Define>USE_HAL_DRIVER,USE_FULL_LL_DRIVER,STM32H743xx,ARM_MATH_CM7</Define>
               <Undefine></Undefine>
-              <IncludePath>..\..\User;..\..\Libraries\CMSIS\Include;..\..\Libraries\CMSIS\Device\ST\STM32H7xx\Include;..\..\Libraries\STM32H7xx_HAL_Driver\Inc;..\..\Libraries\STM32_USB_Device_Library\Core\Inc;..\..\Libraries\STM32_USB_Device_Library\Class\MSC\Inc;..\..\Libraries\STM32_USB_Device_Library\App;..\..\Board\System;..\..\Board\Hardware;..\..\Middleware\FatFs\source;..\..\Middleware\Command;..\..\Middleware\Expression;..\..\Middleware\GUI;..\..\Middleware\Lua\lib;..\..\Middleware\Lua\app</IncludePath>
+              <IncludePath>..\..\User;..\..\Libraries\CMSIS\Include;..\..\Libraries\CMSIS\Device\ST\STM32H7xx\Include;..\..\Libraries\STM32H7xx_HAL_Driver\Inc;..\..\Libraries\STM32_USB_Device_Library\Core\Inc;..\..\Libraries\STM32_USB_Device_Library\Class\MSC\Inc;..\..\Libraries\STM32_USB_Device_Library\App;..\..\Board\System;..\..\Board\Hardware;..\..\Middleware\FatFs\source;..\..\Middleware\Command;..\..\Middleware\Expression;..\..\Middleware\GUI</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -387,6 +387,13 @@
         <Group>
           <GroupName>User</GroupName>
           <Files>
+            <File>
+              <FileName>storage.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\User\storage.c</FilePath>
+            </File>
+<File><FileName>logger.cpp</FileName><FileType>8</FileType><FilePath>..\..\User\logger.cpp</FilePath></File>
+<File><FileName>logger_port.c</FileName><FileType>1</FileType><FilePath>..\..\User\logger_port.c</FilePath></File>
             <File>
               <FileName>main.c</FileName>
               <FileType>1</FileType>
@@ -614,11 +621,6 @@
               <FileName>trajectory_tracker.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\User\trajectory_tracker.c</FilePath>
-            </File>
-            <File>
-              <FileName>lua_task.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\User\lua_task.c</FilePath>
             </File>
             <File>
               <FileName>simple_task.c</FileName>
@@ -924,11 +926,6 @@
               <FilePath>..\..\Board\Hardware\bsp_usb.c</FilePath>
             </File>
             <File>
-              <FileName>bsp_sdmmc_sdcard.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Board\Hardware\bsp_sdmmc_sdcard.c</FilePath>
-            </File>
-            <File>
               <FileName>bsp_servo.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\Board\Hardware\bsp_servo.c</FilePath>
@@ -978,6 +975,26 @@
               <FileType>1</FileType>
               <FilePath>..\..\Middleware\Command\cmd.c</FilePath>
             </File>
+              <File>
+                <FileName>cmd_string_parser.cpp</FileName>
+                <FileType>8</FileType>
+                <FilePath>..\..\Middleware\Command\cmd_string_parser.cpp</FilePath>
+              </File>
+              <File>
+                <FileName>cmd_hex_parser.cpp</FileName>
+                <FileType>8</FileType>
+                <FilePath>..\..\Middleware\Command\cmd_hex_parser.cpp</FilePath>
+              </File>
+              <File>
+              <FileName>cmd_file_transfer.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\..\Middleware\Command\cmd_file_transfer.cpp</FilePath>
+            </File>
+            <File>
+                <FileName>cmd_runtime.cpp</FileName>
+                <FileType>8</FileType>
+                <FilePath>..\..\Middleware\Command\cmd_runtime.cpp</FilePath>
+              </File>
             <File>
               <FileName>cmd_hex.c</FileName>
               <FileType>1</FileType>
@@ -1420,6 +1437,16 @@
               <FilePath>..\..\Middleware\GUI\gui_port.c</FilePath>
             </File>
             <File>
+              <FileName>gui_runtime.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\..\Middleware\GUI\gui_runtime.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>gui_capture.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\Middleware\GUI\gui_capture.c</FilePath>
+            </File>
+            <File>
               <FileName>gui_user_config.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\Middleware\GUI\gui_user_config.c</FilePath>
@@ -1458,256 +1485,6 @@
               <FileName>gui_user_text_viewer.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\Middleware\GUI\gui_user_text_viewer.c</FilePath>
-            </File>
-            <File>
-              <FileName>gui_user_lua.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\GUI\gui_user_lua.c</FilePath>
-            </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>Middleware\Lua\LIB</GroupName>
-          <Files>
-            <File>
-              <FileName>lapi.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\lapi.c</FilePath>
-            </File>
-            <File>
-              <FileName>lauxlib.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\lauxlib.c</FilePath>
-            </File>
-            <File>
-              <FileName>lbaselib.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\lbaselib.c</FilePath>
-            </File>
-            <File>
-              <FileName>lcode.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\lcode.c</FilePath>
-            </File>
-            <File>
-              <FileName>lcorolib.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\lcorolib.c</FilePath>
-            </File>
-            <File>
-              <FileName>lctype.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\lctype.c</FilePath>
-            </File>
-            <File>
-              <FileName>ldblib.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\ldblib.c</FilePath>
-            </File>
-            <File>
-              <FileName>ldebug.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\ldebug.c</FilePath>
-            </File>
-            <File>
-              <FileName>ldo.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\ldo.c</FilePath>
-            </File>
-            <File>
-              <FileName>ldump.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\ldump.c</FilePath>
-            </File>
-            <File>
-              <FileName>lfunc.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\lfunc.c</FilePath>
-            </File>
-            <File>
-              <FileName>lgc.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\lgc.c</FilePath>
-            </File>
-            <File>
-              <FileName>linit.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\linit.c</FilePath>
-            </File>
-            <File>
-              <FileName>liolib.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\liolib.c</FilePath>
-            </File>
-            <File>
-              <FileName>llex.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\llex.c</FilePath>
-            </File>
-            <File>
-              <FileName>lmathlib.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\lmathlib.c</FilePath>
-            </File>
-            <File>
-              <FileName>lmem.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\lmem.c</FilePath>
-            </File>
-            <File>
-              <FileName>loadlib.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\loadlib.c</FilePath>
-            </File>
-            <File>
-              <FileName>lobject.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\lobject.c</FilePath>
-            </File>
-            <File>
-              <FileName>lopcodes.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\lopcodes.c</FilePath>
-            </File>
-            <File>
-              <FileName>loslib.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\loslib.c</FilePath>
-            </File>
-            <File>
-              <FileName>lparser.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\lparser.c</FilePath>
-            </File>
-            <File>
-              <FileName>lstate.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\lstate.c</FilePath>
-            </File>
-            <File>
-              <FileName>lstring.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\lstring.c</FilePath>
-            </File>
-            <File>
-              <FileName>lstrlib.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\lstrlib.c</FilePath>
-            </File>
-            <File>
-              <FileName>ltable.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\ltable.c</FilePath>
-            </File>
-            <File>
-              <FileName>ltablib.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\ltablib.c</FilePath>
-            </File>
-            <File>
-              <FileName>ltm.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\ltm.c</FilePath>
-            </File>
-            <File>
-              <FileName>lundump.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\lundump.c</FilePath>
-            </File>
-            <File>
-              <FileName>lutf8lib.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\lutf8lib.c</FilePath>
-            </File>
-            <File>
-              <FileName>lvm.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\lvm.c</FilePath>
-            </File>
-            <File>
-              <FileName>lzio.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\lib\lzio.c</FilePath>
-            </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>Middleware\Lua\APP</GroupName>
-          <Files>
-            <File>
-              <FileName>lua_port.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\app\lua_port.c</FilePath>
-            </File>
-            <File>
-              <FileName>lua_user_app.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\app\lua_user_app.c</FilePath>
-            </File>
-            <File>
-              <FileName>lua_user_beep.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\app\lua_user_beep.c</FilePath>
-            </File>
-            <File>
-              <FileName>lua_user_car.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\app\lua_user_car.c</FilePath>
-            </File>
-            <File>
-              <FileName>lua_user_cmd.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\app\lua_user_cmd.c</FilePath>
-            </File>
-            <File>
-              <FileName>lua_user_cond.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\app\lua_user_cond.c</FilePath>
-            </File>
-            <File>
-              <FileName>lua_user_file.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\app\lua_user_file.c</FilePath>
-            </File>
-            <File>
-              <FileName>lua_user_fmath.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\app\lua_user_fmath.c</FilePath>
-            </File>
-            <File>
-              <FileName>lua_user_gui.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\app\lua_user_gui.c</FilePath>
-            </File>
-            <File>
-              <FileName>lua_user_i2c.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\app\lua_user_i2c.c</FilePath>
-            </File>
-            <File>
-              <FileName>lua_user_imu.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\app\lua_user_imu.c</FilePath>
-            </File>
-            <File>
-              <FileName>lua_user_key.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\app\lua_user_key.c</FilePath>
-            </File>
-            <File>
-              <FileName>lua_user_lib.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\app\lua_user_lib.c</FilePath>
-            </File>
-            <File>
-              <FileName>lua_user_lidar.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\app\lua_user_lidar.c</FilePath>
-            </File>
-            <File>
-              <FileName>lua_user_uart.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Middleware\Lua\app\lua_user_uart.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -1909,21 +1686,6 @@
               <FilePath>..\..\Libraries\STM32H7xx_HAL_Driver\Src\stm32h7xx_hal_rtc_ex.c</FilePath>
             </File>
             <File>
-              <FileName>stm32h7xx_hal_sd.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Libraries\STM32H7xx_HAL_Driver\Src\stm32h7xx_hal_sd.c</FilePath>
-            </File>
-            <File>
-              <FileName>stm32h7xx_hal_sd_ex.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Libraries\STM32H7xx_HAL_Driver\Src\stm32h7xx_hal_sd_ex.c</FilePath>
-            </File>
-            <File>
-              <FileName>stm32h7xx_hal_sdio.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Libraries\STM32H7xx_HAL_Driver\Src\stm32h7xx_hal_sdio.c</FilePath>
-            </File>
-            <File>
               <FileName>stm32h7xx_hal_sdram.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\Libraries\STM32H7xx_HAL_Driver\Src\stm32h7xx_hal_sdram.c</FilePath>
@@ -1997,11 +1759,6 @@
               <FileName>stm32h7xx_ll_rcc.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\Libraries\STM32H7xx_HAL_Driver\Src\stm32h7xx_ll_rcc.c</FilePath>
-            </File>
-            <File>
-              <FileName>stm32h7xx_ll_sdmmc.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Libraries\STM32H7xx_HAL_Driver\Src\stm32h7xx_ll_sdmmc.c</FilePath>
             </File>
             <File>
               <FileName>stm32h7xx_ll_usart.c</FileName>

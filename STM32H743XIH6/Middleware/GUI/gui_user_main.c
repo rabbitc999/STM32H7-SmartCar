@@ -9,7 +9,6 @@ extern float g_FrontUltraSonicDistance, g_BackUltraSonicDistance;
 extern uint8_t g_WirelessControlFlag, g_ServoControlFlag;
 extern float g_BatteryVoltage;
 
-uint16_t LuaRunner_Function(GUI_FuncItem_T *sender, GUI_MenuParam_T *param);
 
 /**
  * @brief 主界面回调函数

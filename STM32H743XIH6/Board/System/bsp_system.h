@@ -85,7 +85,6 @@ void Memory_Set(void *dst, uint8_t value, size_t size);
 #include "bsp_qspi_w25q64.h"
 #include "bsp_uart.h"
 #include "bsp_usb.h"
-#include "bsp_sdmmc_sdcard.h"
 #include "bsp_servo.h"
 #include "bsp_lidar.h"
 #include "bsp_nrf24l01.h"

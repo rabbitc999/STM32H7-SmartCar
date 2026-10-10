@@ -1,4 +1,4 @@
-#include "cmd_hex.h"
+#include "cmd.h"
 
 /**
  * @brief 判断设备的端序
@@ -18,52 +18,10 @@ static inline uint8_t CMD_IsBigEndian(void) {
  */
 void CMD_SendHexData(uint16_t comX, CmdHexDataPacket_T *packet)
 {
-    /* 计算总帧长度：帧头(2) + 命令ID(1) + 功能ID(1) + 数据长度(2) + 数据 + CRC32(4) + 帧尾(2) */
-    uint16_t dataLength = packet->dataLength, totalLength = dataLength + 12;
-    uint8_t frame[totalLength];
-    uint32_t crc = 0;
-
-    /* 帧头 0x55 0xAA */
-    frame[0] = 0x55;
-    frame[1] = 0xAA;
-
-    /* HEX命令ID，功能ID */
-    frame[2] = packet->commandId;
-    frame[3] = packet->funcId;
-
-    /* 数据长度 (2字节, 大端序) */
-    frame[4] = (uint8_t)(dataLength >> 8);  /* 高位 */
-    frame[5] = (uint8_t)(dataLength & 0xFF); /* 低位 */
-
-    /* 数据 */
-    if (dataLength > 0 && packet->data != NULL)
+    if (packet != NULL)
     {
-        for (uint16_t i = 0; i < dataLength; i++)
-        {
-            frame[6 + i] = packet->data[i];
-        }
+        CMD_RuntimeSendHex(comX, packet, Timer_GetTimestampMs());
     }
-    else
-    {
-        dataLength = 0;
-        totalLength = 12; /* 帧头+ID+Len+CRC+帧尾 */
-    }
-
-    /* 计算CRC32：从命令ID到数据结束 */
-    crc = CMD_CalcCRC32(&frame[2], dataLength + 4); /* 4 = commandId + funcId + len_H + len_L */
-
-    /* 填充CRC32校验码 (大端序) */
-    frame[6 + dataLength] = (crc >> 24) & 0xFF;
-    frame[7 + dataLength] = (crc >> 16) & 0xFF;
-    frame[8 + dataLength] = (crc >> 8) & 0xFF;
-    frame[9 + dataLength] = crc & 0xFF;
-
-    /* 帧尾 0xFF 0xFE */
-    frame[10 + dataLength] = 0xFF;
-    frame[11 + dataLength] = 0xFE;
-
-    /* 发送完整数据帧 */
-    CMD_SendArray(comX, frame, totalLength);
 }
 
 /**

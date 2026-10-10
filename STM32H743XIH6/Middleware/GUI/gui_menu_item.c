@@ -742,6 +742,7 @@ GUI_BaseItem_T *GUI_CreateBaseItem(GUI_Device_T *baseUI, GUI_Menu_T *pMenu, char
     /* 获取当前要添加的菜单项指针 */
     GUI_BaseItem_T *pItem = GUI_MenuMalloc(size);
     GUI_ASSERT_WITH_RETURN(pItem != NULL, NULL);
+    memset(pItem, 0, size);
 
     /* 设置菜单项 */
     pItem->baseMenu = pMenu;

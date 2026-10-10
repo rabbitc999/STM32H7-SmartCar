@@ -754,10 +754,12 @@ int8_t W25QXX_WriteBuffer(uint8_t *pData, uint32_t writeAddr, uint32_t size)
     }
 
     // 检查地址是否超出 W25Q64 的容量 (8MBytes)
-    if ((writeAddr + size) > W25QXX_FLASH_SIZE)
+    if (writeAddr > W25QXX_FLASH_SIZE || size > W25QXX_FLASH_SIZE - writeAddr)
     {
         return W25QXX_ERROR_TRANSMIT;
     }
+
+    if (size == 0) { return W25QXX_OK; }
 
 // 2. 计算需要擦除的逻辑扇区范围
 // 定义常量

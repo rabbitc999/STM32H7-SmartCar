@@ -29,7 +29,6 @@ EndBSPDependencies */
 /* Private typedef -----------------------------------------------------------*/
 /* Private define ------------------------------------------------------------*/
 #define DEV_FLASH   0 /* Map FTL to physical drive 0 */
-#define DEV_SDCARD  1 /* Map SDCARD to physical drive 1 */
 /* Private macro -------------------------------------------------------------*/
 /* Private variables ---------------------------------------------------------*/
 
@@ -114,17 +113,6 @@ int8_t STORAGE_Init(uint8_t lun)
         if (W25QXX_ReadId() == W25QXX_FLASH_ID) { return 0; }
         return -1;
     }
-    case DEV_SDCARD:
-    {
-        if (SDMMC_GetCardInfo() == HAL_OK)
-        { 
-            if (g_SdCardInfoHandle.LogBlockNbr)
-            {
-                return 0;
-            }
-        }
-        return -1;
-    }
     }
     return -1;
 }
@@ -145,16 +133,6 @@ int8_t STORAGE_GetCapacity(uint8_t lun, uint32_t *block_num, uint16_t *block_siz
         *block_num = QSPI_DISK_SECTOR_COUNT;
         *block_size = QSPI_SECTOR_SIZE;
         return 0;
-    }
-    case DEV_SDCARD:
-    {
-        if (g_SdCardInfoHandle.LogBlockNbr)
-        {
-            *block_num = g_SdCardInfoHandle.BlockNbr - 1;
-            *block_size = g_SdCardInfoHandle.BlockSize;
-            return 0;
-        }
-        return -1;
     }
     }
     return -1;
@@ -204,14 +182,6 @@ int8_t STORAGE_Read(uint8_t lun, uint8_t *buf,
         }
         return -1;
     }
-    case DEV_SDCARD:
-    {
-        if (SDMMC_ReadDisk(buf, blk_addr, blk_len) == HAL_OK)
-        {
-            return 0;
-        }
-        return -1;
-    }
     }
     
     return -1;
@@ -242,14 +212,6 @@ int8_t STORAGE_Write(uint8_t lun, uint8_t *buf,
         }
         return -1;
     }
-    case DEV_SDCARD:
-    {
-        if (SDMMC_WriteDisk(buf, blk_addr, blk_len) == HAL_OK)
-        {
-            return 0;
-        }
-        return -1;
-    }
     }
 
     return -1;
@@ -262,14 +224,5 @@ int8_t STORAGE_Write(uint8_t lun, uint8_t *buf,
  */
 int8_t STORAGE_GetMaxLun(void)
 {
-//    /* STORAGE_LUN_NBR 在usbd_conf.h里面定义, 默认是2 */
-//    if (SDMMC_GetCardInfo() == HAL_OK && g_SdCardInfoHandle.LogBlockNbr)    /* 如果SD卡正常, 则支持2个磁盘 */
-//    {
-//        return STORAGE_LUN_NBR - 1;
-//    }
-//    else    /* SD卡不正常, 则只支持1个磁盘 */
-//    {
-//        return STORAGE_LUN_NBR - 2;
-//    }
     return 0;
 }

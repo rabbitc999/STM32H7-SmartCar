@@ -15,10 +15,8 @@
 
 /* Example: Mapping of physical drive number for each drive */
 #define DEV_FLASH                     0 /* Map W25Q64 to physical drive 0 */
-#define DEV_SDCARD                    1 /* Map SDCARD to physical drive 1 */
 
-#define W25Q64_SPI_DEFAULT_BLOCK_SIZE 4096
-#define SDCARD_DEFAULT_BLOCK_SIZE     512
+#define W25Q64_SPI_DEFAULT_BLOCK_SIZE 1
 
 /*-----------------------------------------------------------------------*/
 /* Get Drive Status                                                      */
@@ -31,22 +29,11 @@ DSTATUS disk_status(
     {
     case DEV_FLASH:
     {
-        if (W25QXX_ReadId() == W25QXX_FLASH_ID) { return RES_OK; }
-        return RES_ERROR;
-    }
-    case DEV_SDCARD:
-    {
-        if (SDMMC_GetCardInfo() == HAL_OK)
-        { 
-            if (g_SdCardInfoHandle.LogBlockNbr)
-            {
-                return RES_OK;
-            }
-        }
-        return RES_ERROR;
+        if (W25QXX_ReadId() == W25QXX_FLASH_ID) { return 0; }
+        return STA_NOINIT;
     }
     }
-    return RES_PARERR;
+    return STA_NOINIT;
 }
 
 /*-----------------------------------------------------------------------*/
@@ -60,22 +47,11 @@ DSTATUS disk_initialize(
     {
     case DEV_FLASH:
     {
-        if (W25QXX_ReadId() == W25QXX_FLASH_ID) { return RES_OK; }
-        return RES_ERROR;
-    }
-    case DEV_SDCARD:
-    {
-        if (SDMMC_GetCardInfo() == HAL_OK)
-        { 
-            if (g_SdCardInfoHandle.LogBlockNbr)
-            {
-                return RES_OK;
-            }
-        }
-        return RES_ERROR;
+        if (W25QXX_ReadId() == W25QXX_FLASH_ID) { return 0; }
+        return STA_NOINIT;
     }
     }
-    return RES_PARERR;
+    return STA_NOINIT;
 }
 
 /*-----------------------------------------------------------------------*/
@@ -92,16 +68,13 @@ DRESULT disk_read(
     {
     case DEV_FLASH:
     {
+        if (buff == NULL || count == 0 || sector >= QSPI_DISK_SECTOR_COUNT ||
+            count > QSPI_DISK_SECTOR_COUNT - sector)
+        {
+            return RES_PARERR;
+        }
         uint32_t read_addr = QSPI_DISK_START_ADDRESS + (sector << 12);
         if (W25QXX_ReadBuffer(buff, read_addr, count << 12) == W25QXX_OK)   /* 以4K字节为单位 */
-        {
-            return RES_OK;
-        }
-        return RES_ERROR;
-    }
-    case DEV_SDCARD:
-    {
-        if (SDMMC_ReadDisk(buff, sector, count) == HAL_OK)
         {
             return RES_OK;
         }
@@ -128,19 +101,16 @@ DRESULT disk_write(
     {
     case DEV_FLASH:
     {
+        if (buff == NULL || count == 0 || sector >= QSPI_DISK_SECTOR_COUNT ||
+            count > QSPI_DISK_SECTOR_COUNT - sector)
+        {
+            return RES_PARERR;
+        }
         uint32_t total_bytes = count * 4096;                              /* 总字节数(假设扇区大小为4096字节) */
         uint32_t write_addr = QSPI_DISK_START_ADDRESS + (sector << 12);   /* 计算实际写入地址 */
 
         /* 执行实际写入操作 */
         if (W25QXX_WriteBuffer((uint8_t *)buff, write_addr, total_bytes) == W25QXX_OK)
-        {
-            return RES_OK;
-        }
-        return RES_ERROR;
-    }
-    case DEV_SDCARD:
-    {
-        if (SDMMC_WriteDisk((uint8_t *)buff, sector, count) == HAL_OK)
         {
             return RES_OK;
         }
@@ -162,6 +132,7 @@ DRESULT disk_ioctl(
     void *buff /* Buffer to send/receive control data */
 )
 {
+    if (cmd != CTRL_SYNC && buff == NULL) { return RES_PARERR; }
     switch (pdrv)
     {
     case DEV_FLASH:
@@ -181,30 +152,6 @@ DRESULT disk_ioctl(
 
         case GET_BLOCK_SIZE:
             *(DWORD *)buff = W25Q64_SPI_DEFAULT_BLOCK_SIZE;
-            return RES_OK;
-
-        default:
-            return RES_ERROR;
-        }
-    }
-    case DEV_SDCARD:
-    {
-        if (SDMMC_GetCardInfo() != HAL_OK) { return RES_ERROR; }
-        switch (cmd)
-        {
-        case CTRL_SYNC:
-            return RES_OK;
-
-        case GET_SECTOR_COUNT:
-            *(DWORD *)buff = g_SdCardInfoHandle.LogBlockNbr;  /* 总的扇区数 */
-            return RES_OK;
-
-        case GET_SECTOR_SIZE:
-            *(WORD *)buff = 512;  /* 定义一个扇区大小为4K */
-            return RES_OK;
-
-        case GET_BLOCK_SIZE:
-            *(DWORD *)buff = g_SdCardInfoHandle.LogBlockSize;
             return RES_OK;
 
         default:

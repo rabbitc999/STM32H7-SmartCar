@@ -124,3 +124,6 @@ FolderProfile.pubxml
 
 # Windows File
 Thumbs.db
+
+# CMake generated files
+STM32H743XIH6/build/

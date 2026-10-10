@@ -7,49 +7,16 @@
 #include "cmd_user_hex.h"
 #include "cmd_user_string.h"
 
-/* 错误码 */
-#define CMD_NO_ERROR               0
-#define CMD_ERROR_OTHER            -1
-#define CMD_ERROR_TYPE             -3
-#define CMD_ERROR_EXCUTE           -4
-#define CMD_ERROR_COMMAND          -5
-#define CMD_ERROR_PARAMENER_FORMAT -6
-#define CMD_ERROR_PARAMENER_COUNT  -7
-#define CMD_ERROR_BUFFER_OVERFLOW  -8
-
-/* 串口相关 */
-#define CMD_COM_COUNT              COM_COUNT
-
-/* 错误码定义 */
-#define CMD_HEX_ERROR_DATA_LENGTH  0x01 /* 数据长度错误 */
-#define CMD_HEX_ERROR_DATA_FORMAT  0x02 /* 时间戳无效 */
-#define CMD_HEX_ERROR_UNKNOWN_CMD  0x03 /* 未知命令 */
-
-/* 内存分配大小 */
-#define CMD_STR_BUFFER_SIZE        256
-#define CMD_STR_MAX_REG_COUNT      32 /* 最大命令节点数 */
-#define CMD_STR_MAX_VARIABLE_COUNT 5
-#define CMD_STR_MAX_COMMAND_LENGTH 10
-
-/* HEX命令模式 */
-#define CMD_HEX_CALLBACK_OK        0  /* 回应成功 */
-#define CMD_HEX_CALLBACK_ERROR     1  /* 回应错误 */
-#define CMD_HEX_CALLBACK_DATA      2  /* 回应数据 */
-#define CMD_HEX_CALLBACK_CHECK     3  /* 校验错误 */
-
-/* 命令相关 */
-#define CMD_STR_VARIABLE_PARAMS    0x7F /* 命令可变标志 */
-#define CMD_HEX_HEADER_1           0x55
-#define CMD_HEX_HEADER_2           0xAA
-#define CMD_HEX_FOOTER_1           0xFF
-#define CMD_HEX_FOOTER_2           0xFE
-#define CMD_HEX_CHECK_ERROR_CMD    0xFF /* 校验失败命令回调 */
+#include "cmd_config.h"
+#include "cmd_runtime.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 void CMD_Init(void);
+uint8_t CMD_ProcessDFA(uint8_t comX, uint8_t *rxData, uint16_t rxDataLength, uint8_t strictMode);
+extern CmdRuntimeStats_T g_CMD_RuntimeStats;
 
 #ifdef __cplusplus
 }

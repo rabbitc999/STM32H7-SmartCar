@@ -43,6 +43,15 @@ uint8_t DWT_Init(void)
   * @retval 当前CYCCNT寄存器值（单位：时钟周期）
   * @note   计数器溢出后自动归零，溢出周期约8.9秒（480MHz主频）
   */
+/* Debug probe disconnect may clear TRCENA while firmware still uses DWT. */
+static void DWT_EnsureRunning(void)
+{
+    CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+    DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+    __DSB();
+    __ISB();
+}
+
 uint32_t DWT_GetTick(void)
 {
     /* 未初始化则返回0 */
@@ -51,6 +60,7 @@ uint32_t DWT_GetTick(void)
         return 0U;
     }
 
+    DWT_EnsureRunning();
     return DWT->CYCCNT;
 }
 
@@ -65,28 +75,27 @@ void DWT_DelayUs(uint32_t us)
     uint32_t startTick = 0U, startHalTick;
     uint32_t targetTick = 0U, deltaHalTick;
 
-    /* 参数检查：超出范围则返回 */
     if ((s_DWT_InitFlag == 0U) || (us == 0U) || (us > DWT_MAX_DELAY_US))
     {
         return;
     }
 
-    /* 计算目标计数值 = 当前计数值 + 微秒×每微秒周期数 */
+    DWT_EnsureRunning();
     startTick = DWT->CYCCNT;
-    targetTick = startTick + (us * DWT_TICK_PER_US);
+    targetTick = us * DWT_TICK_PER_US;
     startHalTick = HAL_GetTick();
     deltaHalTick = us / 1000 + 1;
 
-    /* 等待计数器达到目标值（处理溢出） */
-    if (targetTick >= startTick)
+    /* Unsigned elapsed cycles remain valid across CYCCNT wrap. */
+    while ((uint32_t)(DWT->CYCCNT - startTick) < targetTick)
     {
-        while (DWT->CYCCNT < targetTick && Timer_GetDiffMs(startHalTick) <= deltaHalTick);
-    }
-    else
-    {
-        /* 溢出后：先等计数器到最大值，再等计数器到目标值 */
-        while (DWT->CYCCNT >= startTick && Timer_GetDiffMs(startHalTick) <= deltaHalTick);
-        while (DWT->CYCCNT < targetTick && Timer_GetDiffMs(startHalTick) <= deltaHalTick);
+        /* Also recover if a probe disconnects after entering this delay. */
+        if ((CoreDebug->DEMCR & CoreDebug_DEMCR_TRCENA_Msk) == 0U ||
+            (DWT->CTRL & DWT_CTRL_CYCCNTENA_Msk) == 0U)
+        {
+            DWT_EnsureRunning();
+        }
+        if (Timer_GetDiffMs(startHalTick) > deltaHalTick) break;
     }
 }
 
@@ -101,26 +110,21 @@ void DWT_DelayNs(uint32_t ns)
     uint32_t startTick = 0U;
     uint32_t targetTick = 0U;
 
-    /* 参数检查：超出范围则返回 */
     if ((s_DWT_InitFlag == 0U) || (ns == 0U) || (ns > DWT_MAX_DELAY_NS))
     {
         return;
     }
 
-    /* 计算目标计数值 = 当前计数值 + 微秒×每微秒周期数 */
+    DWT_EnsureRunning();
     startTick = DWT->CYCCNT;
-    targetTick = startTick + (ns / 4);
-
-    /* 等待计数器达到目标值（处理溢出） */
-    if (targetTick >= startTick)
+    targetTick = (uint32_t)(((uint64_t)ns * DWT_CPU_FREQ_MHZ + 999U) / 1000U);
+    while ((uint32_t)(DWT->CYCCNT - startTick) < targetTick)
     {
-        while (DWT->CYCCNT < targetTick);
-    }
-    else
-    {
-        /* 溢出后：先等计数器到最大值，再等计数器到目标值 */
-        while (DWT->CYCCNT >= startTick);
-        while (DWT->CYCCNT < targetTick);
+        if ((CoreDebug->DEMCR & CoreDebug_DEMCR_TRCENA_Msk) == 0U ||
+            (DWT->CTRL & DWT_CTRL_CYCCNTENA_Msk) == 0U)
+        {
+            DWT_EnsureRunning();
+        }
     }
 }
 
@@ -170,7 +174,7 @@ uint32_t DWT_GetTimeDiffUs(uint32_t startTick, uint32_t endTick)
     else
     {
         /* 溢出情况：diff = (0xFFFFFFFF - startTick + 1) + endTick */
-        diffTicks = (DWT_MAX_DELAY_US - startTick + 1U) + endTick;
+        diffTicks = (0xFFFFFFFFU - startTick + 1U) + endTick;
     }
 
     /* 转换为微秒（计数值差 ÷ 每微秒周期数） */
@@ -201,7 +205,7 @@ uint32_t DWT_GetDiffUs(uint32_t startTick)
     else
     {
         /* 溢出情况：diff = (0xFFFFFFFF - startTick + 1) + endTick */
-        diffTicks = (DWT_MAX_DELAY_US - startTick + 1U) + endTick;
+        diffTicks = (0xFFFFFFFFU - startTick + 1U) + endTick;
     }
 
     /* 转换为微秒（计数值差 ÷ 每微秒周期数） */

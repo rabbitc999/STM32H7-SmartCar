@@ -909,6 +909,8 @@ void LCD_TFT_ShowImage(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, 
 {
     if (Width == 0 || Height == 0 || x + Width > g_LCD.Width || y + Height > g_LCD.Height) { return; }
 
+    if (Width == 0 || Height == 0 || x + Width > g_LCD.Width || y + Height > g_LCD.Height) { return; }
+
     uint32_t temp = 120 * Width, currentHeight = 0;
     uint32_t size = (uint32_t)Width * Height * 2;          /* 计算填充区域的像素数 */
     uint32_t Timer = HAL_GetTick();
@@ -922,8 +924,20 @@ void LCD_TFT_ShowImage(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, 
     {
         uint16_t tmpSize = size > temp ? temp : size;
         g_LCD.FinishFlag = 0;
-        HAL_SPI_Transmit_DMA(&g_LCD.SPI, image, tmpSize);
-        while (g_LCD.FinishFlag == 0 && Timer_GetDiffMs(Timer) <= 500);
+        Timer = HAL_GetTick();
+        if (HAL_SPI_Transmit_DMA(&g_LCD.SPI, image, tmpSize) != HAL_OK)
+        {
+            HAL_SPI_DMAStop(&g_LCD.SPI);
+            LCD_TFT_WR_CS(1);
+            return;
+        }
+        while (g_LCD.FinishFlag == 0 && Timer_GetDiffMs(Timer) <= 20);
+        if (!g_LCD.FinishFlag)
+        {
+            HAL_SPI_DMAStop(&g_LCD.SPI);
+            LCD_TFT_WR_CS(1);
+            return;
+        }
         HAL_SPI_DMAStop(&g_LCD.SPI);
         size -= tmpSize;
         image += tmpSize;
@@ -1934,9 +1948,8 @@ void LCD_SPI_EndTransmit(void)
 {
     /* 等待Tx(和CRC)数据发送完成 */
     volatile uint32_t timeout = 1000; /* 超时时间 */
-    while (LL_SPI_IsActiveFlag_EOT(LCD_SPI) && timeout > 0UL)
+    while (!LL_SPI_IsActiveFlag_TXC(LCD_SPI) && timeout > 0UL)
     {
-        SET_BIT(g_LCD.SPI.ErrorCode, HAL_SPI_ERROR_FLAG);
         timeout--;
     }
 
@@ -1996,20 +2009,17 @@ void LCD_SPI_TransmitData16(const uint16_t *pData, int32_t size, int8_t mode)
   */
 void LCD_SPI_TransmitData8(const uint8_t *pData, int32_t size)
 {
-    /* 设置基本信息 */
-    LCD_SPI_StartTransmit(LL_SPI_DATAWIDTH_8BIT);
-
-    /* 以16位模式传输数据 */
+    /* Pixel fills use 16-bit LL transfers; commands always use 8-bit HAL transfers. */
+    LL_SPI_Disable(LCD_SPI);
+    LL_SPI_SetDataWidth(LCD_SPI, LL_SPI_DATAWIDTH_8BIT);
+    /* Finish every command/address byte before CS or DC changes. */
     while (size > 0)
     {
-        /* 等待TXP标志置位以发送数据 */
-        while (!LL_SPI_IsActiveFlag_TXP(LCD_SPI));
-        LL_SPI_TransmitData8(LCD_SPI, *pData);
-        pData++, size--;
+        uint16_t count = size > 65535 ? 65535 : (uint16_t)size;
+        if (HAL_SPI_Transmit(&g_LCD.SPI, (uint8_t *)pData, count, 20) != HAL_OK) { return; }
+        pData += count;
+        size -= count;
     }
-
-    /* 发送完成处理 */
-    LCD_SPI_EndTransmit();
 }
 
 // ==================== 底层引擎配置宏 ====================
@@ -2086,8 +2096,7 @@ void DMA2D_MemFill(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t colo
   */
 void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
 {
-    g_LCD.FinishFlag = 1;
-    HAL_SPI_DMAStop(&g_LCD.SPI);
+    if (hspi == &g_LCD.SPI) g_LCD.FinishFlag = 1;
 }
 
 /**

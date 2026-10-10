@@ -1,5 +1,8 @@
 #include "run_tasks.h"
 #include "gui.h"
+#include "storage.h"
+#include "logger.h"
+#include "cmd_file_transfer.h"
 #include "simple_task.h"
 
 /******************************************************************************************************/
@@ -30,15 +33,21 @@ void UART_TransmitStartCallback(UartPort_T comX);
   */
 TaskRet_T Main_Task(TaskParam_T *param)
 {
+    Log_Poll();
+    CMD_FileTransferPoll();
+    Storage_Poll();
+    CMD_RuntimePoll();
+    CMD_RuntimeGetStats(&g_CMD_RuntimeStats);
+
     /* 电池电压获取 = 读取电压值 * 修正系数 */
     g_BatteryVoltage = Battery_GetVoltage() * g_ParamData.system_VoltageCoff / 100.0f;
     
     /* 低压报警判断 */
-    if (g_BatteryVoltage < g_ParamData.system_BeepVoltage && g_ParamData.system_VoltageBeepFlag) { Beep_Play(200, 300, 1); }
+    /* Low-voltage audible alarm removed as requested. */
     if (g_GUI_User.rtcSetFlag == 0) { RTC_ReadTime(); }
 
     /* 蜂鸣器状态判断 */
-    if (g_ParamData.system_BeepEnableFlag != 0) { Beep_Enable(); }
+    Beep_Disable(); /* Keep the board silent during UART/IMU debugging. */
     
     /* 待机时间设置 */
     if (g_ParamData.pwr_standbyTime < 30) { g_ParamData.pwr_standbyTime = 30; }

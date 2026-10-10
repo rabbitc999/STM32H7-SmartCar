@@ -1,7 +1,7 @@
 #ifndef __CMD_USER_STRING_H
 #define __CMD_USER_STRING_H
 
-#include "cmd.h"
+#include "cmd_string.h"
 
 #ifdef __cplusplus
 extern "C" {
