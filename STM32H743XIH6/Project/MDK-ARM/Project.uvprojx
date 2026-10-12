@@ -546,7 +546,13 @@
                 </FileArmAds>
               </FileOption>
             </File>
-            <File>
+            <File><FileName>lidar_localization.c</FileName><FileType>1</FileType><FilePath>..\..\User\lidar_localization.c</FilePath></File>
+              <File><FileName>lidar_localization_runtime.c</FileName><FileType>1</FileType><FilePath>..\..\User\lidar_localization_runtime.c</FilePath></File>
+              <File><FileName>chassis_ekf.c</FileName><FileType>1</FileType><FilePath>..\..\User\chassis_ekf.c</FilePath></File>
+              <File><FileName>chassis_ekf_runtime.c</FileName><FileType>1</FileType><FilePath>..\..\User\chassis_ekf_runtime.c</FilePath></File>
+              <File><FileName>arm_kinematics.c</FileName><FileType>1</FileType><FilePath>..\..\User\arm_kinematics.c</FilePath></File>
+              <File><FileName>arm_control.c</FileName><FileType>1</FileType><FilePath>..\..\User\arm_control.c</FilePath></File>
+              <File>
               <FileName>algorithm.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\User\algorithm.c</FilePath>

@@ -9,6 +9,12 @@ set(CAR_SOURCES
   User/imu.c
   User/store.c
   User/file.c
+  User/lidar_localization.c
+  User/lidar_localization_runtime.c
+  User/chassis_ekf.c
+  User/chassis_ekf_runtime.c
+  User/arm_kinematics.c
+  User/arm_control.c
   User/algorithm.c
   User/fast_math.c
   User/car_map.c

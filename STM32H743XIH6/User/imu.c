@@ -1,3 +1,4 @@
+#include "chassis_ekf.h"
 #include "imu.h"
 #include "bsp_system.h"
 #include "fast_math.h"
@@ -90,6 +91,7 @@ static void IMU_Delay_ms(uint16_t ucMs)
   */
 void IMU_ResetOrientation(void)
 {
+    ChassisEKF_RuntimeReset();
     g_IMU.StartAngleZ = g_IMU.Yaw;
     g_IMU.LocationX = 0;
     g_IMU.LocationY = 0;
@@ -224,6 +226,7 @@ void IMU_GetData(void)
         g_IMU.GyroX = WIT_Reg[WIT_GX] / 32768.0f * 2000.0f;
         g_IMU.GyroY = WIT_Reg[WIT_GY] / 32768.0f * 2000.0f;
         g_IMU.GyroZ = WIT_Reg[WIT_GZ] / 32768.0f * 2000.0f;
+        ChassisEKF_RuntimeGyro(g_IMU.GyroZ, Timer_GetTicks());
         s_cDataUpdate &= ~IMU_GYRO_UPDATE;
     }
     if (s_cDataUpdate & IMU_ANGLE_UPDATE)
@@ -275,6 +278,7 @@ TaskRet_T IMU_Task(TaskParam_T *param)
     {
         IMU_FifoUpdate();  // 更新FIFO数据
         IMU_GetData();
+        ChassisEKF_RuntimePoll();
         IMU_Loop();
         return Task_Delay(10);  // 周期性延时10ms
     }

@@ -162,6 +162,9 @@ void Motor_Init(void)
   */
 static void __Motor_SetPWM(MotorSelect_T index, int16_t pwm)
 {
+#ifdef CAR_BRINGUP_NO_ACTUATION
+    pwm = 0;
+#endif
     switch (index)
     {
     case MOTOR_A:
@@ -253,6 +256,10 @@ void Motor_SetPWM(MotorSelect_T index, int16_t pwm)
   */
 void Motor_Enable(MotorSelect_T index)
 {
+#ifdef CAR_BRINGUP_NO_ACTUATION
+    Motor_Disable(index);
+    return;
+#endif
     if (index >= MOTOR_COUNT) { return; }
     if (s_MotorModes == MOTOR_MODE_UNIPOLAR_NO_EN || s_MotorModes == MOTOR_MODE_DUAL_INPUT) { return; }
     BSP_GPIO_WritePin(s_MotorEnPorts[index], s_MotorEnPins[index], 1);

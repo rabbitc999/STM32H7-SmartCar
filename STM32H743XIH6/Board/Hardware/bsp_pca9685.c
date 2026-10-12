@@ -59,6 +59,10 @@ uint8_t PCA9685_Read(uint8_t addr)  //   addr 表示要读取数据的寄存器地址
   */
 void PCA9685_SetPWM(uint8_t num, uint32_t on, uint32_t off)  // num 表示 PWM 通道号，on 表示 PWM 的起始位置，off 表示 PWM 的结束位置（即从高电平切换到低电平的时刻）
 {
+
+#ifdef CAR_BRINGUP_NO_ACTUATION
+    if (num < 8) { on = 0; off = 4096; } /* Full off for actuator channels. */
+#endif
     uint8_t SendArray[] = { on & 0xFF, on >> 8, off & 0xFF, off >> 8 };
     SoftI2C_WriteMultiBytes(PCA_I2C_ADDRESS, PCA_I2C_REG_LED0_ON_L + 4 * num, SendArray, 4);
 }

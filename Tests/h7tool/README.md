@@ -40,3 +40,14 @@ flash_和recover_会修改Flash；舵机测试会动作；部分test_及live_会
 当前烧录目录为STM32H743XIH6/build/clang-debug，结果写入Tests/h7tool/results。
 构建产物、完整Flash备份、现场结果、截图和下载工具链不提交。
 fetch_arm_runtime.py提供工具链下载参考，主机和MCU工具链配置仍须按本机路径设置。
+
+## 雷达定位与 EKF 离线验证
+
+安装参数待测，实机纠偏默认关闭。已确认角度为 0° 正前、顺时针；配置及仿真说明见 [LIDAR_LOCALIZATION.md](LIDAR_LOCALIZATION.md)。
+
+```powershell
+python Tests/h7tool/test_lidar_localization.py
+python Tests/h7tool/simulate_lidar_ekf.py --stress
+```
+
+以上脚本不连接硬件；仿真需要 NumPy、Matplotlib 和主机 GCC。

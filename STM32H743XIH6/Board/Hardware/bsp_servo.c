@@ -15,6 +15,9 @@ TIM_HandleTypeDef s_ServoHandle;
   */
 void Servo_Init(void)
 {
+#ifdef CAR_BRINGUP_NO_ACTUATION
+    return; /* Startup verification: do not output servo pulses. */
+#endif
     TIM_MasterConfigTypeDef sMasterConfig = {0};
     TIM_OC_InitTypeDef sConfigOC = {0};
     TIM_BreakDeadTimeConfigTypeDef sBreakDeadTimeConfig = {0};
@@ -99,7 +102,10 @@ void Servo_Init(void)
   */
 void Servo_SetAngle(ServoSelect_T index, float angle)
 {
-    if (index >= SERVO_COUNT) { return; }
+#ifdef CAR_BRINGUP_NO_ACTUATION
+    return; /* Startup verification: do not output servo pulses. */
+#endif
+    if ((unsigned)index >= SERVO_COUNT || !isfinite(angle)) { return; }
     angle = SERVO_LIMIT(angle, 0, 180);
     uint16_t pwm = 2000 * angle / 180.0f + 500;
     g_ServoAngle[index] = angle;

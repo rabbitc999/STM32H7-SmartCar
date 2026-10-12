@@ -1,3 +1,4 @@
+#include "arm_control.h"
 #include "cmd_string.h"
 #include "cmd_config.h"
 #include "cmd_port.h"
@@ -512,7 +513,7 @@ static uint16_t CMD_Set(uint8_t comX, CmdStringDataPacket_T *packet)
             return CMD_ERROR_PARAMENER_FORMAT;
         }
         
-        Servo_SetAngle(selectServo, angle);
+        if (!ArmControl_IsEnabled()) { Servo_SetAngle(selectServo, angle); }
         UART_Printf(comX, "舵机 %c 角度已设为: %d 度\r\n", servoChar, angle);
         return CMD_NO_ERROR;
     }

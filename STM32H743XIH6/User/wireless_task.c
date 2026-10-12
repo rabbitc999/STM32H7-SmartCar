@@ -1,3 +1,4 @@
+#include "arm_control.h"
 #include "wireless_task.h"
 #include "simple_task.h"
 
@@ -38,9 +39,11 @@ TaskRet_T NRF24L01_Task(TaskParam_T *param)
         int8_t KEY_EV_DOWN = NRF24L01_RxPacket[11];
         int8_t CAR_AUTO = NRF24L01_RxPacket[12];
         
+        if (!ArmControl_IsEnabled()) {
         if (g_ServoAngle[SERVO_1] < 90) { Servo_SetAngle(SERVO_1, g_ServoAngle[SERVO_1] + 10 * (float)S1_DELTA / 100); }
         else { Servo_SetAngle(SERVO_1, 90); }
         Servo_SetAngle(SERVO_2, g_ServoAngle[SERVO_2] + 20 * (float)S2_DELTA / 100);
+        }
         Light_SetBrightness(g_LightBrightness - 5 * (float)L1_DELTA / 100);
 
         /* 根据不同的设置模式设置相应传感器 */

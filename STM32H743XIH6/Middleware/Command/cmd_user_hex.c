@@ -1,3 +1,4 @@
+#include "arm_control.h"
 #include "cmd.h"
 #include "cmd_user_hex.h"
 #include "cmd_file_transfer.h"
@@ -880,7 +881,7 @@ static void CMD_HexSetServoAngle(uint16_t comX, CmdHexDataPacket_T *packet)
         
         if (angle > 180) angle = 180;
         
-        Servo_SetAngle(servoId, angle);
+        if (!ArmControl_IsEnabled()) { Servo_SetAngle(servoId, angle); }
         CMD_HexTransmitOk(comX, packet->commandId);
     }
     else if (packet->funcId == 1 && packet->dataLength == 8)
@@ -894,8 +895,8 @@ static void CMD_HexSetServoAngle(uint16_t comX, CmdHexDataPacket_T *packet)
         if (angleB > 180.0f) angleB = 180.0f;
         if (angleB < 0.0f) angleB = 0.0f;
         
-        Servo_SetAngle(SERVO_1, angleA);
-        Servo_SetAngle(SERVO_2, angleB);
+        if (!ArmControl_IsEnabled()) { Servo_SetAngle(SERVO_1, angleA); }
+        if (!ArmControl_IsEnabled()) { Servo_SetAngle(SERVO_2, angleB); }
         CMD_HexTransmitOk(comX, packet->commandId);
     }
     else

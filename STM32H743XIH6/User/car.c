@@ -1,3 +1,4 @@
+#include "chassis_ekf.h"
 #include "car.h"
 #include "bsp_system.h"
 #include "fast_math.h"
@@ -75,13 +76,15 @@ void Car_Stop(void)
     }
 
     /* 清除PID控制器 */
+    int32_t ekfCounts[CAR_MAX_INDEX];
     for (uint8_t i = 0; i < CAR_MAX_INDEX; i++)
     {
+        ekfCounts[i] = CarControl_EncoderGetCount(&g_Car.remote, i);
         if (g_Car.readMotorEncoderFlag)
         {
             Motor_SetMode(g_ParamData.motor_controlMode);
             Car_MotorEnable();
-            g_Car.stopMotorEncoder[i] = CarControl_EncoderGetCount(&g_Car.remote, i);
+            g_Car.stopMotorEncoder[i] = ekfCounts[i];
             CarControl_MotorSetPWM(&g_Car.remote, i, g_Car.stopMotorSpeed[i]);
         }
         else
@@ -93,6 +96,27 @@ void Car_Stop(void)
             }
             Car_MotorDisable();
         }
+    }
+    /* Continue measured odometry while stopped, including coasting/pushing. */
+    {
+        float diameter = g_Car.remote.wheelDiameter / 100.0f;
+        float track = g_Car.remote.wheelBase / 100.0f;
+        float speed = NAN, rate = NAN;
+        int supported = g_ParamData.car_chassisType == CHASSIS_TYPE_DIFFERENTIAL_2 ||
+                        g_ParamData.car_chassisType == CHASSIS_TYPE_DIFFERENTIAL_4;
+        if (supported && diameter > 0 && track > 0 && g_Car.remote.encoderPerRev > 0)
+        {
+            float scale = M_PI * diameter / (g_Car.remote.encoderPerRev * deltaTime);
+            float left = ekfCounts[0] * scale, right = ekfCounts[1] * scale;
+            if (g_ParamData.car_chassisType == CHASSIS_TYPE_DIFFERENTIAL_4)
+            {
+                left = (left + ekfCounts[2] * scale) * 0.5f;
+                right = (right + ekfCounts[3] * scale) * 0.5f;
+            }
+            speed = (left + right) * 0.5f;
+            rate = RAD2DEG((right - left) / track);
+        }
+        ChassisEKF_RuntimeEncoder(speed, rate, g_Car.remote.lastUpdateTick, supported);
     }
 }
 
@@ -620,6 +644,12 @@ void CarControl_Update(CarControl_T *remote)
     /* 正运动学计算结果 */
     remote->actualSpeedX = actualX;
     remote->actualSpeedT = actualT;
+    if (remote == &g_Car.remote)
+    {
+        ChassisEKF_RuntimeEncoder(actualX, actualT, remote->lastUpdateTick,
+            g_ParamData.car_chassisType == CHASSIS_TYPE_DIFFERENTIAL_2 ||
+            g_ParamData.car_chassisType == CHASSIS_TYPE_DIFFERENTIAL_4);
+    }
 
     /* 若使用角度外环PID，则使用角度环PID进行修正 */
     if (fabsf(remote->pidYaw.Kp) > CAR_CTRL_MIN_EPS)

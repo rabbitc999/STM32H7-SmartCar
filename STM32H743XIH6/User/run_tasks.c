@@ -1,3 +1,4 @@
+#include "lidar_localization_runtime.h"
 #include "run_tasks.h"
 #include "gui.h"
 #include "storage.h"
@@ -86,6 +87,7 @@ void Lidar_FinishOneBufferCallback(void)
     /* 激光雷达数据读取 */
     LidarDataList_T *temp = Lidar_GetPoints();
     if (temp != NULL) { Memory_Copy(&g_LidarDataList, temp, sizeof(LidarDataList_T)); }
+    if (temp != NULL) { LidarLoc_RuntimeSubmit(temp, Timer_GetTicks()); }
     g_LidarKdTreeUpdateFlag = 1;
     g_LidarDataReadyFlag = 1;
 }
@@ -95,6 +97,17 @@ void Lidar_FinishOneBufferCallback(void)
 /**
   * @brief  程序任务初始化，创建所有FreeRTOS任务、信号量和互斥量
   */
+volatile uint32_t g_LidarLocalizationTaskRuns = 0;
+
+static TaskRet_T LidarLocalization_Task(TaskParam_T *param)
+{
+    (void)param;
+    ChassisEKF_RuntimePoll();
+    LidarLoc_RuntimePoll(Timer_GetTicks());
+    g_LidarLocalizationTaskRuns++;
+    return Task_Delay(10);
+}
+
 void ProgramTask_Init(void)
 {
     /* 声明任务 */
@@ -115,6 +128,7 @@ void ProgramTask_Init(void)
     Task_Add(BluetoothInit_Task, "BluetoothInit");
     Task_Add(ESP8266Init_Task, "ESP8266Init");
     Task_Add(IMU_Task, "IMU");
+    Task_Add(LidarLocalization_Task, "LidarLocalization");
     Task_Add(CS200A_Task, "CS200A");
     Task_Add(NRF24L01_Task, "NRF24L01");
     
