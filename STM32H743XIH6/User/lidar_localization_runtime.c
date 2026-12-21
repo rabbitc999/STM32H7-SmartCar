@@ -10,6 +10,11 @@ static uint32_t pending_epoch;
 static uint8_t have_pending;
 LidarLocResult g_LidarLocResult={.status=LIDAR_LOC_DISABLED};
 LidarLocRuntimeStats g_LidarLocStats;
+/**
+ * @brief  使能激光雷达定位Runtime
+ * @param  m 模型指针
+ * @return 返回状态码，0 表示成功
+ */
 int LidarLoc_RuntimeEnable(const LidarLocMount *m) {
     LidarLoc_RuntimeDisable();
     if(!m||!isfinite(m->forward_m)||!isfinite(m->left_m)||!isfinite(m->yaw_rad)||m->angle_sign!=-1||
@@ -25,10 +30,20 @@ int LidarLoc_RuntimeEnable(const LidarLocMount *m) {
     memset(&g_LidarLocResult,0,sizeof(g_LidarLocResult));g_LidarLocResult.status=LIDAR_LOC_WARMUP;
     return 1;
 }
+/**
+ * @brief  关闭激光雷达定位Runtime
+ * @return 无返回值
+ */
 void LidarLoc_RuntimeDisable(void) {
     g_LidarLocStats.enabled=0;have_pending=0;LidarLoc_Init(&localizer,0);
     g_LidarLocResult.status=LIDAR_LOC_DISABLED;
 }
+/**
+ * @brief  提交激光雷达定位Runtime
+ * @param  scan 扫描点云指针
+ * @param  receipt_us 回执时间戳（微秒）
+ * @return 无返回值
+ */
 void LidarLoc_RuntimeSubmit(const LidarDataList_T *scan,uint64_t receipt_us) {
     unsigned i,valid=0,stride;uint32_t coverage=0;float front=INFINITY;
     if(!g_LidarLocStats.enabled)return;
@@ -36,6 +51,7 @@ void LidarLoc_RuntimeSubmit(const LidarDataList_T *scan,uint64_t receipt_us) {
     if(have_pending)g_LidarLocStats.overwritten++;
     have_pending=0;pending_count=0;
     /* Deterministic even downsampling; retain raw scan unchanged for existing avoidance. */
+    // 等间隔抽稀到节点池容量以内，避免扫描点数变化导致匹配耗时波动
     stride=(scan->count+LIDAR_LOC_MAX_POINTS-1)/LIDAR_LOC_MAX_POINTS;
     if(!stride)stride=1;
     for(i=0;i<scan->count;i++) {
@@ -45,7 +61,9 @@ void LidarLoc_RuntimeSubmit(const LidarDataList_T *scan,uint64_t receipt_us) {
         degrees=fmodf(degrees,360);if(degrees<0)degrees+=360;
         theta=mounting.angle_sign*degrees*0.01745329252f+mounting.yaw_rad;
         x=mounting.forward_m+range*cosf(theta);y=mounting.left_m+range*sinf(theta);
+        // 0.57735027 即 tan(30°)，只统计车头 ±30° 扇区内的最近障碍
         if(x>0&&fabsf(y)<0.57735027f*x)front=fminf(front,hypotf(x,y));
+        // 把一周划成 24 个 15° 扇区，用覆盖率过滤只扫到局部的劣质帧
         coverage|=1UL<<((unsigned)(degrees/15)%24);valid++;
         if(i%stride==0&&pending_count<LIDAR_LOC_MAX_POINTS){pending[pending_count].x=x;pending[pending_count++].y=y;}
     }
@@ -58,6 +76,11 @@ void LidarLoc_RuntimeSubmit(const LidarDataList_T *scan,uint64_t receipt_us) {
     pending_us=receipt_us;pending_epoch=g_ChassisEKF_Epoch;have_pending=1;
     g_LidarLocStats.submitted++;g_LidarLocStats.last_scan_us=receipt_us;
 }
+/**
+ * @brief  轮询激光雷达定位Runtime
+ * @param  now_us 当前时间（微秒）
+ * @return 无返回值
+ */
 void LidarLoc_RuntimePoll(uint64_t now_us) {
     LidarLocStatus status;
     if(!g_LidarLocStats.enabled)return;
@@ -66,10 +89,12 @@ void LidarLoc_RuntimePoll(uint64_t now_us) {
         g_LidarLocStats.reference_epoch=g_ChassisEKF_Epoch;g_LidarLocResult.status=LIDAR_LOC_WARMUP;
     }
     if(!have_pending)return;
+    // 超过 100ms 的旧扫描帧直接丢弃，避免用过期的位姿基准做匹配
     if(pending_epoch!=g_ChassisEKF_Epoch||now_us<pending_us||now_us-pending_us>100000ULL) {
         have_pending=0;g_LidarLocStats.rejected++;g_LidarLocResult.status=LIDAR_LOC_STALE;return;
     }
     /* Wait until a wheel sample reaches scan receipt time; never extrapolate silently. */
+    // 等待里程计时间戳追上扫描时刻，保证位姿插值而不是静默外推
     if(!g_ChassisEKF_Ready||g_ChassisEKF_TimestampUs<pending_us)return;
     have_pending=0;
     if(now_us<g_ChassisEKF_TimestampUs||now_us-g_ChassisEKF_TimestampUs>100000ULL) {

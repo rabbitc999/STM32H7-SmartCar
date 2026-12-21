@@ -6,8 +6,11 @@ from file_transfer import FileTransfer
 import zlib,struct,hashlib
 out=root/'Tests/h7tool/results/coroutine_file_transfer_board';out.mkdir(exist_ok=True)
 class DebugWire:
+ """数据结构/类：Debug Wire"""
+ # 初始化实例
  def __init__(self,target):self.t=target;self.rx=bytearray();self.frames=0
  def write(self,data):
+  """写入"""
   t=self.t;block=sy['s_Uart1Block'];fifo=block+layout['RxFIFO']
   t.halt()
   try:
@@ -29,13 +32,16 @@ class DebugWire:
   actual=bytes(t.read_memory_block8(sy['s_Uart1TxTempBuffer'],count))
   # Preserve actual target framing/CRC for validation by the production client.
   self.rx+=actual;self.frames+=1;return len(data)
+ # 刷新
  def flush(self):pass
  def read(self,n):
+  """读取"""
   result=bytes(self.rx[:n]);del self.rx[:n];return result
 result={'transport':'SWD -> foreground RX FIFO -> actual command framework/FatFs/W25Q64 -> actual TX DMA stage; UART wire/RX DMA not tested'}
 with s:
  t=s.target;t.resume()
  def snapshot():
+  """快照"""
   return {'frames':t.read32(sy['g_GUIFrameCount']),'tick':t.read32(sy['g_RunTimerTicks']),'faults':[t.read32(0xe000ed28),t.read32(0xe000ed2c)],'guiErrors':t.read32(sy['g_GUITransferErrors']),'commandStats':t.read_memory_block32(sy['g_CMD_RuntimeStats'],13)}
  result['before']=snapshot();wire=DebugWire(t);client=FileTransfer(wire)
  remote='0:/FT'+datetime.now().strftime('%M%S')+'.BIN';source=out/'source.bin';data=bytes(range(256))*17+b'\0\n\x55\xaa\xff\xfe\r\nFINAL';source.write_bytes(data)

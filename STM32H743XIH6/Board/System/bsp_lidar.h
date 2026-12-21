@@ -28,6 +28,9 @@ extern "C" {
 #endif
 
 /* YDLidar X2 状态枚举 */
+/**
+  * @brief  YDLidar X2 状态枚举
+  */
 typedef enum __YdlidarState_T
 {
     YDLIDAR_STATE_SYNC1,         /* 等待第一个同步字节 (0xAA) */
@@ -45,6 +48,9 @@ typedef enum __YdlidarState_T
 } YdlidarState_T;
 
 /* N10 状态枚举 */
+/**
+  * @brief  N10 状态枚举
+  */
 typedef enum __N10State_T
 {
     N10_STATE_HEADER_0,      /* 帧头字节0 (0xA5) */
@@ -61,6 +67,9 @@ typedef enum __N10State_T
 } N10State_T;
 
 /* N10P 状态机 */
+/**
+  * @brief  N10P 状态机
+  */
 typedef enum __N10PState_T
 {
     N10P_STATE_HEADER_0,      /* 帧头字节0 (0xA5) */
@@ -79,6 +88,9 @@ typedef enum __N10PState_T
 } N10PState_T;
 
 /* 雷达类型枚举 */
+/**
+  * @brief  雷达类型枚举
+  */
 typedef enum __LidarType_T
 {
     LIDAR_TYPE_UNKNOWN,
@@ -88,6 +100,9 @@ typedef enum __LidarType_T
 } LidarType_T;
 
 /* 雷达类型枚举 */
+/**
+  * @brief  雷达类型枚举
+  */
 typedef enum __LidarPointTag_T
 {
     LIDAR_POINT_TAG_UNKNOW = 0x00,
@@ -98,6 +113,9 @@ typedef enum __LidarPointTag_T
 } LidarPointTag_T;
 
 /* YDLidar 数据包结构 */
+/**
+  * @brief  YDLidar 数据包结构
+  */
 typedef struct __YdlidarPacket_T
 {
     uint8_t PacketType;                         /* 包类型 */
@@ -110,6 +128,9 @@ typedef struct __YdlidarPacket_T
 } YdlidarPacket_T;
 
 /* N10/N10P 数据包结构体 */
+/**
+  * @brief  N10/N10P 数据包结构体
+  */
 typedef struct __N10Packet_T
 {
     uint8_t Header0;     /* 帧头字节0 (0xA5) */
@@ -131,6 +152,9 @@ typedef struct __N10Packet_T
 } N10Packet_T;
 
 /* N10P 数据包结构体 */
+/**
+  * @brief  N10P 数据包结构体
+  */
 typedef struct __N10PPacket_T
 {
     uint8_t Header0;     /* 帧头字节0 (0xA5) */
@@ -155,6 +179,9 @@ typedef struct __N10PPacket_T
 } N10PPacket_T;
 
 /* 雷达解析后的数据点结构 */
+/**
+  * @brief  雷达解析后的数据点结构
+  */
 typedef struct __LidarData_T
 {
     LidarPointTag_T pointType;  /* 点类型 */
@@ -163,6 +190,9 @@ typedef struct __LidarData_T
 } LidarData_T;
 
 /* 雷达解析后的数据点列表结构 */
+/**
+  * @brief  雷达解析后的数据点列表结构
+  */
 typedef struct __LidarDataList_T
 {
     LidarData_T buffer[PACKET_LIDAR_MAX_SAMPLES];
@@ -171,6 +201,9 @@ typedef struct __LidarDataList_T
 } LidarDataList_T;
 
 /* 雷达全局状态结构 */
+/**
+  * @brief  雷达全局状态结构
+  */
 typedef struct __LidarState_T
 {
     /* 分界判断阈值 */
@@ -225,10 +258,30 @@ typedef struct __LidarState_T
     uint16_t collectPointCount; /* 或者是检测重试时间 */
 } LidarState_T;
 
+/**
+  * @brief  雷达自动连接状态机
+  * @return 无返回值
+  */
 void Lidar_AutoConnect(void);
+/**
+  * @brief  处理激光雷达数据缓冲区
+  * @return 无返回值
+  */
 void Lidar_ProcessBuffer(void);
+/**
+  * @brief  获取解析后的点云数据
+  * @return 返回处理结果
+  */
 LidarDataList_T *Lidar_GetPoints(void);
+/**
+  * @brief  获取当前雷达类型
+  * @return 返回处理结果
+  */
 LidarType_T Lidar_GetType(void);
+/**
+  * @brief  重置雷达状态
+  * @return 无返回值
+  */
 void Lidar_Reset(void);
 
 extern LidarState_T g_LidarState;

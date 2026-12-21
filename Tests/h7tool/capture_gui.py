@@ -9,6 +9,7 @@ ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/'Tests/h7tool/results/screenshots';OUT.mkdir(exist_ok=True)
 
 def request(function, payload=b''):
+    """请求"""
     body=bytes([0x11,function])+len(payload).to_bytes(2,'big')+bytes(8)+payload
     frame=b'\x55\xaa'+body+zlib.crc32(body).to_bytes(4,'big')+b'\xff\xfe'
     literal='"'+''.join('\\%03d'%b for b in frame)+'"'
@@ -27,12 +28,14 @@ def request(function, payload=b''):
     return data[14:-6]
 
 def read_chunk(capture_id,offset,count):
+    """读取 chunk"""
     payload=capture_id.to_bytes(4,'big')+offset.to_bytes(4,'big')+count.to_bytes(2,'big')
     response=request(2,payload)
     assert response[:8]==payload[:8] and len(response)==8+count
     return response[8:]
 
 def main():
+    """程序主入口"""
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',type=Path)
     parser.add_argument('--transport',choices=['swd','uart'],default='swd')

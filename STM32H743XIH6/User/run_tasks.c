@@ -22,7 +22,19 @@ Task_T *g_LidarTask = NULL, *g_GUI_Task = NULL, *g_DataOutputTask = NULL, *g_Uar
 
 /******************************************************************************************************/
 /* 函数定义 */
+/**
+ * @brief  串口接收完成回调，把收到的字节流交给命令协议层
+ * @param  comX 串口编号
+ * @param  buffer 接收数据缓冲区
+ * @param  length 接收数据长度
+ * @return 无返回值
+ */
 void UART_ReceiveFinishCallback(UartPort_T comX, uint8_t *buffer, uint32_t length);
+/**
+ * @brief  启动回调
+ * @param  comX 串口编号
+ * @return 无返回值
+ */
 void UART_TransmitStartCallback(UartPort_T comX);
 
 /******************************************************************************************************/
@@ -31,6 +43,8 @@ void UART_TransmitStartCallback(UartPort_T comX);
 /**
   * @brief  通用任务
   * @param  pvParameters FreeRTOS任务参数（未使用）
+   * @param  param param 数据指针
+   * @return 任务调度结果，0 表示成功
   */
 TaskRet_T Main_Task(TaskParam_T *param)
 {
@@ -72,6 +86,8 @@ TaskRet_T Main_Task(TaskParam_T *param)
 /**
   * @brief  激光雷达解算循环任务
   * @param  pvParameters FreeRTOS任务参数（未使用）
+   * @param  param param 数据指针
+   * @return 任务调度结果，0 表示成功
   */
 TaskRet_T Lidar_Task(TaskParam_T *param)
 {
@@ -81,6 +97,7 @@ TaskRet_T Lidar_Task(TaskParam_T *param)
 
 /**
   * @brief  采集完成缓冲区回调函数
+   * @return 无返回值
   */
 void Lidar_FinishOneBufferCallback(void)
 {
@@ -99,6 +116,11 @@ void Lidar_FinishOneBufferCallback(void)
   */
 volatile uint32_t g_LidarLocalizationTaskRuns = 0;
 
+/**
+ * @brief  激光雷达定位轮询任务主函数
+ * @param  param param 数据指针
+ * @return 任务调度结果，0 表示成功
+ */
 static TaskRet_T LidarLocalization_Task(TaskParam_T *param)
 {
     (void)param;
@@ -108,18 +130,72 @@ static TaskRet_T LidarLocalization_Task(TaskParam_T *param)
     return Task_Delay(10);
 }
 
+/**
+ * @brief  初始化程序任务
+ * @return 无返回值
+ */
 void ProgramTask_Init(void)
 {
     /* 声明任务 */
+/**
+ * @brief  条件触发检测任务主函数
+ * @param  param param 数据指针
+ * @return 任务调度结果，0 表示成功
+ */
     TaskRet_T Condition_Task(TaskParam_T *param);
+/**
+ * @brief  初始化任务
+ * @param  param param 数据指针
+ * @return 任务调度结果，0 表示成功
+ */
     TaskRet_T BluetoothInit_Task(TaskParam_T *param);
+/**
+ * @brief  初始化任务
+ * @param  param param 数据指针
+ * @return 任务调度结果，0 表示成功
+ */
     TaskRet_T ESP8266Init_Task(TaskParam_T *param);
+/**
+ * @brief  图形界面刷新任务主函数
+ * @param  param param 数据指针
+ * @return 任务调度结果，0 表示成功
+ */
     TaskRet_T GUI_Task(TaskParam_T *param);
+/**
+ * @brief  IMU 数据采集与里程计积分任务主函数
+ * @param  param param 数据指针
+ * @return 任务调度结果，0 表示成功
+ */
     TaskRet_T IMU_Task(TaskParam_T *param);
+/**
+ * @brief  CS200A任务处理
+ * @param  param param 数据指针
+ * @return 任务调度结果，0 表示成功
+ */
     TaskRet_T CS200A_Task(TaskParam_T *param);
+/**
+ * @brief  NRF24L01任务处理
+ * @param  param param 数据指针
+ * @return 任务调度结果，0 表示成功
+ */
     TaskRet_T NRF24L01_Task(TaskParam_T *param);
+/**
+ * @brief  周期性数据输出任务主函数
+ * @param  param param 数据指针
+ * @return 任务调度结果，0 表示成功
+ */
     TaskRet_T DataOutput_Task(TaskParam_T *param);
+/**
+ * @brief  串口Rx任务处理
+ * @param  param param 数据指针
+ * @return 任务调度结果，0 表示成功
+ */
     TaskRet_T UartRx_Task(TaskParam_T *param);
+/**
+ * @brief  串口发送任务主函数
+ * @param  param param 数据指针
+ * @return 任务调度结果，0 表示成功
+ */
     TaskRet_T UartTx_Task(TaskParam_T *param);
     
     /* 创建任务 */
@@ -163,6 +239,7 @@ void ProgramTask_Init(void)
 
 /**
   * @brief  空闲任务钩子函数
+   * @return 无返回值
   */
 void vApplicationIdleHook(void)
 {

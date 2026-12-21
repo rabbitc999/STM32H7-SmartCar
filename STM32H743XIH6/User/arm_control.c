@@ -6,6 +6,11 @@
 static ArmServoCalibration calibration[8];
 static int enabled;
 static float pca_tick_us;
+/**
+ * @brief  控制Enable
+ * @param  c 配置指针
+ * @return 机械臂操作状态，0 表示成功
+ */
 ArmStatus ArmControl_Enable(const ArmServoCalibration c[8]) {
     unsigned i;unsigned prescale;
     if(!c)return ARM_INVALID;
@@ -21,8 +26,24 @@ ArmStatus ArmControl_Enable(const ArmServoCalibration c[8]) {
     pca_tick_us=(prescale+1)/25.0f; /* Nominal 25 MHz oscillator. */
     memcpy(calibration,c,sizeof(calibration));enabled=1;return ARM_OK;
 }
+/**
+ * @brief  控制Disable
+ * @return 无返回值
+ */
 void ArmControl_Disable(void){enabled=0;}
+/**
+ * @brief  控制IsEnabled
+ * @return 返回状态码，0 表示成功
+ */
 int ArmControl_IsEnabled(void){return enabled;}
+/**
+ * @brief  执行内部数据格式转换
+ * @param  channel channel 输入参数
+ * @param  radians 弧度值
+ * @param  degrees degrees 数据指针
+ * @param  ticks ticks 数据指针
+ * @return 返回状态码，0 表示成功
+ */
 static int convert(unsigned channel,float radians,float *degrees,unsigned *ticks) {
     const ArmServoCalibration *c=&calibration[channel];float us;
     if(!isfinite(radians))return 0;
@@ -32,6 +53,11 @@ static int convert(unsigned channel,float radians,float *degrees,unsigned *ticks
     *ticks=(unsigned)(us/pca_tick_us+0.5f);
     return *ticks>0&&*ticks<4096;
 }
+/**
+ * @brief  控制WriteJoints
+ * @param  q 关节角数组
+ * @return 机械臂操作状态，0 表示成功
+ */
 ArmStatus ArmControl_WriteJoints(const float q[7]) {
     float degrees[7];unsigned ticks[7],i;
     if(!enabled||!q)return ARM_INVALID;
@@ -41,6 +67,11 @@ ArmStatus ArmControl_WriteJoints(const float q[7]) {
     Servo_SetAngle(SERVO_1,degrees[6]); /* H33 PB14 TIM1_CH2N */
     return ARM_OK;
 }
+/**
+ * @brief  控制Set相机Pitch
+ * @param  radians 弧度值
+ * @return 机械臂操作状态，0 表示成功
+ */
 ArmStatus ArmControl_SetCameraPitch(float radians) {
     float degrees;unsigned ticks;
     if(!enabled||!convert(7,radians,&degrees,&ticks))return ARM_INVALID;

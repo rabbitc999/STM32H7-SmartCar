@@ -12,7 +12,22 @@
 #define TRACK_LEN_MAX 129
 
 // 函数声明
+/**
+ * @brief  初始化跟踪器
+ * @param  tracker tracker 数据指针
+ * @param  track track 数据指针
+ * @param  len 长度
+ * @param  ld ld 浮点参数
+ * @param  speed 线速度
+ * @return 无返回值
+ */
 void Tracker_Init(TrajectoryTracker *tracker, PointType *track, uint16_t len, float ld, float speed);
+/**
+ * @brief  更新跟踪器
+ * @param  tracker tracker 数据指针
+ * @param  current_pose current_pose 输入参数
+ * @return 无返回值
+ */
 void Tracker_Update(TrajectoryTracker *tracker, VectorType current_pose);
 
 #endif

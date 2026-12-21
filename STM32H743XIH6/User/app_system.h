@@ -40,6 +40,9 @@
 
 // 基础信息------------------------------------------------------------
 // 基础的点类型
+/**
+ * @brief  描述点的数据结构
+ */
 typedef struct
 {
     float x;
@@ -48,6 +51,9 @@ typedef struct
 } PointType;
 
 // 基础的向量类型
+/**
+ * @brief  描述Vector的数据结构
+ */
 typedef struct
 {
     float x;        // X坐标，单位：m
@@ -59,6 +65,9 @@ typedef struct
 
 // 电机编码器------------------------------------------------------------
 // 电机编码器处理后的信息
+/**
+ * @brief  描述编码器Processed的数据结构
+ */
 typedef struct
 {
     // 同一个编译单元中不能重复定义了同名的结构体标签，因此在其他地方不能再定义_Encoder_Velocity_
@@ -74,6 +83,9 @@ typedef struct
 
 // MPU6050+磁力计信息------------------------------------------------------------
 // MPU6050+磁力计读取到的原始信息
+/**
+ * @brief  描述Mpu6050数据的数据结构
+ */
 typedef struct
 {
     PointType acceleration;     // 加速度
@@ -85,6 +97,9 @@ typedef struct
 } Mpu6050Data;
 
 // 由MPU6050+磁力计数据计算出来的数据
+/**
+ * @brief  描述Mpu6050数据Processed的数据结构
+ */
 typedef struct
 {
     PointType vel;                      // 速度
@@ -100,6 +115,9 @@ typedef struct
 
 // 里程计融合信息------------------------------------------------------------
 // 编码器和MPU6050+磁力计融合后的小车里程计数据
+/**
+ * @brief  描述CombinedProcessed的数据结构
+ */
 typedef struct
 {
     // 由编码器获取到的数据
@@ -132,6 +150,9 @@ typedef struct
 
 // 建图信息------------------------------------------------------------
 // 激光传感器检测到的障碍物相关信息
+/**
+ * @brief  描述Obstacle的数据结构
+ */
 typedef struct
 {
     PointType obstacle_position;    // 障碍点的位置
@@ -140,6 +161,9 @@ typedef struct
 
 // 路径规划信息------------------------------------------------------------
 // 路径规划求解器使用的障碍物类型
+/**
+ * @brief  描述Crack的数据结构
+ */
 typedef enum CrackType
 {
     FIND_SAFE = 0U, // 没有障碍物
@@ -147,6 +171,9 @@ typedef enum CrackType
 } CrackType;
 
 // 路径规划求解器使用的路径点解类型
+/**
+ * @brief  描述Solve的数据结构
+ */
 typedef enum SolveType
 {
     NO_FIND = 0U,       // 无解
@@ -156,6 +183,9 @@ typedef enum SolveType
 } SolveType;
 
 // 路径规划求解器得到的路径解
+/**
+ * @brief  描述Track点的数据结构
+ */
 typedef struct
 {
     PointType point;      // 当前解的数值
@@ -163,6 +193,9 @@ typedef struct
 } TrackPointType;
 
 // 路径规划的状态信息
+/**
+ * @brief  描述Solve错误的数据结构
+ */
 typedef enum
 {
     SOLVE_OK,       // 求解成功
@@ -173,6 +206,9 @@ typedef enum
 
 // 轨迹追踪器信息------------------------------------------------------------
 // 轨迹追踪器结构
+/**
+ * @brief  纯跟踪轨迹跟踪器状态，含路径、最近点与预瞄点
+ */
 typedef struct
 {
     PointType *track;          // 路径点数组指针
@@ -194,6 +230,9 @@ typedef struct
 
 // 执行器信息------------------------------------------------------------
 // NRF控制模式
+/**
+ * @brief  描述NRFControl模式的数据结构
+ */
 typedef enum
 {
     CAR_CONTROL,   // 相关参数由车子自己控制
@@ -201,6 +240,9 @@ typedef enum
 } NRFControlModeType;
 
 // 控制模式
+/**
+ * @brief  描述Control模式的数据结构
+ */
 typedef enum
 {
     HAND_PWM = 0U, // 玩家通过Motor菜单直接控制电机PWM
@@ -213,6 +255,9 @@ typedef enum
 } Control_Mode;
 
 // 电机速度控制相关参数结构体
+/**
+ * @brief  描述电机parameter的数据结构
+ */
 typedef struct
 {
     float Encoder;     // 编码器数值，读取电机实时速度
@@ -226,6 +271,9 @@ typedef struct
 
 // 其他外设------------------------------------------------------------
 // OLED页面
+/**
+ * @brief  描述OLEDPageTpye的数据结构
+ */
 typedef enum
 {
     MENU_PAGE = 1U,         // 菜单
@@ -249,12 +297,18 @@ typedef enum
 } OLED_Page_Tpye;
 
 // OLED光标
+/**
+ * @brief  描述SingleCurserTpye的数据结构
+ */
 typedef struct
 {
     int curser;                 // 当前光标位置
     int maxnum;                 // 当前页面中光标可移动的位置的数量
     FunctionalState selected;   // 光标是否处于选中状态
 } Single_Curser_Tpye;
+/**
+ * @brief  描述OLEDCurserTpye的数据结构
+ */
 typedef struct
 {
     Single_Curser_Tpye menu_page;          // 菜单页面的光标
@@ -271,6 +325,9 @@ typedef struct
 } OLED_Curser_Tpye;
 
 // LED灯颜色
+/**
+ * @brief  描述Led颜色的数据结构
+ */
 typedef enum
 {
     OFF = 0U,
@@ -285,6 +342,9 @@ typedef enum
 } Led_Color;
 
 // 蜂鸣器信息
+/**
+ * @brief  描述Buzzer参数的数据结构
+ */
 typedef struct
 {
     uint32_t set_freq;      // 设置频率
@@ -297,16 +357,25 @@ typedef struct
 } BuzzerParamType;
 
 // 按键信息
+/**
+ * @brief  描述KeyNow的数据结构
+ */
 typedef enum
 {
     KEY_RELEASING = 0U, //正在被按下
     KEY_PRESSING        //松开中
 } KeyNowType;
+/**
+ * @brief  描述Key状态的数据结构
+ */
 typedef enum
 {
     KEY_ENABLED = 0U,
     KEY_DISABLED
 } KeyStateType;
+/**
+ * @brief  描述KeyNum的数据结构
+ */
 typedef enum
 {
     KEY_UP = 0U,
@@ -316,6 +385,9 @@ typedef enum
     KEY_CENTER,
     KEY_NO
 } KeyNumType;
+/**
+ * @brief  描述KeySignal的数据结构
+ */
 typedef enum
 {
     KEY_UP_SHORT = 0U,
@@ -330,6 +402,9 @@ typedef enum
     KEY_CENTER_LONG,
     KEY_NO_HAPPEN
 } KeySignalType;
+/**
+ * @brief  描述Key的数据结构
+ */
 typedef struct
 {
     KeyNowType state;           // 状态

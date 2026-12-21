@@ -46,6 +46,17 @@ send_commands = {
 # 自定义YOLO检测类，继承自AIBase基类
 class YOLO26App(AIBase):
     def __init__(self, kmodel_path, model_input_size, anchors, confidence_threshold=0.5, rgb888p_size=[224,224], display_size=[1920,1080], debug_mode=0):
+        """初始化 YOLO 检测应用：加载模型配置并构建 Ai2d 预处理流程。
+
+        Args:
+            kmodel_path: kmodel 模型文件路径。
+            model_input_size: 模型输入分辨率，格式为 [宽, 高]。
+            anchors: 检测框锚点数据。
+            confidence_threshold: 置信度阈值，低于该值的框被丢弃。
+            rgb888p_size: 传感器输出图像尺寸，宽度向上对齐到 16 像素。
+            display_size: 显示画布尺寸，宽度同样按 16 像素对齐。
+            debug_mode: 调试模式标志，非 0 时启用各阶段耗时统计。
+        """
         super().__init__(kmodel_path, model_input_size, rgb888p_size, debug_mode)  # 调用基类的构造函数
         self.class_id = ['i10', 'i11', 'i12', 'i13', 'i14', 'i15', 'i9', 'il50', 'ip', 'p10', 'p11', 'p14', 'p19', 'p20', 'p21', 'p23', 'p28', 'pb', 'pl40', 'pn', 'pne', 'pnl', 'pr40', 'ps', 'w34', 'w46', 'w55', 'w57']
         self.kmodel_path = kmodel_path  # 模型文件路径
@@ -60,6 +71,11 @@ class YOLO26App(AIBase):
 
     # 配置预处理操作，这里使用了pad和resize，Ai2d支持crop/shift/pad/resize/affine，具体代码请打开/sdcard/app/libs/AI2D.py查看
     def config_preprocess(self, input_image_size=None):
+        """配置 Ai2d 预处理链：按等比缩放计算 padding，再做 resize 到模型输入尺寸。
+
+        Args:
+            input_image_size: 可选的输入图像尺寸；为 None 时使用传感器输出尺寸。
+        """
         with ScopedTiming("set preprocess config", self.debug_mode > 0):  # 计时器，如果debug_mode大于0则开启
             ai2d_input_size = input_image_size if input_image_size else self.rgb888p_size  # 初始化ai2d预处理配置，默认为sensor给到AI的尺寸，可以通过设置input_image_size自行修改输入尺寸
             top, bottom, left, right = self.get_padding_param()  # 获取padding参数
@@ -70,6 +86,14 @@ class YOLO26App(AIBase):
 
     # 自定义当前任务的后处理，results是模型输出array列表
     def postprocess(self, results):
+        """解析模型输出并还原检测框坐标，返回待串口发送的类别与置信度列表。
+
+        Args:
+            results: 模型推理输出的数组列表，首个数组形状为 [1, 1, 300, 6]。
+
+        Returns:
+            list: 每个元素为 [x1, y1, x2, y2, 类别 ID, 置信度]。
+        """
         det_res = []
         with ScopedTiming("postprocess", self.debug_mode > 0):
             # 输出形状为[1, 1, 300, 6]
@@ -77,6 +101,7 @@ class YOLO26App(AIBase):
             # YOLO26算法不需要NMS极大值抑制
             for i in range(300):
                 result = results[0][0][i]
+                # 模型输出为量化值，需左移 4 位还原到 [0,1] 置信度
                 score = result[4] * 16
                 if score > 1:
                     score = 1
@@ -92,6 +117,12 @@ class YOLO26App(AIBase):
 
     # 绘制检测结果到画面上
     def draw_result(self, pl, dets):
+        """将检测框与类别标签绘制到图像流水线的 OSD 图层上。
+
+        Args:
+            pl: PipeLine 图像流水线对象，其 osd_img 为叠加图层。
+            dets: postprocess 返回的检测结果列表。
+        """
         with ScopedTiming("display_draw", self.debug_mode > 0):
             if dets:
                 pl.osd_img.clear()  # 清除OSD图像
@@ -109,6 +140,11 @@ class YOLO26App(AIBase):
 
     # 获取padding参数
     def get_padding_param(self):
+        """按较小缩放比例计算四边 padding，避免输入图像在缩放时发生形变。
+
+        Returns:
+            tuple: (top, bottom, left, right) 四个方向的填充像素数。
+        """
         dst_w = self.model_input_size[0]  # 模型输入宽度
         dst_h = self.model_input_size[1]  # 模型输入高度
         ratio_w = dst_w / self.rgb888p_size[0]  # 宽度缩放比例
@@ -127,6 +163,12 @@ class YOLO26App(AIBase):
 def find_highest_confidence_obj(objs):
     """
     查找置信度最高的对象
+
+    Args:
+        objs: 带 score 属性的目标对象列表。
+
+    Returns:
+        置信度最高的对象；列表为空时返回 None。
     """
     if not objs:
         return None
@@ -186,6 +228,7 @@ if __name__ == "__main__":
                 for obj in res:
                     ID, score = obj[-2], obj[-1]
                     command = send_commands.get(ID)
+                    # 只发送已定义了控制规则的类别，避免无效串口帧干扰下位机解析
                     if command != None:
                         uart.write(command)
 

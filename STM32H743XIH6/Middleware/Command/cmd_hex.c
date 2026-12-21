@@ -4,6 +4,7 @@
  * @brief 判断设备的端序
  * @retval 1: 大端序, 0: 小端序
  * @note 该函数用于判断设备的字节序，如果为大端序则不需要转换
+  * @return 返回状态码，0 表示成功
  */
 static inline uint8_t CMD_IsBigEndian(void) {
     uint16_t test = 0x0001;
@@ -15,6 +16,7 @@ static inline uint8_t CMD_IsBigEndian(void) {
  * @brief 命令协议数据发送 (已修改为2字节数据长度和CRC32校验)
  * @param comX 串口号
  * @param packet 数据包指针
+  * @return 无返回值
  */
 void CMD_SendHexData(uint16_t comX, CmdHexDataPacket_T *packet)
 {
@@ -28,6 +30,7 @@ void CMD_SendHexData(uint16_t comX, CmdHexDataPacket_T *packet)
  * @brief 串口命令协议发送正确回复
  * @param comX 串口号
  * @param commandId 命令ID
+  * @return 无返回值
  */
 void CMD_HexTransmitOk(uint16_t comX, uint8_t commandId)
 {
@@ -46,6 +49,7 @@ void CMD_HexTransmitOk(uint16_t comX, uint8_t commandId)
  * @param comX 串口号
  * @param commandId 命令ID
  * @param errorCode 错误编码
+  * @return 无返回值
  */
 void CMD_HexTransmitError(uint16_t comX, uint8_t commandId, uint8_t errorCode)
 {
@@ -64,6 +68,7 @@ void CMD_HexTransmitError(uint16_t comX, uint8_t commandId, uint8_t errorCode)
  * @brief 串口命令协议发送数据回复
  * @param comX 串口号
  * @param packet 数据包指针
+  * @return 无返回值
  */
 void CMD_HexTransmitData(uint16_t comX, CmdHexDataPacket_T *packet)
 {
@@ -86,6 +91,7 @@ void CMD_HexTransmitData(uint16_t comX, CmdHexDataPacket_T *packet)
  * @brief 命令循环处理（线性查找版本）
  * @param comX 串口号
  * @param packet 数据包指针
+  * @return 无返回值
  */
 void CMD_HexProcess(uint16_t comX, CmdHexDataPacket_T *packet)
 {
@@ -124,6 +130,7 @@ void CMD_HexProcess(uint16_t comX, CmdHexDataPacket_T *packet)
  * @param  callback: 回调函数指针
  * @retval 无
  * @note   此函数用于设置当HEX命令不存在时的回调处理
+  * @return 无返回值
  */
 void CMD_HexSetNotFoundCallback(CmdHexCallback_T callback)
 {
@@ -142,6 +149,7 @@ static float __CMD_HexReadFloat(const uint8_t *data)
         uint8_t bytes[4];
     } converter;
     
+    // 协议字段固定为大端序，需按主机字节序转换后再解释数值
     if (CMD_IsBigEndian()) {
         // 大端序，输入数据已经是大端序，不需要转换
         for (int i = 0; i < 4; i++) {
@@ -252,6 +260,7 @@ static uint32_t __CMD_HexReadUint32(const uint8_t *data)
  * @brief 将float值写入大端序缓冲区
  * @param buffer 目标缓冲区
  * @param value 要写入的float值
+  * @return 无返回值
  */
 static void __CMD_HexWriteFloat(uint8_t *buffer, float value)
 {
@@ -282,6 +291,7 @@ static void __CMD_HexWriteFloat(uint8_t *buffer, float value)
  * @brief 将double值写入大端序缓冲区
  * @param buffer 目标缓冲区
  * @param value 要写入的double值
+  * @return 无返回值
  */
 static void __CMD_HexWriteDouble(uint8_t *buffer, double value)
 {
@@ -312,6 +322,7 @@ static void __CMD_HexWriteDouble(uint8_t *buffer, double value)
  * @brief 将16位有符号整数写入大端序缓冲区
  * @param buffer 目标缓冲区
  * @param value 要写入的int16_t值
+  * @return 无返回值
  */
 static void __CMD_HexWriteInt16(uint8_t *buffer, int16_t value)
 {
@@ -332,6 +343,7 @@ static void __CMD_HexWriteInt16(uint8_t *buffer, int16_t value)
  * @brief 将16位无符号整数写入大端序缓冲区
  * @param buffer 目标缓冲区
  * @param value 要写入的uint16_t值
+  * @return 无返回值
  */
 static void __CMD_HexWriteUint16(uint8_t *buffer, uint16_t value)
 {
@@ -352,6 +364,7 @@ static void __CMD_HexWriteUint16(uint8_t *buffer, uint16_t value)
  * @brief 将32位有符号整数写入大端序缓冲区
  * @param buffer 目标缓冲区
  * @param value 要写入的int32_t值
+  * @return 无返回值
  */
 static void __CMD_HexWriteInt32(uint8_t *buffer, int32_t value)
 {
@@ -375,6 +388,7 @@ static void __CMD_HexWriteInt32(uint8_t *buffer, int32_t value)
  * @brief 将32位无符号整数写入大端序缓冲区
  * @param buffer 目标缓冲区
  * @param value 要写入的uint32_t值
+  * @return 无返回值
  */
 static void __CMD_HexWriteUint32(uint8_t *buffer, uint32_t value)
 {
@@ -511,6 +525,8 @@ uint8_t CMD_HexReadUint8(const CmdHexDataPacket_T *packet, uint16_t offset)
  * @param data 数据指针
  * @param offset 偏移量（字节）
  * @param value 要写入的float值
+  * @param  packet packet 数据指针
+  * @return 无返回值
  */
 void CMD_HexWriteDouble(CmdHexDataPacket_T *packet, uint16_t offset, double value)
 {
@@ -525,6 +541,8 @@ void CMD_HexWriteDouble(CmdHexDataPacket_T *packet, uint16_t offset, double valu
  * @param data 数据指针
  * @param offset 偏移量（字节）
  * @param value 要写入的float值
+  * @param  packet packet 数据指针
+  * @return 无返回值
  */
 void CMD_HexWriteFloat(CmdHexDataPacket_T *packet, uint16_t offset, float value)
 {
@@ -539,6 +557,8 @@ void CMD_HexWriteFloat(CmdHexDataPacket_T *packet, uint16_t offset, float value)
  * @param data 数据指针
  * @param offset 偏移量（字节）
  * @param value 要写入的int32_t值
+  * @param  packet packet 数据指针
+  * @return 无返回值
  */
 void CMD_HexWriteInt32(CmdHexDataPacket_T *packet, uint16_t offset, int32_t value)
 {
@@ -553,6 +573,8 @@ void CMD_HexWriteInt32(CmdHexDataPacket_T *packet, uint16_t offset, int32_t valu
  * @param data 数据指针
  * @param offset 偏移量（字节）
  * @param value 要写入的uint32_t值
+  * @param  packet packet 数据指针
+  * @return 无返回值
  */
 void CMD_HexWriteUint32(CmdHexDataPacket_T *packet, uint16_t offset, uint32_t value)
 {
@@ -567,6 +589,8 @@ void CMD_HexWriteUint32(CmdHexDataPacket_T *packet, uint16_t offset, uint32_t va
  * @param data 数据指针
  * @param offset 偏移量（字节）
  * @param value 要写入的int16_t值
+  * @param  packet packet 数据指针
+  * @return 无返回值
  */
 void CMD_HexWriteInt16(CmdHexDataPacket_T *packet, uint16_t offset, int16_t value)
 {
@@ -581,6 +605,8 @@ void CMD_HexWriteInt16(CmdHexDataPacket_T *packet, uint16_t offset, int16_t valu
  * @param data 数据指针
  * @param offset 偏移量（字节）
  * @param value 要写入的uint16_t值
+  * @param  packet packet 数据指针
+  * @return 无返回值
  */
 void CMD_HexWriteUint16(CmdHexDataPacket_T *packet, uint16_t offset, uint16_t value)
 {
@@ -595,6 +621,8 @@ void CMD_HexWriteUint16(CmdHexDataPacket_T *packet, uint16_t offset, uint16_t va
  * @param data 数据指针
  * @param offset 偏移量（字节）
  * @param value 要写入的int16_t值
+  * @param  packet packet 数据指针
+  * @return 无返回值
  */
 void CMD_HexWriteInt8(CmdHexDataPacket_T *packet, uint16_t offset, int8_t value)
 {
@@ -609,6 +637,8 @@ void CMD_HexWriteInt8(CmdHexDataPacket_T *packet, uint16_t offset, int8_t value)
  * @param data 数据指针
  * @param offset 偏移量（字节）
  * @param value 要写入的uint16_t值
+  * @param  packet packet 数据指针
+  * @return 无返回值
  */
 void CMD_HexWriteUint8(CmdHexDataPacket_T *packet, uint16_t offset, uint8_t value)
 {
@@ -682,9 +712,11 @@ static uint32_t CRC32_Table[256] = {
  */
 uint32_t CMD_CalcCRC32(const uint8_t *data, size_t len)
 {
+    // CRC32 初值取全 1、结束再取反，符合标准 CRC-32 定义
     uint32_t ctx = 0xFFFFFFFFL;
     for (size_t i = 0; i < len; i++)
     {
+        // 查表法以空间换时间，避免逐位计算在 MCU 上消耗过多周期
         ctx = (ctx >> 8) ^ CRC32_Table[(ctx & 0xFF) ^ *data++];
     }
     ctx ^= 0xFFFFFFFFUL;

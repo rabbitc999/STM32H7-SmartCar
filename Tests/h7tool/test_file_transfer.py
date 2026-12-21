@@ -33,6 +33,7 @@ lib=C.CDLL(str(dll));lib.test_init();lib.test_request.argtypes=[C.c_uint,C.c_uin
 cases=0;rid=0
 be=lambda x:struct.pack('>I',x)
 def request(function,body=b'',port=0,raw=None):
+ """请求"""
  global rid,cases
  rid+=1;data=raw if raw is not None else be(rid)+body
  buf=C.create_string_buffer(data);lib.test_request(port,function,buf,len(data));n=C.c_uint.in_dll(lib,'out_length').value
@@ -40,9 +41,11 @@ def request(function,body=b'',port=0,raw=None):
  cases+=1;return r,data
 
 def ok(f,b=b''):
+ """ok"""
  r,_=request(f,b);assert r[4:6]==b'\0\0',r;return r[6:]
 
 def begin(data,path=b'0:/BINARY.BIN'):
+ """开始"""
  r=ok(1,be(len(data))+be(zlib.crc32(data))+path);assert r[4:8]==be(len(data)) and r[8:]==b'\x02\0';return r[:4]
 
 payload=bytes(range(256))*49+b'\0\n\x55\xaa\xff\xfe\r\nlast'

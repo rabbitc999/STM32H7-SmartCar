@@ -11,6 +11,7 @@ with (root/'STM32H743XIH6/build/clang-debug/stm32_lua_car.elf').open('rb') as f:
 R=0x58024400;G=0x58020400;C=0x4000a000;M=0x4000ac00
 result={'bitrate':500000,'pins':{'rx':'PB8 AF9','tx':'PB9 AF9'},'firmwareFlashChanged':False}
 def lua(name,code):
+ """lua"""
  p=out/(name+'.lua');p.write_text(code,encoding='ascii')
  r=subprocess.run([str(root/'cpp/build/h7tool_mcp.exe'),'--lua-file',str(p)],capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=25)
  (out/(name+'.txt')).write_text(r.stdout+'\n'+r.stderr,encoding='utf-8');print(name,r.stdout,r.stderr,flush=True)
@@ -18,18 +19,23 @@ def lua(name,code):
  return r.stdout
 with s:
  t=s.target;t.resume()
+ # 读取
  def rd(o):return t.read32(C+o)
+ # 写入
  def wr(o,v):t.write32(C+o,v)
  def wait(pred,label,seconds=1):
+  """等待"""
   end=time.monotonic()+seconds
   while not pred():
    if time.monotonic()>end:raise TimeoutError(label)
    time.sleep(.005)
+ # 快照
  def snap():return {'tick':t.read32(sy['g_RunTimerTicks']),'frames':t.read32(sy['g_GUIFrameCount']),'faults':[t.read32(0xe000ed28),t.read32(0xe000ed2c)]}
  saved={a:t.read32(a) for a in [R+0x50,R+0xec,R+0xe0,G,G+4,G+8,G+12,G+0x24]}
  assert not saved[R+0xec]&256,'FDCAN already active; preserve existing owner'
  result['before']=snap();result['initialGPIO']={hex(a):hex(v) for a,v in saved.items()};result['hseReady']=bool(t.read32(R)&(1<<17));assert result['hseReady']
  def config(loop):
+  """配置"""
   t.write32(R+0x94,t.read32(R+0x94)|256);t.write32(R+0x94,t.read32(R+0x94)&~256)
   wr(0x18,1);wait(lambda:rd(0x18)&1,'INIT');wr(0x18,3)
   wr(0x1c,(4<<16)|(6<<8)|1|(1<<25)) # HSE 25MHz / 5 / (1+7+2) = 500k, SJW=2
@@ -40,11 +46,13 @@ with s:
   else:wr(0x18,64) # single-shot, no retry flood on missing ACK
   wait(lambda:not rd(0x18)&1,'START');time.sleep(.03)
  def send(id,data,ext=False):
+  """发送"""
   b=bytes(data).ljust(8,b'\0');h=id|(1<<30) if ext else id<<18
   t.write_memory_block32(M+128,[h,len(data)<<16,int.from_bytes(b[:4],'little'),int.from_bytes(b[4:],'little')]);wr(0xd0,1)
   wait(lambda:not rd(0xcc)&1,'TX completion')
   return {'occurred':bool(rd(0xd8)&1),'ecr':rd(0x40),'psr':rd(0x44),'ir':rd(0x50)}
  def receive():
+  """接收"""
   status=rd(0xa4)
   if not status&127:return None
   index=(status>>8)&63;a=t.read_memory_block32(M+index*16,4);ext=bool(a[0]&(1<<30));n=(a[1]>>16)&15

@@ -27,18 +27,85 @@ typedef enum __GPIO_MODE_T
     ANALOG = 11,      /* 模拟输入 */
 } GPIO_MODE_T;
 
+/**
+ * @brief BSPGPIOClkEnable。
+ * @param port 输入参数。
+ * @return 无返回值
+ */
 void BSP_GPIO_ClkEnable(GPIO_TypeDef *port);
+/**
+ * @brief BSPTIMClkEnable。
+ * @param timInstance 输入参数。
+ * @return 无返回值
+ */
 void BSP_TIM_ClkEnable(TIM_TypeDef *timInstance);
+/**
+ * @brief BSPI2CClkEnable。
+ * @param i2cInstance 输入参数。
+ * @return 无返回值
+ */
 void BSP_I2C_ClkEnable(I2C_TypeDef *i2cInstance);
+/**
+ * @brief BSPSPIClkEnable。
+ * @param spiInstance 输入参数。
+ * @return 无返回值
+ */
 void BSP_SPI_ClkEnable(SPI_TypeDef *spiInstance);
+/**
+ * @brief BSPUSARTClkEnable。
+ * @param usartInstance 输入参数。
+ * @return 无返回值
+ */
 void BSP_USART_ClkEnable(USART_TypeDef *usartInstance);
+/**
+ * @brief BSPDMAClkEnable。
+ * @param dmaInstance 输入参数。
+ * @return 无返回值
+ */
 void BSP_DMA_ClkEnable(DMA_TypeDef *dmaInstance);
 
+/**
+ * @brief BSPGPIO初始化。
+ * @param port 输入参数。
+ * @param pin 输入参数。
+ * @param mode 输入参数。
+ * @return 无返回值
+ */
 void BSP_GPIO_Init(GPIO_TypeDef *port, uint16_t pin, GPIO_MODE_T mode);
+/**
+ * @brief BSPGPIOFastModeInit。
+ * @param port 输入参数。
+ * @param pin 输入参数。
+ * @param mode 输入参数。
+ * @return 无返回值
+ */
 void BSP_GPIO_FastModeInit(GPIO_TypeDef *port, uint16_t pin, GPIO_MODE_T mode);
+/**
+ * @brief BSPGPIOInitEx。
+ * @param port 输入参数。
+ * @param pin 输入参数。
+ * @param mode 输入参数。
+ * @param alternate 输入参数。
+ * @return 无返回值
+ */
 void BSP_GPIO_InitEx(GPIO_TypeDef *port, uint16_t pin, GPIO_MODE_T mode, uint32_t alternate);
+/**
+ * @brief BSPTIMBase初始化。
+ * @param TIMx 输入参数。
+ * @param ulTime 输入参数。
+ * @param _PreemptionPriority 输入参数。
+ * @param _SubPriority 输入参数。
+ * @return 无返回值
+ */
 void BSP_TIM_Base_Init(TIM_TypeDef* TIMx, uint32_t ulTime, uint8_t _PreemptionPriority, uint8_t _SubPriority);
 
+/**
+ * @brief BSPNVIC初始化。
+ * @param irq 输入参数。
+ * @param preemption 输入参数。
+ * @param sub 输入参数。
+ * @return 无返回值
+ */
 void BSP_NVIC_Init(IRQn_Type irq, uint8_t preemption, uint8_t sub);
 
 /**

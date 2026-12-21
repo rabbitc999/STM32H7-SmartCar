@@ -6,8 +6,10 @@ ROOT=Path(__file__).resolve().parents[2]
 FW=ROOT/'STM32H743XIH6'
 OUT=ROOT/'Tests/h7tool/results/uart_hex_host'
 OUT.mkdir(parents=True,exist_ok=True)
+# 读取
 def read(p):return (FW/p).read_bytes().decode('latin1')
 def function(s,name):
+ """函数"""
  m=re.search(r'(?m)^(?:static )?(?:void|uint64_t|uint32_t) '+name+r'\(',s)
  assert m,name
  start=s.index('{',m.start());level=1;end=start+1
@@ -15,6 +17,7 @@ def function(s,name):
   level+=(s[end]=='{')-(s[end]=='}');end+=1
  return s[m.start():end]
 def build(name,source):
+ """构造"""
  src=OUT/(name+'.c');dll=OUT/(name+'.dll');src.write_bytes(source.encode('latin1'))
  subprocess.run(['D:/MINGW64_YACC/bin/gcc.exe','-std=c11','-shared','-O0','-Wall','-Wno-unused-parameter',str(src),'-o',str(dll)],check=True)
  return C.CDLL(str(dll))

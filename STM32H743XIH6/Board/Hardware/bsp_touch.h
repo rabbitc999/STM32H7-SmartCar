@@ -7,6 +7,9 @@
 
 #define TOUCH_MAX   5	//最大触摸点数
 
+/**
+  * @brief  类型定义
+  */
 typedef struct 
 {
 	uint8_t flag;			//	触摸标志位，为1时表示有触摸操作

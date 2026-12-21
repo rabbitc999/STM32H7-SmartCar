@@ -10,11 +10,34 @@
 extern "C" {
 #endif
 
+/**
+ * @brief Beep初始化。
+ * @return 无返回值
+ */
 void Beep_Init(void);
 
+/**
+ * @brief BeepPlay。
+ * @param onMs 输入参数。
+ * @param offMs 输入参数。
+ * @param cycles 输入参数。
+ * @return 无返回值
+ */
 void Beep_Play(uint32_t onMs, uint32_t offMs, uint32_t cycles);
+/**
+ * @brief Beep停止。
+ * @return 无返回值
+ */
 void Beep_Stop(void);
+/**
+ * @brief Beep使能。
+ * @return 无返回值
+ */
 void Beep_Enable(void);
+/**
+ * @brief Beep禁用。
+ * @return 无返回值
+ */
 void Beep_Disable(void);
 
 /* 蜂鸣器命令结构 */
@@ -29,6 +52,10 @@ typedef struct Beep_T
 } Beep_T;
 
 /* 声明定时器回调函数 */
+/**
+ * @brief BeepTick。
+ * @return 无返回值
+ */
 void Beep_Tick(void);
 
 #ifdef __cplusplus

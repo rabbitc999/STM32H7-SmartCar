@@ -35,16 +35,20 @@ static TIM_HandleTypeDef s_TimEncode[ENCODER_COUNT] = { 0 };
 
 /**
   * @brief  编码器初始化（配置TIM2/3/4/5为编码器模式并启动计数）
+  * @return 无返回值
   */
 void Encoder_Init(void)
 {
     TIM_Encoder_InitTypeDef sConfig = {
+        // TI1/TI2双通道计数，正交编码器每边沿都计数以提高分辨率
         .EncoderMode = TIM_ENCODERMODE_TI12,
         .IC1Selection = TIM_ICSELECTION_DIRECTTI,
         .IC1Prescaler = TIM_ICPSC_DIV1,
+        // 输入滤波取最大值，抑制编码器信号毛刺导致的误计数
         .IC1Filter = 0xF,
         .IC2Selection = TIM_ICSELECTION_DIRECTTI,
         .IC2Prescaler = TIM_ICPSC_DIV1,
+        // 与IC1一致，保证两路信号滤波对称
         .IC2Filter = 0xF
     };
 
@@ -135,6 +139,7 @@ void Encoder_Init(void)
   * @brief  获取指定编码器增量值（读取并清零计数值）
   * @param  index 编码器索引
   * @retval 指定编码器的增量值
+  * @return 指定编码器的增量值
   */
 int16_t Encoder_GetCounter(EncoderSelect_T index)
 {
@@ -174,6 +179,7 @@ int16_t Encoder_GetCounter(EncoderSelect_T index)
 
 /**
   * @brief  清零所有编码器的计数值
+  * @return 无返回值
   */
 void Encoder_Clear(void)
 {

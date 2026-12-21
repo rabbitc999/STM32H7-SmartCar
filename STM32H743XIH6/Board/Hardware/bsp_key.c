@@ -57,6 +57,7 @@ static KeySM_T s_KeySm[KEY_NUMBER];
 /**
   * @brief  MODE键输入函数
   * @retval 1 按键按下；0 按键释放
+  * @return 1 按键按下；0 按键释放
   */
 static uint8_t Key_ModeInput(void)
 {
@@ -66,6 +67,7 @@ static uint8_t Key_ModeInput(void)
 /**
   * @brief  ENTER键输入函数
   * @retval 1 按键按下；0 按键释放
+  * @return 1 按键按下；0 按键释放
   */
 static uint8_t Key_EnterInput(void)
 {
@@ -75,6 +77,7 @@ static uint8_t Key_EnterInput(void)
 /**
   * @brief  UP键输入函数
   * @retval 1 按键按下；0 按键释放
+  * @return 1 按键按下；0 按键释放
   */
 static uint8_t Key_UpInput(void)
 {
@@ -84,6 +87,7 @@ static uint8_t Key_UpInput(void)
 /**
   * @brief  DOWN键输入函数
   * @retval 1 按键按下；0 按键释放
+  * @return 1 按键按下；0 按键释放
   */
 static uint8_t Key_DownInput(void)
 {
@@ -94,6 +98,7 @@ static uint8_t Key_DownInput(void)
   * @brief  按键硬件初始化
   * @note   初始化所有按键相关的GPIO引脚，配置为输入模式并设置上下拉电阻，
   *         使能GPIO时钟、配置上下拉、初始化所有按键状态机
+  * @return 无返回值
   */
 void Key_Init(void)
 {
@@ -127,6 +132,7 @@ void Key_Init(void)
   * @retval KEY_VOLATGE_PRESSED 按键按下
   * @retval KEY_VOLATGE_RELEASED 按键释放
   * @note   读取指定按键的GPIO引脚电平，返回对应的电压状态
+  * @return KEY_VOLATGE_PRESSED 按键按下
   */
 KeyVolatge_T Key_GetVoltage(KeyEnum_T key)
 {
@@ -161,6 +167,10 @@ volatile uint32_t g_KeyScanCount = 0;
 volatile uint32_t g_KeyLastScanUs = 0;
 volatile uint32_t g_KeyMaxScanUs = 0;
 
+/**
+  * @brief  按键状态机处理函数
+  * @return 无返回值
+  */
 void Key_Tick(void)
 {
     uint64_t startTick = Timer_GetTicks();
@@ -178,6 +188,7 @@ void Key_Tick(void)
   * @brief  获取按键状态机指针
   * @param  key 按键枚举值
   * @retval 指向按键状态机的指针，无效时返回NULL
+  * @return 指向按键状态机的指针，无效时返回NULL
   */
 KeySM_T *Key_GetSm(KeyEnum_T key)
 {
@@ -266,6 +277,7 @@ void Key_SetIdleCallback(KeyEnum_T key, void (*callback)(void))
   * @brief  检测按键单击事件
   * @param  key 按键枚举值
   * @retval 1 检测到单击事件；0 未检测到
+  * @return 1 检测到单击事件；0 未检测到
   */
 uint8_t Key_IsClicked(KeyEnum_T key)
 {
@@ -277,6 +289,7 @@ uint8_t Key_IsClicked(KeyEnum_T key)
   * @brief  检测按键双击事件
   * @param  key 按键枚举值
   * @retval 1 检测到双击事件；0 未检测到
+  * @return 1 检测到双击事件；0 未检测到
   */
 uint8_t Key_IsDoubleClicked(KeyEnum_T key)
 {
@@ -288,6 +301,7 @@ uint8_t Key_IsDoubleClicked(KeyEnum_T key)
   * @brief  检测按键长按事件
   * @param  key 按键枚举值
   * @retval 1 检测到长按事件；0 未检测到
+  * @return 1 检测到长按事件；0 未检测到
   */
 uint8_t Key_IsLongPressed(KeyEnum_T key)
 {
@@ -299,6 +313,7 @@ uint8_t Key_IsLongPressed(KeyEnum_T key)
   * @brief  检测按键连击事件
   * @param  key 按键枚举值
   * @retval 1 检测到连击事件；0 未检测到
+  * @return 1 检测到连击事件；0 未检测到
   */
 uint8_t Key_IsRepeated(KeyEnum_T key)
 {
@@ -311,6 +326,7 @@ uint8_t Key_IsRepeated(KeyEnum_T key)
   * @param  key 按键枚举值
   * @param  event 事件类型
   * @retval 1 检测到指定事件；0 未检测到
+  * @return 1 检测到指定事件；0 未检测到
   */
 uint8_t Key_HasEvent(KeyEnum_T key, KeyEvent_T event)
 {
@@ -322,6 +338,7 @@ uint8_t Key_HasEvent(KeyEnum_T key, KeyEvent_T event)
   * @brief  检测按键是否具有事件
   * @param  key 按键枚举值
   * @retval 1 检测到指定事件；0 未检测到
+  * @return 1 检测到指定事件；0 未检测到
   */
 uint8_t Key_IsAction(KeyEnum_T key)
 {
@@ -333,6 +350,7 @@ uint8_t Key_IsAction(KeyEnum_T key)
   * @brief  清除按键特定事件
   * @param  key 按键枚举值
   * @param  event 要清除的事件类型
+  * @return 无返回值
   */
 void Key_ClearEvent(KeyEnum_T key, KeyEvent_T event)
 {
@@ -343,6 +361,7 @@ void Key_ClearEvent(KeyEnum_T key, KeyEvent_T event)
 /**
   * @brief  重置按键状态机状态
   * @param  key 按键枚举值
+  * @return 无返回值
   */
 void Key_ResetState(KeyEnum_T key)
 {
@@ -353,6 +372,7 @@ void Key_ResetState(KeyEnum_T key)
 /**
   * @brief  检测任意按键是否具有事件
   * @retval 1 检测到指定事件；0 未检测到
+  * @return 1 检测到指定事件；0 未检测到
   */
 uint8_t Key_IsAnyKeyPressed(void)
 {
@@ -371,6 +391,7 @@ uint8_t Key_IsAnyKeyPressed(void)
   * @param  event 要设置的事件类型
   * @note   此函数用于设置指定的事件标志，常用于虚拟按键的事件触发，
   *         可以用于模拟物理按键的按下、释放等操作，适用于自动化测试或软件触发的按键事件
+  * @return 无返回值
   */
 void Key_SetEvent(KeyEnum_T key, KeyEvent_T event)
 {
@@ -380,6 +401,7 @@ void Key_SetEvent(KeyEnum_T key, KeyEvent_T event)
 
 /**
   * @brief  清除所有按键事件
+  * @return 无返回值
   */
 void Key_ClearAll(void)
 {

@@ -18,8 +18,21 @@ float g_RemoteBatteryVoltage = 0;  // 遥控器电池电压
 
 #define IMU_DEAD 10  // IMU的角度死区
 
+/**
+ * @brief DataProcess。
+ * @param Value 输入参数。
+ * @return 函数执行结果。
+ */
 int8_t DataProcess(float Value);
+/**
+ * @brief Task1Action。
+ * @return 无返回值
+ */
 void Task1_Action(void);
+/**
+ * @brief Task2Action。
+ * @return 无返回值
+ */
 void Task2_Action(void);
 
 /**
@@ -159,6 +172,7 @@ void Task1_Action(void)
     if (Key_Check(KEY_CAR_AUTO_FORWARD, KEY_SINGLE)) { CAR_AUTO = 1; }
 
     // 构造数据包
+    // 固定 0xAA 包头 + 0x55 包尾，接收端据此校验帧完整性，丢弃串扰或半帧
     NRF24L01_TxPacket[0] = 0xAA;  // 包头
     NRF24L01_TxPacket[1] = S1_DELTA;
     NRF24L01_TxPacket[2] = S2_DELTA;
@@ -244,6 +258,11 @@ void Task2_Action(void)
 }
 
 /* 陀螺仪数据处理函数 */
+/**
+ * @brief DataProcess。
+ * @param Value 输入参数。
+ * @return 函数执行结果。
+ */
 int8_t DataProcess(float Value)
 {
     /* 设定一个死区区间，确保IMU水平时值为0 */
@@ -268,6 +287,10 @@ int8_t DataProcess(float Value)
     return Value;
 }
 
+/**
+ * @brief 任务循环。
+ * @return 无返回值
+ */
 void Task_Loop(void)
 {
     if (g_Task1_ActionFlag)
@@ -283,6 +306,10 @@ void Task_Loop(void)
 }
 
 // 定时器中断服务函数
+/**
+ * @brief 任务 Tick。
+ * @return 无返回值
+ */
 void Task_Tick(void)
 {
     static uint16_t Task1_Counter = 0, Task2_Counter = 0, RTC_Counter = 0;

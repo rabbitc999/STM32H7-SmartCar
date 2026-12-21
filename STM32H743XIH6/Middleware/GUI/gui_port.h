@@ -108,6 +108,11 @@ uint32_t GUI_GetDiffMs(uint32_t current);
 void GUI_Init(void);
 void GUI_Loop(void);
 
+/**
+ * @brief  交换 16 位整数的字节序（大小端转换）
+ * @param  num 待转换的 16 位整数
+ * @retval 字节序交换后的值
+ */
 __STATIC_INLINE uint16_t GUI_SwapBytes(uint16_t num)
 {
     return (num << 8) | (num >> 8);

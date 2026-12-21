@@ -13,6 +13,10 @@ extern "C" {
 /* 使用 MicroLIB 时由应用侧实现 fputc，不使用本重定向 */
 #define RETARGET_USE_MICRO_LIB   0
 
+/**
+  * @brief  Retarget初始化（Retarget_Init）
+  * @return 无返回值
+  */
 void Retarget_Init(void);
 
 #ifdef __cplusplus

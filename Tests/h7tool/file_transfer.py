@@ -2,12 +2,18 @@
 import argparse,os,struct,time,zlib,secrets
 from pathlib import Path
 
+# 文件传输命令字；设备端按此字节路由到 FatFs 处理函数
 COMMAND=0x12
+# 协议统一使用大端 32 位整数字段
 be=lambda value:struct.pack('>I',value)
 class FileTransfer:
+    """数据结构/类：文件 传输"""
     def __init__(self,serial_port,timeout=4,retries=3):
+        """初始化实例"""
         self.port=serial_port;self.timeout=timeout;self.retries=retries;self.sequence=secrets.randbits(32)
     def receive(self,deadline):
+        """接收"""
+        # 帧以 0x55 0xAA 前导码起始；逐字节同步，避免把负载数据误判为帧头
         while time.monotonic()<deadline:
             byte=self.port.read(1)
             if byte!=b'\x55':continue
@@ -15,19 +21,25 @@ class FileTransfer:
             header=self.read_exact(12,deadline)
             if len(header)!=12:return None
             size=int.from_bytes(header[2:4],'big')
+            # 单帧负载上限 4084，留出帧头/校验/尾标志后不超过 HID 报告长度
             if size>4084:continue
             tail=self.read_exact(size+6,deadline)
             if len(tail)!=size+6:return None
+            # 帧尾 0xFF 0xFE + 4 字节 CRC32；校验整帧拒绝半包或噪声干扰
             if tail[-2:]!=b'\xff\xfe' or zlib.crc32(header+tail[:-6])!=int.from_bytes(tail[-6:-2],'big'):continue
             return header[0],header[1],tail[:-6]
         return None
     def read_exact(self,size,deadline):
+        """读取 精确"""
         data=bytearray()
         while len(data)<size and time.monotonic()<deadline:data+=self.port.read(size-len(data))
         return bytes(data)
     def request(self,function,payload=b''):
+        """请求"""
+        # 32 位随机序号自增，用于把响应与请求一一配对，避免旧包串扰
         self.sequence=(self.sequence+1)&0xFFFFFFFF
         request=be(self.sequence)+payload
+        # 函数码最高位(0x80)标记响应；8 字节保留位与设备端协议对齐
         body=bytes([COMMAND,function])+struct.pack('>H',len(request))+b'\0'*8+request
         frame=b'\x55\xaa'+body+be(zlib.crc32(body))+b'\xff\xfe'
         for attempt in range(self.retries):
@@ -41,10 +53,12 @@ class FileTransfer:
                 return data[6:]
         raise TimeoutError(f'no valid response after {self.retries} attempts (operation {function})')
     def stat(self,path):
+        """查询状态"""
         data=self.request(0,path.encode('ascii'))
         if len(data)!=5:raise RuntimeError('invalid stat response')
         return int.from_bytes(data[:4],'big'),data[4]
     def upload(self,source,destination):
+        """上传"""
         size=source.stat().st_size
         if size>0xFFFFFFFF:raise ValueError('file exceeds protocol size limit')
         crc=0
@@ -70,6 +84,7 @@ class FileTransfer:
                 except Exception:pass
         return size,crc
     def download(self,source,destination):
+        """下载"""
         if destination.exists():raise FileExistsError(destination)
         temporary=destination.with_name(destination.name+'.part')
         # Reserve a new local temporary file before opening the remote session.
@@ -96,6 +111,7 @@ class FileTransfer:
         return offset,crc
 
 def main():
+    """程序主入口"""
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port',required=True,help='Serial port, e.g. COM5')
     parser.add_argument('--baud',type=int,default=115200)

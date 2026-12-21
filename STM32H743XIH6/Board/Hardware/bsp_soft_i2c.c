@@ -13,15 +13,18 @@
 
 /**
   * @brief  I2C延时函数
+  * @return 无返回值
   */
 static void I2C_Delay(void)
 {
+    // 标准I2C约100kHz，半周期约5us；10us留足建立/保持时间
     DWT_DelayUs(10);
 }
 
 /**
   * @brief  设置SCL电平
   * @param  pinState SCL引脚电平状态(0或1)
+  * @return 无返回值
   */
 static void SoftI2C_WR_SCL(uint8_t pinState)
 {
@@ -32,6 +35,7 @@ static void SoftI2C_WR_SCL(uint8_t pinState)
 /**
   * @brief  设置SDA电平
   * @param  pinState SDA引脚电平状态(0或1)
+  * @return 无返回值
   */
 static void SoftI2C_WR_SDA(uint8_t pinState)
 {
@@ -42,6 +46,7 @@ static void SoftI2C_WR_SDA(uint8_t pinState)
 /**
   * @brief  读取SDA引脚状态
   * @retval  SDA引脚状态(0或1)
+  * @return SDA引脚状态(0或1)
   */
 static uint8_t SoftI2C_RD_SDA(void)
 {
@@ -64,6 +69,7 @@ static uint8_t SoftI2C_RD_SDA(void)
 
 /**
   * @brief  发送起始信号
+  * @return 无返回值
   */
 void SoftI2C_Start(void)
 {
@@ -75,6 +81,7 @@ void SoftI2C_Start(void)
 
 /**
   * @brief  发送停止信号
+  * @return 无返回值
   */
 void SoftI2C_Stop(void)
 {
@@ -86,6 +93,7 @@ void SoftI2C_Stop(void)
 /**
   * @brief  发送一个字节
   * @param  Byte 要发送的字节
+  * @return 无返回值
   */
 void SoftI2C_SendByte(uint8_t Byte)
 {
@@ -101,6 +109,7 @@ void SoftI2C_SendByte(uint8_t Byte)
 /**
   * @brief  接收一个字节
   * @retval  接收到的字节
+  * @return 接收到的字节
   */
 uint8_t SoftI2C_ReceiveByte(void)
 {
@@ -118,6 +127,7 @@ uint8_t SoftI2C_ReceiveByte(void)
 /**
   * @brief  发送应答信号
   * @param  AckBit 应答位(0-应答, 1-非应答)
+  * @return 无返回值
   */
 void SoftI2C_SendAck(uint8_t AckBit)
 {
@@ -129,6 +139,7 @@ void SoftI2C_SendAck(uint8_t AckBit)
 /**
   * @brief  接收应答信号
   * @retval  0-收到应答, 1-收到非应答
+  * @return 0-收到应答, 1-收到非应答
   */
 uint8_t SoftI2C_ReceiveAck(void)
 {
@@ -143,6 +154,7 @@ uint8_t SoftI2C_ReceiveAck(void)
 /**
   * @brief  初始化软件I2C设备
   * @retval  操作结果
+  * @return 操作结果
   */
 int8_t SoftI2C_Init(void)
 {
@@ -159,6 +171,7 @@ int8_t SoftI2C_Init(void)
 
 /**
   * @brief  开启互斥锁
+  * @return 无返回值
   */
 void SoftI2C_Lock(void)
 {
@@ -167,6 +180,7 @@ void SoftI2C_Lock(void)
 
 /**
   * @brief  释放互斥锁
+  * @return 无返回值
   */
 void SoftI2C_UnLock(void)
 {
@@ -179,6 +193,7 @@ void SoftI2C_UnLock(void)
   * @param  regAddr 寄存器地址
   * @param  data 要写入的数据
   * @retval  操作结果
+  * @return 操作结果
   */
 int8_t SoftI2C_WriteByte(uint8_t devAddr, uint8_t regAddr, uint8_t data)
 {
@@ -233,6 +248,7 @@ int8_t SoftI2C_WriteByte(uint8_t devAddr, uint8_t regAddr, uint8_t data)
   * @param  regAddr 寄存器地址
   * @param  data 读取数据的缓冲区指针
   * @retval  操作结果
+  * @return 操作结果
   */
 int8_t SoftI2C_ReadByte(uint8_t devAddr, uint8_t regAddr, uint8_t *data)
 {
@@ -289,6 +305,7 @@ int8_t SoftI2C_ReadByte(uint8_t devAddr, uint8_t regAddr, uint8_t *data)
   * @param  devAddr 设备地址(7位)
   * @param  regAddr 寄存器地址
   * @retval  读取的数据
+  * @return 读取的数据
   */
 int8_t SoftI2C_ReadReg(uint8_t devAddr, uint8_t regAddr)
 {
@@ -304,6 +321,7 @@ int8_t SoftI2C_ReadReg(uint8_t devAddr, uint8_t regAddr)
   * @param  data 要写入的数据缓冲区指针
   * @param  length 数据长度
   * @retval  操作结果
+  * @return 操作结果
   */
 int8_t SoftI2C_WriteMultiBytes(uint8_t devAddr, uint8_t regAddr, const uint8_t *data, uint16_t length)
 {
@@ -363,6 +381,7 @@ int8_t SoftI2C_WriteMultiBytes(uint8_t devAddr, uint8_t regAddr, const uint8_t *
   * @param  data 读取数据的缓冲区指针
   * @param  length 要读取的数据长度
   * @retval  操作结果
+  * @return 操作结果
   */
 int8_t SoftI2C_ReadMultiBytes(uint8_t devAddr, uint8_t regAddr, uint8_t *data, uint16_t length)
 {
@@ -428,6 +447,7 @@ int8_t SoftI2C_ReadMultiBytes(uint8_t devAddr, uint8_t regAddr, uint8_t *data, u
   * @brief  探测I2C设备是否存在
   * @param  devAddr 设备地址(7位)
   * @retval  操作结果(存在:SOFT_I2C_RESULT_OK, 不存在:SOFT_I2C_RESULT_NACK)
+  * @return 操作结果(存在:SOFT_I2C_RESULT_OK, 不存在:SOFT_I2C_RESULT_NACK)
   */
 int8_t SoftI2C_ProbeDevice(uint8_t devAddr)
 {

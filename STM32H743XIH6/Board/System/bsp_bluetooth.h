@@ -12,6 +12,9 @@ extern "C" {
 #define BLUETOOTH_STATE_PIN       GPIO_PIN_4
 #define BLUETOOTH_STATE_GPIO_PORT GPIOD
 
+/**
+  * @brief  BluetoothState类型定义
+  */
 typedef enum __BluetoothState_T
 {
     BLUETOOTH_STATE_INIT,
@@ -33,6 +36,9 @@ typedef enum __BluetoothState_T
     BLUETOOTH_STATE_COMPLETE,
 } BluetoothState_T;
 
+/**
+  * @brief  Bluetooth类型定义
+  */
 typedef struct __Bluetooth_T
 {
     char *ConnectName;       // 设备连接名称
@@ -46,9 +52,29 @@ typedef struct __Bluetooth_T
     BluetoothState_T State;  // 当前状态
 } Bluetooth_T;
 
+/**
+  * @brief  设置蓝牙设备配置参数
+  * @param  Name 设备名称字符串
+  * @param  password 设备密码字符串
+  * @param  role 设备角色字符串 ("MASTER", "SLAVE", "LOOPBACK")
+  * @param  baudrate 波特率数值
+  * @return 无返回值
+  */
 void Bluetooth_SetConfig(char *Name, char *password, char *role, uint32_t baudrate);
+/**
+  * @brief  蓝牙状态机处理函数（通过AT命令依次完成初始化、名称、密码、角色及串口参数配置）
+  * @return 无返回值
+  */
 void Bluetooth_StateMachine(void);
+/**
+  * @brief  检查蓝牙初始化是否完成
+  * @return 返回处理结果
+  */
 uint8_t Bluetooth_IsInitComplete(void);
+/**
+  * @brief  初始化蓝牙模块GPIO（EN使能引脚、STATE状态引脚）并复位状态机
+  * @return 无返回值
+  */
 void Bluetooth_Init(void);
 
 #ifdef __cplusplus

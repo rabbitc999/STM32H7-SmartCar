@@ -12,6 +12,10 @@
 #include "ch32v30x_it.h"
 #include "task.h"
 
+/**
+ * @brief USART1IRQHandler。
+ * @return 无返回值
+ */
 void USART1_IRQHandler(void)
 {
     if(USART_GetITStatus(USART1, USART_IT_RXNE) != RESET)
@@ -19,6 +23,10 @@ void USART1_IRQHandler(void)
         USART_ClearITPendingBit(USART1, USART_IT_RXNE);
     }
 }
+/**
+ * @brief USART2IRQHandler。
+ * @return 无返回值
+ */
 void USART2_IRQHandler(void)
 {
     if(USART_GetITStatus(USART2, USART_IT_RXNE) != RESET)
@@ -26,6 +34,10 @@ void USART2_IRQHandler(void)
         USART_ClearITPendingBit(USART2, USART_IT_RXNE);
     }
 }
+/**
+ * @brief USART3IRQHandler。
+ * @return 无返回值
+ */
 void USART3_IRQHandler(void)
 {
     if(USART_GetITStatus(USART3, USART_IT_RXNE) != RESET)
@@ -33,6 +45,10 @@ void USART3_IRQHandler(void)
         USART_ClearITPendingBit(USART3, USART_IT_RXNE);
     }
 }
+/**
+ * @brief UART4IRQHandler。
+ * @return 无返回值
+ */
 void UART4_IRQHandler (void)
 {
     if(USART_GetITStatus(UART4, USART_IT_RXNE) != RESET)
@@ -40,6 +56,10 @@ void UART4_IRQHandler (void)
         USART_ClearITPendingBit(UART4, USART_IT_RXNE);
     }
 }
+/**
+ * @brief UART5IRQHandler。
+ * @return 无返回值
+ */
 void UART5_IRQHandler (void)
 {
     if(USART_GetITStatus(UART5, USART_IT_RXNE) != RESET)
@@ -47,6 +67,10 @@ void UART5_IRQHandler (void)
         USART_ClearITPendingBit(UART5, USART_IT_RXNE); // @suppress("Symbol is not resolved")
     }
 }
+/**
+ * @brief UART6IRQHandler。
+ * @return 无返回值
+ */
 void UART6_IRQHandler (void)
 {
     if(USART_GetITStatus(UART6, USART_IT_RXNE) != RESET)
@@ -54,6 +78,10 @@ void UART6_IRQHandler (void)
         USART_ClearITPendingBit(UART6, USART_IT_RXNE);
     }
 }
+/**
+ * @brief UART7IRQHandler。
+ * @return 无返回值
+ */
 void UART7_IRQHandler (void)
 {
     if(USART_GetITStatus(UART7, USART_IT_RXNE) != RESET)
@@ -61,6 +89,10 @@ void UART7_IRQHandler (void)
         USART_ClearITPendingBit(UART7, USART_IT_RXNE);
     }
 }
+/**
+ * @brief UART8IRQHandler。
+ * @return 无返回值
+ */
 void UART8_IRQHandler (void)
 {
     if(USART_GetITStatus(UART8, USART_IT_RXNE) != RESET)
@@ -69,6 +101,10 @@ void UART8_IRQHandler (void)
     }
 }
 
+/**
+ * @brief DVPIRQHandler。
+ * @return 无返回值
+ */
 void DVP_IRQHandler(void)
 {
     if (DVP->IFR & RB_DVP_IF_FRM_DONE)
@@ -76,6 +112,10 @@ void DVP_IRQHandler(void)
         DVP->IFR &= ~RB_DVP_IF_FRM_DONE;
     }
 }
+/**
+ * @brief EXTI0IRQHandler。
+ * @return 无返回值
+ */
 void EXTI0_IRQHandler(void)
 {
     if(EXTI_GetITStatus(EXTI_Line0) != RESET)
@@ -84,6 +124,10 @@ void EXTI0_IRQHandler(void)
     }
 }
 
+/**
+ * @brief EXTI1IRQHandler。
+ * @return 无返回值
+ */
 void EXTI1_IRQHandler(void)
 {
     if(EXTI_GetITStatus(EXTI_Line1) != RESET)
@@ -92,6 +136,10 @@ void EXTI1_IRQHandler(void)
     }
 }
 
+/**
+ * @brief EXTI2IRQHandler。
+ * @return 无返回值
+ */
 void EXTI2_IRQHandler(void)
 {
     if(EXTI_GetITStatus(EXTI_Line2) != RESET)
@@ -100,6 +148,10 @@ void EXTI2_IRQHandler(void)
     }
 }
 
+/**
+ * @brief EXTI3IRQHandler。
+ * @return 无返回值
+ */
 void EXTI3_IRQHandler(void)
 {
     if(EXTI_GetITStatus(EXTI_Line3) != RESET)
@@ -108,6 +160,10 @@ void EXTI3_IRQHandler(void)
     }
 }
 
+/**
+ * @brief EXTI4IRQHandler。
+ * @return 无返回值
+ */
 void EXTI4_IRQHandler(void)
 {
     if(EXTI_GetITStatus(EXTI_Line4) != RESET)
@@ -116,6 +172,10 @@ void EXTI4_IRQHandler(void)
     }
 }
 
+/**
+ * @brief EXTI95IRQHandler。
+ * @return 无返回值
+ */
 void EXTI9_5_IRQHandler(void)
 {
     if(EXTI_GetITStatus(EXTI_Line5) != RESET)
@@ -141,6 +201,10 @@ void EXTI9_5_IRQHandler(void)
 
 }
 
+/**
+ * @brief EXTI1510IRQHandler。
+ * @return 无返回值
+ */
 void EXTI15_10_IRQHandler(void)
 {
     if(EXTI_GetITStatus(EXTI_Line10) != RESET)
@@ -170,6 +234,10 @@ void EXTI15_10_IRQHandler(void)
     }
 }
 
+/**
+ * @brief TIM1UPIRQHandler。
+ * @return 无返回值
+ */
 void TIM1_UP_IRQHandler(void)
 {
     if(TIM_GetITStatus(TIM1, TIM_IT_Update) != RESET)
@@ -179,6 +247,10 @@ void TIM1_UP_IRQHandler(void)
 }
 
 
+/**
+ * @brief TIM2IRQHandler。
+ * @return 无返回值
+ */
 void TIM2_IRQHandler(void)
 {
     if(TIM_GetITStatus(TIM2, TIM_IT_Update) != RESET)
@@ -187,6 +259,10 @@ void TIM2_IRQHandler(void)
     }
 }
 
+/**
+ * @brief TIM3IRQHandler。
+ * @return 无返回值
+ */
 void TIM3_IRQHandler(void)
 {
     if(TIM_GetITStatus(TIM3, TIM_IT_Update) != RESET)
@@ -195,6 +271,10 @@ void TIM3_IRQHandler(void)
     }
 }
 
+/**
+ * @brief TIM4IRQHandler。
+ * @return 无返回值
+ */
 void TIM4_IRQHandler(void)
 {
     if(TIM_GetITStatus(TIM4, TIM_IT_Update) != RESET)
@@ -203,6 +283,10 @@ void TIM4_IRQHandler(void)
     }
 }
 
+/**
+ * @brief TIM5IRQHandler。
+ * @return 无返回值
+ */
 void TIM5_IRQHandler(void)
 {
     if(TIM_GetITStatus(TIM5, TIM_IT_Update) != RESET)
@@ -211,6 +295,10 @@ void TIM5_IRQHandler(void)
     }
 }
 
+/**
+ * @brief TIM6IRQHandler。
+ * @return 无返回值
+ */
 void TIM6_IRQHandler(void)
 {
     if(TIM_GetITStatus(TIM6, TIM_IT_Update) != RESET)
@@ -220,6 +308,10 @@ void TIM6_IRQHandler(void)
     }
 }
 
+/**
+ * @brief TIM7IRQHandler。
+ * @return 无返回值
+ */
 void TIM7_IRQHandler(void)
 {
     if(TIM_GetITStatus(TIM7, TIM_IT_Update) != RESET)
@@ -229,6 +321,10 @@ void TIM7_IRQHandler(void)
 }
 
 
+/**
+ * @brief TIM8UPIRQHandler。
+ * @return 无返回值
+ */
 void TIM8_UP_IRQHandler(void)
 {
     if(TIM_GetITStatus(TIM8, TIM_IT_Update) != RESET)
@@ -237,6 +333,10 @@ void TIM8_UP_IRQHandler(void)
     }
 }
 
+/**
+ * @brief TIM9UPIRQHandler。
+ * @return 无返回值
+ */
 void TIM9_UP_IRQHandler(void)
 {
     if(TIM_GetITStatus(TIM9, TIM_IT_Update) != RESET)
@@ -246,6 +346,10 @@ void TIM9_UP_IRQHandler(void)
 }
 
 
+/**
+ * @brief TIM10UPIRQHandler。
+ * @return 无返回值
+ */
 void TIM10_UP_IRQHandler(void)
 {
     if(TIM_GetITStatus(TIM10, TIM_IT_Update) != RESET)
@@ -254,6 +358,10 @@ void TIM10_UP_IRQHandler(void)
     }
 }
 
+/**
+ * @brief NMI处理函数。
+ * @return 无返回值
+ */
 void NMI_Handler(void)
 {
   while (1)
@@ -261,6 +369,10 @@ void NMI_Handler(void)
   }
 }
 
+/**
+ * @brief HardFault处理函数。
+ * @return 无返回值
+ */
 void HardFault_Handler(void)
 {
     uint32_t v_mepc, v_mcause, v_mtval;

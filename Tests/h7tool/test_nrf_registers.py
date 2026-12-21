@@ -3,11 +3,13 @@ exec(open('Tests/h7tool/live_storage_swd_test.py',encoding='utf-8-sig').read().s
 out=root/'Tests/h7tool/results/nrf_registers';out.mkdir(exist_ok=True)
 from pyocd.core.target import Target
 regs=[*['r'+str(i) for i in range(13)],'lr','pc','xpsr','msp','psp','control','primask','basepri','faultmask','fpscr',*['s'+str(i) for i in range(32)]]
+# 在 SRAM 中放置断点停机向量/数据缓冲/独立栈，避免改写目标程序自身内存
 STOP=0x20014000;DATA=STOP+64;STACK=0x20017fe0
 result={'transport':'H7TOOL SWD calling existing MCU bit-banged SPI driver','radioTrafficTested':False}
 with s:
  t=s.target
  # Stop only in Thread mode, outside the radio coroutine.
+ # 仅在线程态且非 NRF 任务时停机，防止在 SPI 事务中途打断留下总线半状态
  for attempt in range(100):
   t.halt()
   if not(t.read_core_register_raw('xpsr')&511) and t.read32(sy['current'])!=6:break
@@ -25,6 +27,7 @@ with s:
  t.write32(task+176,(t.read32(sy['g_RunTimerTicks'])+0x7fffffff)&0xffffffff);t.write8(task+192,4)
  t.write16(STOP,0xbe00)
  def call(name,*args):
+  """call"""
   assert name in sy,name
   t.write32(0x58004800,0xaaaa)
   names=['r0','r1','r2','r3','lr','pc','msp','control','primask','basepri','faultmask','xpsr']
@@ -37,12 +40,16 @@ with s:
   pc=t.read_core_register_raw('pc')&~1
   if pc not in (STOP,STOP+2):raise RuntimeError((name,hex(pc),hex(t.read32(0xe000ed28))))
   return t.read_core_register_raw('r0')&255
+ # 读取
  def read(reg):return call('NRF24L01_ReadReg',reg)
+ # 写入
  def write(reg,value):call('NRF24L01_WriteReg',reg,value)
  def read_many(reg,n=5):
+  """读取 many"""
   call('NRF24L01_ReadRegs',reg,DATA,n)
   return t.read_memory_block8(DATA,n)
  def write_many(reg,values):
+  """写入 many"""
   t.write_memory_block8(DATA,values);call('NRF24L01_WriteRegs',reg,DATA,len(values))
  backup={};addresses={};restored=False
  try:

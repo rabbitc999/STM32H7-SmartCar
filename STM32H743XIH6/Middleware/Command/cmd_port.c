@@ -5,6 +5,12 @@
 #include "car.h"
 
 
+/**
+ * @brief  显示CMD十六进制
+ * @param  comX 串口编号
+ * @param  packet packet 数据指针
+ * @return 无返回值
+ */
 void CMD_HexShow(uint16_t comX, CmdHexDataPacket_T *packet);
 
 CMD_T g_CMD = { 0 };
@@ -14,6 +20,7 @@ CMD_T g_CMD = { 0 };
  * @param comX 串口号
  * @param array 数据数组
  * @param length 数据长度
+  * @return 无返回值
  */
 void CMD_SendArray(uint16_t comX, uint8_t *array, uint16_t length)
 {
@@ -24,6 +31,7 @@ void CMD_SendArray(uint16_t comX, uint8_t *array, uint16_t length)
  * @brief 格式化输出
  * @param comX 串口号
  * @param format 格式化字符串
+  * @return 无返回值
  */
 void CMD_Printf(uint16_t comX, char *format, ...)
 {
@@ -38,6 +46,7 @@ void CMD_Printf(uint16_t comX, char *format, ...)
  * @param comX 串口号
  * @param array 数据数组
  * @param size 数据大小
+  * @return 无返回值
  */
 void UART_RxCpltCallback(UartPort_T comX, uint8_t *array, uint32_t size)
 {
@@ -64,6 +73,7 @@ void UART_RxCpltCallback(UartPort_T comX, uint8_t *array, uint32_t size)
 /**
  * @brief 输出数据
  * @param comX: 串口号
+  * @return 无返回值
  */
 void CMD_OutputData(uint8_t comX)
 {
@@ -87,6 +97,7 @@ void CMD_OutputData(uint8_t comX)
  * @brief HEX空闲读取函数
  * @param comX: 串口号
  * @param ch: 当前字符输入
+  * @return 无返回值
  */
 __weak void CMD_IDLE_Read(UartPort_T comX, char ch)
 {

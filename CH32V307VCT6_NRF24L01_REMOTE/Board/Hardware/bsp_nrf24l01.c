@@ -65,6 +65,9 @@ uint8_t NRF24L01_RxPacket[NRF24L01_RX_PACKET_WIDTH];				//接收数据包
  * 说    明：当上层函数需要写CE时，此函数会被调用
  *           用户需要根据参数传入的值，将CE置为高电平或者低电平
  *           当参数传入0时，置CE为低电平，当参数传入1时，置CE为高电平
+ * @brief NRF24L01WCE。
+ * @param BitValue 输入参数。
+ * @return 无返回值
  */
 void NRF24L01_W_CE(uint8_t BitValue)
 {
@@ -79,6 +82,9 @@ void NRF24L01_W_CE(uint8_t BitValue)
  * 说    明：当上层函数需要写CSN时，此函数会被调用
  *           用户需要根据参数传入的值，将CSN置为高电平或者低电平
  *           当参数传入0时，置CSN为低电平，当参数传入1时，置CSN为高电平
+ * @brief NRF24L01WCSN。
+ * @param BitValue 输入参数。
+ * @return 无返回值
  */
 void NRF24L01_W_CSN(uint8_t BitValue)
 {
@@ -93,6 +99,9 @@ void NRF24L01_W_CSN(uint8_t BitValue)
  * 说    明：当上层函数需要写SCK时，此函数会被调用
  *           用户需要根据参数传入的值，将SCK置为高电平或者低电平
  *           当参数传入0时，置SCK为低电平，当参数传入1时，置SCK为高电平
+ * @brief NRF24L01WSCK。
+ * @param BitValue 输入参数。
+ * @return 无返回值
  */
 void NRF24L01_W_SCK(uint8_t BitValue)
 {
@@ -107,6 +116,9 @@ void NRF24L01_W_SCK(uint8_t BitValue)
  * 说    明：当上层函数需要写MOSI时，此函数会被调用
  *           用户需要根据参数传入的值，将MOSI置为高电平或者低电平
  *           当参数传入0时，置MOSI为低电平，当参数传入1时，置MOSI为高电平
+ * @brief NRF24L01WMOSI。
+ * @param BitValue 输入参数。
+ * @return 无返回值
  */
 void NRF24L01_W_MOSI(uint8_t BitValue)
 {
@@ -121,6 +133,8 @@ void NRF24L01_W_MOSI(uint8_t BitValue)
  * 说    明：当上层函数需要读MISO时，此函数会被调用
  *           用户需要读取MISO引脚，返回此引脚的高低电平状态
  *           当MISO为高电平时，返回1，当MISO为低电平时，返回0
+ * @brief NRF24L01RMISO。
+ * @return 函数执行结果。
  */
 uint8_t NRF24L01_R_MISO(void)
 {
@@ -138,6 +152,8 @@ uint8_t NRF24L01_R_MISO(void)
  * 返 回 值：无
  * 说    明：当上层函数需要初始化时，此函数会被调用
  *           用户需要将CSN、CE、MISO、SCK引脚初始化为推挽输出模式，MISO引脚初始化为上拉输入模式
+ * @brief NRF24L01GPIO初始化。
+ * @return 无返回值
  */
 void NRF24L01_GPIO_Init(void)
 {
@@ -164,6 +180,9 @@ void NRF24L01_GPIO_Init(void)
   * 函    数：SPI交换一个字节
   * 参    数：Byte 要发送的一个字节数据，范围：0x00~0xFF
   * 返 回 值：接收得到的一个字节数据，范围：0x00~0xFF
+ * @brief NRF24L01SPISwapByte。
+ * @param Byte 输入参数。
+ * @return 函数执行结果。
   */
 uint8_t NRF24L01_SPI_SwapByte(uint8_t Byte)
 {
@@ -210,6 +229,9 @@ uint8_t NRF24L01_SPI_SwapByte(uint8_t Byte)
   * 函    数：NRF24L01读取寄存器（一个字节）
   * 参    数：RegAddress 指定寄存器地址，范围：0x00~0x1F
   * 返 回 值：指定寄存器的数据，范围：0x00~0xFF
+ * @brief NRF24L01ReadReg。
+ * @param RegAddress 输入参数。
+ * @return 函数执行结果。
   */
 uint8_t NRF24L01_ReadReg(uint8_t RegAddress)
 {
@@ -237,6 +259,11 @@ uint8_t NRF24L01_ReadReg(uint8_t RegAddress)
   * 参    数：DataArray 读取得到的数据数组，输出参数
   * 参    数：Count 指定读取的数量，范围：0~5
   * 返 回 值：无
+ * @brief NRF24L01ReadRegs。
+ * @param RegAddress 输入参数。
+ * @param DataArray 输入参数。
+ * @param Count 输入参数。
+ * @return 无返回值
   */
 void NRF24L01_ReadRegs(uint8_t RegAddress, uint8_t *DataArray, uint8_t Count)
 {
@@ -264,6 +291,10 @@ void NRF24L01_ReadRegs(uint8_t RegAddress, uint8_t *DataArray, uint8_t Count)
   * 参    数：RegAddress 指定寄存器地址，范围：0x00~0x1F
   * 参    数：Data 要写入的一个字节数据，范围：0x00~0xFF
   * 返 回 值：无
+ * @brief NRF24L01WriteReg。
+ * @param RegAddress 输入参数。
+ * @param Data 输入参数。
+ * @return 无返回值
   */
 void NRF24L01_WriteReg(uint8_t RegAddress, uint8_t Data)
 {
@@ -286,6 +317,11 @@ void NRF24L01_WriteReg(uint8_t RegAddress, uint8_t Data)
   * 参    数：DataArray 要写入的数据数组，输入参数
   * 参    数：Count 指定写入的数量，范围：0~5
   * 返 回 值：无
+ * @brief NRF24L01WriteRegs。
+ * @param RegAddress 输入参数。
+ * @param DataArray 输入参数。
+ * @param Count 输入参数。
+ * @return 无返回值
   */
 void NRF24L01_WriteRegs(uint8_t RegAddress, uint8_t *DataArray, uint8_t Count)
 {
@@ -313,6 +349,10 @@ void NRF24L01_WriteRegs(uint8_t RegAddress, uint8_t *DataArray, uint8_t Count)
   * 参    数：DataArray 读取得到的数据数组，输出参数
   * 参    数：Count 指定读取的数量，范围：0~32
   * 返 回 值：无
+ * @brief NRF24L01ReadRxPayload。
+ * @param DataArray 输入参数。
+ * @param Count 输入参数。
+ * @return 无返回值
   */
 void NRF24L01_ReadRxPayload(uint8_t *DataArray, uint8_t Count)
 {
@@ -340,6 +380,10 @@ void NRF24L01_ReadRxPayload(uint8_t *DataArray, uint8_t Count)
   * 参    数：DataArray 要写入的数据数组，输入参数
   * 参    数：Count 指定写入的数量，范围：0~5
   * 返 回 值：无
+ * @brief NRF24L01WriteTxPayload。
+ * @param DataArray 输入参数。
+ * @param Count 输入参数。
+ * @return 无返回值
   */
 void NRF24L01_WriteTxPayload(uint8_t *DataArray, uint8_t Count)
 {
@@ -366,6 +410,8 @@ void NRF24L01_WriteTxPayload(uint8_t *DataArray, uint8_t Count)
   * 函    数：NRF24L01清空Tx FIFO的所有数据
   * 参    数：无
   * 返 回 值：无
+ * @brief NRF24L01FlushTx。
+ * @return 无返回值
   */
 void NRF24L01_FlushTx(void)
 {
@@ -383,6 +429,8 @@ void NRF24L01_FlushTx(void)
   * 函    数：NRF24L01清空Rx FIFO的所有数据
   * 参    数：无
   * 返 回 值：无
+ * @brief NRF24L01FlushRx。
+ * @return 无返回值
   */
 void NRF24L01_FlushRx(void)
 {
@@ -400,6 +448,8 @@ void NRF24L01_FlushRx(void)
   * 函    数：NRF24L01读取状态寄存器
   * 参    数：无
   * 返 回 值：状态寄存器的值，范围：0x00~0xFF
+ * @brief NRF24L01ReadStatus。
+ * @return 函数执行结果。
   */
 uint8_t NRF24L01_ReadStatus(void)
 {
@@ -428,6 +478,8 @@ uint8_t NRF24L01_ReadStatus(void)
   * 函    数：NRF24L01进入掉电模式（CE = 0，PWR_UP = 0）
   * 参    数：无
   * 返 回 值：无
+ * @brief NRF24L01PowerDown。
+ * @return 无返回值
   */
 void NRF24L01_PowerDown(void)
 {
@@ -447,6 +499,8 @@ void NRF24L01_PowerDown(void)
   * 函    数：NRF24L01进入待机模式1（CE = 0，PWR_UP = 1）
   * 参    数：无
   * 返 回 值：无
+ * @brief NRF24L01StandbyI。
+ * @return 无返回值
   */
 void NRF24L01_StandbyI(void)
 {
@@ -466,6 +520,8 @@ void NRF24L01_StandbyI(void)
   * 函    数：NRF24L01进入接收模式（CE = 1，PWR_UP = 1，PRIM_RX = 1）
   * 参    数：无
   * 返 回 值：无
+ * @brief NRF24L01Rx。
+ * @return 无返回值
   */
 void NRF24L01_Rx(void)
 {
@@ -488,6 +544,8 @@ void NRF24L01_Rx(void)
   * 函    数：NRF24L01进入发送模式（CE = 1，PWR_UP = 1，PRIM_RX = 0）
   * 参    数：无
   * 返 回 值：无
+ * @brief NRF24L01Tx。
+ * @return 无返回值
   */
 void NRF24L01_Tx(void)
 {
@@ -512,6 +570,8 @@ void NRF24L01_Tx(void)
   * 参    数：无
   * 返 回 值：无
   * 说    明：使用前，需要调用此初始化函数
+ * @brief NRF24L01初始化。
+ * @return 无返回值
   */
 void NRF24L01_Init(void)
 {
@@ -558,6 +618,8 @@ void NRF24L01_Init(void)
   * 			3：状态寄存器的值不合法，可能是设备不存在、断路、短路或者引脚配置不正确
   * 			4：发送超时，可能是设备未初始化、断路、短路或者引脚配置不正确
   * 说    明：调用此函数前，直接修改全局数组NRF24L01_TxAddress和NRF24L01_TxPacket来设置发送的地址和数据
+ * @brief NRF24L01发送。
+ * @return 函数执行结果。
   */
 uint8_t NRF24L01_Send(void)
 {
@@ -641,6 +703,8 @@ uint8_t NRF24L01_Send(void)
   * 			2：状态寄存器的值不合法，可能是设备不存在、断路、短路或者引脚配置不正确
   * 			3：设备仍处于掉电模式，可能是设备未初始化、曾经断电过、断路、短路或者引脚配置不正确
   * 说    明：如果收到了数据包，则可直接从全局数组NRF24L01_RxPacket取数据
+ * @brief NRF24L01接收。
+ * @return 函数执行结果。
   */
 uint8_t NRF24L01_Receive(void)
 {
@@ -692,6 +756,8 @@ uint8_t NRF24L01_Receive(void)
   * 返 回 值：无
   * 说    明：如果想在运行时动态修改接收地址，则可先向全局数组NRF24L01_RxAddress写入修改的地址
   * 		  然后再调用此函数，使修改的接收地址生效
+ * @brief NRF24L01UpdateRxAddress。
+ * @return 无返回值
   */
 void NRF24L01_UpdateRxAddress(void)
 {

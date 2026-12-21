@@ -7,6 +7,10 @@
 extern "C" {
 #endif
 
+/**
+ * @brief  初始化CMD十六进制Proc
+ * @return 无返回值
+ */
 void CMD_HexProcInit(void);
 
 #ifdef __cplusplus

@@ -74,6 +74,7 @@ LTDC_HandleTypeDef hltdc;    // LTDC句柄
   * @param  testx 测试点X坐标
   * @param  testy 测试点Y坐标
   * @retval 1表示在多边形内部，0表示在外部
+  * @return 1表示在多边形内部，0表示在外部
   */
 uint8_t LCD_IsPointInPoly(uint8_t nvert, uint16_t *vertx, uint16_t *verty, uint16_t testx, uint16_t testy)
 {
@@ -96,6 +97,7 @@ uint8_t LCD_IsPointInPoly(uint8_t nvert, uint16_t *vertx, uint16_t *verty, uint1
   * @param  Array 待查找的数组
   * @param  n 数组元素个数
   * @retval 数组中的最大值
+  * @return 数组中的最大值
   */
 int16_t LCD_GetMax(uint16_t Array[], int n)
 {
@@ -118,6 +120,7 @@ int16_t LCD_GetMax(uint16_t Array[], int n)
   * @param  Array 待查找的数组
   * @param  n 数组元素个数
   * @retval 数组中的最小值
+  * @return 数组中的最小值
   */
 int16_t LCD_GetMin(uint16_t Array[], int n)
 {
@@ -142,6 +145,7 @@ int16_t LCD_GetMin(uint16_t Array[], int n)
   * @param  StartAngle 起始角度
   * @param  EndAngle 结束角度
   * @retval 1表示在角度范围内，0表示不在
+  * @return 1表示在角度范围内，0表示不在
   */
 uint8_t LCD_IsInAngle(uint16_t X, uint16_t Y, int16_t StartAngle, int16_t EndAngle)
 {
@@ -170,6 +174,7 @@ uint8_t LCD_IsInAngle(uint16_t X, uint16_t Y, int16_t StartAngle, int16_t EndAng
   * @brief  计算绝对值
   * @param  X 输入值
   * @retval 输入值的绝对值
+  * @return 输入值的绝对值
   */
 int32_t LCD_ABS(int32_t X)
 {
@@ -181,6 +186,7 @@ int32_t LCD_ABS(int32_t X)
   * @param  X 底数
   * @param  Y 指数
   * @retval X的Y次幂
+  * @return X的Y次幂
   */
 uint32_t LCD_Pow(uint32_t X, uint32_t Y)
 {
@@ -197,6 +203,7 @@ uint32_t LCD_Pow(uint32_t X, uint32_t Y)
   * @param  x 点的X坐标
   * @param  y 点的Y坐标
   * @param  color 点的颜色，16位RGB565格式
+  * @return 无返回值
   */
 void LCD_RGB_DrawPoint(uint16_t x, uint16_t y, uint16_t color)
 {
@@ -206,6 +213,7 @@ void LCD_RGB_DrawPoint(uint16_t x, uint16_t y, uint16_t color)
 /**
   * @brief  LTDC_MspInit函数
   * @param  hltdc LTDC句柄
+  * @return 无返回值
   */
 void HAL_LTDC_MspInit(LTDC_HandleTypeDef *hltdc)
 {
@@ -304,6 +312,7 @@ void HAL_LTDC_MspInit(LTDC_HandleTypeDef *hltdc)
 /**
   * @brief  初始化LCD（基于LTDC），调用MX_LTDC_Init初始化硬件，并设置默认显示参数
   * @note   此函数替代了原SPI初始化流程
+  * @return 无返回值
   */
 void LCD_RGB_Init(void)
 {
@@ -379,6 +388,7 @@ void LCD_RGB_Init(void)
 /**
   * @brief  设置LCD显示方向（废弃接口，保留以维持API兼容）
   * @param  Direction 显示方向（水平/垂直及其反转）
+  * @return 无返回值
   */
 void LCD_RGB_SetDirection(LCD_Direction_T Direction)
 {
@@ -394,6 +404,7 @@ void LCD_RGB_SetDirection(LCD_Direction_T Direction)
   * @param  Height 图像高度
   * @param  image 指向RGB565数据的指针（字节序：高位在前）
   * @note   数据无需额外转换，LTDC直接读取RGB565格式
+  * @return 无返回值
   */
 void LCD_RGB_ShowImage(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, const uint8_t *image)
 {
@@ -417,6 +428,7 @@ void LCD_RGB_ShowImage(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, 
   * @param  Width 区域宽度
   * @param  Height 区域高度
   * @param  color RGB565填充颜色
+  * @return 无返回值
   */
 void LCD_RGB_Fill(uint16_t StartX, uint16_t StartY, uint16_t Width, uint16_t Height, uint16_t color)
 {
@@ -435,6 +447,7 @@ void LCD_RGB_Fill(uint16_t StartX, uint16_t StartY, uint16_t Width, uint16_t Hei
 /**
   * @brief  更改内存访问模式（废弃接口，保留以维持API兼容）
   * @note   LTDC驱动中无对应功能，此函数为空操作。
+  * @return 无返回值
   */
 void LCD_RGB_ChangeMemoryAccess(void)
 {
@@ -452,6 +465,7 @@ void LCD_RGB_ChangeMemoryAccess(void)
   * @param  FontColor 前景色(RGB565)
   * @param  BlackColor 背景色(RGB565)
   * @note   通过逐位判断并调用DrawPoint实现，适用于小图标
+  * @return 无返回值
   */
 void LCD_RGB_ShowMonoImage(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height, const uint8_t *Image, uint16_t FontColor, uint16_t BlackColor)
 {
@@ -492,6 +506,7 @@ void LCD_RGB_ShowMonoImage(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Heig
 
 /**
   * @brief  开启LCD背光
+  * @return 无返回值
   */
 void LCD_RGB_ON(void)
 {
@@ -500,6 +515,7 @@ void LCD_RGB_ON(void)
 
 /**
   * @brief  关闭LCD背光
+  * @return 无返回值
   */
 void LCD_RGB_OFF(void)
 {
@@ -512,6 +528,7 @@ void LCD_SPI_TransmitData8(const uint8_t *pData, int32_t size);
 /**
   * @brief  写入复位引脚状态
   * @param  data 引脚状态
+  * @return 返回处理结果
   */
 __STATIC_INLINE void LCD_TFT_WR_RES(uint8_t data)
 {
@@ -520,6 +537,7 @@ __STATIC_INLINE void LCD_TFT_WR_RES(uint8_t data)
 /**
   * @brief  写入数据/命令选择引脚状态
   * @param  data 引脚状态
+  * @return 返回处理结果
   */
 __STATIC_INLINE void LCD_TFT_WR_DC(uint8_t data)
 {
@@ -528,6 +546,7 @@ __STATIC_INLINE void LCD_TFT_WR_DC(uint8_t data)
 /**
   * @brief  写入片选引脚状态
   * @param  data 引脚状态
+  * @return 返回处理结果
   */
 __STATIC_INLINE void LCD_TFT_WR_CS(uint8_t data)
 {
@@ -536,6 +555,7 @@ __STATIC_INLINE void LCD_TFT_WR_CS(uint8_t data)
 /**
   * @brief  写入背光引脚状态
   * @param  data 引脚状态
+  * @return 返回处理结果
   */
 __STATIC_INLINE void LCD_TFT_WR_BLK(uint8_t data)
 {
@@ -545,6 +565,7 @@ __STATIC_INLINE void LCD_TFT_WR_BLK(uint8_t data)
 /**
   * @brief  写入8位数据到SPI总线
   * @param  data 待写入的数据
+  * @return 返回处理结果
   */
 __STATIC_INLINE void LCD_TFT_WR_BUS(uint8_t data)
 {
@@ -554,6 +575,7 @@ __STATIC_INLINE void LCD_TFT_WR_BUS(uint8_t data)
 /**
   * @brief  写入16位数据到SPI总线
   * @param  data 待写入的数据
+  * @return 返回处理结果
   */
 __STATIC_INLINE void LCD_TFT_WR_BUS16(uint16_t data)
 {
@@ -564,6 +586,7 @@ __STATIC_INLINE void LCD_TFT_WR_BUS16(uint16_t data)
 /**
   * @brief  写8位数据
   * @param  data 待写入的数据
+  * @return 返回处理结果
   */
 __STATIC_INLINE void LCD_TFT_WR_DATA8(uint8_t data)
 {
@@ -576,6 +599,7 @@ __STATIC_INLINE void LCD_TFT_WR_DATA8(uint8_t data)
 /**
   * @brief  写16位数据
   * @param  data 待写入的数据
+  * @return 返回处理结果
   */
 __STATIC_INLINE void LCD_TFT_WR_DATA16(uint16_t data)
 {
@@ -588,6 +612,7 @@ __STATIC_INLINE void LCD_TFT_WR_DATA16(uint16_t data)
 /**
   * @brief  写命令
   * @param  data 命令值
+  * @return 返回处理结果
   */
 __STATIC_INLINE void LCD_TFT_WR_REG(uint8_t data)
 {
@@ -599,6 +624,7 @@ __STATIC_INLINE void LCD_TFT_WR_REG(uint8_t data)
 
 /**
   * @brief  初始化LCD TFT的GPIO引脚
+  * @return 无返回值
   */
 void LCD_TFT_GPIO_Init(void)
 {
@@ -635,6 +661,7 @@ void LCD_TFT_GPIO_Init(void)
 
 /**
   * @brief  初始化SPI接口
+  * @return 无返回值
   */
 void LCD_TFT_SPI_Init(void)
 {
@@ -694,6 +721,7 @@ void LCD_TFT_SPI_Init(void)
 
 /**
   * @brief  初始化SPI接口DMA(普通模式)
+  * @return 无返回值
   */
 void LCD_TFT_DMA_NormalInit(void)
 {
@@ -728,6 +756,7 @@ void LCD_TFT_DMA_NormalInit(void)
   * @param  StartY 起始Y坐标
   * @param  endX 结束X坐标
   * @param  endY 结束Y坐标
+  * @return 无返回值
   */
 void LCD_TFT_AddressSet(uint16_t StartX, uint16_t StartY, uint16_t endX, uint16_t endY)
 {
@@ -745,6 +774,7 @@ void LCD_TFT_AddressSet(uint16_t StartX, uint16_t StartY, uint16_t endX, uint16_
   * @param  x 点的X坐标
   * @param  y 点的Y坐标
   * @param  color 点的颜色，16位RGB565格式
+  * @return 无返回值
   */
 void LCD_TFT_DrawPoint(uint16_t x, uint16_t y, uint16_t color)
 {
@@ -757,6 +787,7 @@ void LCD_TFT_DrawPoint(uint16_t x, uint16_t y, uint16_t color)
 /**
   * @brief  初始化LCD（基于TFT），初始化GPIO和SPI，并设置默认显示参数
   * @note   此函数替代了原SPI初始化流程
+  * @return 无返回值
   */
 void LCD_TFT_Init(void)
 {
@@ -863,6 +894,7 @@ void LCD_TFT_Init(void)
 /**
   * @brief  设置LCD显示方向
   * @param  Direction 显示方向（水平/垂直及其反转）
+  * @return 无返回值
   */
 void LCD_TFT_SetDirection(LCD_Direction_T Direction)
 {
@@ -904,6 +936,7 @@ void LCD_TFT_SetDirection(LCD_Direction_T Direction)
   * @param  Height 图像高度
   * @param  image 指向RGB565数据的指针（字节序：高位在前）
   * @note   数据无需额外转换，LTDC直接读取RGB565格式
+  * @return 无返回值
   */
 void LCD_TFT_ShowImage(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, const uint8_t *image)
 {
@@ -954,6 +987,7 @@ void LCD_TFT_ShowImage(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, 
   * @param  Width 区域宽度
   * @param  Height 区域高度
   * @param  color RGB565填充颜色
+  * @return 无返回值
   */
 void LCD_TFT_Fill(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, uint16_t color)
 {
@@ -971,6 +1005,7 @@ void LCD_TFT_Fill(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, uint1
 
 /**
   * @brief  更改内存访问模式
+  * @return 无返回值
   */
 void LCD_TFT_ChangeMemoryAccess(void)
 {
@@ -997,6 +1032,7 @@ void LCD_TFT_ChangeMemoryAccess(void)
   * @param  Image 位图数据指针（1位每像素）
   * @param  FontColor 前景色(RGB565)
   * @param  BlackColor 背景色(RGB565)
+  * @return 无返回值
   */
 void LCD_TFT_ShowMonoImage(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height, const uint8_t *Image, uint16_t FontColor, uint16_t BlackColor)
 {
@@ -1108,6 +1144,7 @@ void LCD_TFT_ShowMonoImage(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Heig
 
 /**
   * @brief  开启LCD背光
+  * @return 无返回值
   */
 void LCD_TFT_ON(void)
 {
@@ -1117,6 +1154,7 @@ void LCD_TFT_ON(void)
 
 /**
   * @brief  关闭LCD背光
+  * @return 无返回值
   */
 void LCD_TFT_OFF(void)
 {
@@ -1126,6 +1164,7 @@ void LCD_TFT_OFF(void)
 
 /**
   * @brief  初始化LCD，自动识别屏幕类型并选择对应驱动
+  * @return 无返回值
   */
 void LCD_Init(void)
 {
@@ -1162,6 +1201,7 @@ void LCD_Init(void)
 /**
   * @brief  设置LCD字体大小
   * @param  Size 字体大小
+  * @return 无返回值
   */
 void LCD_SetFontSize(LCD_FontSize_T Size)
 {
@@ -1171,6 +1211,7 @@ void LCD_SetFontSize(LCD_FontSize_T Size)
 /**
   * @brief  设置LCD单色图像填充模式
   * @param  Fill 填充模式
+  * @return 无返回值
   */
 void LCD_SetMonoFill(LCD_MonoFill_T Fill)
 {
@@ -1180,6 +1221,7 @@ void LCD_SetMonoFill(LCD_MonoFill_T Fill)
 /**
   * @brief  清空屏幕为指定颜色
   * @param  Color 清屏颜色
+  * @return 无返回值
   */
 void LCD_Clear(uint16_t Color)
 {
@@ -1193,6 +1235,7 @@ void LCD_Clear(uint16_t Color)
   * @param  ShowChar 待显示的字符
   * @param  FontColor 前景色
   * @param  BackColor 背景色
+  * @return 无返回值
   */
 void LCD_ShowChar(uint16_t X, uint16_t Y, uint8_t ShowChar, uint16_t FontColor, uint16_t BackColor)
 {
@@ -1213,6 +1256,7 @@ void LCD_ShowChar(uint16_t X, uint16_t Y, uint8_t ShowChar, uint16_t FontColor, 
   * @param  String 待显示的字符串
   * @param  FontColor 前景色
   * @param  BackColor 背景色
+  * @return 无返回值
   */
 void LCD_ShowString(uint16_t X, uint16_t Y, const char *String, uint16_t FontColor, uint16_t BackColor)
 {
@@ -1239,6 +1283,7 @@ void LCD_ShowString(uint16_t X, uint16_t Y, const char *String, uint16_t FontCol
   * @param  FontColor 前景色
   * @param  BackColor 背景色
   * @param  ShowSign 是否显示符号
+  * @return 无返回值
   */
 void LCD_ShowNumber(uint16_t X, uint16_t Y, int32_t Number, uint8_t Length, uint16_t FontColor, uint16_t BackColor, uint8_t ShowSign)
 {
@@ -1276,6 +1321,7 @@ void LCD_ShowNumber(uint16_t X, uint16_t Y, int32_t Number, uint8_t Length, uint
   * @param  Length 显示位数
   * @param  FontColor 前景色
   * @param  BackColor 背景色
+  * @return 无返回值
   */
 void LCD_ShowHexNumber(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint16_t FontColor, uint16_t BackColor)
 {
@@ -1309,6 +1355,7 @@ void LCD_ShowHexNumber(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, ui
   * @param  Length 显示位数
   * @param  FontColor 前景色
   * @param  BackColor 背景色
+  * @return 无返回值
   */
 void LCD_ShowBinNumber(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint16_t FontColor, uint16_t BackColor)
 {
@@ -1333,6 +1380,7 @@ void LCD_ShowBinNumber(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, ui
   * @param  FontColor 前景色
   * @param  BackColor 背景色
   * @param  ShowSign 是否显示符号
+  * @return 无返回值
   */
 void LCD_ShowFloatNumber(int16_t X, int16_t Y, double Number, uint8_t IntLength, uint8_t FraLength, uint16_t FontColor, uint16_t BackColor, uint8_t ShowSign)
 {
@@ -1378,6 +1426,7 @@ void LCD_ShowFloatNumber(int16_t X, int16_t Y, double Number, uint8_t IntLength,
   * @param  FontColor 前景色
   * @param  BackColor 背景色
   * @param  String 格式化字符串
+  * @return 无返回值
   */
 void LCD_Printf(uint16_t X, uint16_t Y, uint16_t FontColor, uint16_t BackColor, const char *String, ...)
 {
@@ -1396,6 +1445,7 @@ void LCD_Printf(uint16_t X, uint16_t Y, uint16_t FontColor, uint16_t BackColor, 
   * @param  X1 终点X坐标
   * @param  Y1 终点Y坐标
   * @param  Color 直线颜色
+  * @return 无返回值
   */
 void LCD_DrawLine(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1, uint16_t Color)
 {
@@ -1529,6 +1579,7 @@ void LCD_DrawLine(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1, uint16_t C
   * @param  Width 矩形宽度
   * @param  Height 矩形高度
   * @param  Color 矩形颜色
+  * @return 无返回值
   */
 void LCD_DrawRectangle(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height, uint16_t Color)
 {
@@ -1555,6 +1606,7 @@ void LCD_DrawRectangle(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height, 
   * @param  X2 第三个顶点X坐标
   * @param  Y2 第三个顶点Y坐标
   * @param  Color 三角形颜色
+  * @return 无返回值
   */
 void LCD_DrawTriangle(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1, uint16_t X2, uint16_t Y2, uint16_t Color)
 {
@@ -1595,6 +1647,7 @@ void LCD_DrawTriangle(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1, uint16
   * @param  vy 顶点Y坐标数组
   * @param  n 顶点数
   * @param  Color 多边形颜色
+  * @return 无返回值
   */
 void LCD_DrawPoly(uint16_t vx[], uint16_t vy[], int n, uint16_t Color)
 {
@@ -1640,6 +1693,7 @@ void LCD_DrawPoly(uint16_t vx[], uint16_t vy[], int n, uint16_t Color)
   * @param  radius 圆半径
   * @param  color 圆形颜色
   * @note   使用中点圆算法绘制圆形
+  * @return 无返回值
   */
 void LCD_DrawCircle(uint16_t x, uint16_t y, uint16_t radius, uint16_t color)
 {
@@ -1696,6 +1750,7 @@ void LCD_DrawCircle(uint16_t x, uint16_t y, uint16_t radius, uint16_t color)
   * @param  A 椭圆长轴
   * @param  B 椭圆短轴
   * @param  Color 椭圆颜色
+  * @return 无返回值
   */
 void LCD_DrawEllipse(uint16_t X, uint16_t Y, uint16_t A, uint16_t B, uint16_t Color)
 {
@@ -1795,6 +1850,7 @@ void LCD_DrawEllipse(uint16_t X, uint16_t Y, uint16_t A, uint16_t B, uint16_t Co
   * @param  Y1 终点Y坐标
   * @param  thickness 直线粗细
   * @param  Color 直线颜色
+  * @return 无返回值
   */
 void LCD_DrawThickLine(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1, uint16_t thickness, uint16_t Color)
 {
@@ -1928,6 +1984,7 @@ void LCD_DrawThickLine(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1, uint1
 /**
   * @brief  启动SPI传输
   * @param  dataWidth 数据宽度
+  * @return 无返回值
   */
 void LCD_SPI_StartTransmit(uint32_t dataWidth)
 {
@@ -1943,6 +2000,7 @@ void LCD_SPI_StartTransmit(uint32_t dataWidth)
 
 /**
   * @brief  结束SPI传输
+  * @return 无返回值
   */
 void LCD_SPI_EndTransmit(void)
 {
@@ -1971,6 +2029,7 @@ void LCD_SPI_EndTransmit(void)
 /**
   * @brief  通过SPI发送16位数据
   * @param  data 待发送的16位数据
+  * @return 无返回值
   */
 void LCD_SPI_SendData16(uint16_t data)
 {
@@ -1983,6 +2042,7 @@ void LCD_SPI_SendData16(uint16_t data)
   * @param  pData 数据指针
   * @param  size 数据大小
   * @param  mode 模式选择（非0时每次发送后指针递增）
+  * @return 无返回值
   */
 void LCD_SPI_TransmitData16(const uint16_t *pData, int32_t size, int8_t mode)
 {
@@ -2006,6 +2066,7 @@ void LCD_SPI_TransmitData16(const uint16_t *pData, int32_t size, int8_t mode)
   * @brief  通过SPI以8位模式传输数据
   * @param  pData 数据指针
   * @param  size 数据大小
+  * @return 无返回值
   */
 void LCD_SPI_TransmitData8(const uint8_t *pData, int32_t size)
 {
@@ -2044,6 +2105,7 @@ void LCD_SPI_TransmitData8(const uint8_t *pData, int32_t size)
   * 6. 若源和目标内存有重叠，DMA2D不支持自动处理，需保证不重叠或使用CPU搬运。
   * 7. 确保 src_ptr 和 dst_ptr 指向的内存已分配且可访问，大小至少覆盖所需区域。
   * 8. 目标地址计算方式：dst_ptr + 2*(lcd_width*y + x)，每个像素占2字节。
+  * @return 无返回值
   */
 void DMA2D_MemCopy(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint32_t *src_ptr, uint32_t *dst_ptr, uint16_t lcd_width)
 {
@@ -2076,6 +2138,7 @@ void DMA2D_MemCopy(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint32_t *src
   * 4. 该函数为阻塞型，直到DMA2D传输完成才返回。
   * 5. 典型应用：清屏、绘制背景色块、绘制纯色矩形控件。
   * 6. 确保 dst_ptr 指向的内存已分配且可访问，大小至少覆盖所需区域。
+  * @return 无返回值
   */
 void DMA2D_MemFill(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t color, uint32_t *dst_ptr, uint16_t lcd_width)
 {
@@ -2093,6 +2156,8 @@ void DMA2D_MemFill(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t colo
 
 /**
   * @brief  SPI发送完成回调函数
+  * @param  hspi 参数说明
+  * @return 无返回值
   */
 void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
 {
@@ -2101,6 +2166,7 @@ void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
 
 /**
   * @brief  DMA2_Stream0全局中断处理函数
+  * @return 无返回值
   */
 void DMA2_Stream0_IRQHandler(void)
 {
@@ -2109,6 +2175,7 @@ void DMA2_Stream0_IRQHandler(void)
 
 /**
   * @brief  SPI5全局中断处理函数
+  * @return 无返回值
   */
 void SPI5_IRQHandler(void)
 {

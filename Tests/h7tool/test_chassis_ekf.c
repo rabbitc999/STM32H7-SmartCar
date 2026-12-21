@@ -3,6 +3,11 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+/**
+ * @brief  校验 EKF 状态有限且协方差矩阵对称正定（Cholesky 分解）
+ * @param  f 待检查的 EKF 实例
+ * @retval 无
+ */
 static void covariance_check(const ChassisEkf *f) {
     double L[6][6]={{0}};unsigned i,j,k;
     for(i=0;i<6;i++) {
@@ -15,10 +20,22 @@ static void covariance_check(const ChassisEkf *f) {
         }
     }
 }
+/**
+ * @brief  运行时适配器辅助：馈入编码器数据并执行一次轮询
+ * @param  speed 轮速
+ * @param  rate 轮速角速度
+ * @param  now 时间戳
+ * @param  supported 是否有效
+ * @retval 无
+ */
 static void encoder(float speed,float rate,uint64_t now,int supported) {
     ChassisEKF_RuntimeEncoder(speed,rate,now,supported);
     ChassisEKF_RuntimePoll();
 }
+/**
+ * @brief  底盘 EKF 回归测试：直线运动、陀螺零偏、长时间转弯协方差、角度环绕与运行时新鲜度校验
+ * @retval 0 全部通过
+ */
 int main(void) {
     ChassisEkf f,before;ChassisEkfConfig c;unsigned i;
     ChassisEKF_DefaultConfig(&c);

@@ -13,6 +13,8 @@ uint8_t g_WirelessControlFlag = 0, g_AvoidanceAutoFlag = 0;
 /**
   * @brief  遥控器控制解算任务
   * @param  pvParameters FreeRTOS任务参数（未使用）
+   * @param  param param 数据指针
+   * @return 任务调度结果，0 表示成功
   */
 TaskRet_T NRF24L01_Task(TaskParam_T *param)
 {

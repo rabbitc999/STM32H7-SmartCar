@@ -21,6 +21,10 @@ extern uint8_t g_WirelessSetMode, g_AvoidanceAutoFlag;
 #define ABS(a)                   ((a) < 0 ? -(a) : (a))
 #define BLACK(x, exp)            (((x) / (exp) % 10 == 0) ? ' ' : ((x) / (exp) % 10 + '0'))
 
+/**
+ * @brief  显示BatteryPencent
+ * @return 无返回值
+ */
 void RemoteGUI_ShowBatteryPencent(void)
 {
     /* 电池电量 */
@@ -70,6 +74,7 @@ void RemoteGUI_ShowBatteryPencent(void)
  * @brief  显示主界面
  * @param  无
  * @retval 无
+  * @return 无返回值
  */
 void RemoteGUI_DisplayMainScreen(void)
 {
@@ -124,6 +129,7 @@ void RemoteGUI_DisplayMainScreen(void)
  * @brief  显示遥控界面
  * @param  无
  * @retval 无
+  * @return 无返回值
  */
 void RemoteGUI_DisplayRemoteScreen(void)
 {

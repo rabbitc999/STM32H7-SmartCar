@@ -54,18 +54,99 @@ typedef struct __FIFO_T {
     volatile uint8_t *buffer; /* 数据缓冲区指针 */
 } FIFO_T;
 
+/**
+  * @brief  初始化FIFO
+  * @param  fifo FIFO结构体指针
+  * @param  buffer 数据缓冲区指针
+  * @param  elementSize 每个元素的大小（字节）
+  * @param  elementCount 元素数量
+  * @return 无返回值
+  */
 void FIFO_Init(FIFO_T *fifo, uint8_t *buffer, uint32_t elementSize, uint32_t elementCount);
+/**
+  * @brief  获取FIFO总大小
+  * @param  fifo FIFO结构体指针
+  * @return 返回处理结果
+  */
 uint32_t FIFO_GetCapacity(FIFO_T *fifo);
+/**
+  * @brief  获取FIFO中元素数量
+  * @param  fifo FIFO结构体指针
+  * @return 返回处理结果
+  */
 uint32_t FIFO_GetLength(FIFO_T *fifo);
+/**
+  * @brief  检查FIFO是否为空
+  * @param  fifo FIFO结构体指针
+  * @return 返回处理结果
+  */
 uint32_t FIFO_IsEmpty(FIFO_T *fifo);
+/**
+  * @brief  获取FIFO剩余空间
+  * @param  fifo FIFO结构体指针
+  * @return 返回处理结果
+  */
 uint32_t FIFO_GetRemain(FIFO_T *fifo);
+/**
+  * @brief  检查FIFO是否已满
+  * @param  fifo FIFO结构体指针
+  * @return 返回处理结果
+  */
 uint32_t FIFO_IsFull(FIFO_T *fifo);
+/**
+  * @brief  使用CAS操作向FIFO添加多个元素（批量操作）
+  * @param  fifo FIFO结构体指针
+  * @param  element 要添加的元素数组指针
+  * @param  count 要添加的元素数量
+  * @return 返回处理结果
+  */
 uint8_t FIFO_WriteBuffer(FIFO_T *fifo, void *element, uint32_t count);
+/**
+  * @brief  使用CAS操作从FIFO获取多个元素（批量操作）
+  * @param  fifo FIFO结构体指针
+  * @param  element 存储获取元素的数组指针(传入NULL不写入，仅移除元素)
+  * @param  count 要获取的元素数量
+  * @return 返回处理结果
+  */
 uint32_t FIFO_ReadBuffer(FIFO_T *fifo, void *element, uint32_t count);
+/**
+  * @brief  查看FIFO中的多个元素（不移除，不需要CAS）
+  * @param  fifo FIFO结构体指针
+  * @param  element 存储查看元素的数组指针
+  * @param  index 起始索引
+  * @param  count 要查看的元素数量
+  * @return 返回处理结果
+  */
 uint32_t FIFO_GetBuffer(FIFO_T *fifo, void *element, uint32_t index, uint32_t count);
+/**
+  * @brief  移动FIFO中的多个元素（删除count个元素后再添加count个元素）
+  * @param  fifo FIFO结构体指针
+  * @param  element 存储移动的数组指针
+  * @param  count 要移动的元素数量
+  * @return 返回处理结果
+  */
 uint32_t FIFO_MoveBuffer(FIFO_T *fifo, void *element, uint32_t count);
+/**
+  * @brief  写入数据或移动元素（队列满时自动覆盖）
+  * @param  fifo FIFO结构体指针
+  * @param  element 要写入的元素数组指针
+  * @param  count 要写入的元素数量
+  * @return 返回处理结果
+  */
 uint32_t FIFO_WriteOrMove(FIFO_T *fifo, void *element, uint32_t count);
+/**
+  * @brief  查找FIFO中是否包含指定的字节序列 (原子操作版)
+  * @param  FIFO FIFO结构体指针
+  * @param  pattern 要查找的字节序列
+  * @param  patternSize 字节序列长度
+  * @return 返回处理结果
+  */
 uint32_t FIFO_IsContains(FIFO_T *FIFO, const void *pattern, uint32_t patternSize);
+/**
+  * @brief  清空FIFO
+  * @param  fifo FIFO结构体指针
+  * @return 无返回值
+  */
 void FIFO_Clear(FIFO_T *fifo);
 
 #ifdef __cplusplus

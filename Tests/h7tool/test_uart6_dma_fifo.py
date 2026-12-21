@@ -21,12 +21,17 @@ with s:
  t=s.target;t.resume();time.sleep(.1);t.halt()
  rxTask=t.read32(sy['g_UartRxTask'])
  def clean(a,n):
+  """清理"""
   for x in range(a&~31,(a+n+31)&~31,32):t.write32(0xe000ef70,x)
+ # 写 32 位
  def w32(a,v):clean(a,4);t.write32(a,v)
  def fifo(b,name):
+  """FIFO"""
   a=b+u[name];return a,{n:t.read32(a+o) for n,o in q.items()}
  def wake(a):
+  """唤醒"""
   w32(a+task['systemState'],1);clean(a+task['realPeriod'],2);t.write16(a+task['realPeriod'],1)
+ # 计数器
  def counters(b):return {n:t.read32(b+u[n]) for n in ['RxBytes','RxDroppedBytes','RxErrors','RxIdleEvents','RxHalfEvents','RxFullEvents','TxBytes','TxErrors','TxDroppedBytes','TxCompleteEvents']}
  try:
   w32(sy['g_UartRxTask'],0);w32(rxTask+task['systemState'],3)

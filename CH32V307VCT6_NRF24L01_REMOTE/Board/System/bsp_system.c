@@ -7,6 +7,10 @@
 
 #include "bsp_system.h"
 
+/**
+ * @brief 板级初始化。
+ * @return 无返回值
+ */
 void Board_Init(void)
 {
     NVIC_PriorityGroupConfig(NVIC_PriorityGroup_2);

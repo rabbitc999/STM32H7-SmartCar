@@ -9,6 +9,7 @@ void RTC_SetTime(void); /* 函数声明 */
 /**
   * @brief  初始化RTC(实时时钟)模块
   * @note   使用LSE作为RTC时钟源，24小时制
+  * @return 无返回值
   */
 void RTC_Init(void)
 {
@@ -39,6 +40,7 @@ void RTC_Init(void)
 
 /**
   * @brief  设置RTC(实时时钟)的时间和日期（以全局变量g_RTC_Data为数据源）
+  * @return 无返回值
   */
 void RTC_SetTime(void)
 {
@@ -61,6 +63,7 @@ void RTC_SetTime(void)
 
 /**
   * @brief  从RTC读取当前时间和日期，并存储到全局变量g_RTC_Data中
+  * @return 无返回值
   */
 void RTC_ReadTime(void)
 {
@@ -83,6 +86,7 @@ void RTC_ReadTime(void)
   * @brief  根据时间戳设置RTC(实时时钟)的时间和日期
   * @param  timestamp 要设置的时间戳(秒)
   * @note   将UTC时间戳转换为东八区时间后写入RTC，并回读更新g_RTC_Data
+  * @return 无返回值
   */
 void RTC_SetTimestamp(uint32_t timestamp)
 {
@@ -113,6 +117,7 @@ void RTC_SetTimestamp(uint32_t timestamp)
   * @brief  获取当前时间的时间戳(UTC时间)
   * @retval 当前时间的时间戳(从1970-01-01 00:00:00 UTC开始的秒数)
   * @note   读取g_RTC_Data中的东八区时间，转换为UTC时间戳返回
+  * @return 当前时间的时间戳(从1970-01-01 00:00:00 UTC开始的秒数)
   */
 uint32_t RTC_GetTimestamp(void)
 {
@@ -138,6 +143,7 @@ uint32_t RTC_GetTimestamp(void)
 /**
   * @brief  从RTC备份寄存器DR0中读取数据
   * @retval 读到的备份寄存器数据
+  * @return 读到的备份寄存器数据
   */
 uint32_t RTC_ReadBKP()
 {
@@ -147,6 +153,7 @@ uint32_t RTC_ReadBKP()
 /**
   * @brief  向RTC备份寄存器DR0写入数据
   * @param  number 要写入的数据
+  * @return 无返回值
   */
 void RTC_WriteBKP(uint32_t number)
 {

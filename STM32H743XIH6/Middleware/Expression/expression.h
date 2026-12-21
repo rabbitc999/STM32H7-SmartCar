@@ -22,6 +22,9 @@
 extern "C" {
 #endif
 
+/**
+ * @brief  表达式求值错误码枚举
+ */
 typedef enum __ErrorType_T
 {
     EXPR_ERROR_NONE = 0,
@@ -32,6 +35,9 @@ typedef enum __ErrorType_T
     EXPR_ERROR_EXPR_NODE_POOL_EXHAUSTED
 } ErrorType_T;
 
+/**
+ * @brief  表达式值类型枚举
+ */
 typedef enum __ValueType_T
 {
     EXPR_VALUE_TYPE_BOOL = 0,
@@ -39,6 +45,9 @@ typedef enum __ValueType_T
     EXPR_VALUE_TYPE_UNKNOWN
 } ValueType_T;
 
+/**
+ * @brief  表达式词法单元类型枚举
+ */
 typedef enum __TokenType_T
 {
     EXPR_TOKEN_EOF = 0,   // 结束符号
@@ -68,6 +77,9 @@ typedef enum __TokenType_T
 } TokenType_T;
 
 // 语法树节点类型
+/**
+ * @brief  表达式语法树节点类型枚举
+ */
 typedef enum __NodeType_T
 {
     EXPR_NODE_NUMBER = 0,  // 数字节点
@@ -80,6 +92,9 @@ typedef enum __NodeType_T
 } NodeType_T;
 
 // 函数类型枚举
+/**
+ * @brief  表达式支持的内置函数类型枚举
+ */
 typedef enum __FunctionType_T
 {
     EXPR_FUNC_UNKNOW,
@@ -107,6 +122,9 @@ typedef enum __FunctionType_T
     EXPR_FUNC_SUM
 } FunctionType_T;
 
+/**
+ * @brief  表达式词法单元，记录类型、数值、位置与函数信息
+ */
 typedef struct __Token_T
 {
     TokenType_T type;
@@ -118,6 +136,9 @@ typedef struct __Token_T
     int funcNameLength;
 } Token_T;
 
+/**
+ * @brief  表达式求值结果，区分布尔值与浮点数
+ */
 typedef struct __Value_T
 {
     ValueType_T type;
@@ -128,12 +149,18 @@ typedef struct __Value_T
     };
 } Value_T;
 
+/**
+ * @brief  表达式变量表项，保存变量名与当前值
+ */
 typedef struct __Variable_T
 {
     const char *Name;
     float value;
 } Variable_T;
 
+/**
+ * @brief  表达式解析器运行态，保存输入、位置、词法单元与错误缓冲
+ */
 typedef struct __Parser_T
 {
     const char *input;
@@ -148,6 +175,9 @@ typedef struct __Parser_T
 } Parser_T;
 
 // 函数信息结构
+/**
+ * @brief  内置函数元信息，记录允许的参数个数范围
+ */
 typedef struct __FunctionInfo_T
 {
     const char *Name;
@@ -157,6 +187,9 @@ typedef struct __FunctionInfo_T
 } FunctionInfo_T;
 
 // 语法树节点结构
+/**
+ * @brief  语法树节点，保存类型、运算符、值及子树或参数链
+ */
 typedef struct __Node_T
 {
     NodeType_T type;
@@ -181,14 +214,72 @@ typedef struct __Node_T
     } data;
 } Node_T;
 
+/**
+ * @brief  打印Functions
+ * @param  buffer 数据缓冲区
+ * @param  length 缓冲区长度
+ * @return 无返回值
+ */
 void Expr_PrintFunctions(char *buffer, uint32_t length);
+/**
+ * @brief  设置变量
+ * @param  Name 名称输出指针
+ * @param  value 数值
+ * @return 返回状态码，0 表示成功
+ */
 uint8_t Expr_SetVariable(const char *Name, float value);
+/**
+ * @brief  打印树
+ * @param  node 节点指针
+ * @param  depth depth 整数参数
+ * @param  buffer 数据缓冲区
+ * @param  length 缓冲区长度
+ * @return 无返回值
+ */
 void Expr_PrintTree(Node_T *node, int depth, char *buffer, uint32_t length);
+/**
+ * @brief  打印Variables
+ * @param  buffer 数据缓冲区
+ * @param  length 缓冲区长度
+ * @return 无返回值
+ */
 void Expr_PrintVariables(char *buffer, uint32_t length);
+/**
+ * @brief  求值表达式
+ * @param  expr 表达式字符串
+ * @param  hasError hasError 数据指针
+ * @param  buffer 数据缓冲区
+ * @param  length 缓冲区长度
+ * @return 返回数据指针，失败时返回 NULL
+ */
 Node_T *Expr_EvaluateExpression(const char *expr, uint8_t *hasError, char *buffer, uint32_t length);
+/**
+ * @brief  计算表达式
+ * @param  expr 表达式字符串
+ * @param  result 结果指针
+ * @param  error error 字符串指针
+ * @param  errorLength errorLength 整数参数
+ * @return 返回状态码，0 表示成功
+ */
 uint8_t Expr_Calculate(const char *expr, Value_T *result, char *error, uint32_t errorLength);
+/**
+ * @brief  获取变量
+ * @param  Name 名称输出指针
+ * @param  value 数值
+ * @return 返回状态码，0 表示成功
+ */
 uint8_t Expr_GetVariable(const char *Name, float *value);
+/**
+ * @brief  获取变量Names
+ * @param  names names 字符串指针
+ * @param  maxCount maxCount 整数参数
+ * @return 返回状态码，0 表示成功
+ */
 uint16_t Expr_GetVariableNames(const char **names, uint16_t maxCount);
+/**
+ * @brief  获取变量数量
+ * @return 返回状态码，0 表示成功
+ */
 uint16_t Expr_GetVariableCount(void);
 
 #ifdef __cplusplus

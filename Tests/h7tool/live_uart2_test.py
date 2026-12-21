@@ -16,13 +16,16 @@ with (ROOT/'STM32H743XIH6/build/clang-debug/stm32_lua_car.elf').open('rb') as f:
 META['symbols']['s_Uart2Block']=symbols['s_Uart2Block']
 
 def frame(cmd=0, timestamp=0, payload=b''):
+    """帧"""
     body = bytes([cmd, 0])+len(payload).to_bytes(2,'big')+timestamp.to_bytes(8,'big')+payload
     return b'\x55\xaa'+body+zlib.crc32(body).to_bytes(4,'big')+b'\xff\xfe'
 
 def literal(data):
+    """字面量"""
     return '"'+''.join('\\%03d'%b for b in data)+'"'
 
 def run(name, expression, split=False, rx=20):
+    """运行"""
     script = '''print("H7_TEST_BEGIN")
 uart_cfg(1,115200,0,8,1)
 local tx=EXPRESSION
@@ -58,6 +61,7 @@ print("H7_TEST_END")
     return packets
 
 def snapshot(target):
+    """快照"""
     s=META['symbols'];o=META['layouts']['__UartBlock_T'];result={}
     for port in [1,2,3,4,5]:
         result['uart'+str(port)]={k:target.read32(s['s_Uart%dBlock'%port]+o[k]) for k in ['RxBytes','RxDroppedBytes','RxErrors','RxIdleEvents','RxHalfEvents','RxFullEvents','TxBytes','TxErrors','TxDroppedBytes','TxCompleteEvents']}

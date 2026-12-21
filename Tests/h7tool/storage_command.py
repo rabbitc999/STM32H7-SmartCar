@@ -6,6 +6,7 @@ config=json.loads((root/'cpp/build/config.json').read_text(encoding='utf-8-sig')
 config['adapter']['timeout_ms']=60000
 config_path=out/'h7tool_config.json';config_path.write_text(json.dumps(config))
 def command(text,name='command',seconds=1.2):
+ """命令"""
  script='print("H7_TEST_BEGIN")\nuart_cfg(1,115200,0,8,1)\nuart_send(1,'+json.dumps(text+'\r\n')+')\nlocal s="" for j=1,12 do local n,c=uart_recive(1,1024,100) s=s..c end\nlocal h="" for i=1,#s do h=h..string.format("%02X",string.byte(s,i)) end\nprint("rx_hex="..h)\nprint("H7_TEST_END")\n'
  script=script.replace('for j=1,12 do','for j=1,'+str(int(seconds*10))+' do')
  p=out/(name+'.lua');p.write_text(script)

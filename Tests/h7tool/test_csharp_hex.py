@@ -8,6 +8,7 @@ APP=ROOT/'STM32_LUA_CAR/C#自制串口助手'
 files=[APP/'Protocol'/n for n in ['HexFrame.cs','HexProtocolParser.cs','Crc32.cs']]+[APP/'Sender/HexSender.cs']
 (OUT/'Check.csproj').write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net9.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup><ItemGroup>'+''.join('<Compile Include="'+str(p)+'" />' for p in files)+'</ItemGroup></Project>',encoding='utf-8')
 def frame(cmd,stamp,payload):
+    """帧"""
     b=bytes([cmd,0])+len(payload).to_bytes(2,'big')+stamp.to_bytes(8,'big')+payload
     return (b'\x55\xaa'+b+zlib.crc32(b).to_bytes(4,'big')+b'\xff\xfe').hex()
 stamp=0xfedcba9876543210

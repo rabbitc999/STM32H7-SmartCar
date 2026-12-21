@@ -499,6 +499,12 @@ extern "C" {
  */
 #define assert_param(expr) ((expr) ? (void)0U : assert_failed((uint8_t *)__FILE__, __LINE__))
 /* Exported functions ------------------------------------------------------- */
+/**
+  * @brief  assertfailed（assert_failed）
+  * @param  file 参数说明
+  * @param  line 参数说明
+  * @return 无返回值
+  */
 void assert_failed(uint8_t *file, uint32_t line);
 #else
 #define assert_param(expr) ((void)0U)

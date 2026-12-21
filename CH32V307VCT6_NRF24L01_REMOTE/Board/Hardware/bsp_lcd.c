@@ -44,6 +44,11 @@ LCD_T g_LCD;
 
 #if LCD_USE_SOFT_SPI
 // 软件 SPI 模式下的 GPIO 操作函数
+/**
+ * @brief LCDWRBUS。
+ * @param dat 输入参数。
+ * @return 无返回值
+ */
 void LCD_WR_BUS(uint8_t dat)
 {
 	for (int i = 0; i < 8; i++)
@@ -55,6 +60,12 @@ void LCD_WR_BUS(uint8_t dat)
 	}
 }
 
+/**
+ * @brief LCDWRBUS8ARRAY。
+ * @param dat 输入参数。
+ * @param len 输入参数。
+ * @return 无返回值
+ */
 void LCD_WR_BUS8_ARRAY(uint8_t *dat, uint32_t len)
 {
 	while (len--)
@@ -63,12 +74,23 @@ void LCD_WR_BUS8_ARRAY(uint8_t *dat, uint32_t len)
 	}
 }
 
+/**
+ * @brief LCDWRBUS16。
+ * @param dat 输入参数。
+ * @return 无返回值
+ */
 void LCD_WR_BUS16(uint16_t dat)
 {
 	LCD_WR_BUS(dat >> 8); // 先发送高字节
 	LCD_WR_BUS(dat & 0xFF); // 再发送低字节
 }
 
+/**
+ * @brief LCDWRBUS16ARRAY。
+ * @param dat 输入参数。
+ * @param len 输入参数。
+ * @return 无返回值
+ */
 void LCD_WR_BUS16_ARRAY(uint16_t *dat, uint32_t len)
 {
 	while (len--)
@@ -77,6 +99,12 @@ void LCD_WR_BUS16_ARRAY(uint16_t *dat, uint32_t len)
 	}
 }
 
+/**
+ * @brief LCDWRBUS16WHILE。
+ * @param dat 输入参数。
+ * @param len 输入参数。
+ * @return 无返回值
+ */
 void LCD_WR_BUS16_WHILE(uint16_t dat, uint32_t len)
 {
 	while (len--)
@@ -87,12 +115,23 @@ void LCD_WR_BUS16_WHILE(uint16_t dat, uint32_t len)
 
 #else
 // 硬件 SPI 模式下的 SPI 发送函数
+/**
+ * @brief LCDWRBUS。
+ * @param dat 输入参数。
+ * @return 无返回值
+ */
 void LCD_WR_BUS(const uint8_t dat)
 {
     LCD_SPI->DATAR = dat;                                  // 发送数据
     while ((LCD_SPI->STATR & SPI_I2S_FLAG_BSY) != RESET);  // 发送为空
 }
 
+/**
+ * @brief LCDWRBUS8ARRAY。
+ * @param dat 输入参数。
+ * @param len 输入参数。
+ * @return 无返回值
+ */
 void LCD_WR_BUS8_ARRAY(const uint8_t *dat, uint32_t len)
 {
     while (len--)
@@ -103,6 +142,11 @@ void LCD_WR_BUS8_ARRAY(const uint8_t *dat, uint32_t len)
     while ((LCD_SPI->STATR & SPI_I2S_FLAG_BSY) != RESET);
 }
 
+/**
+ * @brief LCDWRBUS16。
+ * @param dat 输入参数。
+ * @return 无返回值
+ */
 void LCD_WR_BUS16(const uint16_t dat)
 {
     LCD_SPI->DATAR = (uint8_t)((dat & 0xFF00) >> 8);
@@ -112,6 +156,12 @@ void LCD_WR_BUS16(const uint16_t dat)
     while ((LCD_SPI->STATR & SPI_I2S_FLAG_BSY) != RESET);
 }
 
+/**
+ * @brief LCDWRBUS16ARRAY。
+ * @param dat 输入参数。
+ * @param len 输入参数。
+ * @return 无返回值
+ */
 void LCD_WR_BUS16_ARRAY(const uint16_t *dat, uint32_t len)
 {
     while (len--)
@@ -124,6 +174,12 @@ void LCD_WR_BUS16_ARRAY(const uint16_t *dat, uint32_t len)
     while ((LCD_SPI->STATR & SPI_I2S_FLAG_BSY) != RESET);
 }
 
+/**
+ * @brief LCDWRBUS16WHILE。
+ * @param dat 输入参数。
+ * @param len 输入参数。
+ * @return 无返回值
+ */
 void LCD_WR_BUS16_WHILE(const uint16_t dat, uint32_t len)
 {
     while (len--)
@@ -138,6 +194,11 @@ void LCD_WR_BUS16_WHILE(const uint16_t dat, uint32_t len)
 #endif
 
 /* 写8位数据 */
+/**
+ * @brief LCDWRDATA8。
+ * @param data 输入参数。
+ * @return 无返回值
+ */
 void LCD_WR_DATA8(uint8_t data)
 {
     LCD_WR_DC(1);     /* 设置为数据模式 */
@@ -147,6 +208,11 @@ void LCD_WR_DATA8(uint8_t data)
 }
 
 /* 写16位数据 */
+/**
+ * @brief LCDWRDATA16。
+ * @param data 输入参数。
+ * @return 无返回值
+ */
 void LCD_WR_DATA16(uint16_t data)
 {
     LCD_WR_DC(1);       /* 设置为数据模式 */
@@ -156,6 +222,11 @@ void LCD_WR_DATA16(uint16_t data)
 }
 
 /* 写命令 */
+/**
+ * @brief LCDWRREG。
+ * @param data 输入参数。
+ * @return 无返回值
+ */
 void LCD_WR_REG(uint8_t data)
 {
     LCD_WR_DC(0);     /* 设置为命令模式 */
@@ -165,6 +236,14 @@ void LCD_WR_REG(uint8_t data)
 }
 
 /* 设置显示区域 */
+/**
+ * @brief LCDAddressSet。
+ * @param StartX 输入参数。
+ * @param StartY 输入参数。
+ * @param endX 输入参数。
+ * @param endY 输入参数。
+ * @return 无返回值
+ */
 void LCD_AddressSet(uint16_t StartX, uint16_t StartY, uint16_t endX, uint16_t endY)
 {
     if (g_LCD.Direction == LCD_HORIZONTAL)
@@ -210,6 +289,11 @@ void LCD_AddressSet(uint16_t StartX, uint16_t StartY, uint16_t endX, uint16_t en
 }
 
 /* LCD设置显示方向 */
+/**
+ * @brief LCDSetDirection。
+ * @param Direction 输入参数。
+ * @return 无返回值
+ */
 void LCD_SetDirection(LCD_Direction_T Direction)
 {
     g_LCD.Direction = Direction; /* 更新方向参数 */
@@ -243,6 +327,13 @@ void LCD_SetDirection(LCD_Direction_T Direction)
 }
 
 /* LCD绘制单个点 */
+/**
+ * @brief LCDDrawPoint。
+ * @param x 输入参数。
+ * @param y 输入参数。
+ * @param color 输入参数。
+ * @return 无返回值
+ */
 void LCD_DrawPoint(uint16_t x, uint16_t y, uint16_t color)
 {
     if (x >= g_LCD.Width || y >= g_LCD.Height)
@@ -252,6 +343,15 @@ void LCD_DrawPoint(uint16_t x, uint16_t y, uint16_t color)
 }
 
 /* LCD显示图片 */
+/**
+ * @brief LCDShowImage。
+ * @param x 输入参数。
+ * @param y 输入参数。
+ * @param Width 输入参数。
+ * @param Height 输入参数。
+ * @param image 输入参数。
+ * @return 无返回值
+ */
 void LCD_ShowImage(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, const uint8_t *image)
 {
     if (Width == 0 || Height == 0 || x + Width > g_LCD.Width || y + Height > g_LCD.Height) { return; }
@@ -265,6 +365,15 @@ void LCD_ShowImage(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, cons
 }
 
 /* LCD填充颜色 */
+/**
+ * @brief LCDFill。
+ * @param x 输入参数。
+ * @param y 输入参数。
+ * @param Width 输入参数。
+ * @param Height 输入参数。
+ * @param color 输入参数。
+ * @return 无返回值
+ */
 void LCD_Fill(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, uint16_t color)
 {
     if (x + Width > g_LCD.Width) { Width = g_LCD.Width - x; }
@@ -280,6 +389,10 @@ void LCD_Fill(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, uint16_t 
 }
 
 /* LCD设置内存访问方式 */
+/**
+ * @brief LCDChangeMemoryAccess。
+ * @return 无返回值
+ */
 void LCD_ChangeMemoryAccess(void)
 {
     static uint8_t memoryAccess = 0;
@@ -297,6 +410,15 @@ void LCD_ChangeMemoryAccess(void)
 }
 
 /* 判断指定点是否在指定多边形内部 */
+/**
+ * @brief LCDIsPointInPoly。
+ * @param nvert 输入参数。
+ * @param vertx 输入参数。
+ * @param verty 输入参数。
+ * @param testx 输入参数。
+ * @param testy 输入参数。
+ * @return 函数执行结果。
+ */
 uint8_t LCD_IsPointInPoly(uint8_t nvert, uint16_t *vertx, uint16_t *verty, uint16_t testx, uint16_t testy)
 {
     uint16_t i, j, c = 0;
@@ -314,6 +436,11 @@ uint8_t LCD_IsPointInPoly(uint8_t nvert, uint16_t *vertx, uint16_t *verty, uint1
 }
 
 /* 获取最大值 */
+/**
+ * @brief LCDGetMax。
+ * @param n 输入参数。
+ * @return 函数执行结果。
+ */
 int16_t LCD_GetMax(uint16_t Array[], int n)
 {
     uint16_t Max = Array[0];
@@ -331,6 +458,11 @@ int16_t LCD_GetMax(uint16_t Array[], int n)
 }
 
 /* 获取最小值 */
+/**
+ * @brief LCDGetMin。
+ * @param n 输入参数。
+ * @return 函数执行结果。
+ */
 int16_t LCD_GetMin(uint16_t Array[], int n)
 {
     uint16_t Min = Array[0];
@@ -348,6 +480,14 @@ int16_t LCD_GetMin(uint16_t Array[], int n)
 }
 
 /* 判断指定点是否在指定角度内 */
+/**
+ * @brief LCDIsInAngle。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param StartAngle 输入参数。
+ * @param EndAngle 输入参数。
+ * @return 函数执行结果。
+ */
 uint8_t LCD_IsInAngle(uint16_t X, uint16_t Y, int16_t StartAngle, int16_t EndAngle)
 {
     uint16_t PointAngle;
@@ -372,12 +512,23 @@ uint8_t LCD_IsInAngle(uint16_t X, uint16_t Y, int16_t StartAngle, int16_t EndAng
 }
 
 /* 绝对值函数 */
+/**
+ * @brief LCDABS。
+ * @param X 输入参数。
+ * @return 函数执行结果。
+ */
 int32_t LCD_ABS(int32_t X)
 {
     return X > 0 ? X : -X;  // 不满足以上条件，则判断判定指定点不在指定角度
 }
 
 /* 指数函数 */
+/**
+ * @brief LCDPow。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @return 函数执行结果。
+ */
 uint32_t LCD_Pow(uint32_t X, uint32_t Y)
 {
     uint32_t Result = 1;  // 结果默认为1
@@ -389,24 +540,48 @@ uint32_t LCD_Pow(uint32_t X, uint32_t Y)
 }
 
 /* LCD字体大小设置 */
+/**
+ * @brief LCDSetFontSize。
+ * @param Size 输入参数。
+ * @return 无返回值
+ */
 void LCD_SetFontSize(LCD_FontSize_T Size)
 {
     g_LCD.FontSize = Size;  // 更新字体大小
 }
 
 /* LCD透明填充模式 */
+/**
+ * @brief LCDSetMonoFill。
+ * @param Fill 输入参数。
+ * @return 无返回值
+ */
 void LCD_SetMonoFill(LCD_MonoFill_T Fill)
 {
     g_LCD.MonoFill = Fill;  // 更新绘图颜色
 }
 
 /* LCD清空颜色为背景色 */
+/**
+ * @brief LCD清除。
+ * @param Color 输入参数。
+ * @return 无返回值
+ */
 void LCD_Clear(uint16_t Color)
 {
     LCD_Fill(0, 0, g_LCD.Width, g_LCD.Height, Color);  // 使能SPI
 }
 
 /* LCD显示ASCII字符 */
+/**
+ * @brief LCDShowChar。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param ShowChar 输入参数。
+ * @param FontColor 输入参数。
+ * @param BackColor 输入参数。
+ * @return 无返回值
+ */
 void LCD_ShowChar(uint16_t X, uint16_t Y, uint8_t ShowChar, uint16_t FontColor, uint16_t BackColor)
 {
     if (g_LCD.FontSize == LCD_FontSize12)
@@ -420,6 +595,15 @@ void LCD_ShowChar(uint16_t X, uint16_t Y, uint8_t ShowChar, uint16_t FontColor, 
 }
 
 /* LCD显示字符串 */
+/**
+ * @brief LCDShowString。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param String 输入参数。
+ * @param FontColor 输入参数。
+ * @param BackColor 输入参数。
+ * @return 无返回值
+ */
 void LCD_ShowString(uint16_t X, uint16_t Y, const char *String, uint16_t FontColor, uint16_t BackColor)
 {
     uint16_t i = 0;
@@ -485,6 +669,17 @@ void LCD_ShowString(uint16_t X, uint16_t Y, const char *String, uint16_t FontCol
 }
 
 /* LCD显示整数 */
+/**
+ * @brief LCDShowNumber。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Number 输入参数。
+ * @param Length 输入参数。
+ * @param FontColor 输入参数。
+ * @param BackColor 输入参数。
+ * @param ShowSign 输入参数。
+ * @return 无返回值
+ */
 void LCD_ShowNumber(uint16_t X, uint16_t Y, int32_t Number, uint8_t Length, uint16_t FontColor, uint16_t BackColor, uint8_t ShowSign)
 {
     uint8_t i, FontSize = g_LCD.FontSize >> 1;
@@ -514,6 +709,16 @@ void LCD_ShowNumber(uint16_t X, uint16_t Y, int32_t Number, uint8_t Length, uint
 }
 
 /* LCD显示十六进制数字 */
+/**
+ * @brief LCDShowHexNumber。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Number 输入参数。
+ * @param Length 输入参数。
+ * @param FontColor 输入参数。
+ * @param BackColor 输入参数。
+ * @return 无返回值
+ */
 void LCD_ShowHexNumber(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint16_t FontColor, uint16_t BackColor)
 {
     uint8_t i, SingleNumber, FontSize = g_LCD.FontSize >> 1;
@@ -539,6 +744,16 @@ void LCD_ShowHexNumber(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, ui
 }
 
 /* LCD显示二进制数字 */
+/**
+ * @brief LCDShowBinNumber。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Number 输入参数。
+ * @param Length 输入参数。
+ * @param FontColor 输入参数。
+ * @param BackColor 输入参数。
+ * @return 无返回值
+ */
 void LCD_ShowBinNumber(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint16_t FontColor, uint16_t BackColor)
 {
     uint8_t i, FontSize = g_LCD.FontSize >> 1;
@@ -553,6 +768,18 @@ void LCD_ShowBinNumber(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, ui
 }
 
 /* LCD显示浮点数 */
+/**
+ * @brief LCDShowFloatNumber。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Number 输入参数。
+ * @param IntLength 输入参数。
+ * @param FraLength 输入参数。
+ * @param FontColor 输入参数。
+ * @param BackColor 输入参数。
+ * @param ShowSign 输入参数。
+ * @return 无返回值
+ */
 void LCD_ShowFloatNumber(int16_t X, int16_t Y, double Number, uint8_t IntLength, uint8_t FraLength, uint16_t FontColor, uint16_t BackColor, uint8_t ShowSign)
 {
     uint32_t PowNum, IntNum, FraNum, FontSize = g_LCD.FontSize >> 1;
@@ -591,6 +818,15 @@ void LCD_ShowFloatNumber(int16_t X, int16_t Y, double Number, uint8_t IntLength,
 }
 
 /* LCD打印格式化字符串 */
+/**
+ * @brief LCDPrintf。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param FontColor 输入参数。
+ * @param BackColor 输入参数。
+ * @param String 输入参数。
+ * @return 无返回值
+ */
 void LCD_Printf(uint16_t X, uint16_t Y, uint16_t FontColor, uint16_t BackColor, const char *String, ...)
 {
     static char Buffer[100];        // 定义字符数组
@@ -602,6 +838,17 @@ void LCD_Printf(uint16_t X, uint16_t Y, uint16_t FontColor, uint16_t BackColor, 
 }
 
 /* LCD显示单色图片 */
+/**
+ * @brief LCDShowMonoImage。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Width 输入参数。
+ * @param Height 输入参数。
+ * @param Image 输入参数。
+ * @param PaintColor 输入参数。
+ * @param BackColor 输入参数。
+ * @return 无返回值
+ */
 void LCD_ShowMonoImage(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height, const uint8_t *Image, uint16_t PaintColor, uint16_t BackColor)
 {
     uint8_t mask = 0x01, i, j = 0, OffsetX = 0, OffsetY = 0;
@@ -684,6 +931,15 @@ void LCD_ShowMonoImage(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height, 
 }
 
 /* LCD画直线 */
+/**
+ * @brief LCDDrawLine。
+ * @param X0 输入参数。
+ * @param Y0 输入参数。
+ * @param X1 输入参数。
+ * @param Y1 输入参数。
+ * @param Color 输入参数。
+ * @return 无返回值
+ */
 void LCD_DrawLine(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1, uint16_t Color)
 {
     int16_t x, y, dx, dy, d, incrE, incrNE, temp;
@@ -810,6 +1066,15 @@ void LCD_DrawLine(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1, uint16_t C
 }
 
 /* LCD画矩形 */
+/**
+ * @brief LCDDrawRectangle。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Width 输入参数。
+ * @param Height 输入参数。
+ * @param Color 输入参数。
+ * @return 无返回值
+ */
 void LCD_DrawRectangle(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height, uint16_t Color)
 {
     /* 判断是否为填充模式 */
@@ -827,6 +1092,17 @@ void LCD_DrawRectangle(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height, 
 }
 
 /* LCD画三角形 */
+/**
+ * @brief LCDDrawTriangle。
+ * @param X0 输入参数。
+ * @param Y0 输入参数。
+ * @param X1 输入参数。
+ * @param Y1 输入参数。
+ * @param X2 输入参数。
+ * @param Y2 输入参数。
+ * @param Color 输入参数。
+ * @return 无返回值
+ */
 void LCD_DrawTriangle(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1, uint16_t X2, uint16_t Y2, uint16_t Color)
 {
     uint16_t minx, miny, maxx, maxy;
@@ -861,6 +1137,12 @@ void LCD_DrawTriangle(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1, uint16
 }
 
 /* LCD画多边形 */
+/**
+ * @brief LCDDrawPoly。
+ * @param n 输入参数。
+ * @param Color 输入参数。
+ * @return 无返回值
+ */
 void LCD_DrawPoly(uint16_t vx[], uint16_t vy[], int n, uint16_t Color)
 {
     uint16_t minx, miny, maxx, maxy;
@@ -957,6 +1239,15 @@ void LCD_DrawCircle(uint16_t x, uint16_t y, uint16_t radius, uint16_t color)
 }
 
 /* LCD画椭圆 */
+/**
+ * @brief LCDDrawEllipse。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param A 输入参数。
+ * @param B 输入参数。
+ * @param Color 输入参数。
+ * @return 无返回值
+ */
 void LCD_DrawEllipse(uint16_t X, uint16_t Y, uint16_t A, uint16_t B, uint16_t Color)
 {
     uint16_t x, y, j;
@@ -1048,6 +1339,16 @@ void LCD_DrawEllipse(uint16_t X, uint16_t Y, uint16_t A, uint16_t B, uint16_t Co
 }
 
 /* LCD画直线 */
+/**
+ * @brief LCDDrawThickLine。
+ * @param X0 输入参数。
+ * @param Y0 输入参数。
+ * @param X1 输入参数。
+ * @param Y1 输入参数。
+ * @param thickness 输入参数。
+ * @param Color 输入参数。
+ * @return 无返回值
+ */
 void LCD_DrawThickLine(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1, uint16_t thickness, uint16_t Color)
 {
     int16_t x, y, dx, dy, d, incrE, incrNE, temp;
@@ -1178,6 +1479,10 @@ void LCD_DrawThickLine(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1, uint1
 }
 
 /* LCD初始化 */
+/**
+ * @brief LCD初始化。
+ * @return 无返回值
+ */
 void LCD_Init(void)
 {
 #if LCD_USE_SOFT_SPI

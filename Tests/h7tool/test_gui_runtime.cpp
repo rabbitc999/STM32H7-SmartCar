@@ -5,6 +5,14 @@
 #include <cstdio>
 alignas(32) static uint8_t arena[65536], shadow[8192], frame[8192], screen[8192];
 static unsigned calls;
+/**
+ * @brief writeBand。
+ * @param y 输入参数。
+ * @param w 输入参数。
+ * @param h 输入参数。
+ * @param p 输入参数。
+ * @return 函数执行结果。
+ */
 static int writeBand(uint16_t y, uint16_t w, uint16_t h, const uint8_t *p)
 {
     assert(h <= 16);
@@ -12,16 +20,31 @@ static int writeBand(uint16_t y, uint16_t w, uint16_t h, const uint8_t *p)
     memcpy(screen + size_t(y) * w * 2, p, size_t(w) * h * 2);
     return 1;
 }
+/**
+ * @brief failBand。
+ * @param uint16_t 输入参数。
+ * @param uint16_t 输入参数。
+ * @param uint16_t 输入参数。
+ * @return 函数执行结果。
+ */
 static int failBand(uint16_t, uint16_t, uint16_t, const uint8_t *)
 {
     return 0;
 }
+/**
+ * @brief 清空。
+ * @return 函数执行结果。
+ */
 static void flush()
 {
     unsigned n = 0;
     while (GUI_RuntimeService(writeBand))
         assert(++n < 100);
 }
+/**
+ * @brief 主流程。
+ * @return 函数执行结果。
+ */
 int main()
 {
     GUI_RuntimeInit(arena, sizeof arena, shadow, sizeof shadow);

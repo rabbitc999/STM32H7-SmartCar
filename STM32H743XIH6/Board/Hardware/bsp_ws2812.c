@@ -6,6 +6,7 @@
 #define WS2812_PORT   GPIOA
 
 /* LED颜色 */
+// 每个灯珠24bit，按GRB顺序经PWM+DMA输出
 uint32_t g_WS2812_Color[WS2812_NUM] = { 0 };
 
 /* 当前LED颜色 */
@@ -17,6 +18,7 @@ DMA_HandleTypeDef s_DmaHandle;
 
 /**
   * @brief  初始化WS2812驱动（配置GPIO并默认熄灭所有LED）
+  * @return 无返回值
   */
 void WS2812_Init(void)
 {
@@ -36,6 +38,7 @@ void WS2812_Init(void)
  * @param  g: 绿色亮度（0-255）
  * @param  b: 蓝色亮度（0-255）
  * @retval 24bit颜色
+  * @return 24bit颜色
  */
 uint32_t RGB2Color(uint8_t r, uint8_t g, uint8_t b)
 {
@@ -48,6 +51,7 @@ uint32_t RGB2Color(uint8_t r, uint8_t g, uint8_t b)
  * @param  r: 红色亮度（0-255）
  * @param  g: 绿色亮度（0-255）
  * @param  b: 蓝色亮度（0-255）
+  * @return 无返回值
  */
 void Color2RGB(uint32_t color, uint8_t *r, uint8_t *g, uint8_t *b)
 {
@@ -59,6 +63,7 @@ void Color2RGB(uint32_t color, uint8_t *r, uint8_t *g, uint8_t *b)
 /**
   * @brief  WS2812内部延时函数（通过空指令循环延时）
   * @param  cycles 目标延时周期数
+  * @return 返回处理结果
   */
 static inline void WS2812_DelayCycles(uint32_t cycles)
 {
@@ -73,6 +78,7 @@ static inline void WS2812_DelayCycles(uint32_t cycles)
 /**
   * @brief  发送1个bit数据（按WS2812时序产生高/低电平）
   * @param  bit 待发送的位，0或1
+  * @return 返回处理结果
   */
 static inline void WS2812_SendBit(uint8_t bit)
 {
@@ -97,6 +103,7 @@ static inline void WS2812_SendBit(uint8_t bit)
 /**
   * @brief  发送1个字节数据（高位先发）
   * @param  byte 待发送的字节
+  * @return 返回处理结果
   */
 static inline void WS2812_SendByte(uint8_t byte)
 {
@@ -108,6 +115,7 @@ static inline void WS2812_SendByte(uint8_t byte)
 
 /**
   * @brief  发送复位信号（低电平≥50μs）
+  * @return 返回处理结果
   */
 static inline void WS2812_SendReset(void)
 {
@@ -118,6 +126,7 @@ static inline void WS2812_SendReset(void)
 /**
   * @brief  更新LED显示（发送所有LED数据）
   * @note   发送期间会临时关闭中断以保证WS2812时序不被打断
+  * @return 无返回值
   */
 void WS2812_Update(void)
 {
@@ -149,6 +158,7 @@ void WS2812_Update(void)
   * @param  r 红色亮度（0-255）
   * @param  g 绿色亮度（0-255）
   * @param  b 蓝色亮度（0-255）
+  * @return 无返回值
   */
 void WS2812_SetRGB(uint8_t led_id, uint8_t r, uint8_t g, uint8_t b)
 {
@@ -159,6 +169,7 @@ void WS2812_SetRGB(uint8_t led_id, uint8_t r, uint8_t g, uint8_t b)
  * @brief  设置LED颜色（24bit颜色格式）
   * @param  led_id LED编号（一共有2个LED，编号范围0-1）
   * @param  color 24bit颜色
+  * @return 无返回值
  */
 void WS2812_Set(uint8_t led_id, uint32_t color)
 {
@@ -168,6 +179,7 @@ void WS2812_Set(uint8_t led_id, uint32_t color)
 /**
   * @brief  设置所有LED颜色（24bit颜色格式）
   * @param  color 24bit颜色
+  * @return 无返回值
  */
 void WS2812_SetAll(uint32_t color)
 {

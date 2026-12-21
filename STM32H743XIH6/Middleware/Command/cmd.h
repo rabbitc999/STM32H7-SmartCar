@@ -14,7 +14,19 @@
 extern "C" {
 #endif
 
+/**
+ * @brief  初始化CMD
+ * @return 无返回值
+ */
 void CMD_Init(void);
+/**
+ * @brief  兼容旧接口的命令协议数据入口
+ * @param  comX 串口编号
+ * @param  rxData rxData 数据指针
+ * @param  rxDataLength rxDataLength 整数参数
+ * @param  strictMode strictMode 整数参数
+ * @return 返回状态码，0 表示成功
+ */
 uint8_t CMD_ProcessDFA(uint8_t comX, uint8_t *rxData, uint16_t rxDataLength, uint8_t strictMode);
 extern CmdRuntimeStats_T g_CMD_RuntimeStats;
 

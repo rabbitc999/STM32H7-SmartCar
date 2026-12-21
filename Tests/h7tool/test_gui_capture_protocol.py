@@ -13,6 +13,7 @@ with session:
     assert info[0]==2
     size=int.from_bytes(info[6:10],'big');capture_id=int.from_bytes(info[10:14],'big')
     assert len(read_chunk(capture_id,0,192))==192
+    # 数据
     def data(i,offset,count):return i.to_bytes(4,'big')+offset.to_bytes(4,'big')+count.to_bytes(2,'big')
     invalid=[(2,b'\x00'),(2,data(capture_id^0x123,0,1)),(2,data(capture_id,size,1)),(2,data(capture_id,0,0)),(2,data(capture_id,0,193)),(3,b'')]
     for fn,payload in invalid:

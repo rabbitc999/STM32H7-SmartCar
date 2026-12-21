@@ -4,6 +4,9 @@
 #include "cmd_string.h"
 
 /* 命令注册结构 */
+/**
+ * @brief  字符串命令注册表项，含命令名、参数个数与回调
+ */
 typedef struct __CmdStringReg_T
 {
     char Name[CMD_STR_MAX_COMMAND_LENGTH + 1]; /* 命令名 */
@@ -30,6 +33,7 @@ static CmdStringVar_T s_CmdVariableBuffer[CMD_STR_MAX_VARIABLE_COUNT];
  * @param  end: 指向字符串结束位置的指针
  * @retval 返回指向第一个非空白字符的指针，如果已到字符串末尾则返回end
  * @note   此函数用于在命令解析时跳过命令名或参数之间的空格
+  * @return 返回数据指针，失败时返回 NULL
  */
 static char *CMD_StrPassSpace(char *p, char *end)
 {
@@ -48,6 +52,7 @@ static char *CMD_StrPassSpace(char *p, char *end)
  * @param  end: 指向字符串结束位置的指针
  * @retval 返回指向单词后第一个空白字符或字符串结尾的指针
  * @note   此函数用于在命令解析时提取命令名或参数
+  * @return 返回数据指针，失败时返回 NULL
  */
 static char *CMD_StrPassWord(char *p, char *end)
 {
@@ -65,6 +70,7 @@ static char *CMD_StrPassWord(char *p, char *end)
  * @param  callback: 回调函数指针
  * @retval 无
  * @note   此函数用于设置当命令不存在时的回调处理，为Lua等脚本语言预留接口
+  * @return 无返回值
  */
 void CMD_StrSetNotFoundCallback(CmdStringNotFoundCallback_T callback)
 {
@@ -77,6 +83,7 @@ void CMD_StrSetNotFoundCallback(CmdStringNotFoundCallback_T callback)
  * @param  paramCount: 命令的参数个数
  * @retval 返回找到的命令结构体指针，如果未找到则返回NULL
  * @note   此函数使用线性查找，支持精确参数匹配和可变参数匹配
+  * @return 返回数据指针，失败时返回 NULL
  */
 static CmdStringReg_T *CMD_StrFindCommand(const char *Name, uint16_t paramCount)
 {
@@ -100,6 +107,7 @@ static CmdStringReg_T *CMD_StrFindCommand(const char *Name, uint16_t paramCount)
  * @param  paramCount: 命令的参数个数
  * @retval 返回找到的最佳匹配命令结构体指针，如果未找到则返回NULL
  * @note   此函数优先返回参数数量精确匹配的命令，如果没有则返回支持可变参数的命令
+  * @return 返回数据指针，失败时返回 NULL
  */
 static CmdStringReg_T *CMD_StrFindBest(const char *Name, uint16_t paramCount)
 {
@@ -134,6 +142,7 @@ static CmdStringReg_T *CMD_StrFindBest(const char *Name, uint16_t paramCount)
  * @param  var 指向用于存储解析结果的变量结构体指针
  * @retval 返回解析结果状态码
  * @note   此函数按十六进制(0x...)、二进制(0b...)、浮点数、字符串的顺序尝试解析
+  * @return 返回状态码，0 表示成功
  */
 static int8_t CMD_StrParseArgument(char *argStr, uint16_t length, CmdStringVar_T *var)
 {
@@ -196,6 +205,7 @@ static int8_t CMD_StrParseArgument(char *argStr, uint16_t length, CmdStringVar_T
  * @param  cmdLen: 命令字符串的长度
  * @retval 返回执行结果状态码
  * @note   此函数负责解析命令名和参数，并调用相应的处理函数
+  * @return 返回状态码，0 表示成功
  */
 static int8_t CMD_StrExecuteCommand(uint8_t comX, char *cmd, uint16_t cmdLen)
 {
@@ -211,6 +221,7 @@ static int8_t CMD_StrExecuteCommand(uint8_t comX, char *cmd, uint16_t cmdLen)
     cmdPtr = CMD_StrPassWord(cmdStart, cmdEnd);
     char cmdName[CMD_STR_MAX_COMMAND_LENGTH + 1];
     int len = cmdPtr - cmdStart;
+    // 截断超长命令名，防止 cmdName 栈缓冲区越界
     if (len > CMD_STR_MAX_COMMAND_LENGTH)
         len = CMD_STR_MAX_COMMAND_LENGTH;
     strncpy(cmdName, cmdStart, len);
@@ -225,6 +236,7 @@ static int8_t CMD_StrExecuteCommand(uint8_t comX, char *cmd, uint16_t cmdLen)
     uint16_t varCount = 0;
     while (*cmdPtr != '\0' && varCount < CMD_STR_MAX_VARIABLE_COUNT)
     {
+        // 引号内允许出现空格，带参表达式必须走此分支解析
         if (*cmdPtr == '"')
         {
             /* 处理带引号的字符串 */
@@ -261,6 +273,7 @@ static int8_t CMD_StrExecuteCommand(uint8_t comX, char *cmd, uint16_t cmdLen)
     }
     
     /* 查找并执行命令 */
+    // 按命令名与参数个数联合匹配，支持同名命令的参数重载
     CmdStringReg_T *found = CMD_StrFindBest(cmdName, varCount);
     if (found == NULL)
     {
@@ -308,6 +321,7 @@ static int8_t CMD_StrExecuteCommand(uint8_t comX, char *cmd, uint16_t cmdLen)
  * @param  helpString: 帮助信息
  * @retval 返回插入结果状态码
  * @note   如果命令已存在，则更新现有命令；如果命令表已满，返回错误
+  * @return 返回状态码，0 表示成功
  */
 static int8_t CMD_StrInsertToTable(const char *command, CmdStringFunc_T func, uint8_t parameterCount, const char *helpString)
 {
@@ -356,6 +370,7 @@ static int8_t CMD_StrInsertToTable(const char *command, CmdStringFunc_T func, ui
  * @param  helpString: 帮助信息字符串
  * @retval 返回添加结果状态码
  * @note   如果命令已存在，则更新现有命令；如果系统已满，返回错误
+  * @return 返回状态码，0 表示成功
  */
 int8_t CMD_StrAdd(const char *command, CmdStringFunc_T func, uint8_t parameterCount, const char *helpString)
 {
@@ -370,6 +385,7 @@ int8_t CMD_StrAdd(const char *command, CmdStringFunc_T func, uint8_t parameterCo
  * @param  无
  * @retval 无
  * @note   此函数将重置命令表，清除所有命令注册信息
+  * @return 无返回值
  */
 void CMD_StrClearUp(void)
 {
@@ -387,6 +403,7 @@ void CMD_StrClearUp(void)
  * @param  packet: 指向命令数据包的指针，包含参数列表
  * @retval 返回执行结果状态码
  * @note   此函数显示一个或多个指定命令的帮助信息
+  * @return 返回状态码，0 表示成功
  */
 static uint16_t CMD_StrHelp(uint8_t comX, CmdStringDataPacket_T *packet)
 {
@@ -425,6 +442,7 @@ static uint16_t CMD_StrHelp(uint8_t comX, CmdStringDataPacket_T *packet)
  * @param  packet: 指向命令数据包的指针（此命令不使用参数）
  * @retval 返回执行结果状态码
  * @note   此函数列出所有已注册的命令，并显示每个命令的用法数量
+  * @return 返回状态码，0 表示成功
  */
 static uint16_t CMD_StrList(uint8_t comX, CmdStringDataPacket_T *packet)
 {
@@ -432,6 +450,9 @@ static uint16_t CMD_StrList(uint8_t comX, CmdStringDataPacket_T *packet)
     uint8_t lineCount = 0;
 
     /* 用于统计命令名和用法数量 */
+/**
+ * @brief  描述命令占用率信息的数据结构
+ */
     typedef struct
     {
         char Name[CMD_STR_MAX_COMMAND_LENGTH + 1];
@@ -502,6 +523,7 @@ static uint16_t CMD_StrList(uint8_t comX, CmdStringDataPacket_T *packet)
  * @param  packet: 指向命令数据包的指针，包含参数列表
  * @retval 返回执行结果状态码
  * @note   此函数用于测试系统，打印接收到的参数个数和内容
+  * @return 返回状态码，0 表示成功
  */
 static uint16_t CMD_StrTest(uint8_t comX, CmdStringDataPacket_T *packet)
 {
@@ -527,6 +549,7 @@ static uint16_t CMD_StrTest(uint8_t comX, CmdStringDataPacket_T *packet)
  * @param  len: 命令字符串的长度
  * @retval 无
  * @note   此函数调用命令执行函数，并根据返回的错误码打印相应的错误信息
+  * @return 无返回值
  */
 void CMD_StrProcess(uint8_t comX, char *str, uint16_t len)
 {
@@ -566,6 +589,7 @@ void CMD_StrProcess(uint8_t comX, char *str, uint16_t len)
  * @param  无
  * @retval 无
  * @note   此函数会清空现有命令，并注册list、help、test三个内置命令
+  * @return 无返回值
  */
 void CMD_StrBaseInit(void)
 {
@@ -582,6 +606,7 @@ void CMD_StrBaseInit(void)
  * @param  parameterCount: 命令的参数个数
  * @retval 返回删除结果状态码
  * @note   此函数会查找并移除指定的命令，如果未找到则返回错误
+  * @return 返回状态码，0 表示成功
  */
 int8_t CMD_StrRemove(const char *command, uint8_t parameterCount)
 {
@@ -607,6 +632,7 @@ int8_t CMD_StrRemove(const char *command, uint8_t parameterCount)
  * @param  parameterCount: 命令的参数个数
  * @retval 返回找到的命令结构体指针，如果未找到则返回NULL
  * @note   此函数是静态查找函数的对外封装接口
+  * @return 返回数据指针，失败时返回 NULL
  */
 CmdStringReg_T *CMD_StrFind(const char *command, uint8_t parameterCount)
 {

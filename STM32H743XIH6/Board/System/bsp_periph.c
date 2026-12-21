@@ -6,6 +6,7 @@ void Assert_Failed(char *file, uint32_t line);
   * @brief  使能指定 GPIO 端口的时钟
   * @param  port GPIO 端口（如 GPIOA）
   * @note   仅内部调用，自动匹配端口对应的时钟使能函数
+  * @return 无返回值
   */
 void BSP_GPIO_ClkEnable(GPIO_TypeDef *port)
 {
@@ -67,6 +68,7 @@ void BSP_GPIO_ClkEnable(GPIO_TypeDef *port)
   * @note   1. 自动匹配定时器对应的RCC时钟使能函数；
   *         2. 支持STM32H7系列常用定时器（TIM1~TIM17，STM32H7没有TIM9，TIM10，TIM11定时器）；
   *         3. 重复调用无副作用（RCC时钟使能可多次执行）
+  * @return 无返回值
   */
 void BSP_TIM_ClkEnable(TIM_TypeDef *timInstance)
 {
@@ -140,6 +142,7 @@ void BSP_TIM_ClkEnable(TIM_TypeDef *timInstance)
   * @note   1. 自动匹配I2C对应的RCC时钟使能函数；
   *         2. 支持STM32H7系列常用I2C（I2C1~I2C4）；
   *         3. 重复调用无副作用（RCC时钟使能可多次执行）
+  * @return 无返回值
   */
 void BSP_I2C_ClkEnable(I2C_TypeDef *i2cInstance)
 {
@@ -173,6 +176,7 @@ void BSP_I2C_ClkEnable(I2C_TypeDef *i2cInstance)
   * @note   1. 自动匹配SPI对应的RCC时钟使能函数；
   *         2. 支持STM32H7系列常用SPI（SPI1~SPI6）；
   *         3. 重复调用无副作用（RCC时钟使能可多次执行）
+  * @return 无返回值
   */
 void BSP_SPI_ClkEnable(SPI_TypeDef *spiInstance)
 {
@@ -215,6 +219,7 @@ void BSP_SPI_ClkEnable(SPI_TypeDef *spiInstance)
   *         2. 支持STM32H7系列常用串口（USART1~USART3、UART4~UART8）；
   *         3. 重复调用无副作用（RCC时钟使能可多次执行）；
   *         4. 仅支持硬件串口，不包含虚拟串口（如USB转串口）
+  * @return 无返回值
   */
 void BSP_USART_ClkEnable(USART_TypeDef *usartInstance)
 {
@@ -263,6 +268,7 @@ void BSP_USART_ClkEnable(USART_TypeDef *usartInstance)
   * @param  dmaInstance DMA实例指针（如DMA1、DMA2）
   * @note   1. 支持STM32H7常用DMA控制器（DMA1、DMA2）；
   *         2. 重复调用无副作用
+  * @return 无返回值
   */
 void BSP_DMA_ClkEnable(DMA_TypeDef *dmaInstance)
 {
@@ -286,6 +292,7 @@ void BSP_DMA_ClkEnable(DMA_TypeDef *dmaInstance)
   * @param  port GPIO端口（如GPIOA）
   * @param  pin GPIO引脚（如GPIO_PIN_0）
   * @param  mode GPIO模式（如GPIO_MODE_OUTPUT_PP）
+  * @return 无返回值
   */
 void BSP_GPIO_Init(GPIO_TypeDef *port, uint16_t pin, GPIO_MODE_T mode)
 {
@@ -393,6 +400,7 @@ void BSP_GPIO_Init(GPIO_TypeDef *port, uint16_t pin, GPIO_MODE_T mode)
   * @param  pin GPIO引脚（如GPIO_PIN_0）
   * @param  mode GPIO模式（如GPIO_MODE_OUTPUT_PP）
   * @param  alternate GPIO复用功能（如GPIO_AF0_RTC_50Hz）
+  * @return 无返回值
   */
 void BSP_GPIO_InitEx(GPIO_TypeDef *port, uint16_t pin, GPIO_MODE_T mode, uint32_t alternate)
 {
@@ -504,6 +512,7 @@ void BSP_GPIO_InitEx(GPIO_TypeDef *port, uint16_t pin, GPIO_MODE_T mode, uint32_
   * @param  port GPIO端口（如GPIOA）
   * @param  pin GPIO引脚（如GPIO_PIN_0）
   * @param  mode GPIO模式（如GPIO_MODE_OUTPUT_PP）
+  * @return 无返回值
   */
 void BSP_GPIO_FastModeInit(GPIO_TypeDef *port, uint16_t pin, GPIO_MODE_T mode)
 {
@@ -591,6 +600,7 @@ void BSP_GPIO_FastModeInit(GPIO_TypeDef *port, uint16_t pin, GPIO_MODE_T mode)
   * @param  irq 中断线
   * @param  preemption 抢占优先级
   * @param  sub 子优先级
+  * @return 无返回值
   */
 void BSP_NVIC_Init(IRQn_Type irq, uint8_t preemption, uint8_t sub)
 {
@@ -613,6 +623,7 @@ void BSP_NVIC_Init(IRQn_Type irq, uint8_t preemption, uint8_t sub)
   *                 LL_TIM_ClearFlag_UPDATE(TIM6);
   *             }
   *         }
+  * @return 无返回值
   */
 void BSP_TIM_Base_Init(TIM_TypeDef* TIMx, uint32_t ulTime, uint8_t _PreemptionPriority, uint8_t _SubPriority)
 {

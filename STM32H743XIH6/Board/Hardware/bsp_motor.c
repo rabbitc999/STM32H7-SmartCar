@@ -54,6 +54,7 @@ static uint16_t const s_MotorEnPins[4] = { MOTOR_A_EN_PIN, MOTOR_B_EN_PIN, MOTOR
 
 /**
   * @brief  初始化直流电机相关的GPIO和定时器
+  * @return 无返回值
   */
 void Motor_Init(void)
 {
@@ -81,7 +82,9 @@ void Motor_Init(void)
 
     /* 定时器配置 */
     s_TimMotorHandle.Instance = MOTOR_TIM;
+    // 12分频使计数时钟降到约10MHz，便于得到kHz级PWM
     s_TimMotorHandle.Init.Prescaler = 12 - 1;
+    // ARR=999对应占空比分辨率0~1000，与pwm参数范围一致
     s_TimMotorHandle.Init.Period = 1000 - 1;
     s_TimMotorHandle.Init.CounterMode = TIM_COUNTERMODE_UP;
     s_TimMotorHandle.Init.RepetitionCounter = 0;
@@ -159,6 +162,7 @@ void Motor_Init(void)
   * @brief  设置电机的PWM值（内部函数）
   * @param  index 电机索引
   * @param  pwm PWM值，范围为-1000到1000
+  * @return 无返回值
   */
 static void __Motor_SetPWM(MotorSelect_T index, int16_t pwm)
 {
@@ -196,6 +200,7 @@ static void __Motor_SetPWM(MotorSelect_T index, int16_t pwm)
   * @brief  设置电机的PWM值
   * @param  index 电机索引
   * @param  pwm PWM值，范围为-1000到1000
+  * @return 无返回值
   */
 void Motor_SetPWM(MotorSelect_T index, int16_t pwm)
 {
@@ -239,6 +244,7 @@ void Motor_SetPWM(MotorSelect_T index, int16_t pwm)
     }
     case MOTOR_MODE_BIPOLAR:
     {
+        // 双极性模式将[-1000,1000]映射到[0,1000]的50%中位PWM
         int16_t pwm_bipolar = (pwm >> 1) + 500;
         if (pwm_bipolar < 0) pwm_bipolar = 0;
         if (pwm_bipolar > 1000) pwm_bipolar = 1000;
@@ -253,6 +259,7 @@ void Motor_SetPWM(MotorSelect_T index, int16_t pwm)
 /**
   * @brief  使能指定电机
   * @param  index 电机索引
+  * @return 无返回值
   */
 void Motor_Enable(MotorSelect_T index)
 {
@@ -268,6 +275,7 @@ void Motor_Enable(MotorSelect_T index)
 /**
   * @brief  失能指定电机
   * @param  index 电机索引
+  * @return 无返回值
   */
 void Motor_Disable(MotorSelect_T index)
 {
@@ -278,6 +286,7 @@ void Motor_Disable(MotorSelect_T index)
 
 /**
   * @brief  停止所有直流电机
+  * @return 无返回值
   */
 void Motor_Stop(void)
 {
@@ -290,6 +299,7 @@ void Motor_Stop(void)
 /**
   * @brief  设置电机的控制模式
   * @param  mode 电机控制模式
+  * @return 无返回值
   */
 void Motor_SetMode(MotorMode_T mode)
 {

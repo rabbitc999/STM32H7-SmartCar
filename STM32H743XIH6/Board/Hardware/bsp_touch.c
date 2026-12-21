@@ -81,6 +81,7 @@ volatile static uint8_t Modify_Flag = 0;  // 触摸坐标修改标志位
 /**
   * @brief  复位GT911
   * @note   复位GT911，并将芯片的IIC地址配置为0xBA/0xBB
+  * @return 无返回值
   */
 void GT9XX_Reset(void)
 {
@@ -105,6 +106,7 @@ void GT9XX_Reset(void)
   * @brief  GT9XX写操作
   * @param  addr 要操作的寄存器地址
   * @retval  SUCCESS-操作成功, ERROR-操作失败
+  * @return SUCCESS-操作成功, ERROR-操作失败
   */
 uint8_t GT9XX_WriteHandle(uint16_t addr)
 {
@@ -130,6 +132,7 @@ uint8_t GT9XX_WriteHandle(uint16_t addr)
   * @param  addr 要写入的寄存器地址
   * @param  value 要写入的数据
   * @retval  SUCCESS-操作成功, ERROR-操作失败
+  * @return SUCCESS-操作成功, ERROR-操作失败
   */
 uint8_t GT9XX_WriteData(uint16_t addr, uint8_t value)
 {
@@ -156,6 +159,7 @@ uint8_t GT9XX_WriteData(uint16_t addr, uint8_t value)
   * @param  cnt 数据长度
   * @param  value 要写入的数据区指针
   * @retval  SUCCESS-操作成功, ERROR-操作失败
+  * @return SUCCESS-操作成功, ERROR-操作失败
   */
 uint8_t GT9XX_WriteReg(uint16_t addr, uint8_t cnt, uint8_t *value)
 {
@@ -187,6 +191,7 @@ uint8_t GT9XX_WriteReg(uint16_t addr, uint8_t cnt, uint8_t *value)
   * @param  cnt 数据长度
   * @param  value 读取数据的缓冲区指针
   * @retval  SUCCESS-操作成功, ERROR-操作失败
+  * @return SUCCESS-操作成功, ERROR-操作失败
   */
 uint8_t GT9XX_ReadReg(uint16_t addr, uint8_t cnt, uint8_t *value)
 {
@@ -224,6 +229,7 @@ uint8_t GT9XX_ReadReg(uint16_t addr, uint8_t cnt, uint8_t *value)
 /**
   * @brief  识别屏幕的版本
   * @note   在RGB070M1-800*480 V1.1之前的硬件版本，触摸屏的分辨率为1024*600，根据RST和INT引脚的电平状态进行识别
+  * @return 无返回值
   */
 void PanelRecognition(void)
 {
@@ -258,6 +264,7 @@ void PanelRecognition(void)
 /**
   * @brief  触摸IC初始化，并读取相应信息发送到串口
   * @retval  SUCCESS-初始化成功, ERROR-未检测到触摸屏
+  * @return SUCCESS-初始化成功, ERROR-未检测到触摸屏
   */
 uint8_t Touch_Init(void)
 {
@@ -307,6 +314,7 @@ uint8_t Touch_Init(void)
 /**
   * @brief  触摸扫描
   * @note   周期性调用该函数检测触摸操作，触摸信息存储在g_TouchInfo结构体
+  * @return 无返回值
   */
 
 void Touch_Scan(void)
@@ -346,6 +354,7 @@ void Touch_Scan(void)
 /**
   * @brief  初始化IIC的GPIO口，推挽输出
   * @note   由于IIC通信速度不高，IO口速度配置为2M即可
+  * @return 无返回值
   */
 
 void Touch_IIC_GPIO_Config(void)
@@ -385,6 +394,7 @@ void Touch_IIC_GPIO_Config(void)
   * @brief  简单延时函数
   * @param  a 延时时间
   * @note   为了移植简便性且对延时精度要求不高，不使用定时器
+  * @return 无返回值
   */
 
 void Touch_IIC_Delay(uint32_t a)
@@ -398,6 +408,7 @@ void Touch_IIC_Delay(uint32_t a)
 
 /**
   * @brief  配置INT引脚为输出模式
+  * @return 无返回值
   */
 
 void Touch_INT_Out(void)
@@ -414,6 +425,7 @@ void Touch_INT_Out(void)
 
 /**
   * @brief  配置INT引脚为输入模式
+  * @return 无返回值
   */
 
 void Touch_INT_In(void)
@@ -431,6 +443,7 @@ void Touch_INT_In(void)
 /**
   * @brief  IIC起始信号
   * @note   在SCL处于高电平期间，SDA由高到低跳变为起始信号
+  * @return 无返回值
   */
 
 void Touch_IIC_Start(void)
@@ -448,6 +461,7 @@ void Touch_IIC_Start(void)
 /**
   * @brief  IIC停止信号
   * @note   在SCL处于高电平期间，SDA由低到高跳变为停止信号
+  * @return 无返回值
   */
 
 void Touch_IIC_Stop(void)
@@ -466,6 +480,7 @@ void Touch_IIC_Stop(void)
 /**
   * @brief  IIC应答信号
   * @note   在SCL为高电平期间，SDA引脚输出低电平产生应答信号
+  * @return 无返回值
   */
 
 void Touch_IIC_ACK(void)
@@ -486,6 +501,7 @@ void Touch_IIC_ACK(void)
 /**
   * @brief  IIC非应答信号
   * @note   在SCL为高电平期间，SDA引脚为高电平产生非应答信号
+  * @return 无返回值
   */
 
 void Touch_IIC_NoACK(void)
@@ -505,6 +521,7 @@ void Touch_IIC_NoACK(void)
   * @brief  等待接收设备发出应答信号
   * @retval  ACK_OK-应答正常, ACK_ERR-无应答
   * @note   在SCL为高电平期间，若检测到SDA引脚为低电平则接收设备响应正常
+  * @return ACK_OK-应答正常, ACK_ERR-无应答
   */
 
 uint8_t Touch_IIC_WaitACK(void)
@@ -533,6 +550,7 @@ uint8_t Touch_IIC_WaitACK(void)
   * @param  IIC_Data 要写入的8位数据
   * @retval  ACK_OK-设备响应正常, ACK_ERR-设备响应错误
   * @note   高位在前
+  * @return ACK_OK-设备响应正常, ACK_ERR-设备响应错误
   */
 
 uint8_t Touch_IIC_WriteByte(uint8_t IIC_Data)
@@ -562,6 +580,7 @@ uint8_t Touch_IIC_WriteByte(uint8_t IIC_Data)
   * @param  ACK_Mode 响应模式(1-发出应答信号, 0-发出非应答信号)
   * @retval  读取到的8位数据
   * @note   高位在前，应在主机接收最后一字节数据时发送非应答信号
+  * @return 读取到的8位数据
   */
 
 uint8_t Touch_IIC_ReadByte(uint8_t ACK_Mode)

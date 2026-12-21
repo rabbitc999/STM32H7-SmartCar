@@ -22,6 +22,10 @@ typedef enum __NRF24L01_SetMode_T
 	NRF24L01_SET_MODE_COUNT
 } NRF24L01_SetMode_T;
 
+/**
+ * @brief  初始化程序任务
+ * @return 无返回值
+ */
 void ProgramTask_Init(void);
 extern volatile float g_FrontUltraSonicDistance, g_BackUltraSonicDistance;
 

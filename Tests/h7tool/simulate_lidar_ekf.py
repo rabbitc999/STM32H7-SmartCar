@@ -21,6 +21,7 @@ subprocess.run([shutil.which('gcc') or 'gcc', '-shared', '-O2', '-std=c11', '-Wa
     str(Path(__file__).with_name('lidar_sim_bridge.c')), '-lm', '-o', str(DLL)], check=True)
 lib = ct.CDLL(str(DLL))
 class Point(ct.Structure):
+    """数据结构/类：Point"""
     _fields_ = [('x', ct.c_float), ('y', ct.c_float)]
 lib.sim_predict.argtypes = [ct.c_float]*4
 lib.sim_inject.argtypes = [ct.c_float]*3
@@ -34,6 +35,7 @@ STATUS = ['ok', 'reference', 'invalid', 'too_few', 'low_overlap', 'noisy', 'dege
 # Asymmetric room plus a static partition; fixed at world coordinates.
 WALLS = [(-3,-2,5,-2), (5,-2,5,4), (5,4,-3,4), (-3,4,-3,-2), (2,1,3.5,1), (3.5,1,3.5,2.5)]
 def scan(pose, rng, obstacle=False, noise=0.008, vibration=(0,0,0)):
+    """扫描"""
     x,y,yaw = pose
     ranges = np.full(256, 20.0)
     directions = np.column_stack((np.cos(ANGLES+yaw), np.sin(ANGLES+yaw)))
@@ -61,6 +63,7 @@ def scan(pose, rng, obstacle=False, noise=0.008, vibration=(0,0,0)):
     return data,raw_min
 
 def run(name, seed, write_csv=True):
+    """运行"""
     rng=np.random.default_rng(seed)
     lib.sim_reset()
     pose=np.zeros(3)
@@ -132,8 +135,10 @@ def run(name, seed, write_csv=True):
 def verify_correlated_pose_update():
     """Compare production Joseph update to an independent NumPy Kalman update."""
     class Config(ct.Structure):
+        """数据结构/类：配置"""
         _fields_ = [(name,ct.c_float) for name in ['a','w','b','ev','ew','g','gate','dt']]
     class Filter(ct.Structure):
+        """数据结构/类：Filter"""
         _fields_ = [('state',ct.c_float*6),('covariance',(ct.c_float*6)*6),('config',Config)]
     lib.ChassisEKF_DefaultConfig.argtypes = [ct.POINTER(Config)]
     lib.ChassisEKF_UpdatePose.argtypes = [ct.POINTER(Filter),ct.POINTER(ct.c_float),ct.POINTER(ct.c_float),ct.c_float]
@@ -161,6 +166,7 @@ def verify_correlated_pose_update():
     print('PASS: 100 correlated pose updates versus independent NumPy reference')
 
 def main():
+    """程序主入口"""
     import argparse
     parser=argparse.ArgumentParser()
     parser.add_argument('--stress',action='store_true',help='Also run nine additional seeded scenarios')

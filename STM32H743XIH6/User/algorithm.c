@@ -5,6 +5,14 @@
 
 /* 内部辅助函数声明 */
 static void HeapSort_SiftDown(void *base, size_t start, size_t end, size_t size, int (*compare)(const void *, const void *));
+/**
+ * @brief  排序Swap
+ * @param  a 第一个输入值
+ * @param  b 第二个输入值
+ * @param  temp temp 数据指针
+ * @param  size 元素个数或缓冲区大小
+ * @return 无返回值
+ */
 static void HeapSort_Swap(void *a, void *b, void *temp, size_t size);
 
 /* 静态全局变量 */
@@ -16,6 +24,7 @@ static int s_HeapSortSwapCount = 0; /* 交换次数计数器 */
   * @param  b 第二个内存块的指针
   * @param  temp 临时缓冲区指针
   * @param  size 每个内存块的大小
+   * @return 无返回值
   */
 static void HeapSort_Swap(void *a, void *b, void *temp, size_t size)
 {
@@ -126,6 +135,7 @@ void HeapSort(void *base, size_t nmemb, size_t size, int (*compare)(const void *
   * @param  b 指向第二个内存块的起始地址
   * @param  size 内存块的字节大小
   * @note   要求a和b指向的内存区域不重叠且有效
+   * @return 无返回值
   */
 static void swapElements(char *a, char *b, size_t size)
 {
@@ -325,6 +335,7 @@ void *QuickSelect_GetKthElementByExtractor(void *base, size_t count, size_t size
   * @param  a 第一个整数
   * @param  b 第二个整数
   * @retval 两个数的GCD
+   * @return 返回状态码，0 表示成功
   */
 uint16_t GCD(uint16_t a, uint16_t b)
 {
@@ -343,6 +354,7 @@ uint16_t GCD(uint16_t a, uint16_t b)
   * @param  arr 输入的整数数组
   * @param  arrLength 数组长度
   * @retval 数组的GCD；若数组长度为0，返回1
+   * @return 返回状态码，0 表示成功
   */
 uint16_t GCD_Array(uint16_t arr[], uint16_t arrLength)
 {
@@ -372,6 +384,7 @@ uint16_t GCD_Array(uint16_t arr[], uint16_t arrLength)
   * @param  matrix 输入矩阵指针
   * @retval 矩阵的Frobenius范数
   * @note   用于收敛性判断
+   * @return 返回计算得到的浮点结果
   */
 static float _CalculateFrobeniusNorm(const Matrix2x2_T* matrix)
 {
@@ -392,6 +405,7 @@ static float _CalculateFrobeniusNorm(const Matrix2x2_T* matrix)
   * @param  sinAngle 正弦值输出指针
   * @param  pivot 旋转轴 (0: (1,2), 1: (2,1))
   * @note   用于计算Givens旋转参数
+   * @return 无返回值
   */
 static void _JacobiRotation2x2(Matrix2x2_T* matrix, float* cosAngle, float* sinAngle, uint8_t pivot)
 {
@@ -438,6 +452,7 @@ static void _JacobiRotation2x2(Matrix2x2_T* matrix, float* cosAngle, float* sinA
   * @param  pivot 旋转轴
   * @param  applyLeft 应用左旋转(1)还是右旋转(0)
   * @note   左旋转: U^T * A, 右旋转: A * V
+   * @return 无返回值
   */
 static void _ApplyRotation(Matrix2x2_T* matrix, float cosAngle, float sinAngle, uint8_t pivot, uint8_t applyLeft)
 {
@@ -492,6 +507,7 @@ static void _ApplyRotation(Matrix2x2_T* matrix, float cosAngle, float sinAngle, 
   * @param  tolerance 收敛容差
   * @retval 1-收敛, 0-未收敛
   * @note   检查非对角线元素是否足够小
+   * @return 返回状态码，0 表示成功
   */
 static int8_t _CheckConvergence(const Matrix2x2_T* matrix, float tolerance)
 {
@@ -510,6 +526,7 @@ static int8_t _CheckConvergence(const Matrix2x2_T* matrix, float tolerance)
   * @param  result SVD结果输出指针
   * @retval 0-成功, -1-参数错误, -2-迭代不收敛
   * @note   使用Jacobi迭代法进行SVD分解
+   * @return 返回状态码，0 表示成功
   */
 int8_t Matrix_SVD_Decompose(const Matrix2x2_T* inputMatrix, SVDResult_T* result)
 {
@@ -604,6 +621,7 @@ int8_t Matrix_SVD_Decompose(const Matrix2x2_T* inputMatrix, SVDResult_T* result)
   * @param  result SVD结果指针
   * @retval 矩阵的条件数
   * @note   条件数 = 最大奇异值 / 最小奇异值
+   * @return 返回计算得到的浮点结果
   */
 float Matrix_SVD_CalculateConditionNumber(const SVDResult_T* result)
 {
@@ -621,6 +639,7 @@ float Matrix_SVD_CalculateConditionNumber(const SVDResult_T* result)
   * @param  outputMatrix 重构后的矩阵输出指针
   * @retval 0-成功, -1-参数错误
   * @note   验证分解的正确性: A = U * Sigma * V^T
+   * @return 返回状态码，0 表示成功
   */
 int8_t Matrix_SVD_ReconstructMatrix(const SVDResult_T* result, Matrix2x2_T* outputMatrix)
 {
@@ -650,6 +669,7 @@ int8_t Matrix_SVD_ReconstructMatrix(const SVDResult_T* result, Matrix2x2_T* outp
   * @brief  初始化平均值滤波器
   * @param  filter 平均值滤波器结构体指针
   * @param  size 滤波器大小
+   * @return 无返回值
   */
 void AverageFilt_Init(AverageFilt_T *filter, uint16_t size)
 {
@@ -699,6 +719,7 @@ void AverageFilt_Init(AverageFilt_T *filter, uint16_t size)
   * @param  filter 平均值滤波器结构体指针
   * @param  newData 新数据点
   * @retval 滤波后的平均值
+   * @return 返回计算得到的浮点结果
   */
 float AverageFilt_Filter(AverageFilt_T *filter, float newData)
 {
@@ -727,6 +748,7 @@ float AverageFilt_Filter(AverageFilt_T *filter, float newData)
 /**
   * @brief  清空平均值滤波器内部的数值
   * @param  filter 平均值滤波器结构体指针
+   * @return 无返回值
   */
 void AverageFilt_Clear(AverageFilt_T *filter)
 {
@@ -747,6 +769,7 @@ void AverageFilt_Clear(AverageFilt_T *filter)
   * @brief  初始化插入排序中值滤波器
   * @param  filter 滤波器结构体指针
   * @param  size 缓冲区大小
+   * @return 无返回值
   */
 void MedianFilt_Init(MedianFilt_T *filter, uint16_t size)
 {
@@ -798,6 +821,7 @@ void MedianFilt_Init(MedianFilt_T *filter, uint16_t size)
   * @param  filter 滤波器结构体指针
   * @param  newValue 新输入值
   * @retval 中位数滤波结果
+   * @return 返回计算得到的浮点结果
   */
 float MedianFilt_Update(MedianFilt_T *filter, float newValue)
 {
@@ -903,6 +927,7 @@ float MedianFilt_Update(MedianFilt_T *filter, float newValue)
 /**
   * @brief  清空中值滤波器
   * @param  filter 滤波器结构体指针
+   * @return 无返回值
   */
 void MedianFilt_Clear(MedianFilt_T *filter)
 {
@@ -923,6 +948,7 @@ void MedianFilt_Clear(MedianFilt_T *filter)
   * @brief  获取当前有效数据个数
   * @param  filter 滤波器结构体指针
   * @retval 有效数据个数
+   * @return 返回查询结果，非 0 表示条件成立
   */
 uint16_t MedianFilt_GetDataCount(const MedianFilt_T *filter)
 {
@@ -937,6 +963,7 @@ uint16_t MedianFilt_GetDataCount(const MedianFilt_T *filter)
   * @brief  检查缓冲区是否已填满
   * @param  filter 滤波器结构体指针
   * @retval 1-已填满, 0-未填满
+   * @return 返回状态码，0 表示成功
   */
 uint8_t MedianFilt_IsBufferFilled(const MedianFilt_T *filter)
 {
@@ -955,6 +982,7 @@ uint8_t MedianFilt_IsBufferFilled(const MedianFilt_T *filter)
   * @param  Q 过程噪声协方差
   * @param  R 测量噪声协方差
   * @note   初始化时需根据实际场景设置合理的噪声参数
+   * @return 无返回值
   */
 void Kalman_Init(KalmanFilter_T* kalmanFilter, float initX, float initP, float Q, float R)
 {
@@ -982,6 +1010,7 @@ void Kalman_Init(KalmanFilter_T* kalmanFilter, float initX, float initP, float Q
   * @param  measurement 测量值
   * @retval 滤波后的估计值
   * @note   根据测量值修正预测结果，更新估计值和误差协方差
+   * @return 返回计算得到的浮点结果
   */
 float Kalman_Update(KalmanFilter_T* kalmanFilter, float measurement)
 {
@@ -1012,6 +1041,7 @@ float Kalman_Update(KalmanFilter_T* kalmanFilter, float measurement)
   * @brief  重置卡尔曼滤波器状态
   * @param  kalmanFilter 滤波器结构体指针
   * @note   用于系统重启、状态突变等场景，保留过程噪声和测量噪声配置
+   * @return 无返回值
   */
 void Kalman_Clear(KalmanFilter_T *kalmanFilter)
 {
@@ -1029,6 +1059,7 @@ void Kalman_Clear(KalmanFilter_T *kalmanFilter)
   * @brief  设置过程噪声协方差
   * @param  kf 卡尔曼滤波器结构体指针
   * @param  Q 过程噪声协方差
+   * @return 无返回值
   */
 void Kalman_SetProcessNoise(KalmanFilter_T* kf, float Q)
 {
@@ -1041,6 +1072,7 @@ void Kalman_SetProcessNoise(KalmanFilter_T* kf, float Q)
   * @brief  设置测量噪声协方差
   * @param  kf 卡尔曼滤波器结构体指针
   * @param  R 测量噪声协方差
+   * @return 无返回值
   */
 void Kalman_SetMeasurementNoise(KalmanFilter_T* kf, float R)
 {
@@ -1051,6 +1083,7 @@ void Kalman_SetMeasurementNoise(KalmanFilter_T* kf, float R)
 /**
   * @brief  清除PID控制器的所有状态
   * @param  pid PID控制器结构体指针
+   * @return 无返回值
   */
 void PID_Clear(PID_T *pid)
 {
@@ -1070,6 +1103,7 @@ void PID_Clear(PID_T *pid)
   * @param  pid PID控制器结构体指针
   * @param  deltaTime 控制周期时间增量
   * @retval PID输出值（经积分限幅、输出限幅和一阶低通滤波后）
+   * @return 返回计算得到的浮点结果
   */
 float PID_Control(PID_T *pid, float deltaTime)
 {
@@ -1130,6 +1164,7 @@ float PID_Control(PID_T *pid, float deltaTime)
   * @brief  复制PID参数（不包括运行状态）
   * @param  dst 目标PID控制器结构体指针
   * @param  src 源PID控制器结构体指针
+   * @return 无返回值
   */
 void PID_Copy(PID_T *dst, PID_T *src)
 {
@@ -1146,6 +1181,7 @@ void PID_Copy(PID_T *dst, PID_T *src)
   * @brief  从参数结构体设置PID参数（不包括运行状态）
   * @param  dst 目标PID控制器结构体指针
   * @param  src 源PID参数结构体指针
+   * @return 无返回值
   */
 void PID_SetParam(PID_T *dst, PidParam_T *src)
 {

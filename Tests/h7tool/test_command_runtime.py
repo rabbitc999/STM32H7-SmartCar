@@ -19,6 +19,7 @@ subprocess.run([
 lib = C.CDLL(str(DLL))
 
 class Packet(C.Structure):
+    """数据结构/类：数据包"""
     _fields_ = [('command', C.c_uint8), ('function', C.c_uint8),
                 ('data', C.POINTER(C.c_uint8)), ('length', C.c_uint16), ('timestamp', C.c_uint64)]
 
@@ -30,10 +31,12 @@ SEND = C.CFUNCTYPE(C.c_uint8, C.c_void_p, C.c_uint16, C.c_void_p, C.c_uint16)
 CLOCK = C.CFUNCTYPE(C.c_uint32, C.c_void_p)
 
 class Hooks(C.Structure):
+    """数据结构/类：Hooks"""
     _fields_ = [('context', C.c_void_p), ('hex', HEX), ('text', TEXT), ('idle', IDLE),
                 ('error', ERROR), ('send', SEND), ('clock', CLOCK)]
 
 class Stats(C.Structure):
+    """数据结构/类：Stats"""
     _fields_ = [(n, C.c_uint32) for n in (
         'capacity', 'usedBytes', 'peakBytes', 'liveBlocks', 'allocationFailures',
         'invalidFrees', 'hexFrames', 'stringLines', 'crcErrors', 'stringOverflows',
@@ -46,6 +49,7 @@ reenter = False
 
 @HEX
 def on_hex(_, port, pointer):
+    """on 十六进制"""
     p = pointer.contents
     events.append((port, p.command, p.function, p.timestamp, C.string_at(p.data, p.length)))
     if reenter:
@@ -53,24 +57,29 @@ def on_hex(_, port, pointer):
 
 @TEXT
 def on_text(_, port, data, length):
+    """on text"""
     lines.append((port, C.string_at(data, length)))
 
 @IDLE
 def on_idle(_, port, byte):
+    """on idle"""
     idle.append((port, byte))
 
 @ERROR
 def on_error(_, port, command, expected, received):
+    """on 错误"""
     errors.append((port, command, expected, received))
 
 @SEND
 def on_send(_, port, data, length):
+    """on 发送"""
     if accept_send:
         wire.append((port, C.string_at(data, length)))
     return accept_send
 
 @CLOCK
 def clock(_):
+    """clock"""
     return now
 
 hooks = Hooks(None, on_hex, on_text, on_idle, on_error, on_send, clock)
@@ -85,21 +94,25 @@ lib.CMD_RuntimeSendHex.argtypes = [C.c_uint16, C.POINTER(Packet), C.c_uint64]
 lib.CMD_RuntimeSendHex.restype = C.c_uint8
 
 def stats():
+    """stats"""
     s = Stats()
     lib.CMD_RuntimeGetStats(C.byref(s))
     return {n: getattr(s, n) for n, _ in s._fields_}
 
 def reset(bytes=65536):
+    """复位"""
     global now
     now = 0
     assert lib.CMD_RuntimeInit(arena, bytes, C.byref(hooks))
     events.clear(); lines.clear(); errors.clear(); wire.clear(); idle.clear()
 
 def frame(payload=b'', timestamp=0, command=0, function=0):
+    """帧"""
     body = bytes([command, function]) + len(payload).to_bytes(2, 'big') + timestamp.to_bytes(8, 'big') + payload
     return b'\x55\xaa' + body + zlib.crc32(body).to_bytes(4, 'big') + b'\xff\xfe'
 
 def feed(data, port=0, strict=1):
+    """feed"""
     array = (C.c_uint8 * len(data)).from_buffer_copy(data)
     return lib.CMD_RuntimeFeed(port, array, len(data), strict)
 

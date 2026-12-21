@@ -57,7 +57,11 @@ static inline void *memoryPoolReallocate(MemoryPool *pool, void *pointer, size_t
 static inline int memoryPoolFinish(MemoryPool *pool, MemoryPoolStats *stats);
 /** @brief 使用宿主堆进行对齐分配。 @param bytes 字节数。 @param alignment 对齐量。 @return 地址或 NULL。 */
 static inline void *memoryHeapAllocate(size_t bytes, size_t alignment);
-/** @brief 释放宿主堆对齐分配。 @param pointer 已分配地址或 NULL。 */
+/**
+ * @brief 释放宿主堆对齐分配
+ * @param pointer 已分配地址或 NULL
+ * @return 无返回值
+ */
 static inline void memoryHeapRelease(void *pointer);
 
 #include "pool.c"

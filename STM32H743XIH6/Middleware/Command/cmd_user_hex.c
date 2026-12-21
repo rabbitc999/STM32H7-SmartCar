@@ -25,6 +25,7 @@ static uint8_t s_HexSendArray[256] = { 0 };
  *  数据长度: 0字节
  *  数据: 无
  *  说明: 测试回传指令
+  * @return 无返回值
  */
 static void CMD_HexTest(uint16_t comX, CmdHexDataPacket_T *packet)
 {
@@ -53,6 +54,7 @@ static void CMD_HexTest(uint16_t comX, CmdHexDataPacket_T *packet)
  *    - 循环次数: uint8_t
  *  示例: 01 64 00 32 00 0A
  *        表示: 开启100ms, 关闭50ms, 循环10次
+  * @return 无返回值
  */
 static void CMD_HexBeep(uint16_t comX, CmdHexDataPacket_T *packet)
 {
@@ -79,6 +81,12 @@ static void CMD_HexBeep(uint16_t comX, CmdHexDataPacket_T *packet)
 }
 
 /* Command 0x02: 64-bit milliseconds in the frame timestamp, empty payload. */
+/**
+ * @brief  CMD十六进制Rtc处理
+ * @param  comX 串口编号
+ * @param  packet packet 数据指针
+ * @return 无返回值
+ */
 static void CMD_HexRtc(uint16_t comX, CmdHexDataPacket_T *packet)
 {
     if (packet->funcId != 0 || packet->dataLength != 0)
@@ -104,6 +112,7 @@ static void CMD_HexRtc(uint16_t comX, CmdHexDataPacket_T *packet)
  *    - 0x01: 遥控模式
  *    - 0x02: 避障模式
  *  示例: 0x01 表示切换到遥控模式
+  * @return 无返回值
  */
 static void CMD_HexMode(uint16_t comX, CmdHexDataPacket_T *packet)
 {
@@ -138,6 +147,7 @@ static void CMD_HexMode(uint16_t comX, CmdHexDataPacket_T *packet)
  *  数据: [无]
  *
  * @note 数据输出将IMU和小车状态数据打包成32字节的二进制数据发送 (数据包大小：60+N字节)
+  * @return 无返回值
  */
 void CMD_HexShow(uint16_t comX, CmdHexDataPacket_T *packet)
 {
@@ -253,6 +263,7 @@ void CMD_HexShow(uint16_t comX, CmdHexDataPacket_T *packet)
  *    - 角度速度: int16_t, 旋转速度(deg/s)，-32767表示最低速度（-200deg/s），32767表示最高速度（200deg/s）
  *  示例: 0x7F 0xFF 0x00 0x00 0x00 0x00
  *        表示: X速度=1.0, Y速度=0, 角度速度=0
+  * @return 无返回值
  */
 static void CMD_HexCarControl(uint16_t comX, CmdHexDataPacket_T *packet)
 {
@@ -302,6 +313,7 @@ static void CMD_HexCarControl(uint16_t comX, CmdHexDataPacket_T *packet)
  *  数据长度: 0字节
  *  数据: 无
  *  说明: 立即停止小车所有运动，不受模式限制
+  * @return 无返回值
  */
 static void CMD_HexStop(uint16_t comX, CmdHexDataPacket_T *packet)
 {
@@ -335,6 +347,7 @@ static void CMD_HexStop(uint16_t comX, CmdHexDataPacket_T *packet)
  *  数据长度: 8字节
  *  数据: [q0(2字节), q1(2字节), q2(2字节), q3(2字节)]
  *  说明: 使用int16格式
+  * @return 无返回值
  */
 static void CMD_HexSetEulerAngle(uint16_t comX, CmdHexDataPacket_T *packet)
 {
@@ -437,6 +450,7 @@ static void CMD_HexSetEulerAngle(uint16_t comX, CmdHexDataPacket_T *packet)
  *  数据长度: 16字节
  *  数据: [X位置(4字节), Y位置(4字节), q0(2字节), q1(2字节), q2(2字节), q3(2字节)]
  *  说明: 使用int16格式
+  * @return 无返回值
  */
 static void CMD_HexSetLocation(uint16_t comX, CmdHexDataPacket_T *packet)
 {
@@ -535,6 +549,7 @@ static void CMD_HexSetLocation(uint16_t comX, CmdHexDataPacket_T *packet)
  *  数据长度: 0字节
  *  数据: 无
  *  说明: 立即停止小车所有运动，不受模式限制
+  * @return 无返回值
  */
 static void CMD_HexSetIntervalControl(uint16_t comX, CmdHexDataPacket_T *packet)
 {
@@ -553,6 +568,7 @@ static void CMD_HexSetIntervalControl(uint16_t comX, CmdHexDataPacket_T *packet)
  *  数据: [按键号(1字节)]
  *  说明: 按键号: uint8_t, 当前设置的按键
  *  功能码: 0为按下事件；1为长按事件；2为连击事件；3为双击事件
+  * @return 无返回值
  */
 static void CMD_HexSetKey(uint16_t comX, CmdHexDataPacket_T *packet)
 {
@@ -574,6 +590,13 @@ static void CMD_HexSetKey(uint16_t comX, CmdHexDataPacket_T *packet)
     case 1: ev = KEY_EVENT_LONG_PRESS; break;
     case 2: ev = KEY_EVENT_REPEAT; break;
     case 3: ev = KEY_EVENT_DOUBLE_CLICK; break;
+/**
+ * @brief  通过十六进制协议帧上报命令执行错误
+ * @param  comX 串口编号
+ * @param  commandId commandId 输入参数
+ * @param  CMD_HEX_ERROR_DATA_FORMAT CMD_HEX_ERROR_DATA_FORMAT 输入参数
+ * @return 返回default:类型结果
+ */
     default: CMD_HexTransmitError(comX, packet->commandId, CMD_HEX_ERROR_DATA_FORMAT); return;
     }
 
@@ -584,6 +607,13 @@ static void CMD_HexSetKey(uint16_t comX, CmdHexDataPacket_T *packet)
     case 1: key = KEY_MODE; break;
     case 2: key = KEY_UP; break;
     case 3: key = KEY_DOWN; break;
+/**
+ * @brief  通过十六进制协议帧上报命令执行错误
+ * @param  comX 串口编号
+ * @param  commandId commandId 输入参数
+ * @param  CMD_HEX_ERROR_DATA_FORMAT CMD_HEX_ERROR_DATA_FORMAT 输入参数
+ * @return 返回default:类型结果
+ */
     default: CMD_HexTransmitError(comX, packet->commandId, CMD_HEX_ERROR_DATA_FORMAT); return;
     }
 
@@ -604,6 +634,7 @@ static void CMD_HexSetKey(uint16_t comX, CmdHexDataPacket_T *packet)
  *  说明:
  *    - 串口号: uint8_t, 0=com1, 1=com2, 2=com3, 3=com4
  *  示例: 0x01 表示从com2获取数据
+  * @return 无返回值
  */
 static void CMD_HexReceive(uint16_t comX, CmdHexDataPacket_T *packet)
 {
@@ -670,6 +701,7 @@ static void CMD_HexReceive(uint16_t comX, CmdHexDataPacket_T *packet)
  *    - 数据内容: 可变长度字符串
  *  示例: 0x01 48 65 6C 6C 6F
  *        表示: 向com2发送"Hello"
+  * @return 无返回值
  */
 static void CMD_HexSend(uint16_t comX, CmdHexDataPacket_T *packet)
 {
@@ -743,6 +775,7 @@ static void CMD_HexSend(uint16_t comX, CmdHexDataPacket_T *packet)
  *    - 数据内容: 可变长度数据
  *  示例: 0x01 0x10 0x01 48 65 6C 6C 6F
  *        表示: 向com2转发命令0x10，功能码0x01，数据"Hello"
+  * @return 无返回值
  */
 static void CMD_HexSendCmd(uint16_t comX, CmdHexDataPacket_T *packet)
 {
@@ -822,6 +855,7 @@ static void CMD_HexSendCmd(uint16_t comX, CmdHexDataPacket_T *packet)
  *  数据: [亮度值(1字节)]
  *  说明: 亮度值范围0-100，0为关闭，100为最亮
  *  示例: 0x64 表示设置亮度为100%
+  * @return 无返回值
  */
 static void CMD_HexSetLightPWM(uint16_t comX, CmdHexDataPacket_T *packet)
 {
@@ -864,6 +898,7 @@ static void CMD_HexSetLightPWM(uint16_t comX, CmdHexDataPacket_T *packet)
  *  数据: [舵机A角度(4字节)] + [舵机B角度(4字节)]
  *  说明: 使用float格式，精度更高
  *  示例: 0x42 0x34 0x00 0x00 0x42 0x48 0x00 0x00 表示设置A=45.0度, B=50.0度
+  * @return 无返回值
  */
 static void CMD_HexSetServoAngle(uint16_t comX, CmdHexDataPacket_T *packet)
 {
@@ -921,6 +956,7 @@ static void CMD_HexSetServoAngle(uint16_t comX, CmdHexDataPacket_T *packet)
  *    - 0x01: 设置标志
  *    - 其他值: 视为错误
  *  示例: 0x01 表示设置条件取消标志
+  * @return 无返回值
  */
 static void CMD_HexSetConditionCancelFlag(uint16_t comX, CmdHexDataPacket_T *packet)
 {
@@ -945,6 +981,9 @@ static void CMD_HexSetConditionCancelFlag(uint16_t comX, CmdHexDataPacket_T *pac
 
 /**
  * @brief 初始化二进制命令处理
+  * @param  comX 串口编号
+  * @param  packet packet 数据指针
+  * @return 无返回值
  */
 static void CMD_HexScreenshot(uint16_t comX, CmdHexDataPacket_T *packet)
 {
@@ -1001,6 +1040,10 @@ static void CMD_HexScreenshot(uint16_t comX, CmdHexDataPacket_T *packet)
     CMD_HexTransmitData(comX, &response);
 }
 
+/**
+ * @brief  初始化CMD十六进制Proc
+ * @return 无返回值
+ */
 void CMD_HexProcInit(void)
 {
     /* 分配命令表内存 */

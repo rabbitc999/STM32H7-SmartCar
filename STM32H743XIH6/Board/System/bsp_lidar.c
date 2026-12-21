@@ -46,6 +46,7 @@ static const float s_AngleCorrectionTable[] = {
   * @brief  根据角度判断激光雷达采样点的方位标签
   * @param  angle 采样点角度（0-360度）
   * @retval 采样点的方位标签（前/后/左/右的组合）
+  * @return 采样点的方位标签（前/后/左/右的组合）
   */
 static LidarPointTag_T Lidar_GetPointType(float angle)
 {
@@ -75,6 +76,7 @@ static LidarPointTag_T Lidar_GetPointType(float angle)
   * @brief  角度修正计算
   * @param  distance_mm 距离（单位：毫米）
   * @retval 角度修正值（单位：度）
+  * @return 角度修正值（单位：度）
   */
 static float Ydlidar_GetAngleCorrection(float distance_mm)
 {
@@ -93,6 +95,7 @@ static float Ydlidar_GetAngleCorrection(float distance_mm)
 
 /**
   * @brief  采集完成缓冲区回调函数
+  * @return 返回处理结果
   */
 __weak void Lidar_FinishOneBufferCallback(void)
 {
@@ -100,6 +103,7 @@ __weak void Lidar_FinishOneBufferCallback(void)
 
 /**
   * @brief  切换缓冲区
+  * @return 无返回值
   */
 static void SwapBuffers(void)
 {
@@ -115,6 +119,7 @@ static void SwapBuffers(void)
 /**
   * @brief  解析当前YDLidar数据包并填充距离数据表
   * @param  PointIndex 当前采样点索引
+  * @return 无返回值
   */
 static void Ydlidar_ProcessData(uint16_t PointIndex)
 {
@@ -165,6 +170,7 @@ static void Ydlidar_ProcessData(uint16_t PointIndex)
 /**
   * @brief  处理YDLidar X2单个字节
   * @param  byte 输入字节
+  * @return 无返回值
   */
 void Ydlidar_ProcessByte(uint8_t byte)
 {
@@ -295,6 +301,7 @@ void Ydlidar_ProcessByte(uint8_t byte)
   * @brief  处理YDLidar X2缓冲区中的多个字节
   * @param  buffer 输入缓冲区
   * @param  length 缓冲区长度
+  * @return 无返回值
   */
 void Ydlidar_ProcessBuffer(uint8_t *buffer, uint16_t length)
 {
@@ -307,6 +314,7 @@ void Ydlidar_ProcessBuffer(uint8_t *buffer, uint16_t length)
 /**
   * @brief  处理N10/N10P单个字节
   * @param  byte 输入字节
+  * @return 无返回值
   */
 void N10_ProcessByte(uint8_t byte)
 {
@@ -498,6 +506,7 @@ void N10_ProcessByte(uint8_t byte)
   * @brief  处理N10/N10P缓冲区中的多个字节
   * @param  buffer 输入缓冲区
   * @param  length 缓冲区长度
+  * @return 无返回值
   */
 void N10_ProcessBuffer(uint8_t *buffer, uint16_t length)
 {
@@ -509,6 +518,7 @@ void N10_ProcessBuffer(uint8_t *buffer, uint16_t length)
 
 /**
   * @brief  解析 N10P 数据包
+  * @return 无返回值
   */
 static void N10P_ParsePacket(void)
 {
@@ -587,6 +597,7 @@ static void N10P_ParsePacket(void)
 /**
   * @brief  计算 N10P 数据包的 CRC 校验和
   * @retval 计算得到的 CRC 校验和
+  * @return 计算得到的 CRC 校验和
   */
 static uint8_t N10P_CalculateCRC(void)
 {
@@ -622,6 +633,7 @@ static uint8_t N10P_CalculateCRC(void)
 
 /**
   * @brief  校验并解析 N10P 数据包
+  * @return 无返回值
   */
 static void N10P_CheckAndParsePacket(void)
 {
@@ -642,6 +654,7 @@ static void N10P_CheckAndParsePacket(void)
 /**
   * @brief  处理 N10P 单个字节
   * @param  byte 输入字节
+  * @return 无返回值
   */
 static void N10P_ProcessByte(uint8_t byte)
 {
@@ -763,6 +776,7 @@ static void N10P_ProcessByte(uint8_t byte)
   * @brief  处理 N10P 缓冲区中的多个字节
   * @param  buffer 输入缓冲区
   * @param  length 缓冲区长度
+  * @return 无返回值
   */
 void N10P_ProcessBuffer(uint8_t *buffer, uint16_t length)
 {
@@ -778,6 +792,7 @@ extern UartBlock_T LIDAR_UART_BLOCK;
 
 /**
   * @brief  处理激光雷达数据缓冲区
+  * @return 无返回值
   */
 void Lidar_ProcessBuffer(void)
 {
@@ -865,6 +880,7 @@ void Lidar_ProcessBuffer(void)
 
 /**
   * @brief  雷达自动连接状态机
+  * @return 无返回值
   */
 void Lidar_AutoConnect(void)
 {
@@ -920,6 +936,7 @@ void Lidar_AutoConnect(void)
 /**
   * @brief  获取解析后的点云数据
   * @retval 点云数据指针，若无新数据则返回NULL
+  * @return 点云数据指针，若无新数据则返回NULL
   */
 LidarDataList_T *Lidar_GetPoints(void)
 {
@@ -934,6 +951,7 @@ LidarDataList_T *Lidar_GetPoints(void)
 /**
   * @brief  获取当前雷达类型
   * @retval 雷达类型
+  * @return 雷达类型
   */
 LidarType_T Lidar_GetType(void)
 {
@@ -942,6 +960,7 @@ LidarType_T Lidar_GetType(void)
 
 /**
   * @brief  重置雷达状态
+  * @return 无返回值
   */
 void Lidar_Reset(void)
 {

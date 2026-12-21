@@ -4,6 +4,9 @@ namespace SerialControlApp
 {
     public partial class MainForm
     {
+        /// <summary>
+        /// 初始化界面控件：刷新串口列表、填充波特率下拉框，并绑定蜂鸣器、LED、舵机等按钮的点击事件
+        /// </summary>
         private void InitializeControls()
         {
             // 串口设置初始化
@@ -65,6 +68,9 @@ namespace SerialControlApp
         }
 
         // 初始化串口参数
+        /// <summary>
+        /// 初始化串口参数，设置读写超时时间为 1000 毫秒
+        /// </summary>
         private void InitializeSerialPort()
         {
             serialPort.ReadTimeout = 1000; // 读取超时1秒
@@ -72,6 +78,9 @@ namespace SerialControlApp
         }
 
         // 初始化按钮长按计时器
+        /// <summary>
+        /// 初始化方向按钮的长按计时器，绑定 Tick 事件以实现长按重复发送按键命令
+        /// </summary>
         private void InitializeButtonTimers()
         {
             // 为每个方向按钮创建计时器

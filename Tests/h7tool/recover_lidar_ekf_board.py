@@ -51,8 +51,10 @@ try:
         report['readbackVerified']=True;report['imageSha256']=hashlib.sha256(expected).hexdigest()
         print('Readback verified; reset and observe startup',flush=True)
         target.reset();target.resume()
+        # 字
         def word(name):return target.read32(symbols[name])
         def snapshot():
+            """快照"""
             return {'tick':word('g_RunTimerTicks'),'guiFrames':word('g_GUIFrameCount'),
                 'localizationTaskRuns':word('g_LidarLocalizationTaskRuns'),
                 'ekfReady':target.read8(symbols['g_ChassisEKF_Ready']),

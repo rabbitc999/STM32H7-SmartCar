@@ -17,6 +17,10 @@
 #define LED2_PORT GPIOA
 #define LED2_PIN GPIO_Pin_3
 
+/**
+ * @brief LED初始化。
+ * @return 无返回值
+ */
 void LED_Init(void);
 
 #define LED1_ON() BSP_GPIO_WritePin(LED1_PORT, LED1_PIN, 0)

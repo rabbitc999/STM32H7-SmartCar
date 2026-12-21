@@ -146,8 +146,22 @@ typedef struct tagImuDevice_T
 extern ImuDevice_T g_ImuDevice;
 
 /* 函数声明 */
+/**
+ * @brief ICM42688初始化。
+ * @return 函数执行结果。
+ */
 uint8_t ICM42688_Init(void);
+/**
+ * @brief ICM42688GetData。
+ * @return 无返回值
+ */
 void ICM42688_GetData(void);
+/**
+ * @brief ICM42688SetRange。
+ * @param accRange 输入参数。
+ * @param gyroRange 输入参数。
+ * @return 无返回值
+ */
 void ICM42688_SetRange(ICM42688_AccelRange accRange, ICM42688_GyroRange gyroRange);
 
 #ifdef __cplusplus

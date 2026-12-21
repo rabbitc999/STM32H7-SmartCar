@@ -79,6 +79,10 @@ void GUI_UpdateData(uint8_t *rxPacket)
     g_GuiData.timestamp = MIN(__read_u32(&rxPacket[26]), 1768732100); /* 2000-01-01 UTC */
 }
 
+/**
+ * @brief 界面 ShowBatteryPencent。
+ * @return 无返回值
+ */
 void GUI_ShowBatteryPencent(void)
 {
     /* 电池电量 */
@@ -119,6 +123,10 @@ void GUI_ShowBatteryPencent(void)
     OLED_ReverseArea(88, 0, 40, 16);
 }
 
+/**
+ * @brief 界面 ShowUseImuSetIcon。
+ * @return 无返回值
+ */
 void GUI_ShowUseImuSetIcon(void)
 {
     if (g_GuiData.useImuSet)

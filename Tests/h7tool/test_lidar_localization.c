@@ -6,6 +6,10 @@
 static LidarLocalizer localizer;
 static LidarLocPoint reference[256],scan[256];
 static LidarDataList_T raw;
+/**
+ * @brief  构造矩形房间参考点云（256 点，四边分布）
+ * @retval 无
+ */
 static void room(void) {
     unsigned i;
     for(i=0;i<64;i++) {
@@ -16,6 +20,12 @@ static void room(void) {
         reference[192+i]=(LidarLocPoint){-2,4-6*t};
     }
 }
+/**
+ * @brief  将参考点云按给定位姿刚体变换，生成观测扫描
+ * @param  x,y 平移
+ * @param  yaw 航向角
+ * @retval 无
+ */
 static void transform_scan(float x,float y,float yaw) {
     unsigned i;float c=cosf(yaw),s=sinf(yaw);
     for(i=0;i<256;i++) {
@@ -23,6 +33,10 @@ static void transform_scan(float x,float y,float yaw) {
         scan[i]=(LidarLocPoint){c*dx+s*dy,-s*dx+c*dy};
     }
 }
+/**
+ * @brief  构造矩形房间的原始雷达测距数据（角度+距离）
+ * @retval 无
+ */
 static void raw_room(void) {
     unsigned i;raw.count=256;
     for(i=0;i<256;i++) {
@@ -33,6 +47,10 @@ static void raw_room(void) {
         raw.buffer[i].distance=fminf(x,y)*1000;
     }
 }
+/**
+ * @brief  雷达定位回归测试：位姿匹配、异常输入、刚性抖动、线段退化、相关协方差与运行时启停校验
+ * @retval 0 全部通过
+ */
 int main(void) {
     ChassisEkf f,before;ChassisEkfConfig config;
     LidarLocResult result;float zero[3]={0},seed[3]={.1f,-.1f,.02f};unsigned i;

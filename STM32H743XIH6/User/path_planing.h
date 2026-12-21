@@ -4,6 +4,9 @@
 #include "bsp_system.h"      
 
 // 基础的点类型
+/**
+ * @brief  描述点的数据结构
+ */
 typedef struct
 {
     float x;
@@ -12,6 +15,9 @@ typedef struct
 } PointType;
 
 // 基础的向量类型
+/**
+ * @brief  描述Vector的数据结构
+ */
 typedef struct
 {
     float x;        // X坐标，单位：m
@@ -22,12 +28,18 @@ typedef struct
 } VectorType;
 
 // 路径规划求解器使用的障碍物类型
+/**
+ * @brief  描述Crack的数据结构
+ */
 typedef enum CrackType {
     FIND_SAFE = 0U, // 没有障碍物
     FIND_CRACK     // 有障碍物
 } CrackType;
 
 // 路径规划求解器使用的路径点解类型
+/**
+ * @brief  描述Solve的数据结构
+ */
 typedef enum SolveType {
     NO_FIND = 0U,          // 无解
     FIND_BACKED_SOLVE,     // 解在历史路径上
@@ -36,6 +48,9 @@ typedef enum SolveType {
 } SolveType;
 
 // 路径规划的状态信息
+/**
+ * @brief  描述Solve错误的数据结构
+ */
 typedef enum {
     SOLVE_OK,       // 求解成功
     STACK_OVERFLOW, // 求解堆栈溢出
@@ -44,6 +59,9 @@ typedef enum {
 } SolveErrorType;
 
 // 路径规划求解器得到的路径解
+/**
+ * @brief  描述Track点的数据结构
+ */
 typedef struct {
     PointType point;     // 当前解的数值
     SolveType solvestate; // 当前解的状态
@@ -51,6 +69,9 @@ typedef struct {
 
 // 轨迹追踪器信息------------------------------------------------------------
 // 轨迹追踪器结构
+/**
+ * @brief  纯跟踪轨迹跟踪器状态，含路径、最近点与预瞄点
+ */
 typedef struct
 {
     PointType *track;          // 路径点数组指针
@@ -71,6 +92,14 @@ typedef struct
 } TrajectoryTracker;
 
 // 函数声明
+/**
+ * @brief  规划路径Iterative
+ * @param  vstart vstart 输入参数
+ * @param  goal goal 输入参数
+ * @param  path 路径字符串
+ * @param  path_len path_len 数据指针
+ * @return 无返回值
+ */
 void PlanPath_Iterative(VectorType vstart, PointType goal, PointType *path, uint16_t *path_len);
 
 #endif

@@ -36,6 +36,7 @@ uint8_t g_FileMountFlag = 0;
 /**
   * @brief  初始化文件系统
   * @retval 状态码：FATFS_RET_OK 成功，其他值失败
+   * @return 文件系统操作状态，0 表示成功
   */
 FatFsStatus_T FatFS_Init(void)
 {
@@ -61,6 +62,7 @@ FatFsStatus_T FatFS_Init(void)
 
 /**
   * @brief  FATFS加锁
+   * @return 无返回值
   */
 void FatFS_Lock(void)
 {
@@ -71,6 +73,7 @@ void FatFS_Lock(void)
 
 /**
   * @brief  FATFS解锁
+   * @return 无返回值
   */
 void FatFS_UnLock(void)
 {
@@ -85,6 +88,7 @@ void FatFS_UnLock(void)
   * @retval 1-匹配成功，0-匹配失败
   * @note   此函数实现了标准的通配符匹配算法，并且不区分大小写。
   *        算法核心是使用两个回溯指针(mp, cp)来处理'*'的贪婪匹配。
+   * @return 返回状态码，0 表示成功
   */
 uint8_t FatFS_WildcardMatchSingle(const char *pattern, const char *string)
 {
@@ -163,6 +167,7 @@ uint8_t FatFS_WildcardMatchSingle(const char *pattern, const char *string)
   * @param  pattern 包含通配符的模式字符串（支持*和?，支持分号分隔多模式，如"*.bmp;*.jpg;*.gif"）
   * @param  string 要匹配的字符串
   * @retval 1-匹配成功，0-匹配失败
+   * @return 返回状态码，0 表示成功
   */
 uint8_t FatFS_WildcardMatch(const char *pattern, const char *string)
 {
@@ -243,6 +248,7 @@ uint8_t FatFS_WildcardMatch(const char *pattern, const char *string)
   * @param  path 文件或目录路径
   * @param  fileInfo 输出参数，存储文件信息
   * @retval 状态码：FATFS_RET_OK 成功，其他值失败
+   * @return 文件系统操作状态，0 表示成功
   */
 FatFsStatus_T FatFS_GetFileInfo(const char *path, FatFsFileInfo_T *fileInfo)
 {
@@ -306,6 +312,7 @@ FatFsStatus_T FatFS_GetFileInfo(const char *path, FatFsFileInfo_T *fileInfo)
   * @brief  获取文件大小
   * @param  path 文件路径
   * @retval 文件大小（字节），0表示失败
+   * @return 返回状态码，0 表示成功
   */
 uint32_t FatFS_GetFileSize(const char *path)
 {
@@ -319,6 +326,7 @@ uint32_t FatFS_GetFileSize(const char *path)
   * @param  path 文件路径
   * @param  Name 输出参数，返回文件名指针
   * @retval 状态码：FATFS_RET_OK 成功，其他值失败
+   * @return 文件系统操作状态，0 表示成功
   */
 FatFsStatus_T FatFS_GetFileName(const char *path, const char **Name)
 {
@@ -333,6 +341,7 @@ FatFsStatus_T FatFS_GetFileName(const char *path, const char **Name)
   * @param  path 文件路径
   * @param  extension 输出参数，返回后缀名指针
   * @retval 状态码：FATFS_RET_OK 成功，其他值失败
+   * @return 文件系统操作状态，0 表示成功
   */
 FatFsStatus_T FatFS_GetExtension(const char *path, const char **extension)
 {
@@ -349,6 +358,7 @@ FatFsStatus_T FatFS_GetExtension(const char *path, const char **extension)
   * @param  list 输出参数，存储文件列表
   * @param  needClear 是否清空前一次缓存
   * @retval 状态码：FATFS_RET_OK 成功，其他值失败
+   * @return 文件系统操作状态，0 表示成功
   */
 FatFsStatus_T FatFS_GetFileList(const char *path, const char *pattern, FatFsFileList_T *list, uint8_t needClear)
 {
@@ -457,6 +467,7 @@ FatFsStatus_T FatFS_GetFileList(const char *path, const char *pattern, FatFsFile
   * @brief  释放文件列表内存
   * @param  list 文件列表结构体指针
   * @retval 状态码：FATFS_RET_OK 成功，其他值失败
+   * @return 文件系统操作状态，0 表示成功
   */
 FatFsStatus_T FatFS_FreeFileList(FatFsFileList_T *list)
 {
@@ -493,6 +504,7 @@ FatFsStatus_T FatFS_FreeFileList(FatFsFileList_T *list)
   * @param  list 输出参数，存储文件列表
   * @param  needClear 是否清空前一次缓存
   * @retval 状态码：FATFS_RET_OK 成功，其他值失败
+   * @return 文件系统操作状态，0 表示成功
   */
 FatFsStatus_T FatFS_GetListByExtension(const char *path, const char *extension, FatFsFileList_T *list, uint8_t needClear)
 {
@@ -514,6 +526,7 @@ FatFsStatus_T FatFS_GetListByExtension(const char *path, const char *extension, 
   * @param  buffer 存储读取数据的缓冲区
   * @param  size 要读取的最大字节数
   * @retval 实际读取的字节数（0表示失败）
+   * @return 返回状态码，0 表示成功
   */
 uint32_t FatFS_ReadFile(const char *fileName, uint8_t *buffer, uint32_t size)
 {
@@ -564,6 +577,7 @@ finish:
   * @param  buffer 包含要写入数据的缓冲区
   * @param  size 要写入的字节数
   * @retval 实际写入的字节数（0表示失败）
+   * @return 返回状态码，0 表示成功
   */
 uint32_t FatFS_WriteFile(const char *fileName, uint8_t *buffer, uint32_t size)
 {
@@ -614,6 +628,7 @@ finish:
   * @param  buffer 要追加的数据
   * @param  size 数据大小
   * @retval 实际写入的字节数（0表示失败）
+   * @return 返回状态码，0 表示成功
   */
 uint32_t FatFS_AppendFile(const char *fileName, uint8_t *buffer, uint32_t size)
 {
@@ -662,6 +677,7 @@ finish:
   * @brief  创建文件夹（支持多级目录，如果目录已存在则直接返回成功）
   * @param  dirPath 目录路径，支持 "0:/dir" 和 "0:dir" 等格式
   * @retval 状态码：FATFS_RET_OK 成功，其他值失败
+   * @return 文件系统操作状态，0 表示成功
   */
 FatFsStatus_T FatFS_CreateDirectory(const char *dirPath)
 {
@@ -748,6 +764,7 @@ FatFsStatus_T FatFS_CreateDirectory(const char *dirPath)
   * @brief  递归删除目录及其内容
   * @param  dirPath 目录路径
   * @retval 状态码：FATFS_RET_OK 成功，其他值失败
+   * @return 文件系统操作状态，0 表示成功
   */
 static FatFsStatus_T FatFS_DeleteDirectoryRecursive(const char *dirPath)
 {
@@ -840,6 +857,7 @@ static FatFsStatus_T FatFS_DeleteDirectoryRecursive(const char *dirPath)
   * @brief  删除多级目录
   * @param  dirPath 目录路径
   * @retval 状态码：FATFS_RET_OK 成功，其他值失败
+   * @return 文件系统操作状态，0 表示成功
   */
 FatFsStatus_T FatFS_DeleteDirectory(const char *dirPath)
 {
@@ -854,6 +872,7 @@ FatFsStatus_T FatFS_DeleteDirectory(const char *dirPath)
   * @brief  删除指定文件
   * @param  path 文件路径
   * @retval 状态码：FATFS_RET_OK 成功，其他值失败
+   * @return 文件系统操作状态，0 表示成功
   */
 FatFsStatus_T FatFS_DeleteFile(const char *path)
 {
@@ -870,6 +889,7 @@ FatFsStatus_T FatFS_DeleteFile(const char *path)
   * @param  buffer 输出参数，返回分配的缓冲区指针
   * @retval 实际读取的字节数（0表示失败）
   * @note   调用者需使用Memory_Free释放内存
+   * @return 返回状态码，0 表示成功
   */
 uint32_t FatFS_ReadFileAll(MemorySource_T source, const char *fileName, uint8_t **buffer)
 {
@@ -925,6 +945,7 @@ again:
 
 /**
   * @brief  显示文件系统信息
+   * @return 无返回值
   */
 void FatFS_ShowInfo(void)
 {
@@ -950,6 +971,7 @@ void FatFS_ShowInfo(void)
   * @param  size 要读取的字节数
   * @param  offset 从文件开头的偏移量（字节）
   * @retval 实际读取的字节数（0表示失败）
+   * @return 返回状态码，0 表示成功
   */
 uint32_t FatFS_ReadFileAtOffset(const char *fileName, uint8_t *buffer, uint32_t size, uint32_t offset)
 {
@@ -1011,6 +1033,7 @@ finish:
   * @retval 实际写入的字节数（0表示失败）
   * @note   此函数为覆盖写。如果需要扩展文件，请确保 offset + size 不超过文件系统限制。
   *        如果 offset 大于当前文件大小，中间部分可能产生空洞（填充0）。
+   * @return 返回状态码，0 表示成功
   */
 uint32_t FatFS_WriteFileAtOffset(const char *fileName, uint8_t *buffer, uint32_t size, uint32_t offset)
 {
@@ -1082,6 +1105,7 @@ finish:
   * @param  local_buf 本地编码缓冲区
   * @param  buf_size 缓冲区大小
   * @retval 转换后的字节数
+   * @return 返回状态码，0 表示成功
   */
 int UTF16_To_GB2312(const WCHAR_T *utf16_str, char *local_buf, int buf_size)
 {
@@ -1115,6 +1139,7 @@ int UTF16_To_GB2312(const WCHAR_T *utf16_str, char *local_buf, int buf_size)
   * @param  utf16_buf UTF-16缓冲区
   * @param  buf_size 缓冲区大小
   * @retval 转换后的字符数
+   * @return 返回状态码，0 表示成功
   */
 int GB2312_To_UTF16(const char *local_str, WCHAR_T *utf16_buf, int buf_size)
 {
@@ -1150,6 +1175,7 @@ int GB2312_To_UTF16(const char *local_str, WCHAR_T *utf16_buf, int buf_size)
   * @param  utf16 UTF-16缓冲区
   * @param  max_len 最大字符数
   * @retval 转换后的字符数
+   * @return 返回状态码，0 表示成功
   */
 int UTF8_To_UTF16(const char *utf8, WCHAR_T *utf16, int max_len)
 {
@@ -1189,6 +1215,7 @@ int UTF8_To_UTF16(const char *utf8, WCHAR_T *utf16, int max_len)
   * @param  utf8 UTF-8缓冲区
   * @param  max_len 最大字节数
   * @retval 转换后的字节数
+   * @return 返回状态码，0 表示成功
   */
 int UTF16_To_UTF8(const WCHAR_T *utf16, char *utf8, int max_len)
 {
@@ -1221,6 +1248,7 @@ int UTF16_To_UTF8(const WCHAR_T *utf16, char *utf8, int max_len)
   * @param  local_buf 本地编码缓冲区
   * @param  buf_size 缓冲区大小
   * @retval 转换后的字节数
+   * @return 返回状态码，0 表示成功
   */
 int UTF8_To_GB2312(const char *utf8_str, char *local_buf, int buf_size)
 {
@@ -1241,6 +1269,7 @@ int UTF8_To_GB2312(const char *utf8_str, char *local_buf, int buf_size)
   * @param  utf8_buf UTF-8缓冲区
   * @param  buf_size 缓冲区大小
   * @retval 转换后的字节数
+   * @return 返回状态码，0 表示成功
   */
 int GB2312_To_UTF8(const char *local_str, char *utf8_buf, int buf_size)
 {

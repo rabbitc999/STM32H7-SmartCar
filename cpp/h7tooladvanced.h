@@ -139,6 +139,10 @@ inline std::string bytesToHex(const ByteArray& bytes)
  */
 inline std::string decodedUtf8Text(const ByteArray& bytes)
 {
+    /**
+     * @brief text。
+     * @return 函数执行结果。
+     */
     const std::string text(bytes.begin(), bytes.end());
     return Json::parse(Json(text).dump(-1, ' ', false, Json::error_handler_t::replace))
         .get<std::string>();

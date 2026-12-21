@@ -19,6 +19,12 @@ volatile uint32_t g_StoragePhase, g_StorageOffset, g_StorageResult;
 volatile uint32_t g_StorageMaxStepMs, g_StorageGuardCRC;
 static uint32_t s_StorageStart;
 
+/**
+ * @brief  存储Pattern处理
+ * @param  offset 偏移地址
+ * @param  modified modified 整数参数
+ * @return 返回状态码，0 表示成功
+ */
 static uint8_t Storage_Pattern(uint32_t offset, uint8_t modified)
 {
     uint8_t value = (uint8_t)((offset * 37U) ^ (offset >> 8) ^ 0xA5U);
@@ -30,6 +36,11 @@ static uint8_t Storage_Pattern(uint32_t offset, uint8_t modified)
     return value;
 }
 
+/**
+ * @brief  存储Finish处理
+ * @param  result 结果指针
+ * @return 无返回值
+ */
 static void Storage_Finish(uint32_t result)
 {
     if (s_StorageOpen)
@@ -45,6 +56,13 @@ static void Storage_Finish(uint32_t result)
     g_StoragePhase = 0;
 }
 
+/**
+ * @brief  执行存储模块相关的调试命令
+ * @param  port 端口
+ * @param  operation operation 字符串指针
+ * @param  path 路径字符串
+ * @return 返回状态码，0 表示成功
+ */
 uint8_t Storage_Command(uint8_t port, const char *operation, const char *path)
 {
     if (g_StoragePhase != 0)
@@ -103,6 +121,10 @@ uint8_t Storage_Command(uint8_t port, const char *operation, const char *path)
     return 1;
 }
 
+/**
+ * @brief  轮询存储
+ * @return 无返回值
+ */
 void Storage_Poll(void)
 {
     if (g_StoragePhase == 0) { return; }

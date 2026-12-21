@@ -16,6 +16,7 @@ with (ROOT/'STM32H743XIH6/build/clang-debug/stm32_lua_car.elf').open('rb') as f:
      if 'DW_AT_name' in m.attributes and m.attributes['DW_AT_name'].value==b'hexStrictMode':strictOffset=m.attributes['DW_AT_data_member_location'].value
 names=['capacity','usedBytes','peakBytes','liveBlocks','allocationFailures','invalidFrees','hexFrames','stringLines','crcErrors','stringOverflows','timeouts','reentryRejected','transmitRejected']
 def run(name,data,split=False):
+ """运行"""
  expression=literal(data)
  if b'x'*32 in data:
   start=data.index(b'x'*32);end=start
@@ -31,6 +32,7 @@ def run(name,data,split=False):
  (OUT/(name+'.json')).write_bytes(p.stdout);raw=json.loads(p.stdout)['raw'];m=re.search(r'rx_hex=([0-9A-F]*)',raw);assert m,raw
  return bytes.fromhex(m[1])
 def packet(data):
+ """数据包"""
  start=data.index(b'\x55\xaa');data=data[start:];n=int.from_bytes(data[4:6],'big');data=data[:20+n]
  assert data[-2:]==b'\xff\xfe' and zlib.crc32(data[2:-6])==int.from_bytes(data[-6:-2],'big')
  return data
@@ -38,6 +40,7 @@ s=ConnectHelper.session_with_chosen_probe(unique_id='002B00223131510339333437',t
 with s:
  t=s.target;t.resume()
  def stats():
+  """stats"""
   time.sleep(.08);r=dict(zip(names,t.read_memory_block32(sy['g_CMD_RuntimeStats'],13)))
   r['guiFrames']=t.read32(sy['g_GUIFrameCount']);r['faults']=[t.read32(a) for a in (0xe000ed28,0xe000ed2c)]
   return r

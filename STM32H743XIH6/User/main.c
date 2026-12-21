@@ -8,6 +8,7 @@ static uint8_t line = 1;
 /**
   * @brief  主程序入口
   * @retval 正常情况下不会返回
+   * @return 返回状态码，0 表示成功
   */
 int main(void)
 {
@@ -80,6 +81,7 @@ int main(void)
 
 /**
   * @brief  检测USB启动模式
+   * @return 无返回值
   */
 void USB_DetectMode(void)
 {
@@ -176,6 +178,7 @@ void USB_DetectMode(void)
 
 /**
   * @brief  定时器6中断回调函数
+   * @return 无返回值
   */
 void TIM6_DAC_IRQHandler(void)
 {
@@ -202,6 +205,7 @@ void TIM6_DAC_IRQHandler(void)
 
 /**
   * @brief  定时器7中断回调函数
+   * @return 无返回值
   */
 void TIM7_IRQHandler(void)
 {
@@ -212,6 +216,7 @@ void TIM7_IRQHandler(void)
 
 /**
   * @brief  程序运行信息显示
+   * @return 无返回值
   */
 void Program_PrintInfo(void)
 {

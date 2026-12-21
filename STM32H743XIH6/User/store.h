@@ -33,6 +33,9 @@ extern "C" {
 #endif
 
 /* 存储结构体 */
+/**
+ * @brief  描述参数数据的数据结构
+ */
 typedef struct __ParamData_T
 {
     /* 文件标识头 */
@@ -146,13 +149,51 @@ typedef struct __ParamData_T
     char reserved_scriptPath[128];
 } ParamData_T;
 
+/**
+ * @brief  初始化参数
+ * @return 无返回值
+ */
 void Param_Init(void);
+/**
+ * @brief  保存参数
+ * @param  saveFlags saveFlags 整数参数
+ * @return 无返回值
+ */
 void Param_Save(uint16_t saveFlags);
+/**
+ * @brief  加载默认值
+ * @param  saveFlags saveFlags 整数参数
+ * @return 无返回值
+ */
 void Param_LoadDefault(uint16_t saveFlags);
+/**
+ * @brief  加载参数
+ * @param  filePath 文件路径
+ * @return 无返回值
+ */
 void Param_Load(char *filePath);
+/**
+ * @brief  参数Export处理
+ * @param  filePath 文件路径
+ * @return 无返回值
+ */
 void Param_Export(char *filePath);
+/**
+ * @brief  清空参数
+ * @return 无返回值
+ */
 void Param_Clear(void);
+/**
+ * @brief  加载From数据
+ * @param  data 数据指针
+ * @return 无返回值
+ */
 void Param_LoadFromData(ParamData_T *data);
+/**
+ * @brief  参数ExportTo数据处理
+ * @param  data 数据指针
+ * @return 无返回值
+ */
 void Param_ExportToData(ParamData_T *data);
 
 extern ParamData_T g_ParamData;

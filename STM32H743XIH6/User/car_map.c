@@ -27,6 +27,7 @@ uint8_t map_detect_switch = DISABLE;
   * @param  row 指向一行地图数据的指针
   * @param  x   点的列索引 (0 ~ 199)
   * @retval 该点的状态值 (0, 1, 2, 或 3)
+   * @return 返回查询结果，非 0 表示条件成立
   */
 static inline uint8_t GetStateFromBuf(uint8_t *row, int x)
 {
@@ -54,6 +55,7 @@ static inline uint8_t GetStateFromBuf(uint8_t *row, int x)
   * @param  row   指向一行地图数据的指针
   * @param  x     点的列索引
   * @param  state 要写入的新状态值 (0~3)
+   * @return 无返回值
   */
 static inline void SetStateToBuf(uint8_t *row, int x, uint8_t state)
 {
@@ -84,6 +86,7 @@ static inline void SetStateToBuf(uint8_t *row, int x, uint8_t state)
   * @param  grid_x 输出地图索引x
   * @param  grid_y 输出地图索引y
   * @retval 0: 转换成功且在范围内, -1: 超出地图边界
+   * @return 返回状态码，0 表示成功
   */
 static int8_t WorldToMapIdx(float x, float y, int *grid_x, int *grid_y)
 {
@@ -109,6 +112,7 @@ static int8_t WorldToMapIdx(float x, float y, int *grid_x, int *grid_y)
   * @param  x     横坐标 (像素索引)
   * @param  y     纵坐标 (行索引)
   * @param  state 要写入的状态 (0:未知, 1:空闲, 2:轮廓, 3:障碍)
+   * @return 无返回值
   */
 void SetMapValue_ByPixel(int x, int y, uint8_t state)
 {
@@ -128,6 +132,7 @@ void SetMapValue_ByPixel(int x, int y, uint8_t state)
   * @param  x 像素列索引 (0 ~ CAR_MAP_SIZE-1)
   * @param  y 像素行索引 (0 ~ CAR_MAP_SIZE-1)
   * @retval 该点的状态值 (0~3)，若越界返回 0
+   * @return 返回查询结果，非 0 表示条件成立
   */
 uint8_t GetMapValue_ByPixel(int x, int y)
 {
@@ -149,6 +154,7 @@ uint8_t GetMapValue_ByPixel(int x, int y)
   * @param  x     真实物理坐标x
   * @param  y     真实物理坐标y
   * @param  state 要写入的状态 (0:未知, 1:空闲, 2:轮廓, 3:障碍)
+   * @return 无返回值
   */
 void SetMapValue(float x, float y, uint8_t state)
 {
@@ -178,6 +184,7 @@ void SetMapValue(float x, float y, uint8_t state)
   * @param  x     真实物理坐标x
   * @param  y     真实物理坐标y
   * @param  delta 要增减的数值
+   * @return 无返回值
   */
 void UpdateMapValue(float x, float y, int8_t delta)
 {
@@ -206,6 +213,7 @@ void UpdateMapValue(float x, float y, int8_t delta)
   * @param  x 真实物理坐标x
   * @param  y 真实物理坐标y
   * @retval 该点的状态值 (0~3)，若越界返回 0
+   * @return 返回查询结果，非 0 表示条件成立
   */
 uint8_t GetMapValue(float x, float y)
 {
@@ -225,6 +233,7 @@ uint8_t GetMapValue(float x, float y)
 // 射线追踪建图任务------------------------------------------------------
 /**
   * @brief  射线追踪建图任务
+   * @return 无返回值
   */
 void Update_Map(void)
 {
@@ -272,6 +281,7 @@ void Update_Map(void)
 //        obstacle_info.obstacle_position.y = obs_y;
 //        obstacle_info.status = ENABLE;
         // 调用 API：将该点的占据概率增加
+        // 命中点一次加 2，使单次观测即可跨过占据阈值，避免稀疏扫描漏检障碍
         UpdateMapValue(obs_x, obs_y, 2);
     }
 }
@@ -285,6 +295,7 @@ void Update_Map(void)
 
 /**
   * @brief  对地图中空闲区(state1)进行腐蚀操作，其余部分清除为state0
+   * @return 无返回值
   */
 void erode_map()
 {
@@ -303,6 +314,7 @@ void erode_map()
         }
         else
         {
+            // 地图边界外按不可通行处理，防止腐蚀操作把边缘误判为空闲
             memset(row_buf[2], 0, MAP_ROW_BYTES);
         }
 
@@ -346,6 +358,7 @@ void erode_map()
 
 /**
   * @brief  对地图的空闲区(state1)进行膨胀操作，其余部分清除为state0
+   * @return 无返回值
   */
 void dilate_map()
 {
@@ -394,6 +407,7 @@ void dilate_map()
 /**
   * @brief  将地图最外圈 3 像素区域强制清零
   * @note   为生成轮廓线提供 3 像素缓冲带，确保空闲区贴边时也能在距边缘 3 像素处激发出轮廓
+   * @return 无返回值
   */
 void Map_Deep_Boundary_Clear(void)
 {
@@ -422,6 +436,7 @@ void Map_Deep_Boundary_Clear(void)
 
 /**
   * @brief  在空闲区域外围 3 像素处生成一圈轮廓线(state3)
+   * @return 无返回值
   */
 void Map_Generate_Boundary_Contour(void)
 {
@@ -518,6 +533,7 @@ void Map_Generate_Boundary_Contour(void)
 
 /**
   * @brief  地图图像处理：膨胀、腐蚀、膨胀、生成轮廓线
+   * @return 无返回值
   */
 void Map_Global_Opening_InPlace(void)
 {
@@ -534,6 +550,7 @@ void Map_Global_Opening_InPlace(void)
   * @brief  将 200x200 原图按指定比例压缩为 64x64 的缩略图
   * @param  meter_pixel 缩放比例参数
   * @note   压缩结果存入 car_map_compressed，供 OLED 显示使用以减小主循环开销
+   * @return 无返回值
   */
 void Map_Compress_Process(int meter_pixel)
 {
@@ -586,6 +603,7 @@ void Map_Compress_Process(int meter_pixel)
 
 /**
   * @brief  生成一个带空心路径的 C 型障碍物测试图像
+   * @return 无返回值
   */
 void Map_Generate_Test_C_Shape_Advanced(void)
 {

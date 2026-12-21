@@ -17,6 +17,7 @@ uint32_t g_inputFrameIndex;    /* 地址索引 */
   * @brief  JPEG底层初始化、MDMA初始化以及中断配置
   * @param  hJpeg JPEG句柄
   * @note   配置JPEG硬件相关的时钟、中断和MDMA传输
+  * @return 无返回值
   */
 void Jpeg_MspInit(JPEG_HandleTypeDef *hJpeg)
 {
@@ -80,6 +81,7 @@ void Jpeg_MspInit(JPEG_HandleTypeDef *hJpeg)
 /**
   * @brief  JPEG解码器初始化
   * @note   初始化JPEG硬件解码器
+  * @return 无返回值
   */
 void Jpeg_Init(void)
 {
@@ -94,6 +96,7 @@ void Jpeg_Init(void)
   * @param  frameSize JPG图片大小
   * @param  destAddress 解码输出区地址
   * @note   启动JPEG硬件解码过程，配置输入输出缓冲区
+  * @return 无返回值
   */
 void Jpeg_StartDecode(uint32_t sourceAddress, uint32_t frameSize, uint32_t destAddress)
 {
@@ -112,6 +115,7 @@ void Jpeg_StartDecode(uint32_t sourceAddress, uint32_t frameSize, uint32_t destA
   * @brief  等待硬件JPEG解码结束
   * @retval JPEG_DECODE_COMPLETE - 解码结束
   * @note   阻塞等待直到解码完成
+  * @return JPEG_DECODE_COMPLETE - 解码结束
   */
 uint8_t Jpeg_WaitDecodeEnd(void)
 {
@@ -125,6 +129,7 @@ uint8_t Jpeg_WaitDecodeEnd(void)
   * @param  hJpeg JPEG句柄
   * @param  nbDecodedData 要操作的数据长度
   * @note   处理输入数据缓冲区的配置
+  * @return 无返回值
   */
 void Jpeg_GetDataCallback(JPEG_HandleTypeDef *hJpeg, uint32_t nbDecodedData)
 {
@@ -158,6 +163,7 @@ void Jpeg_GetDataCallback(JPEG_HandleTypeDef *hJpeg, uint32_t nbDecodedData)
   * @param  pDataOut 输出缓冲区地址
   * @param  outDataLength 要操作的数据长度
   * @note   处理输出数据缓冲区的配置
+  * @return 无返回值
   */
 void Jpeg_DataReadyCallback(JPEG_HandleTypeDef *hJpeg, uint8_t *pDataOut, uint32_t outDataLength)
 {
@@ -169,6 +175,7 @@ void Jpeg_DataReadyCallback(JPEG_HandleTypeDef *hJpeg, uint8_t *pDataOut, uint32
   * @brief  解码出错回调函数，当解码发生错误时，会进入该函数
   * @param  hJpeg JPEG句柄
   * @note   处理JPEG解码过程中的错误
+  * @return 无返回值
   */
 void Jpeg_ErrorCallback(JPEG_HandleTypeDef *hJpeg)
 {
@@ -184,6 +191,7 @@ void Jpeg_ErrorCallback(JPEG_HandleTypeDef *hJpeg)
   * @brief  JPEG解码结束回调函数，解码结束后，会进入该中断
   * @param  hJpeg JPEG句柄
   * @note   标记解码完成状态
+  * @return 无返回值
   */
 void Jpeg_DecodeCpltCallback(JPEG_HandleTypeDef *hJpeg)
 {
@@ -193,6 +201,7 @@ void Jpeg_DecodeCpltCallback(JPEG_HandleTypeDef *hJpeg)
 /**
   * @brief  JPEG中断处理函数
   * @note   处理JPEG硬件中断
+  * @return 无返回值
   */
 void JPEG_IRQHandler(void)
 {
@@ -202,6 +211,7 @@ void JPEG_IRQHandler(void)
 /**
   * @brief  MDMA中断处理函数
   * @note   处理MDMA传输中断
+  * @return 无返回值
   */
 void MDMA_IRQHandler()
 {

@@ -31,9 +31,28 @@
 #define KEY_LONG             0x20
 #define KEY_REPEAT           0x40
 
+/**
+ * @brief 按键初始化。
+ * @return 无返回值
+ */
 void Key_Init(void);
+/**
+ * @brief 按键检查。
+ * @param n 输入参数。
+ * @param Flag 输入参数。
+ * @return 函数执行结果。
+ */
 uint8_t Key_Check(uint8_t n, uint8_t Flag);
+/**
+ * @brief 按键清除。
+ * @param n 输入参数。
+ * @return 无返回值
+ */
 void Key_Clear(uint8_t n);
+/**
+ * @brief 按键 Tick。
+ * @return 无返回值
+ */
 void Key_Tick(void);
 
 #endif

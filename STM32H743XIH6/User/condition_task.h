@@ -13,6 +13,9 @@ extern "C" {
 #define CONDITION_DOMAIN_INFINITE 0xFFFFFFFF
 
 /* 条件域状态枚举 */
+/**
+ * @brief  条件域状态机枚举
+ */
 typedef enum __ConditionState_T
 {
     CONDITION_DOMAIN_STATE_DISABLED = 0, /* 禁用状态 */
@@ -22,6 +25,9 @@ typedef enum __ConditionState_T
 } ConditionState_T;
 
 /* 条件域结构体 */
+/**
+ * @brief  单个条件域配置与运行状态
+ */
 typedef struct __Condition_T
 {
     /* 基本配置 */
@@ -50,6 +56,9 @@ typedef struct __Condition_T
 } Condition_T;
 
 /* 条件域管理器 */
+/**
+ * @brief  条件触发管理器，统一维护多个条件域
+ */
 typedef struct __ConditionManager_T
 {
     Condition_T domains[CONDITION_DOMAIN_COUNT]; /* 条件域数组 */
@@ -62,19 +71,100 @@ typedef struct __ConditionManager_T
 extern ConditionManager_T g_ConditionManager;
 
 /* 函数声明 */
+/**
+ * @brief  初始化条件
+ * @return 无返回值
+ */
 void Condition_Init(void);
+/**
+ * @brief  配置条件
+ * @param  domainId 条件域编号
+ * @param  condExpr 条件表达式
+ * @param  triggerExpr 触发表达式
+ * @param  durationMs durationMs 整数参数
+ * @return 返回状态码，0 表示成功
+ */
 uint8_t Condition_Configure(uint8_t domainId, const char *condExpr, const char *triggerExpr, uint32_t durationMs);
+/**
+ * @brief  使能条件
+ * @param  domainId 条件域编号
+ * @return 返回状态码，0 表示成功
+ */
 uint8_t Condition_Enable(uint8_t domainId);
+/**
+ * @brief  关闭条件
+ * @param  domainId 条件域编号
+ * @return 返回状态码，0 表示成功
+ */
 uint8_t Condition_Disable(uint8_t domainId);
+/**
+ * @brief  复位条件
+ * @param  domainId 条件域编号
+ * @return 返回状态码，0 表示成功
+ */
 uint8_t Condition_Reset(uint8_t domainId);
+/**
+ * @brief  更新Variables
+ * @param  domainId 条件域编号
+ * @return 返回状态码，0 表示成功
+ */
 uint8_t Condition_UpdateVariables(uint8_t domainId);
+/**
+ * @brief  求值条件
+ * @param  domainId 条件域编号
+ * @param  result 结果指针
+ * @return 返回状态码，0 表示成功
+ */
 uint8_t Condition_Evaluate(uint8_t domainId, uint8_t *result);
+/**
+ * @brief  获取状态
+ * @param  domainId 条件域编号
+ * @param  state 状态值
+ * @return 返回状态码，0 表示成功
+ */
 uint8_t Condition_GetState(uint8_t domainId, ConditionState_T *state);
+/**
+ * @brief  获取触发信息
+ * @param  domainId 条件域编号
+ * @param  deltaX X 方向增量
+ * @param  deltaY Y 方向增量
+ * @param  deltaZ Z 方向增量
+ * @param  deltaYaw 航向角增量
+ * @param  deltaTime 时间间隔（秒）
+ * @return 返回状态码，0 表示成功
+ */
 uint8_t Condition_GetTriggerInfo(uint8_t domainId, float *deltaX, float *deltaY, float *deltaZ, float *deltaYaw, float *deltaTime);
+/**
+ * @brief  判断Triggered是否成立，非 0 表示成立
+ * @param  domainId 条件域编号
+ * @return 返回状态码，0 表示成功
+ */
 uint8_t Condition_IsTriggered(uint8_t domainId);
+/**
+ * @brief  获取表达式
+ * @param  domainId 条件域编号
+ * @param  buffer 数据缓冲区
+ * @param  bufferSize 缓冲区大小
+ * @return 返回状态码，0 表示成功
+ */
 uint8_t Condition_GetExpression(uint8_t domainId, char *buffer, uint32_t bufferSize);
+/**
+ * @brief  更新AllDomains
+ * @return 无返回值
+ */
 void Condition_UpdateAllDomains(void);
+/**
+ * @brief  打印状态
+ * @param  buffer 数据缓冲区
+ * @param  bufferSize 缓冲区大小
+ * @return 无返回值
+ */
 void Condition_PrintStatus(char *buffer, uint32_t bufferSize);
+/**
+ * @brief  计算触发表达式
+ * @param  domainId 条件域编号
+ * @return 返回状态码，0 表示成功
+ */
 uint8_t Condition_CalcTriggerExpr(uint8_t domainId);
 
 #ifdef __cplusplus

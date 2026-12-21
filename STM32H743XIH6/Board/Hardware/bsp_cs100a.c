@@ -24,6 +24,7 @@ uint32_t g_FrontCount = 0, g_BackCount = 0; // 前进和后退距离超过的计数
 /************************ 传感器总初始化 ************************/
 /**
   * @brief  初始化前后两路CS100A超声波传感器（TRIG输出、ECHO外部中断）
+  * @return 无返回值
   */
 void CS100A_Init(void)
 {
@@ -47,6 +48,7 @@ void CS100A_Init(void)
 /************************ 触发超声波测距 ************************/
 /**
   * @brief  向前后两路超声波传感器发送触发信号（50us高电平）
+  * @return 无返回值
   */
 void CS100A_SendTrigger(void)
 {
@@ -64,6 +66,7 @@ void CS100A_SendTrigger(void)
   * @brief  EXTI中断回调函数，处理ECHO引脚双边沿并计算超声波距离
   * @param  GPIO_Pin 触发中断的GPIO引脚号
   * @note   上升沿开始计时，下降沿根据脉宽计算距离(cm)；超时连续5次则置为999.9
+  * @return 无返回值
   */
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
@@ -126,6 +129,7 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 // EXTI中断服务函数
 /**
   * @brief  EXTI15_10中断服务函数（后方ECHO引脚）
+  * @return 无返回值
   */
 void EXTI15_10_IRQHandler(void)
 {
@@ -135,6 +139,7 @@ void EXTI15_10_IRQHandler(void)
 // EXTI中断服务函数
 /**
   * @brief  EXTI9_5中断服务函数（前方ECHO引脚）
+  * @return 无返回值
   */
 void EXTI9_5_IRQHandler(void)
 {

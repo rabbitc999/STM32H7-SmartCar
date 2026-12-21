@@ -1,6 +1,7 @@
 """Hardware regression: clear DWT enables, then detach and verify continued progress."""
 exec(open('Tests/h7tool/inspect_stall.py',encoding='utf-8-sig').read().split('with s:')[0])
 def snap(t):
+ """快照"""
  r={n:t.read32(symbols[n]) for n in ['g_RunTimerTicks','g_GUIFrameCount','g_KeyScanCount','g_GUITransferErrors']}
  r['faults']=[t.read32(a) for a in (0xe000ed28,0xe000ed2c)]
  return r
