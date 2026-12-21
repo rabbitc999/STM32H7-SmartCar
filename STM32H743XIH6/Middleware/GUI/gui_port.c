@@ -142,11 +142,20 @@ void GUI_MenuFree(void *block)
     GUI_RuntimeFree(block);
 }
 
+/**
+ * @brief  获取系统毫秒节拍（GUI 端口实现）
+ * @retval 当前 HAL 毫秒计数
+ */
 uint32_t GUI_GetTick(void)
 {
     return HAL_GetTick();
 }
 
+/**
+ * @brief  计算从 current 到当前时刻经过的毫秒数
+ * @param  current 起始时刻的毫秒计数
+ * @retval 经过的毫秒数
+ */
 uint32_t GUI_GetDiffMs(uint32_t current)
 {
     return Timer_GetDiffMs(current);
@@ -248,6 +257,11 @@ void GUI_Loop(void)
  */
 static uint64_t s_GuiArena[64 * 1024 / sizeof(uint64_t)];
 
+/**
+ * @brief  初始化 GUI 运行时、字库与菜单
+ * @note   菜单小对象放在 AXI SRAM，帧历史缓冲使用 SDRAM。
+ * @retval 无
+ */
 void GUI_Init(void)
 {
     /* Small menu objects stay in AXI SRAM; only frame history uses SDRAM. */
@@ -274,12 +288,25 @@ volatile uint32_t g_GUIMaxFrameUs = 0;
 volatile uint32_t g_GUILastServiceUs = 0;
 volatile uint32_t g_GUIMaxServiceUs = 0;
 
+/**
+ * @brief  GUI 条带写入回调，将一帧中的一个条带显示到 LCD
+ * @param  y 起始行
+ * @param  width 宽度
+ * @param  rows 行数
+ * @param  pixels 像素数据
+ * @retval 1 传输完成；0 未完成
+ */
 static int GUI_WriteBand(uint16_t y, uint16_t width, uint16_t rows, const uint8_t *pixels)
 {
     LCD_ShowImage(0, y, width, rows, pixels);
     return g_LCD.FinishFlag != 0;
 }
 
+/**
+ * @brief  GUI 周期任务：初始化后在后台逐条带刷新画面
+ * @param  param 任务参数
+ * @retval 任务返回码
+ */
 TaskRet_T GUI_Task(TaskParam_T *param)
 {
     static uint32_t nextFrame;

@@ -5,11 +5,13 @@ packing at command creation so packet capacity calculations remain correct.
 This does not alter installed pyOCD or change target reset/power state.
 """
 def disable_transfer_block():
+    """禁用 传输 block"""
     from pyocd.probe.pydapaccess import dap_access_cmsis_dap as dap
     if getattr(dap._Command, '_h7tool_single_transfer', False):
         return
     original = dap._Command.__init__
     def initialize(self, size):
+        """初始化"""
         original(self, size)
         self._block_allowed = False
     dap._Command.__init__ = initialize
@@ -17,6 +19,7 @@ def disable_transfer_block():
 
     from pyocd.probe.cmsis_dap_probe import CMSISDAPProbe
     def write_words(self, addr, values):
+        """写入 words"""
         for value in values:
             self.write_ap(addr, value)
             self.flush()

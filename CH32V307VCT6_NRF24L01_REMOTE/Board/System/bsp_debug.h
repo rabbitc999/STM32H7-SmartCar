@@ -39,10 +39,33 @@
 #endif
 
 
+/**
+ * @brief 延时初始化。
+ * @return 无返回值
+ */
 void Delay_Init(void);
+/**
+ * @brief 延时 Us。
+ * @param n 输入参数。
+ * @return 无返回值
+ */
 void Delay_Us (uint32_t n);
+/**
+ * @brief 延时 Ms。
+ * @param n 输入参数。
+ * @return 无返回值
+ */
 void Delay_Ms (uint32_t n);
+/**
+ * @brief USARTPrintf初始化。
+ * @param baudrate 输入参数。
+ * @return 无返回值
+ */
 void USART_Printf_Init(uint32_t baudrate);
+/**
+ * @brief SDIPrintf使能。
+ * @return 无返回值
+ */
 void SDI_Printf_Enable(void);
 
 #ifdef __cplusplus

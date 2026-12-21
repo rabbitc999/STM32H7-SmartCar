@@ -19,9 +19,22 @@ LogFormatter_T formatter;
 uint32_t head, tail;
 LogLevel_T threshold = LOG_INFO;
 uint8_t outputEnabled, outputPort;
+/**
+ * @brief  进入临界区：关中断并返回此前中断状态
+ * @retval 进入前的 PRIMASK 状态，供 Unlock 恢复
+ */
 uint32_t Lock(void) { uint32_t state = __get_PRIMASK(); __disable_irq(); return state; }
+/**
+ * @brief  退出临界区：恢复此前保存的中断状态
+ * @param  state 由 Lock 返回的 PRIMASK 状态
+ * @retval 无
+ */
 void Unlock(uint32_t state) { __set_PRIMASK(state); }
 }
+/**
+ * @brief  初始化日志模块：清空统计、队列与配置
+ * @retval 无
+ */
 extern "C" void Log_Init(void)
 {
     uint32_t state = Lock();
@@ -29,20 +42,42 @@ extern "C" void Log_Init(void)
     threshold = LOG_INFO; outputEnabled = 0; outputPort = 0; formatter = nullptr;
     Unlock(state);
 }
+/**
+ * @brief  设置日志时间戳格式化回调
+ * @param  value 格式化回调
+ * @retval 无
+ */
 extern "C" void Log_SetFormatter(LogFormatter_T value)
 {
     uint32_t state = Lock(); formatter = value; Unlock(state);
 }
+/**
+ * @brief  设置日志输出级别门限
+ * @param  level 日志级别
+ * @retval 无
+ */
 extern "C" void Log_SetLevel(LogLevel_T level)
 {
     if ((unsigned)level > LOG_OFF) return;
     uint32_t state = Lock(); threshold = level; Unlock(state);
 }
+/**
+ * @brief  读取日志统计信息
+ * @param  stats 输出统计结构
+ * @retval 无
+ */
 extern "C" void Log_GetStats(LogStats_T *result)
 {
     if (!result) return;
     uint32_t state = Lock(); *result = stats; Unlock(state);
 }
+/**
+ * @brief  写入一条日志（按级别过滤后入队）
+ * @param  level 日志级别
+ * @param  fmt 格式串
+ * @param  ... 可变参数
+ * @retval 无
+ */
 extern "C" void Log_Write(LogLevel_T level, const char *module, const char *format, ...)
 {
     if (__get_IPSR() || !format || (unsigned)level >= LOG_OFF) return;
@@ -78,6 +113,10 @@ extern "C" void Log_Write(LogLevel_T level, const char *module, const char *form
     if (stats.queued > stats.peak) stats.peak = stats.queued;
     Unlock(state);
 }
+/**
+ * @brief  轮询日志队列，将待发送记录输出到端口
+ * @retval 无
+ */
 extern "C" void Log_Poll(void)
 {
     /* At most two records per call; never wait for DMA or FIFO space. */
@@ -95,6 +134,12 @@ extern "C" void Log_Poll(void)
         state = Lock(); tail = (tail + 1) % QueueSize; --stats.queued; Unlock(state);
     }
 }
+/**
+ * @brief  处理日志相关命令
+ * @param  argc 参数个数
+ * @param  argv 参数数组
+ * @retval 无
+ */
 extern "C" uint8_t Log_Command(uint8_t port, const char *action)
 {
     if (!action) return 0;

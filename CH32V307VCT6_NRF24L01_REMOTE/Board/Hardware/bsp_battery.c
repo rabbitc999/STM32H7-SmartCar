@@ -38,6 +38,8 @@ s16 Calibrattion_Val = 0;//校准值
 * 函数功能       : 初始化ADC
 * 输    入       : 无
 * 输    出       : 无
+ * @brief Battery初始化。
+ * @return 无返回值
 ********************************************************************/
 void Battery_Init(void)
 {
@@ -81,6 +83,8 @@ void Battery_Init(void)
 * 函数功能    : 返回ADCx转换出的结果数据。
 * 输    入          : 通道数
 * 输    出          : ADCx转换出的结果数据
+ * @brief BatteryGetVal。
+ * @return 函数执行结果。
 ********************************************************************/
 float Battery_GetVal(void)
 {

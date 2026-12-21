@@ -22,6 +22,9 @@ namespace SerialControlApp.Serial
         public int BaudRate => SerialPort?.BaudRate ?? 0;
         public bool IsConnected => IsIntervalConnected && (SerialPort?.IsOpen ?? false);
 
+        /// <summary>
+        /// 保护构造函数，创建串口对象并注册数据接收与错误事件回调，供派生类复用
+        /// </summary>
         protected SerialSender()
         {
             SerialPort = new SerialPort();

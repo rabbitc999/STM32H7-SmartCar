@@ -58,32 +58,223 @@ typedef enum tagLCD_MonoFill_T
 } LCD_MonoFill_T;
 
 /* 函数声明 */
+/**
+ * @brief LCD初始化。
+ * @return 无返回值
+ */
 void LCD_Init(void);
+/**
+ * @brief LCDSetDirection。
+ * @param Direction 输入参数。
+ * @return 无返回值
+ */
 void LCD_SetDirection(LCD_Direction_T Direction);
+/**
+ * @brief LCDDrawPoint。
+ * @param x 输入参数。
+ * @param y 输入参数。
+ * @param color 输入参数。
+ * @return 无返回值
+ */
 void LCD_DrawPoint(uint16_t x, uint16_t y, uint16_t color);
+/**
+ * @brief LCDShowImage。
+ * @param x 输入参数。
+ * @param y 输入参数。
+ * @param Width 输入参数。
+ * @param Height 输入参数。
+ * @param image 输入参数。
+ * @return 无返回值
+ */
 void LCD_ShowImage(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, const uint8_t *image);
+/**
+ * @brief LCDFill。
+ * @param StartX 输入参数。
+ * @param StartY 输入参数。
+ * @param Width 输入参数。
+ * @param Height 输入参数。
+ * @param color 输入参数。
+ * @return 无返回值
+ */
 void LCD_Fill(uint16_t StartX, uint16_t StartY, uint16_t Width, uint16_t Height, uint16_t color);
+/**
+ * @brief LCDChangeMemoryAccess。
+ * @return 无返回值
+ */
 void LCD_ChangeMemoryAccess(void);
+/**
+ * @brief LCDSetFontSize。
+ * @param Size 输入参数。
+ * @return 无返回值
+ */
 void LCD_SetFontSize(LCD_FontSize_T Size);
+/**
+ * @brief LCDSetMonoFill。
+ * @param Fill 输入参数。
+ * @return 无返回值
+ */
 void LCD_SetMonoFill(LCD_MonoFill_T Fill);
 
 // 显示函数
+/**
+ * @brief LCDShowChar。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param ShowChar 输入参数。
+ * @param FontColor 输入参数。
+ * @param BlackColor 输入参数。
+ * @return 无返回值
+ */
 void LCD_ShowChar(uint16_t X, uint16_t Y, uint8_t ShowChar, uint16_t FontColor, uint16_t BlackColor);
+/**
+ * @brief LCDShowString。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param String 输入参数。
+ * @param FontColor 输入参数。
+ * @param BlackColor 输入参数。
+ * @return 无返回值
+ */
 void LCD_ShowString(uint16_t X, uint16_t Y, const char *String, uint16_t FontColor, uint16_t BlackColor);
+/**
+ * @brief LCDShowNumber。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Number 输入参数。
+ * @param Length 输入参数。
+ * @param FontColor 输入参数。
+ * @param BackColor 输入参数。
+ * @param ShowSign 输入参数。
+ * @return 无返回值
+ */
 void LCD_ShowNumber(uint16_t X, uint16_t Y, int32_t Number, uint8_t Length, uint16_t FontColor, uint16_t BackColor, uint8_t ShowSign);
+/**
+ * @brief LCDShowHexNumber。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Number 输入参数。
+ * @param Length 输入参数。
+ * @param FontColor 输入参数。
+ * @param BlackColor 输入参数。
+ * @return 无返回值
+ */
 void LCD_ShowHexNumber(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint16_t FontColor, uint16_t BlackColor);
+/**
+ * @brief LCDShowBinNumber。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Number 输入参数。
+ * @param Length 输入参数。
+ * @param FontColor 输入参数。
+ * @param BlackColor 输入参数。
+ * @return 无返回值
+ */
 void LCD_ShowBinNumber(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint16_t FontColor, uint16_t BlackColor);
+/**
+ * @brief LCDShowFloatNumber。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Number 输入参数。
+ * @param IntLength 输入参数。
+ * @param FraLength 输入参数。
+ * @param FontColor 输入参数。
+ * @param BackColor 输入参数。
+ * @param showSign 输入参数。
+ * @return 无返回值
+ */
 void LCD_ShowFloatNumber(int16_t X, int16_t Y, double Number, uint8_t IntLength, uint8_t FraLength, uint16_t FontColor, uint16_t BackColor, uint8_t showSign);
+/**
+ * @brief LCDShowMonoImage。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Width 输入参数。
+ * @param Height 输入参数。
+ * @param Image 输入参数。
+ * @param FontColor 输入参数。
+ * @param BlackColor 输入参数。
+ * @return 无返回值
+ */
 void LCD_ShowMonoImage(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height, const uint8_t *Image, uint16_t FontColor, uint16_t BlackColor);
+/**
+ * @brief LCDPrintf。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param FontColor 输入参数。
+ * @param BlackColor 输入参数。
+ * @param String 输入参数。
+ * @return 无返回值
+ */
 void LCD_Printf(uint16_t X, uint16_t Y, uint16_t FontColor, uint16_t BlackColor, const char *String, ...);
 
 // 绘图函数
+/**
+ * @brief LCDDrawLine。
+ * @param X0 输入参数。
+ * @param Y0 输入参数。
+ * @param X1 输入参数。
+ * @param Y1 输入参数。
+ * @param Color 输入参数。
+ * @return 无返回值
+ */
 void LCD_DrawLine(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1, uint16_t Color);
+/**
+ * @brief LCDDrawRectangle。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Width 输入参数。
+ * @param Height 输入参数。
+ * @param Color 输入参数。
+ * @return 无返回值
+ */
 void LCD_DrawRectangle(uint16_t X, uint16_t Y, uint16_t Width, uint16_t Height, uint16_t Color);
+/**
+ * @brief LCDDrawTriangle。
+ * @param X0 输入参数。
+ * @param Y0 输入参数。
+ * @param X1 输入参数。
+ * @param Y1 输入参数。
+ * @param X2 输入参数。
+ * @param Y2 输入参数。
+ * @param Color 输入参数。
+ * @return 无返回值
+ */
 void LCD_DrawTriangle(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1, uint16_t X2, uint16_t Y2, uint16_t Color);
+/**
+ * @brief LCDDrawPoly。
+ * @param n 输入参数。
+ * @param Color 输入参数。
+ * @return 无返回值
+ */
 void LCD_DrawPoly(uint16_t vx[], uint16_t vy[], int n, uint16_t Color);
+/**
+ * @brief LCDDrawCircle。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Radius 输入参数。
+ * @param Color 输入参数。
+ * @return 无返回值
+ */
 void LCD_DrawCircle(uint16_t X, uint16_t Y, uint16_t Radius, uint16_t Color);
+/**
+ * @brief LCDDrawEllipse。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param A 输入参数。
+ * @param B 输入参数。
+ * @param Color 输入参数。
+ * @return 无返回值
+ */
 void LCD_DrawEllipse(uint16_t X, uint16_t Y, uint16_t A, uint16_t B, uint16_t Color);
+/**
+ * @brief LCDDrawThickLine。
+ * @param X0 输入参数。
+ * @param Y0 输入参数。
+ * @param X1 输入参数。
+ * @param Y1 输入参数。
+ * @param thickness 输入参数。
+ * @param Color 输入参数。
+ * @return 无返回值
+ */
 void LCD_DrawThickLine(uint16_t X0, uint16_t Y0, uint16_t X1, uint16_t Y1, uint16_t thickness, uint16_t Color);
 
 

@@ -3,6 +3,7 @@ out=root/'Tests/h7tool/results/coroutine_board';out.mkdir(exist_ok=True)
 with s:
  t=s.target;t.resume()
  def snap():
+  """快照"""
   return {'tick':t.read32(sy['g_RunTimerTicks']),'frames':t.read32(sy['g_GUIFrameCount']),'switches':t.read32(sy['switches']),'faults':[t.read32(0xe000ed28),t.read32(0xe000ed2c)],'guiErrors':t.read32(sy['g_GUITransferErrors'])}
  before=snap();time.sleep(3);after=snap()
  assert after['tick']>before['tick']+2500,(before,after)

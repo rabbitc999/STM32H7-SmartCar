@@ -7,6 +7,7 @@ static uint32_t s_ReadOnlyPoolPtr = 0;
 
 /**
   * @brief  初始化内存池
+  * @return 无返回值
   */
 void Memory_Init(void)
 {
@@ -18,6 +19,7 @@ void Memory_Init(void)
   * @param  select 内存池选择
   * @param  size 申请内存大小
   * @retval 申请的内存指针
+  * @return 无返回值
   */
 void *Memory_Malloc(MemorySource_T select, size_t size)
 {
@@ -57,6 +59,7 @@ void *Memory_Malloc(MemorySource_T select, size_t size)
   * @brief  内存池释放内存
   * @param  select 内存池选择
   * @param  ptr 释放的内存指针
+  * @return 无返回值
   */
 void Memory_Free(MemorySource_T select, void *ptr)
 {
@@ -87,6 +90,7 @@ void Memory_Free(MemorySource_T select, void *ptr)
   * @param  ptr 需要重新分配的内存指针
   * @param  newSize 新的内存大小
   * @retval 重新分配的内存指针 (若分配失败则返回原指针)
+  * @return 无返回值
   */
 void *Memory_Realloc(MemorySource_T select, void *ptr, size_t newSize)
 {
@@ -108,6 +112,7 @@ void *Memory_Realloc(MemorySource_T select, void *ptr, size_t newSize)
   * @param  select 内存池选择
   * @param  total 总内存  (KB)
   * @param  used 已用内存  (KB)
+  * @return 无返回值
   */
 void Memory_GetInfo(MemorySource_T select, float *total, float *used)
 {
@@ -143,6 +148,7 @@ void Memory_GetInfo(MemorySource_T select, float *total, float *used)
   * @param  src 源字符串指针
   * @param  max_len 最大复制长度（防止越界访问）
   * @retval 新分配的字符串指针（需要调用者释放），失败返回NULL
+  * @return 新分配的字符串指针（需要调用者释放），失败返回NULL
   */
 char *String_MallocCopy(MemorySource_T select, const char *src, uint32_t max_len)
 {
@@ -164,6 +170,7 @@ char *String_MallocCopy(MemorySource_T select, const char *src, uint32_t max_len
   * @note   1. 总是确保目标字符串以'\0'结尾，防止缓冲区溢出
   *         2. 如果 max_len 为0，则不执行任何操作并返回0
   *         3. 如果 src 长度 ≥ max_len，则拷贝 max_len-1 个字符并添加'\0'
+  * @return 实际拷贝的字符数（不包含结尾的'\0'）
   */
 uint32_t String_Copy(char *dst, const char *src, uint32_t max_len)
 {
@@ -196,6 +203,7 @@ uint32_t String_Copy(char *dst, const char *src, uint32_t max_len)
   * @note   1. 在 [0, max_len) 范围内查找 '\0'，防止访问非法内存
   *         2. 如果在 max_len 范围内未找到 '\0'，则返回 max_len
   *         3. 适用于不确定字符串是否以 '\0' 结尾的场景，如接收缓冲区
+  * @return 字符串长度（不包含结尾的'\0'）
   */
 uint32_t String_GetLength(const char *str, uint32_t max_len)
 {
@@ -222,6 +230,7 @@ uint32_t String_GetLength(const char *str, uint32_t max_len)
   * @param  str2 第二个字符串
   * @param  max_len 最大比较长度
   * @retval 1-相等，0-不相等
+  * @return 1-相等，0-不相等
   */
 uint32_t String_IsEqual(const char *str1, const char *str2, uint32_t max_len)
 {
@@ -252,6 +261,7 @@ uint32_t String_IsEqual(const char *str1, const char *str2, uint32_t max_len)
   * @param  str2 第二个字符串
   * @param  max_len 最大比较长度
   * @retval <0-str1<str2, 0-相等, >0-str1>str2
+  * @return <0-str1<str2, 0-相等, >0-str1>str2
   */
 int32_t String_Compare(const char *str1, const char *str2, uint32_t max_len)
 {
@@ -293,6 +303,7 @@ int32_t String_Compare(const char *str1, const char *str2, uint32_t max_len)
   * @brief  字符串转换为大写（原地修改）
   * @param  str 待转换的字符串指针
   * @param  max_len 最大转换长度（防止越界访问）
+  * @return 无返回值
   */
 void String_ToUpperCase(char *str, uint32_t max_len)
 {
@@ -312,6 +323,7 @@ void String_ToUpperCase(char *str, uint32_t max_len)
   * @brief  字符串转换为小写（原地修改）
   * @param  str 待转换的字符串指针
   * @param  max_len 最大转换长度（防止越界访问）
+  * @return 无返回值
   */
 void String_ToLowerCase(char *str, uint32_t max_len)
 {
@@ -331,6 +343,7 @@ void String_ToLowerCase(char *str, uint32_t max_len)
   * @brief  字符转换为小写（辅助函数）
   * @param  ch 待转换的字符
   * @retval 转换后的字符
+  * @return 转换后的字符
   */
 static char Tolower(char ch)
 {
@@ -343,6 +356,7 @@ static char Tolower(char ch)
   * @param  str2 第二个字符串
   * @param  max_len 最大比较长度
   * @retval <0-str1<str2, 0-相等, >0-str1>str2
+  * @return <0-str1<str2, 0-相等, >0-str1>str2
   */
 int32_t String_CompareWithoutCase(const char *str1, const char *str2, uint32_t max_len)
 {
@@ -386,6 +400,7 @@ int32_t String_CompareWithoutCase(const char *str1, const char *str2, uint32_t m
   * @param  src 源字符串
   * @param  max_len 目标缓冲区总大小（包含结尾的'\0'）
   * @retval 连接后的字符串长度（不包含结尾的'\0'）
+  * @return 连接后的字符串长度（不包含结尾的'\0'）
   */
 uint32_t String_Concat(char *dst, const char *src, uint32_t max_len)
 {
@@ -425,6 +440,7 @@ uint32_t String_Concat(char *dst, const char *src, uint32_t max_len)
   * @param  pattern_len 模式串长度
   * @param  lps 输出的前缀表数组
   * @note   时间复杂度O(m)，m为模式串长度
+  * @return 无返回值
   */
 static void KMP_ComputeLPS(const char *pattern, uint32_t pattern_len, uint32_t *lps)
 {
@@ -467,6 +483,7 @@ static void KMP_ComputeLPS(const char *pattern, uint32_t pattern_len, uint32_t *
   * @param  parent_max_len 父串最大长度
   * @param  sub_max_len 子串最大长度
   * @retval 子串在父串中的起始位置索引，未找到返回0xFFFFFFFF
+  * @return 子串在父串中的起始位置索引，未找到返回0xFFFFFFFF
   */
 uint32_t String_FindSubstring(const char *parent, const char *sub, uint32_t parent_max_len, uint32_t sub_max_len)
 {
@@ -576,6 +593,7 @@ uint32_t String_FindSubstring(const char *parent, const char *sub, uint32_t pare
   * @param  parent_max_len 父串最大长度
   * @param  sub_max_len 子串最大长度
   * @retval 1-是子串，0-不是子串
+  * @return 1-是子串，0-不是子串
   */
 uint32_t String_IsSubstring(const char *parent, const char *sub, uint32_t parent_max_len, uint32_t sub_max_len)
 {
@@ -586,6 +604,7 @@ uint32_t String_IsSubstring(const char *parent, const char *sub, uint32_t parent
   * @brief  判断字符是否为空白字符
   * @param  ch 待检查的字符
   * @retval 1-是空白字符，0-不是空白字符
+  * @return 1-是空白字符，0-不是空白字符
   */
 static uint32_t String_IsWhitespace(char ch)
 {
@@ -597,6 +616,7 @@ static uint32_t String_IsWhitespace(char ch)
   * @param  str 待处理的字符串指针
   * @param  max_len 最大处理长度（防止越界访问）
   * @retval 处理后的字符串长度（不包含结尾的'\0'）
+  * @return 处理后的字符串长度（不包含结尾的'\0'）
   */
 uint32_t String_Trim(char *str, uint32_t max_len)
 {
@@ -657,6 +677,7 @@ uint32_t String_Trim(char *str, uint32_t max_len)
   * @param  str 输入字符串
   * @param  max_len 最大处理长度
   * @retval 哈希值
+  * @return 哈希值
   */
 uint32_t String_HashKey(const char *str, uint32_t max_len)
 {
@@ -679,6 +700,7 @@ uint32_t String_HashKey(const char *str, uint32_t max_len)
   * @param  str 输入字符串
   * @param  max_len 最大处理长度
   * @retval 哈希值
+  * @return 哈希值
   */
 uint32_t String_HashKeyWithoutCase(const char *str, uint32_t max_len)
 {

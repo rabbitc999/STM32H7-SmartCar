@@ -19,8 +19,10 @@ with (ROOT/'STM32H743XIH6/build/clang-debug/stm32_lua_car.elf').open('rb') as f:
             layouts[name]={c.attributes['DW_AT_name'].value.decode():c.attributes['DW_AT_data_member_location'].value for c in d.iter_children() if c.tag=='DW_TAG_member' and 'DW_AT_name' in c.attributes and 'DW_AT_data_member_location' in c.attributes}
 
 def packet(key):
+    """数据包"""
     b=bytes([8,0,0,1])+bytes(8)+bytes([key])
     return b'\x55\xaa'+b+zlib.crc32(b).to_bytes(4,'big')+b'\xff\xfe'
+# 字面量
 def literal(data):return '"'+''.join('\\%03d'%x for x in data)+'"'
 # ENTER opens root; enter IMU, scroll, return to root, then main.
 actions=[0]+[3]*3+[0]+[3]*4+[2]*4+[0]+[2]*3+[0]
@@ -36,6 +38,7 @@ with session:
     names=['g_KeyScanCount','g_KeyLastScanUs','g_KeyMaxScanUs','g_GUIFrameCount','g_GUILastFrameUs','g_GUIMaxFrameUs','g_GUILastServiceUs','g_GUIMaxServiceUs','g_GUITransferBytes','g_GUIDirtyBands','g_GUISkippedBands','g_GUIAllocationFailures','g_GUIInvalidFrees','g_GUITransferErrors']
     names=[n for n in names if n in symbols]
     def snap():
+        """快照"""
         r={n:t.read32(symbols[n]) for n in names}
         o=layouts['__UartBlock_T']
         for port in (1,3,5):

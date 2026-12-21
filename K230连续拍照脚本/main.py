@@ -18,12 +18,22 @@ import time
 sensor = None
 
 def create_folder(folder_path):
+    """创建数据集目录；目录已存在时忽略异常，保证重复运行不中断。
+
+    Args:
+        folder_path: 待创建的目录路径。
+    """
     try:
         os.mkdir(folder_path)
     except BaseException:
         pass
 
 def draw_image_to_screen(img):
+    """把 1920×1080 的采集帧等比缩放到 800×480 屏幕并居中显示。
+
+    Args:
+        img: sensor 采集到的原始图像对象。
+    """
     show_img = image.Image(800, 480, image.RGB565)
     show_img.draw_rectangle(0, 0, 800, 480, color=(0, 0, 0), fill=True)
     show_img.draw_image(img, 0, 15, x_scale=1/2.4, y_scale=1/2.4)
@@ -69,11 +79,13 @@ try:
                 img.draw_string_advanced(50, 50, 80, "will collect {} class in {} s".format(class_id, 3-i), color=(255, 255, 0))
                 draw_image_to_screen(img)
                 time.sleep_ms(1000)
+            # 每个类别连拍 100 张，倒计时结束前不再响应按键
             counter = 100
             continue
         if counter > 0:
             time.sleep_ms(50)
             file_name = "ID{}_{}.jpg".format(class_id, counter)
+            # 先压缩为 JPEG 再写盘，95 的质量在样本体积与识别精度间折中
             save_img = img.compress(95)
             file_path = "{}/ID{}/{}".format(save_folder, class_id, file_name)
             with open(file_path, 'wb') as f:

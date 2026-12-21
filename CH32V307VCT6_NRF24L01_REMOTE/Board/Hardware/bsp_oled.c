@@ -99,6 +99,9 @@ uint8_t OLED_DisplayBuf[8][128];
   * 说    明：当上层函数需要写SCL时，此函数会被调用
   *           用户需要根据参数传入的值，将SCL置为高电平或者低电平
   *           当参数传入0时，置SCL为低电平，当参数传入1时，置SCL为高电平
+ * @brief OLEDWSCL。
+ * @param BitValue 输入参数。
+ * @return 无返回值
   */
 void OLED_W_SCL(uint8_t BitValue)
 {
@@ -116,6 +119,9 @@ void OLED_W_SCL(uint8_t BitValue)
   * 说    明：当上层函数需要写SDA时，此函数会被调用
   *           用户需要根据参数传入的值，将SDA置为高电平或者低电平
   *           当参数传入0时，置SDA为低电平，当参数传入1时，置SDA为高电平
+ * @brief OLEDWSDA。
+ * @param BitValue 输入参数。
+ * @return 无返回值
   */
 void OLED_W_SDA(uint8_t BitValue)
 {
@@ -132,6 +138,8 @@ void OLED_W_SDA(uint8_t BitValue)
   * 返 回 值：无
   * 说    明：当上层函数需要初始化时，此函数会被调用
   *           用户需要将SCL和SDA引脚初始化为开漏模式，并释放引脚
+ * @brief OLEDGPIO初始化。
+ * @return 无返回值
   */
 void OLED_GPIO_Init(void)
 {
@@ -161,6 +169,8 @@ void OLED_GPIO_Init(void)
   * 函    数：I2C起始
   * 参    数：无
   * 返 回 值：无
+ * @brief OLEDI2C启动。
+ * @return 无返回值
   */
 void OLED_I2C_Start(void)
 {
@@ -174,6 +184,8 @@ void OLED_I2C_Start(void)
   * 函    数：I2C终止
   * 参    数：无
   * 返 回 值：无
+ * @brief OLEDI2C停止。
+ * @return 无返回值
   */
 void OLED_I2C_Stop(void)
 {
@@ -186,6 +198,9 @@ void OLED_I2C_Stop(void)
   * 函    数：I2C发送一个字节
   * 参    数：Byte 要发送的一个字节数据，范围：0x00~0xFF
   * 返 回 值：无
+ * @brief OLEDI2CSendByte。
+ * @param Byte 输入参数。
+ * @return 无返回值
   */
 void OLED_I2C_SendByte(uint8_t Byte)
 {
@@ -209,6 +224,9 @@ void OLED_I2C_SendByte(uint8_t Byte)
   * 函    数：OLED写命令
   * 参    数：Command 要写入的命令值，范围：0x00~0xFF
   * 返 回 值：无
+ * @brief OLEDWriteCommand。
+ * @param Command 输入参数。
+ * @return 无返回值
   */
 void OLED_WriteCommand(uint8_t Command)
 {
@@ -224,6 +242,10 @@ void OLED_WriteCommand(uint8_t Command)
   * 参    数：Data 要写入数据的起始地址
   * 参    数：Count 要写入数据的数量
   * 返 回 值：无
+ * @brief OLEDWriteData。
+ * @param Data 输入参数。
+ * @param Count 输入参数。
+ * @return 无返回值
   */
 void OLED_WriteData(uint8_t *Data, uint8_t Count)
 {
@@ -250,6 +272,8 @@ void OLED_WriteData(uint8_t *Data, uint8_t Count)
   * 参    数：无
   * 返 回 值：无
   * 说    明：使用前，需要调用此初始化函数
+ * @brief OLED初始化。
+ * @return 无返回值
   */
 void OLED_Init(void)
 {
@@ -304,6 +328,10 @@ void OLED_Init(void)
   * 参    数：X 指定光标所在的X轴坐标，范围：0~127
   * 返 回 值：无
   * 说    明：OLED默认的Y轴，只能8个Bit为一组写入，即1页等于8个Y轴坐标
+ * @brief OLEDSetCursor。
+ * @param Page 输入参数。
+ * @param X 输入参数。
+ * @return 无返回值
   */
 void OLED_SetCursor(uint8_t Page, uint8_t X)
 {
@@ -331,6 +359,10 @@ void OLED_SetCursor(uint8_t Page, uint8_t X)
   * 参    数：X 底数
   * 参    数：Y 指数
   * 返 回 值：等于X的Y次方
+ * @brief OLEDPow。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @return 函数执行结果。
   */
 uint32_t OLED_Pow(uint32_t X, uint32_t Y)
 {
@@ -348,6 +380,13 @@ uint32_t OLED_Pow(uint32_t X, uint32_t Y)
   * 参    数：vertx verty 包含多边形顶点的x和y坐标的数组
   * 参    数：testx testy 测试点的X和y坐标
   * 返 回 值：指定点是否在指定多边形内部，1：在内部，0：不在内部
+ * @brief OLEDpnpoly。
+ * @param nvert 输入参数。
+ * @param vertx 输入参数。
+ * @param verty 输入参数。
+ * @param testx 输入参数。
+ * @param testy 输入参数。
+ * @return 函数执行结果。
   */
 uint8_t OLED_pnpoly(uint8_t nvert, int16_t *vertx, int16_t *verty, int16_t testx, int16_t testy)
 {
@@ -372,6 +411,12 @@ uint8_t OLED_pnpoly(uint8_t nvert, int16_t *vertx, int16_t *verty, int16_t testx
   * 参    数：StartAngle EndAngle 起始角度和终止角度，范围：-180~180
   *           水平向右为0度，水平向左为180度或-180度，下方为正数，上方为负数，顺时针旋转
   * 返 回 值：指定点是否在指定角度内部，1：在内部，0：不在内部
+ * @brief OLEDIsInAngle。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param StartAngle 输入参数。
+ * @param EndAngle 输入参数。
+ * @return 函数执行结果。
   */
 uint8_t OLED_IsInAngle(int16_t X, int16_t Y, int16_t StartAngle, int16_t EndAngle)
 {
@@ -409,6 +454,8 @@ uint8_t OLED_IsInAngle(int16_t X, int16_t Y, int16_t StartAngle, int16_t EndAngl
   *           随后调用OLED_Update函数或OLED_UpdateArea函数
   *           才会将显存数组的数据发送到OLED硬件，进行显示
   *           故调用显示函数后，要想真正地呈现在屏幕上，还需调用更新函数
+ * @brief OLED更新。
+ * @return 无返回值
   */
 void OLED_Update(void)
 {
@@ -436,6 +483,12 @@ void OLED_Update(void)
   *           随后调用OLED_Update函数或OLED_UpdateArea函数
   *           才会将显存数组的数据发送到OLED硬件，进行显示
   *           故调用显示函数后，要想真正地呈现在屏幕上，还需调用更新函数
+ * @brief OLEDUpdateArea。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Width 输入参数。
+ * @param Height 输入参数。
+ * @return 无返回值
   */
 void OLED_UpdateArea(int16_t X, int16_t Y, uint8_t Width, uint8_t Height)
 {
@@ -470,6 +523,8 @@ void OLED_UpdateArea(int16_t X, int16_t Y, uint8_t Width, uint8_t Height)
   * 参    数：无
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
+ * @brief OLED清除。
+ * @return 无返回值
   */
 void OLED_Clear(void)
 {
@@ -491,6 +546,12 @@ void OLED_Clear(void)
   * 参    数：Height 指定区域的高度，范围：0~64
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
+ * @brief OLEDClearArea。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Width 输入参数。
+ * @param Height 输入参数。
+ * @return 无返回值
   */
 void OLED_ClearArea(int16_t X, int16_t Y, uint8_t Width, uint8_t Height)
 {
@@ -513,6 +574,8 @@ void OLED_ClearArea(int16_t X, int16_t Y, uint8_t Width, uint8_t Height)
   * 参    数：无
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
+ * @brief OLEDReverse。
+ * @return 无返回值
   */
 void OLED_Reverse(void)
 {
@@ -534,6 +597,12 @@ void OLED_Reverse(void)
   * 参    数：Height 指定区域的高度，范围：0~64
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
+ * @brief OLEDReverseArea。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Width 输入参数。
+ * @param Height 输入参数。
+ * @return 无返回值
   */
 void OLED_ReverseArea(int16_t X, int16_t Y, uint8_t Width, uint8_t Height)
 {
@@ -561,6 +630,12 @@ void OLED_ReverseArea(int16_t X, int16_t Y, uint8_t Width, uint8_t Height)
   *                 OLED_6X8        宽6像素，高8像素
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
+ * @brief OLEDShowChar。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Char 输入参数。
+ * @param FontSize 输入参数。
+ * @return 无返回值
   */
 void OLED_ShowChar(int16_t X, int16_t Y, char Char, uint8_t FontSize)
 {
@@ -590,6 +665,12 @@ void OLED_ShowChar(int16_t X, int16_t Y, char Char, uint8_t FontSize)
   *           当字体大小为OLED_8X16时，中文字符以16*16点阵正常显示
   *           当字体大小为OLED_6X8时，中文字符以6*8点阵显示'?'
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
+ * @brief OLEDShowString。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param String 输入参数。
+ * @param FontSize 输入参数。
+ * @return 无返回值
   */
 void OLED_ShowString(int16_t X, int16_t Y, char *String, uint8_t FontSize)
 {
@@ -713,6 +794,13 @@ void OLED_ShowString(int16_t X, int16_t Y, char *String, uint8_t FontSize)
   *                 OLED_6X8        宽6像素，高8像素
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
+ * @brief OLEDShowNum。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Number 输入参数。
+ * @param Length 输入参数。
+ * @param FontSize 输入参数。
+ * @return 无返回值
   */
 void OLED_ShowNum(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint8_t FontSize)
 {
@@ -737,6 +825,13 @@ void OLED_ShowNum(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint8_t
   *                 OLED_6X8        宽6像素，高8像素
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
+ * @brief OLEDShowSignedNum。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Number 输入参数。
+ * @param Length 输入参数。
+ * @param FontSize 输入参数。
+ * @return 无返回值
   */
 void OLED_ShowSignedNum(int16_t X, int16_t Y, int32_t Number, uint8_t Length, uint8_t FontSize)
 {
@@ -774,6 +869,13 @@ void OLED_ShowSignedNum(int16_t X, int16_t Y, int32_t Number, uint8_t Length, ui
   *                 OLED_6X8        宽6像素，高8像素
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
+ * @brief OLEDShowHexNum。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Number 输入参数。
+ * @param Length 输入参数。
+ * @param FontSize 输入参数。
+ * @return 无返回值
   */
 void OLED_ShowHexNum(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint8_t FontSize)
 {
@@ -809,6 +911,13 @@ void OLED_ShowHexNum(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint
   *                 OLED_6X8        宽6像素，高8像素
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
+ * @brief OLEDShowBinNum。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Number 输入参数。
+ * @param Length 输入参数。
+ * @param FontSize 输入参数。
+ * @return 无返回值
   */
 void OLED_ShowBinNum(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint8_t FontSize)
 {
@@ -834,6 +943,14 @@ void OLED_ShowBinNum(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint
   *                 OLED_6X8        宽6像素，高8像素
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
+ * @brief OLEDShowFloatNum。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Number 输入参数。
+ * @param IntLength 输入参数。
+ * @param FraLength 输入参数。
+ * @param FontSize 输入参数。
+ * @return 无返回值
   */
 void OLED_ShowFloatNum(int16_t X, int16_t Y, double Number, uint8_t IntLength, uint8_t FraLength, uint8_t FontSize)
 {
@@ -875,6 +992,13 @@ void OLED_ShowFloatNum(int16_t X, int16_t Y, double Number, uint8_t IntLength, u
   * 参    数：Image 指定要显示的图像
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
+ * @brief OLEDShowImage。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Width 输入参数。
+ * @param Height 输入参数。
+ * @param Image 输入参数。
+ * @return 无返回值
   */
 void OLED_ShowImage(int16_t X, int16_t Y, uint8_t Width, uint8_t Height, const uint8_t *Image)
 {
@@ -933,6 +1057,12 @@ void OLED_ShowImage(int16_t X, int16_t Y, uint8_t Width, uint8_t Height, const u
   *           当字体大小为OLED_8X16时，中文字符以16*16点阵正常显示
   *           当字体大小为OLED_6X8时，中文字符以6*8点阵显示'?'
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
+ * @brief OLEDPrintf。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param FontSize 输入参数。
+ * @param format 输入参数。
+ * @return 无返回值
   */
 void OLED_Printf(int16_t X, int16_t Y, uint8_t FontSize, char *format, ...)
 {
@@ -950,6 +1080,10 @@ void OLED_Printf(int16_t X, int16_t Y, uint8_t FontSize, char *format, ...)
   * 参    数：Y 指定点的纵坐标，范围：-32768~32767，屏幕区域：0~63
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
+ * @brief OLEDDrawPoint。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @return 无返回值
   */
 void OLED_DrawPoint(int16_t X, int16_t Y)
 {
@@ -965,6 +1099,10 @@ void OLED_DrawPoint(int16_t X, int16_t Y)
   * 参    数：X 指定点的横坐标，范围：-32768~32767，屏幕区域：0~127
   * 参    数：Y 指定点的纵坐标，范围：-32768~32767，屏幕区域：0~63
   * 返 回 值：指定位置点是否处于点亮状态，1：点亮，0：熄灭
+ * @brief OLEDGetPoint。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @return 函数执行结果。
   */
 uint8_t OLED_GetPoint(int16_t X, int16_t Y)
 {
@@ -988,6 +1126,12 @@ uint8_t OLED_GetPoint(int16_t X, int16_t Y)
   * 参    数：Y1 指定另一个端点的纵坐标，范围：-32768~32767，屏幕区域：0~63
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
+ * @brief OLEDDrawLine。
+ * @param X0 输入参数。
+ * @param Y0 输入参数。
+ * @param X1 输入参数。
+ * @param Y1 输入参数。
+ * @return 无返回值
   */
 void OLED_DrawLine(int16_t X0, int16_t Y0, int16_t X1, int16_t Y1)
 {
@@ -1102,6 +1246,13 @@ void OLED_DrawLine(int16_t X0, int16_t Y0, int16_t X1, int16_t Y1)
   *                 OLED_FILLED         填充
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
+ * @brief OLEDDrawRectangle。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Width 输入参数。
+ * @param Height 输入参数。
+ * @param IsFilled 输入参数。
+ * @return 无返回值
   */
 void OLED_DrawRectangle(int16_t X, int16_t Y, uint8_t Width, uint8_t Height, uint8_t IsFilled)
 {
@@ -1149,6 +1300,15 @@ void OLED_DrawRectangle(int16_t X, int16_t Y, uint8_t Width, uint8_t Height, uin
   *                 OLED_FILLED         填充
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
+ * @brief OLEDDrawTriangle。
+ * @param X0 输入参数。
+ * @param Y0 输入参数。
+ * @param X1 输入参数。
+ * @param Y1 输入参数。
+ * @param X2 输入参数。
+ * @param Y2 输入参数。
+ * @param IsFilled 输入参数。
+ * @return 无返回值
   */
 void OLED_DrawTriangle(int16_t X0, int16_t Y0, int16_t X1, int16_t Y1, int16_t X2, int16_t Y2, uint8_t IsFilled)
 {
@@ -1204,6 +1364,12 @@ void OLED_DrawTriangle(int16_t X0, int16_t Y0, int16_t X1, int16_t Y1, int16_t X
   *                 OLED_FILLED         填充
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
+ * @brief OLEDDrawCircle。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Radius 输入参数。
+ * @param IsFilled 输入参数。
+ * @return 无返回值
   */
 void OLED_DrawCircle(int16_t X, int16_t Y, uint8_t Radius, uint8_t IsFilled)
 {
@@ -1288,6 +1454,13 @@ void OLED_DrawCircle(int16_t X, int16_t Y, uint8_t Radius, uint8_t IsFilled)
   *                 OLED_FILLED         填充
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
+ * @brief OLEDDrawEllipse。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param A 输入参数。
+ * @param B 输入参数。
+ * @param IsFilled 输入参数。
+ * @return 无返回值
   */
 void OLED_DrawEllipse(int16_t X, int16_t Y, uint8_t A, uint8_t B, uint8_t IsFilled)
 {
@@ -1401,6 +1574,14 @@ void OLED_DrawEllipse(int16_t X, int16_t Y, uint8_t A, uint8_t B, uint8_t IsFill
   *                 OLED_FILLED         填充
   * 返 回 值：无
   * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
+ * @brief OLEDDrawArc。
+ * @param X 输入参数。
+ * @param Y 输入参数。
+ * @param Radius 输入参数。
+ * @param StartAngle 输入参数。
+ * @param EndAngle 输入参数。
+ * @param IsFilled 输入参数。
+ * @return 无返回值
   */
 void OLED_DrawArc(int16_t X, int16_t Y, uint8_t Radius, int16_t StartAngle, int16_t EndAngle, uint8_t IsFilled)
 {

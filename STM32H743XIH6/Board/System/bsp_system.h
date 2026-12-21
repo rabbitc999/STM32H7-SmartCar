@@ -49,6 +49,9 @@
 extern "C" {
 #endif
 
+/**
+  * @brief  Boolean类型定义
+  */
 typedef enum tagBoolean_T
 {
     TRUE = 1,
@@ -56,12 +59,44 @@ typedef enum tagBoolean_T
 } Boolean_T;
 
 /* 函数定义 */
+/**
+  * @brief  系统时钟配置函数（配置电源、HSE/PLL振荡器、总线时钟及外设时钟）
+  * @return 无返回值
+  */
 void System_ClockConfig(void);
+/**
+  * @brief  配置MPU内存保护单元（设置XSPI HyperRAM区域的缓存属性）
+  * @return 无返回值
+  */
 void MPU_Config(void);
+/**
+  * @brief  板级初始化（依次完成时钟、MPU、缓存及各外设驱动初始化并显示进度）
+  * @return 无返回值
+  */
 void Board_Init(void);
+/**
+  * @brief  断言失败处理函数，打印出错文件名和行号
+  * @param  file 发生断言失败的文件名，以字符串形式传入
+  * @param  line 发生断言失败的代码行号，无符号32位整数
+  * @return 无返回值
+  */
 void Assert_Failed(char *file, uint32_t line);
 
+/**
+  * @brief  内存拷贝函数（优化：4字节对齐访问，处理重叠）
+  * @param  dst 目标内存区域
+  * @param  src 源内存区域
+  * @param  size 拷贝大小（字节数）
+  * @return 无返回值
+  */
 void Memory_Copy(void *dst, const void *src, size_t size);
+/**
+  * @brief  内存设置函数（优化：4字节对齐写入）
+  * @param  dst 目标内存区域
+  * @param  value 8位设置数值（低字节有效）
+  * @param  size 设置大小（字节数）
+  * @return 无返回值
+  */
 void Memory_Set(void *dst, uint8_t value, size_t size);
 
 #ifdef __cplusplus

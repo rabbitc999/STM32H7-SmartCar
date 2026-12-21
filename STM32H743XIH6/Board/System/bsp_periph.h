@@ -7,6 +7,9 @@
 extern "C" {
 #endif
 
+/**
+  * @brief  GPIOMODE类型定义
+  */
 typedef enum __GPIO_MODE_T
 {
     IN_U = 0,         /* 上拉输入 */
@@ -26,18 +29,85 @@ typedef enum __GPIO_MODE_T
     IT_F_R = 14,      /* 下降沿/上升沿中断 */
 } GPIO_MODE_T;
 
+/**
+  * @brief  使能指定 GPIO 端口的时钟
+  * @param  port GPIO 端口（如 GPIOA）
+  * @return 无返回值
+  */
 void BSP_GPIO_ClkEnable(GPIO_TypeDef *port);
+/**
+  * @brief  使能指定定时器的外设时钟
+  * @param  timInstance 定时器实例指针（如TIM1、TIM8等）
+  * @return 无返回值
+  */
 void BSP_TIM_ClkEnable(TIM_TypeDef *timInstance);
+/**
+  * @brief  使能指定I2C外设的时钟
+  * @param  i2cInstance I2C实例指针（如I2C1、I2C2等）
+  * @return 无返回值
+  */
 void BSP_I2C_ClkEnable(I2C_TypeDef *i2cInstance);
+/**
+  * @brief  使能指定SPI外设的时钟
+  * @param  spiInstance SPI实例指针（如SPI1、SPI2等）
+  * @return 无返回值
+  */
 void BSP_SPI_ClkEnable(SPI_TypeDef *spiInstance);
+/**
+  * @brief  使能指定串口外设的时钟
+  * @param  usartInstance 串口实例指针（如USART1、UART4等）
+  * @return 无返回值
+  */
 void BSP_USART_ClkEnable(USART_TypeDef *usartInstance);
+/**
+  * @brief  使能指定DMA控制器的时钟
+  * @param  dmaInstance DMA实例指针（如DMA1、DMA2）
+  * @return 无返回值
+  */
 void BSP_DMA_ClkEnable(DMA_TypeDef *dmaInstance);
 
+/**
+  * @brief  GPIO引脚初始化函数
+  * @param  port GPIO端口（如GPIOA）
+  * @param  pin GPIO引脚（如GPIO_PIN_0）
+  * @param  mode GPIO模式（如GPIO_MODE_OUTPUT_PP）
+  * @return 无返回值
+  */
 void BSP_GPIO_Init(GPIO_TypeDef *port, uint16_t pin, GPIO_MODE_T mode);
+/**
+  * @brief  GPIO引脚初始化函数
+  * @param  port GPIO端口（如GPIOA）
+  * @param  pin GPIO引脚（如GPIO_PIN_0）
+  * @param  mode GPIO模式（如GPIO_MODE_OUTPUT_PP）
+  * @return 无返回值
+  */
 void BSP_GPIO_FastModeInit(GPIO_TypeDef *port, uint16_t pin, GPIO_MODE_T mode);
+/**
+  * @brief  GPIO引脚初始化函数
+  * @param  port GPIO端口（如GPIOA）
+  * @param  pin GPIO引脚（如GPIO_PIN_0）
+  * @param  mode GPIO模式（如GPIO_MODE_OUTPUT_PP）
+  * @param  alternate GPIO复用功能（如GPIO_AF0_RTC_50Hz）
+  * @return 无返回值
+  */
 void BSP_GPIO_InitEx(GPIO_TypeDef *port, uint16_t pin, GPIO_MODE_T mode, uint32_t alternate);
+/**
+  * @brief  配置TIM和NVIC，用于简单的定时中断，开启定时中断。另外注意中断服务程序需要由用户应用程序实现。
+  * @param  TIMx 定时器
+  * @param  ulTime 定时周期（us），0表示关闭
+  * @param  _PreemptionPriority 抢占优先级
+  * @param  _SubPriority 子优先级
+  * @return 无返回值
+  */
 void BSP_TIM_Base_Init(TIM_TypeDef* TIMx, uint32_t ulTime, uint8_t _PreemptionPriority, uint8_t _SubPriority);
 
+/**
+  * @brief  NVIC中断初始化，并开启中断
+  * @param  irq 中断线
+  * @param  preemption 抢占优先级
+  * @param  sub 子优先级
+  * @return 无返回值
+  */
 void BSP_NVIC_Init(IRQn_Type irq, uint8_t preemption, uint8_t sub);
 
 /**

@@ -2,13 +2,34 @@
 #include <math.h>
 #if defined(__arm__) || defined(__thumb__)
 #include "bsp_system.h"
+/**
+ * @brief  对队列加锁，保护共享数据
+ * @return 返回状态码，0 表示成功
+ */
 static uint32_t lock_queue(void) { uint32_t p=__get_PRIMASK();__disable_irq();return p; }
+/**
+ * @brief  对队列解锁
+ * @param  p 位姿输出指针
+ * @return 无返回值
+ */
 static void unlock_queue(uint32_t p) { __set_PRIMASK(p); }
 #else
+/**
+ * @brief  对队列加锁，保护共享数据
+ * @return 返回状态码，0 表示成功
+ */
 static uint32_t lock_queue(void) { return 0; }
+/**
+ * @brief  对队列解锁
+ * @param  void void 整数参数
+ * @return 无返回值
+ */
 static void unlock_queue(uint32_t p) { (void)p; }
 #endif
 #define SAMPLE_CAPACITY 8
+/**
+ * @brief  描述编码器Sample的数据结构
+ */
 typedef struct { float speed, rate; uint64_t timestamp; int supported; } EncoderSample;
 static volatile EncoderSample samples[SAMPLE_CAPACITY];
 static volatile unsigned queue_read,queue_write,queue_count;
@@ -23,8 +44,17 @@ uint8_t g_ChassisEKF_Ready;
 static uint64_t last_encoder_us,gyro_us;
 static float gyro_rate;
 static uint8_t initialized,have_encoder,have_gyro,discontinuity;
+/**
+ * @brief  复位底盘扩展卡尔曼滤波Runtime
+ * @return 无返回值
+ */
 void ChassisEKF_RuntimeReset(void) {
     uint32_t key=lock_queue();
+/**
+ * @brief  将底盘扩展卡尔曼滤波恢复为默认配置
+ * @param  c 配置指针
+ * @return 无返回值
+ */
     ChassisEkfConfig c;ChassisEKF_DefaultConfig(&c);
     g_ChassisEKF_Status=ChassisEKF_Init(&g_ChassisEKF,&c,0,0,0);
     g_ChassisEKF_Epoch++;
@@ -33,8 +63,19 @@ void ChassisEKF_RuntimeReset(void) {
     queue_read=queue_write=queue_count=queue_overflow=0;
     unlock_queue(key);
 }
+/**
+ * @brief  把陀螺仪角速度送入底盘 EKF
+ * @param  rate 角速度
+ * @param  timestamp 时间戳（微秒）
+ * @return 无返回值
+ */
 void ChassisEKF_RuntimeGyro(float rate,uint64_t timestamp) {
     if(!initialized) {
+/**
+ * @brief  将底盘扩展卡尔曼滤波恢复为默认配置
+ * @param  c 配置指针
+ * @return 无返回值
+ */
         ChassisEkfConfig c;ChassisEKF_DefaultConfig(&c);
         ChassisEKF_Init(&g_ChassisEKF,&c,0,0,0);initialized=1;
     }
@@ -42,6 +83,14 @@ void ChassisEKF_RuntimeGyro(float rate,uint64_t timestamp) {
     /* Only the latest packet is retained, and is consumed at most once. */
     gyro_rate=rate*DEG_TO_RAD;gyro_us=timestamp;have_gyro=1;
 }
+/**
+ * @brief  processencoder处理
+ * @param  speed 线速度
+ * @param  rate 角速度
+ * @param  now 当前时间（微秒）
+ * @param  supported 支持标志
+ * @return 无返回值
+ */
 static void process_encoder(float speed,float rate,uint64_t now,int supported) {
     EkfStatus status;
     if(!initialized)ChassisEKF_RuntimeReset();
@@ -67,6 +116,14 @@ static void process_encoder(float speed,float rate,uint64_t now,int supported) {
     g_ChassisEKF_Ready=(g_ChassisEKF_Status==EKF_OK);
 }
 
+/**
+ * @brief  把编码器测速结果送入底盘 EKF
+ * @param  speed 线速度
+ * @param  rate 角速度
+ * @param  now 当前时间（微秒）
+ * @param  supported 支持标志
+ * @return 无返回值
+ */
 void ChassisEKF_RuntimeEncoder(float speed,float rate,uint64_t now,int supported) {
     uint32_t key=lock_queue();
     if(queue_count==SAMPLE_CAPACITY)queue_overflow=1;
@@ -77,9 +134,18 @@ void ChassisEKF_RuntimeEncoder(float speed,float rate,uint64_t now,int supported
     }
     unlock_queue(key);
 }
+/**
+ * @brief  轮询底盘扩展卡尔曼滤波Runtime
+ * @return 无返回值
+ */
 void ChassisEKF_RuntimePoll(void) {
     unsigned processed;
     if(!initialized) {
+/**
+ * @brief  将底盘扩展卡尔曼滤波恢复为默认配置
+ * @param  c 配置指针
+ * @return 无返回值
+ */
         ChassisEkfConfig c;ChassisEKF_DefaultConfig(&c);
         ChassisEKF_Init(&g_ChassisEKF,&c,0,0,0);initialized=1;
     }

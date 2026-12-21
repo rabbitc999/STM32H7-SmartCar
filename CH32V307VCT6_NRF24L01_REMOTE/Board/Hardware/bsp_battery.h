@@ -17,8 +17,21 @@ extern "C" {
 #endif
 
 /* 函数声明 */
+/**
+ * @brief Battery初始化。
+ * @return 无返回值
+ */
 void Battery_Init(void);
+/**
+ * @brief BatteryGetVal。
+ * @return 函数执行结果。
+ */
 float Battery_GetVal(void);
+/**
+ * @brief BatteryGetPercent。
+ * @param voltage 输入参数。
+ * @return 函数执行结果。
+ */
 uint8_t Battery_GetPercent(float voltage);
 
 #ifdef __cplusplus

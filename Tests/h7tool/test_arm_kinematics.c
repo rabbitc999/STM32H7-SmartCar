@@ -5,9 +5,31 @@
 #include <stdio.h>
 #include <string.h>
 static unsigned writes, camera_writes, joint_writes;
+/**
+ * @brief  PCA9685 读寄存器桩函数：校验寄存器号并返回固定版本值
+ * @param  reg 寄存器地址
+ * @retval 固定返回 121
+ */
 unsigned char PCA9685_Read(unsigned char reg){assert(reg==254);return 121;}
+/**
+ * @brief  PCA9685 写 PWM 桩函数：校验参数并累计写入次数
+ * @param  ch 通道号
+ * @param  on 起始计数
+ * @param  off 结束计数
+ * @retval 无
+ */
 void PCA9685_SetPWM(unsigned char ch,unsigned on,unsigned off){assert(ch<6&&on==0&&off<4096);writes++;}
+/**
+ * @brief  舵机设角度桩函数：校验角度范围并分类累计摄像头/关节写入次数
+ * @param  index 舵机序号
+ * @param  angle 角度（0~180）
+ * @retval 无
+ */
 void Servo_SetAngle(int index,float angle){assert(angle>=0&&angle<=180);writes++;if(index==1)camera_writes++;else joint_writes++;}
+/**
+ * @brief  机械臂运动学回归测试：正逆解往返、异常值与 7+1 舵机路由校验
+ * @retval 0 全部通过
+ */
 int main(void) {
     ArmModel m={0};ArmPose pose,actual;float q[7]={0},seed[7]={0},result[7];unsigned i,n;
     m.damping=1;m.orientation_scale=100;m.position_tolerance=0.05f;

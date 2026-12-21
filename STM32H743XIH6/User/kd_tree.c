@@ -8,6 +8,7 @@ LidarPosition_T g_LidarPosition;
 /**
   * @brief  获取下一个可用节点的索引
   * @retval 下一个可用节点的索引
+   * @return 返回状态码，0 表示成功
   */
 int32_t LidarPosition_GetNextAvailableNodeIndex(void)
 {
@@ -16,6 +17,7 @@ int32_t LidarPosition_GetNextAvailableNodeIndex(void)
 
 /**
   * @brief  重置 KD-Tree 节点状态
+   * @return 无返回值
   */
 void LidarPosition_ResetNodes(void)
 {
@@ -29,6 +31,7 @@ void LidarPosition_ResetNodes(void)
   * @param  a 指向第一个点的指针
   * @param  b 指向第二个点的指针
   * @retval 两点的x坐标差值
+   * @return 返回状态码，0 表示成功
   */
 static int SortByX(const void *a, const void *b)
 {
@@ -40,6 +43,7 @@ static int SortByX(const void *a, const void *b)
   * @param  a 指向第一个点的指针
   * @param  b 指向第二个点的指针
   * @retval 两点的y坐标差值
+   * @return 返回状态码，0 表示成功
   */
 static int SortByY(const void *a, const void *b)
 {
@@ -53,6 +57,7 @@ static int SortByY(const void *a, const void *b)
   * @param  start 起始索引
   * @param  end   结束索引
   * @retval 指向中位数点的指针
+   * @return 返回数据指针，失败时返回 NULL
   */
 LidarPoint2D_T *LidarPosition_FindMedian(LidarPoint2D_T points[], uint8_t split, int32_t start, int32_t end)
 {
@@ -83,6 +88,7 @@ LidarPoint2D_T *LidarPosition_FindMedian(LidarPoint2D_T points[], uint8_t split,
   * @param  start  起始索引
   * @param  end    结束索引
   * @retval 指向当前节点的指针
+   * @return 返回数据指针，失败时返回 NULL
   */
 LidarNodeKD_T *LidarPosition_BuildKDTree(LidarPoint2D_T points[], int32_t depth, int32_t start, int32_t end)
 {
@@ -90,6 +96,7 @@ LidarNodeKD_T *LidarPosition_BuildKDTree(LidarPoint2D_T points[], int32_t depth,
     {
         int32_t nodeIndex = LidarPosition_GetNextAvailableNodeIndex();  // 获取下一个可用节点的索引
         LidarNodeKD_T *node = &g_LidarPosition.NodeKDNodes[nodeIndex];
+        // 交替使用 x/y 作为切分维度，使分割面在二维空间分布均匀，控制树高
         int32_t split = depth % 2;
         node->point = *LidarPosition_FindMedian(points, split, start, end);
 
@@ -133,6 +140,7 @@ LidarNodeKD_T *LidarPosition_BuildKDTree(LidarPoint2D_T points[], int32_t depth,
   * @param  point 查询点
   * @param  depth 当前深度
   * @param  d_min 输出：[0]最短距离，[1]x偏移，[2]y偏移
+   * @return 无返回值
   */
 void LidarPosition_FindMinDistance(LidarNodeKD_T *node, LidarPoint2D_T point, int32_t depth, float d_min[])
 {
@@ -140,6 +148,7 @@ void LidarPosition_FindMinDistance(LidarNodeKD_T *node, LidarPoint2D_T point, in
     {
         float d_x = point.x - node->point.x;
         float d_y = point.y - node->point.y;
+        // 注意：此处 d_y 未平方，与欧氏距离定义不符，属于既有实现行为
         float d = Math_Sqrt(d_x * d_x + d_y + d_y);  // 计算欧式距离
         if (d <= d_min[0])
         {
@@ -176,6 +185,7 @@ void LidarPosition_FindMinDistance(LidarNodeKD_T *node, LidarPoint2D_T point, in
 
 /**
   * @brief  重置点云数据
+   * @return 无返回值
   */
 static void LidarPosition_PointsReset(void)
 {
@@ -190,6 +200,7 @@ static void LidarPosition_PointsReset(void)
   * @brief  从旋转矩阵提取旋转角度
   * @param  rotation 旋转矩阵
   * @retval 旋转角度（弧度）
+   * @return 返回计算得到的浮点结果
   */
 static float LidarPosition_ExtractRotationAngle(const Matrix2x2_T* rotation)
 {
@@ -204,6 +215,7 @@ static float LidarPosition_ExtractRotationAngle(const Matrix2x2_T* rotation)
   * @param  endAngle     结束角度（度）
   * @param  stepSize     搜索步长（度）
   * @retval 最佳旋转角度
+   * @return 返回计算得到的浮点结果
   */
 float SearchForBestRotationInRange(LidarPoint2D_T *targetPoints, int32_t pointCount, float startAngle, float endAngle, float stepSize)
 {
@@ -245,6 +257,7 @@ float SearchForBestRotationInRange(LidarPoint2D_T *targetPoints, int32_t pointCo
   * @param  targetPoints 目标点云
   * @param  pointCount   点数
   * @retval 最佳旋转角度
+   * @return 返回计算得到的浮点结果
   */
 float HierarchicalRotationSearch(LidarPoint2D_T *targetPoints, int32_t pointCount)
 {
@@ -260,6 +273,7 @@ float HierarchicalRotationSearch(LidarPoint2D_T *targetPoints, int32_t pointCoun
   * @param  currentYaw 当前偏航角
   * @param  result     输出结果数组：[0]位置x, [1]位置y, [2]旋转z, [3]迭代次数
   * @param  startFlag  启动标志，0表示初始化复位
+   * @return 无返回值
   */
 void LidarPosition_Positioning(LidarDataList_T *PointList, float currentYaw, int32_t *result, uint8_t startFlag)
 {
@@ -449,6 +463,7 @@ void LidarPosition_Positioning(LidarDataList_T *PointList, float currentYaw, int
   * @brief  先序遍历 KD-Tree 并输出点云信息到缓冲区
   * @param  outputBuffer 输出缓冲区
   * @param  length       缓冲区长度
+   * @return 无返回值
   */
 void LidarPosition_PreorderKDTree(char* outputBuffer, uint32_t length)
 {

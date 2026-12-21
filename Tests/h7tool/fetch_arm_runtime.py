@@ -11,6 +11,7 @@ OUT.mkdir(parents=True,exist_ok=True)
 URL='https://armkeil.blob.core.windows.net/developer/Files/downloads/gnu/14.3.rel1/binrel/arm-gnu-toolchain-14.3.rel1-mingw-w64-i686-arm-none-eabi.zip'
 SIZE=291670457
 def fetch(a,b):
+    """获取"""
     return subprocess.check_output(['curl.exe','-sS','--fail','--max-time','90','-r',f'{a}-{b}',URL])
 tail=(OUT/'zip-tail.bin').read_bytes() if (OUT/'zip-tail.bin').exists() else fetch(SIZE-65536,SIZE-1)
 (OUT/'zip-tail.bin').write_bytes(tail)
@@ -37,6 +38,7 @@ with zipfile.ZipFile(p) as z:
         if ranges and a-ranges[-1][1]<4096:ranges[-1][1]=max(ranges[-1][1],b)
         else:ranges.append([a,b])
     print('Runtime entries',len(entries),'ranges',len(ranges),'bytes',sum(b-a+1 for a,b in ranges),flush=True)
+    # 获取
     def get(r):return r[0],fetch(*r)
     with futures.ThreadPoolExecutor(max_workers=8) as ex, p.open('r+b') as f:
         for a,data in ex.map(get,ranges):f.seek(a);f.write(data)

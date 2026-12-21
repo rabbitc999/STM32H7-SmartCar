@@ -9,6 +9,9 @@
 #define OLED_CHARSET_GB2312		//定义字符集为GB2312
 
 /*字模基本单元*/
+/**
+ * @brief  描述ChineseCellt的数据结构
+ */
 typedef struct 
 {
 	uint8_t Data[32];				//字模数据

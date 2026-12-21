@@ -11,11 +11,31 @@
 #include "store.h"
 #include "run_tasks.h"
 
+/**
+ * @brief  打印信息
+ * @return 无返回值
+ */
 void Program_PrintInfo(void);
+/**
+ * @brief  初始化惯性测量单元程序
+ * @return 无返回值
+ */
 void IMU_ProgramInit(void);
+/**
+ * @brief  读取信息
+ * @return 无返回值
+ */
 void Bluetooth_ReadInfo(void);
+/**
+ * @brief  读取信息
+ * @return 无返回值
+ */
 void ESP8266_ReadInfo(void);
 
+/**
+ * @brief  USB检测模式处理
+ * @return 无返回值
+ */
 void USB_DetectMode(void);
 
 #define INIT_TITLE(TITLE)   LCD_ShowString(0, 0, TITLE " Init", LCD_CYAN, LCD_BLACK)

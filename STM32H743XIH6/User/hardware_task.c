@@ -7,6 +7,7 @@ extern volatile float g_FrontUltraSonicDistance, g_BackUltraSonicDistance;
 
 /**
   * @brief  读取蓝牙配置信息
+   * @return 无返回值
   */
 void Bluetooth_ReadInfo(void)
 {
@@ -19,6 +20,7 @@ void Bluetooth_ReadInfo(void)
 
 /**
   * @brief  读取ESP8266配置信息
+   * @return 无返回值
   */
 void ESP8266_ReadInfo(void)
 {
@@ -47,6 +49,8 @@ void ESP8266_ReadInfo(void)
 /**
   * @brief  蓝牙初始化任务
   * @param  pvParameters FreeRTOS任务参数（未使用）
+   * @param  param param 数据指针
+   * @return 任务调度结果，0 表示成功
   */
 TaskRet_T BluetoothInit_Task(TaskParam_T *param)
 {
@@ -58,6 +62,8 @@ TaskRet_T BluetoothInit_Task(TaskParam_T *param)
 /**
   * @brief  ESP8266初始化任务
   * @param  pvParameters FreeRTOS任务参数（未使用）
+   * @param  param param 数据指针
+   * @return 任务调度结果，0 表示成功
   */
 TaskRet_T ESP8266Init_Task(TaskParam_T *param)
 {
@@ -69,6 +75,8 @@ TaskRet_T ESP8266Init_Task(TaskParam_T *param)
 /**
   * @brief  数据输出任务
   * @param  pvParameters FreeRTOS任务参数（未使用）
+   * @param  param param 数据指针
+   * @return 任务调度结果，0 表示成功
   */
 TaskRet_T CS200A_Task(TaskParam_T *param)
 {

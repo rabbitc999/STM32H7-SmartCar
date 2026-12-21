@@ -114,6 +114,15 @@ extern "C"
 //  RETURN:
 //      0 on error. 1 on success.
 
+/**
+ * @brief  把图像编码为 JPEG 并保存到文件
+ * @param  dest_path dest_path 字符串指针
+ * @param  Width 宽度
+ * @param  Height 高度
+ * @param  num_components num_components 输入参数
+ * @param  src_data src_data 字符串指针
+ * @return 返回状态码，0 表示成功
+ */
 int tje_encode_to_file(const char* dest_path,
                        const int Width,
                        const int Height,
@@ -137,6 +146,16 @@ int tje_encode_to_file(const char* dest_path,
 //  RETURN:
 //      0 on error. 1 on success.
 
+/**
+ * @brief  按指定质量编码 JPEG 并保存到文件
+ * @param  dest_path dest_path 字符串指针
+ * @param  quality quality 输入参数
+ * @param  Width 宽度
+ * @param  Height 高度
+ * @param  num_components num_components 输入参数
+ * @param  src_data src_data 字符串指针
+ * @return 返回状态码，0 表示成功
+ */
 int tje_encode_to_file_at_quality(const char* dest_path,
                                   const int quality,
                                   const int Width,
@@ -154,6 +173,17 @@ int tje_encode_to_file_at_quality(const char* dest_path,
 
 typedef void tje_write_func(void* context, void* data, int size);
 
+/**
+ * @brief  通过回调方式输出 JPEG 编码数据
+ * @param  func 函数对象
+ * @param  context context 数据指针
+ * @param  quality quality 输入参数
+ * @param  Width 宽度
+ * @param  Height 高度
+ * @param  num_components num_components 输入参数
+ * @param  src_data src_data 字符串指针
+ * @return 返回状态码，0 表示成功
+ */
 int tje_encode_with_func(tje_write_func* func,
                          void* context,
                          const int quality,
@@ -225,12 +255,18 @@ int tje_encode_with_func(tje_write_func* func,
 #endif  // NDEBUG
 
 
+/**
+ * @brief  描述TJEWriteContext的数据结构
+ */
 typedef struct
 {
     void*           context;
     tje_write_func* func;
 } TJEWriteContext;
 
+/**
+ * @brief  描述TJE状态的数据结构
+ */
 typedef struct
 {
     // Huffman data.
@@ -391,6 +427,11 @@ static const uint8_t tjei_zig_zag[64] =
 // Memory order as big endian.
 // On little-endian machines: 0xhilo -> 0xlohi which looks as 0xhi 0xlo in memory
 // On big-endian machines: leave 0xhilo unchanged
+/**
+ * @brief  tjeibeword处理
+ * @param  native_word native_word 输入参数
+ * @return 返回状态码，0 表示成功
+ */
 static uint16_t tjei_be_word(const uint16_t native_word)
 {
     uint8_t bytes[2];
@@ -414,6 +455,9 @@ static const uint8_t tjeik_com_str[] = "Created by Tiny JPEG Encoder";
 // TODO: Get rid of packed structs!
 #pragma pack(push)
 #pragma pack(1)
+/**
+ * @brief  描述TJEJPEGHeader的数据结构
+ */
 typedef struct
 {
     uint16_t SOI;
@@ -429,6 +473,9 @@ typedef struct
     uint8_t  y_thumb;
 } TJEJPEGHeader;
 
+/**
+ * @brief  描述TJEJPEGComment的数据结构
+ */
 typedef struct
 {
     uint16_t com;
@@ -437,6 +484,9 @@ typedef struct
 } TJEJPEGComment;
 
 // Helper struct for TJEFrameHeader (below).
+/**
+ * @brief  描述TJEComponentSpec的数据结构
+ */
 typedef struct
 {
     uint8_t  component_id;
@@ -444,6 +494,9 @@ typedef struct
     uint8_t  qt;                  // Quantization table selector.
 } TJEComponentSpec;
 
+/**
+ * @brief  描述TJEFrameHeader的数据结构
+ */
 typedef struct
 {
     uint16_t         SOF;
@@ -455,12 +508,18 @@ typedef struct
     TJEComponentSpec component_spec[3];
 } TJEFrameHeader;
 
+/**
+ * @brief  描述TJEFrameComponentSpec的数据结构
+ */
 typedef struct
 {
     uint8_t component_id;                 // Just as with TJEComponentSpec
     uint8_t dc_ac;                        // (dc|ac)
 } TJEFrameComponentSpec;
 
+/**
+ * @brief  描述TJE扫描Header的数据结构
+ */
 typedef struct
 {
     uint16_t              SOS;
@@ -474,6 +533,14 @@ typedef struct
 #pragma pack(pop)
 
 
+/**
+ * @brief  tjeiwrite处理
+ * @param  state 状态值
+ * @param  data 数据指针
+ * @param  num_bytes num_bytes 整数参数
+ * @param  num_elements num_elements 整数参数
+ * @return 无返回值
+ */
 static void tjei_write(TJEState* state, const void* data, size_t num_bytes, size_t num_elements)
 {
     size_t to_write = num_bytes * num_elements;
@@ -498,6 +565,13 @@ static void tjei_write(TJEState* state, const void* data, size_t num_bytes, size
     }
 }
 
+/**
+ * @brief  tjeiwriteDQT处理
+ * @param  state 状态值
+ * @param  matrix 矩阵指针
+ * @param  id id 整数参数
+ * @return 无返回值
+ */
 static void tjei_write_DQT(TJEState* state, const uint8_t* matrix, uint8_t id)
 {
     uint16_t DQT = tjei_be_word(0xffdb);
@@ -511,12 +585,24 @@ static void tjei_write_DQT(TJEState* state, const uint8_t* matrix, uint8_t id)
     tjei_write(state, matrix, 64*sizeof(uint8_t), 1);
 }
 
+/**
+ * @brief  描述TJEHuffmanTableClass的数据结构
+ */
 typedef enum
 {
     TJEI_DC = 0,
     TJEI_AC = 1
 } TJEHuffmanTableClass;
 
+/**
+ * @brief  tjeiwriteDHT处理
+ * @param  state 状态值
+ * @param  matrix_len matrix_len 数据指针
+ * @param  matrix_val matrix_val 数据指针
+ * @param  ht_class ht_class 输入参数
+ * @param  id id 整数参数
+ * @return 无返回值
+ */
 static void tjei_write_DHT(TJEState* state,
                            uint8_t const * matrix_len,
                            uint8_t const * matrix_val,
@@ -546,6 +632,12 @@ static void tjei_write_DHT(TJEState* state,
 // ============================================================
 
 // Returns all code sizes from the BITS specification (JPEG C.3)
+/**
+ * @brief  tjeihuffgetcodelengths处理
+ * @param  huffsize huffsize 整数参数
+ * @param  bits bits 数据指针
+ * @return 返回数据指针，失败时返回 NULL
+ */
 static uint8_t* tjei_huff_get_code_lengths(uint8_t huffsize[/*256*/], uint8_t const * bits)
 {
     int k = 0;
@@ -559,6 +651,13 @@ static uint8_t* tjei_huff_get_code_lengths(uint8_t huffsize[/*256*/], uint8_t co
 }
 
 // Fills out the prefixes for each code.
+/**
+ * @brief  tjeihuffgetcodes处理
+ * @param  codes codes 整数参数
+ * @param  huffsize huffsize 数据指针
+ * @param  count 元素数量
+ * @return 返回数据指针，失败时返回 NULL
+ */
 static uint16_t* tjei_huff_get_codes(uint16_t codes[], uint8_t* huffsize, int64_t count)
 {
     uint16_t code = 0;
@@ -579,6 +678,16 @@ static uint16_t* tjei_huff_get_codes(uint16_t codes[], uint8_t* huffsize, int64_
     }
 }
 
+/**
+ * @brief  tjeihuffgetextended处理
+ * @param  out_ehuffsize out_ehuffsize 数据指针
+ * @param  out_ehuffcode out_ehuffcode 数据指针
+ * @param  huffval huffval 数据指针
+ * @param  huffsize huffsize 数据指针
+ * @param  huffcode huffcode 数据指针
+ * @param  count 元素数量
+ * @return 无返回值
+ */
 static void tjei_huff_get_extended(uint8_t* out_ehuffsize,
                                    uint16_t* out_ehuffcode,
                                    uint8_t const * huffval,
@@ -598,6 +707,12 @@ static void tjei_huff_get_extended(uint8_t* out_ehuffsize,
 // Returns:
 //  out[1] : number of bits
 //  out[0] : bits
+/**
+ * @brief  tjeicalculatevariablelengthint处理
+ * @param  value 数值
+ * @param  out 输出缓冲区
+ * @return 无返回值
+ */
 TJEI_FORCE_INLINE void tjei_calculate_variable_length_int(int value, uint16_t out[2])
 {
     int abs_val = value;
@@ -613,6 +728,15 @@ TJEI_FORCE_INLINE void tjei_calculate_variable_length_int(int value, uint16_t ou
 }
 
 // Write bits to file.
+/**
+ * @brief  tjeiwritebits处理
+ * @param  state 状态值
+ * @param  bitbuffer bitbuffer 数据指针
+ * @param  location location 数据指针
+ * @param  num_bits num_bits 整数参数
+ * @param  bits bits 整数参数
+ * @return 无返回值
+ */
 TJEI_FORCE_INLINE void tjei_write_bits(TJEState* state,
                                        uint32_t* bitbuffer, uint32_t* location,
                                        uint16_t num_bits, uint16_t bits)
@@ -656,6 +780,11 @@ TJEI_FORCE_INLINE void tjei_write_bits(TJEState* state,
 //  JPEG textbook (see REFERENCES section in file README).  The following code
 //  is based directly on figure 4-8 in P&M.
 //
+/**
+ * @brief  tjeifdct处理
+ * @param  data 数据指针
+ * @return 无返回值
+ */
 static void tjei_fdct (float * data)
 {
     float tmp0, tmp1, tmp2, tmp3, tmp4, tmp5, tmp6, tmp7;
@@ -765,6 +894,13 @@ static void tjei_fdct (float * data)
     }
 }
 #if !TJE_USE_FAST_DCT
+/**
+ * @brief  slowfdct处理
+ * @param  u u 整数参数
+ * @param  v v 整数参数
+ * @param  data 数据指针
+ * @return 返回计算得到的浮点结果
+ */
 static float slow_fdct(int u, int v, float* data)
 {
 #define kPI 3.14159265f
@@ -786,6 +922,21 @@ static float slow_fdct(int u, int v, float* data)
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
+/**
+ * @brief  tjeiencodeandwriteMCU处理
+ * @param  state 状态值
+ * @param  mcu mcu 数据指针
+ * @param  qt qt 数据指针
+ * @param  qt qt 数据指针
+ * @param  huff_dc_len huff_dc_len 数据指针
+ * @param  huff_dc_code huff_dc_code 数据指针
+ * @param  huff_ac_len huff_ac_len 数据指针
+ * @param  huff_ac_code huff_ac_code 数据指针
+ * @param  pred pred 数据指针
+ * @param  bitbuffer bitbuffer 数据指针
+ * @param  location location 数据指针
+ * @return 无返回值
+ */
 static void tjei_encode_and_write_MCU(TJEState* state,
                                       float* mcu,
 #if TJE_USE_FAST_DCT
@@ -907,6 +1058,11 @@ struct TJEProcessedQT
 #endif
 
 // Set up huffman tables in state.
+/**
+ * @brief  tjeihuffexpand处理
+ * @param  state 状态值
+ * @return 无返回值
+ */
 static void tjei_huff_expand(TJEState* state)
 {
     assert(state);
@@ -948,6 +1104,15 @@ static void tjei_huff_expand(TJEState* state)
     }
 }
 
+/**
+ * @brief  tjeiencodemain处理
+ * @param  state 状态值
+ * @param  src_data src_data 字符串指针
+ * @param  Width 宽度
+ * @param  Height 高度
+ * @param  src_num_components src_num_components 输入参数
+ * @return 返回状态码，0 表示成功
+ */
 static int tjei_encode_main(TJEState* state,
                             const unsigned char* src_data,
                             const int Width,
@@ -1177,6 +1342,15 @@ static int tjei_encode_main(TJEState* state,
     return 1;
 }
 
+/**
+ * @brief  把图像编码为 JPEG 并保存到文件
+ * @param  dest_path dest_path 字符串指针
+ * @param  Width 宽度
+ * @param  Height 高度
+ * @param  num_components num_components 输入参数
+ * @param  src_data src_data 字符串指针
+ * @return 返回状态码，0 表示成功
+ */
 int tje_encode_to_file(const char* dest_path,
                        const int Width,
                        const int Height,
@@ -1187,6 +1361,13 @@ int tje_encode_to_file(const char* dest_path,
     return res;
 }
 
+/**
+ * @brief  tjeistdlibfunc处理
+ * @param  context context 数据指针
+ * @param  data 数据指针
+ * @param  size 元素个数或缓冲区大小
+ * @return 无返回值
+ */
 static void tjei_stdlib_func(void* context, void* data, int size)
 {
     FILE* fd = (FILE*)context;
@@ -1194,6 +1375,16 @@ static void tjei_stdlib_func(void* context, void* data, int size)
 }
 
 // Define public interface.
+/**
+ * @brief  按指定质量编码 JPEG 并保存到文件
+ * @param  dest_path dest_path 字符串指针
+ * @param  quality quality 输入参数
+ * @param  Width 宽度
+ * @param  Height 高度
+ * @param  num_components num_components 输入参数
+ * @param  src_data src_data 字符串指针
+ * @return 返回状态码，0 表示成功
+ */
 int tje_encode_to_file_at_quality(const char* dest_path,
                                   const int quality,
                                   const int Width,
@@ -1215,6 +1406,17 @@ int tje_encode_to_file_at_quality(const char* dest_path,
     return result;
 }
 
+/**
+ * @brief  通过回调方式输出 JPEG 编码数据
+ * @param  func 函数对象
+ * @param  context context 数据指针
+ * @param  quality quality 输入参数
+ * @param  Width 宽度
+ * @param  Height 高度
+ * @param  num_components num_components 输入参数
+ * @param  src_data src_data 字符串指针
+ * @return 返回状态码，0 表示成功
+ */
 int tje_encode_with_func(tje_write_func* func,
                          void* context,
                          const int quality,

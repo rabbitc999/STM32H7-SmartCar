@@ -620,6 +620,12 @@ static void modeItemDrawDetail(GUI_BaseItem_T *pThis, uint16_t currentLine)
 }
 
 // 设置模式菜单的数值
+/**
+ * @brief  将模式菜单项当前选中项的值写回绑定的变量
+ * @note   根据 isShortValue 标志决定写入 8 位还是 32 位。
+ * @param  pItem 模式菜单项指针
+ * @retval 无
+ */
 static void modeItemSetValue(GUI_ModeItem_T *pItem)
 {
     if (pItem->isShortValue)

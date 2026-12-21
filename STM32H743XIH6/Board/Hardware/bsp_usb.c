@@ -11,6 +11,7 @@ extern PCD_HandleTypeDef PCD_HandleTypeStruct; /* PCD_USB_OTG_FS 定义*/
 
 /**
   * @brief  USB初始化（配置为MSC大容量存储类设备并启动）
+  * @return 无返回值
   */
 void USB_Init(void)
 {

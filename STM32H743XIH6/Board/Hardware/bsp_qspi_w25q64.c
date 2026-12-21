@@ -29,6 +29,7 @@ static QSPI_HandleTypeDef s_QspiHandle; /* ¶¨ÒåQSPI¾ä±ú£¬ÕâÀï±£ÁôÊ¹ÓÃcubeMXÉú³Éµ
 
 /**
   * @brief  ³õÊ¼»¯ QSPI ÅäÖÃ
+  * @return ÎŞ·µ»ØÖµ
   */
 void W25QXX_QSPI_Init(void)
 {
@@ -107,6 +108,7 @@ void W25QXX_QSPI_Init(void)
 /**
   * @brief  ³õÊ¼»¯W25Q64
   * @retval W25QXX_OK-³õÊ¼»¯³É¹¦, W25QXX_ERROR_INIT-³õÊ¼»¯´íÎó
+  * @return W25QXX_OK-³õÊ¼»¯³É¹¦, W25QXX_ERROR_INIT-³õÊ¼»¯´íÎó
   */
 int8_t W25QXX_Init(void)
 {
@@ -127,6 +129,7 @@ int8_t W25QXX_Init(void)
   * @brief  ×Ô¶¯ÂÖÑ¯µÈ´ıÄÚ´æ×¼±¸¾ÍĞ÷
   * @retval W25QXX_OK-Í¨ĞÅÕı³£½áÊø, W25QXX_ERROR_AUTOPOLLING-ÂÖÑ¯µÈ´ıÎŞÏìÓ¦
   * @note   Ã¿Ò»´ÎÍ¨ĞÅ¶¼Ó¦¸Ãµ÷ÓÃ´Ëº¯Êı£¬µÈ´ıÍ¨ĞÅ½áÊø£¬±ÜÃâ´íÎóµÄ²Ù×÷
+  * @return W25QXX_OK-Í¨ĞÅÕı³£½áÊø, W25QXX_ERROR_AUTOPOLLING-ÂÖÑ¯µÈ´ıÎŞÏìÓ¦
   */
 int8_t W25QXX_AutoPollingMemReady(void)
 {
@@ -167,6 +170,7 @@ int8_t W25QXX_AutoPollingMemReady(void)
 /**
   * @brief  ¸´Î» W25Q64
   * @retval W25QXX_OK-¸´Î»³É¹¦, ÆäËû-¸´Î»Ê§°Ü
+  * @return W25QXX_OK-¸´Î»³É¹¦, ÆäËû-¸´Î»Ê§°Ü
   */
 int8_t W25QXX_Reset(void)
 {
@@ -211,6 +215,7 @@ int8_t W25QXX_Reset(void)
 /**
   * @brief  ¶ÁÈ¡ W25Q64 Æ÷¼şID
   * @retval ¶ÁÈ¡µ½µÄÆ÷¼şID, ÆäËû-¶ÁÈ¡Ê§°Ü
+  * @return ¶ÁÈ¡µ½µÄÆ÷¼şID, ÆäËû-¶ÁÈ¡Ê§°Ü
   */
 uint32_t W25QXX_ReadId(void)
 {
@@ -250,6 +255,7 @@ uint32_t W25QXX_ReadId(void)
   * @brief  ½«QSPIÉèÖÃÎªÄÚ´æÓ³ÉäÄ£Ê½
   * @retval W25QXX_OK-ÉèÖÃ³É¹¦, ÆäËû-ÉèÖÃÊ§°Ü
   * @note   ÉèÖÃÎªÄÚ´æÓ³ÉäÄ£Ê½Ê±£¬Ö»ÄÜ¶Á£¬²»ÄÜĞ´£¡£¡£¡
+  * @return W25QXX_OK-ÉèÖÃ³É¹¦, ÆäËû-ÉèÖÃÊ§°Ü
   */
 int8_t W25QXX_MemoryMappedMode(void)
 {
@@ -284,6 +290,7 @@ int8_t W25QXX_MemoryMappedMode(void)
 /**
   * @brief  ·¢ËÍĞ´Ê¹ÄÜÃüÁî
   * @retval W25QXX_OK-Ğ´Ê¹ÄÜ³É¹¦, W25QXX_ERROR_WRITE_ENABLE-Ğ´Ê¹ÄÜÊ§°Ü
+  * @return W25QXX_OK-Ğ´Ê¹ÄÜ³É¹¦, W25QXX_ERROR_WRITE_ENABLE-Ğ´Ê¹ÄÜÊ§°Ü
   */
 int8_t W25QXX_WriteEnable(void)
 {
@@ -338,6 +345,7 @@ int8_t W25QXX_WriteEnable(void)
   * @note   °´ÕÕ W25Q64JV Êı¾İÊÖ²á¸ø³öµÄ²Á³ı²Î¿¼Ê±¼ä£¬µäĞÍÖµÎª45ms£¬×î´óÖµÎª400ms
   * @note   Êµ¼ÊµÄ²Á³ıËÙ¶È¿ÉÄÜ´óÓÚ45ms£¬Ò²¿ÉÄÜĞ¡ÓÚ45ms
   * @note   flashÊ¹ÓÃµÄÊ±¼äÔ½³¤£¬²Á³ıËùĞèÊ±¼äÒ²»áÔ½³¤
+  * @return W25QXX_OK-²Á³ı³É¹¦, W25QXX_ERROR_ERASE-²Á³ıÊ§°Ü, W25QXX_ERROR_AUTOPOLLING-ÂÖÑ¯µÈ´ıÎŞÏìÓ¦
   */
 int8_t W25QXX_SectorErase(uint32_t sectorAddress)
 {
@@ -381,6 +389,7 @@ int8_t W25QXX_SectorErase(uint32_t sectorAddress)
   * @note   °´ÕÕ W25Q64JV Êı¾İÊÖ²á¸ø³öµÄ²Á³ı²Î¿¼Ê±¼ä£¬µäĞÍÖµÎª120ms£¬×î´óÖµÎª1600ms
   * @note   Êµ¼ÊµÄ²Á³ıËÙ¶È¿ÉÄÜ´óÓÚ120ms£¬Ò²¿ÉÄÜĞ¡ÓÚ120ms
   * @note   flashÊ¹ÓÃµÄÊ±¼äÔ½³¤£¬²Á³ıËùĞèÊ±¼äÒ²»áÔ½³¤
+  * @return W25QXX_OK-²Á³ı³É¹¦, W25QXX_ERROR_ERASE-²Á³ıÊ§°Ü, W25QXX_ERROR_AUTOPOLLING-ÂÖÑ¯µÈ´ıÎŞÏìÓ¦
   */
 int8_t W25QXX_BlockErase32k(uint32_t sectorAddress)
 {
@@ -424,6 +433,7 @@ int8_t W25QXX_BlockErase32k(uint32_t sectorAddress)
   * @note   °´ÕÕ W25Q64JV Êı¾İÊÖ²á¸ø³öµÄ²Á³ı²Î¿¼Ê±¼ä£¬µäĞÍÖµÎª150ms£¬×î´óÖµÎª2000ms
   * @note   Êµ¼ÊµÄ²Á³ıËÙ¶È¿ÉÄÜ´óÓÚ150ms£¬Ò²¿ÉÄÜĞ¡ÓÚ150ms
   * @note   flashÊ¹ÓÃµÄÊ±¼äÔ½³¤£¬²Á³ıËùĞèÊ±¼äÒ²»áÔ½³¤
+  * @return W25QXX_OK-²Á³ı³É¹¦, W25QXX_ERROR_ERASE-²Á³ıÊ§°Ü, W25QXX_ERROR_AUTOPOLLING-ÂÖÑ¯µÈ´ıÎŞÏìÓ¦
   */
 int8_t W25QXX_BlockErase64k(uint32_t sectorAddress)
 {
@@ -466,6 +476,7 @@ int8_t W25QXX_BlockErase64k(uint32_t sectorAddress)
   * @note   °´ÕÕ W25Q64JV Êı¾İÊÖ²á¸ø³öµÄ²Á³ı²Î¿¼Ê±¼ä£¬µäĞÍÖµÎª20s£¬×î´óÖµÎª100s
   * @note   Êµ¼ÊµÄ²Á³ıËÙ¶È¿ÉÄÜ´óÓÚ20s£¬Ò²¿ÉÄÜĞ¡ÓÚ20s
   * @note   flashÊ¹ÓÃµÄÊ±¼äÔ½³¤£¬²Á³ıËùĞèÊ±¼äÒ²»áÔ½³¤
+  * @return W25QXX_OK-²Á³ı³É¹¦, W25QXX_ERROR_ERASE-²Á³ıÊ§°Ü, W25QXX_ERROR_AUTOPOLLING-ÂÖÑ¯µÈ´ıÎŞÏìÓ¦
   */
 int8_t W25QXX_ChipErase(void)
 {
@@ -586,6 +597,7 @@ int8_t W25QXX_WritePage(uint8_t *pBuffer, uint32_t writeAddr,
   * @note   °´ÕÕ W25Q64JV Êı¾İÊÖ²á¸ø³öµÄÒ³(256×Ö½Ú)Ğ´Èë²Î¿¼Ê±¼ä£¬µäĞÍÖµÎª0.4ms£¬×î´óÖµÎª3ms
   * @note   Êµ¼ÊµÄĞ´ÈëËÙ¶È¿ÉÄÜ´óÓÚ0.4ms£¬Ò²¿ÉÄÜĞ¡ÓÚ0.4ms
   * @note   FlashÊ¹ÓÃµÄÊ±¼äÔ½³¤£¬Ğ´ÈëËùĞèÊ±¼äÒ²»áÔ½³¤
+  * @return W25QXX_OK-Ğ´Êı¾İ³É¹¦, W25QXX_ERROR_WRITE_ENABLE-Ğ´Ê¹ÄÜÊ§°Ü, W25QXX_ERROR_TRANSMIT-´«ÊäÊ§°Ü, W25QXX_ERROR_AUTOPOLLING-ÂÖÑ¯µÈ´ıÎŞÏìÓ¦
   */
 static int8_t __W25QXX_WriteBuffer(uint8_t *pBuffer, uint32_t writeAddr, uint32_t size)
 {
@@ -682,6 +694,7 @@ int8_t W25QXX_ReadBuffer(uint8_t *pBuffer, uint32_t readAddr,
   * @param  sectorCount ĞèÒª²Á³ıµÄÉÈÇøÊıÁ¿
   * @retval W25QXX_OK-³É¹¦, ÆäËû-´íÎóÂë
   * @note   ²ßÂÔ: ÓÅÏÈ64K´ó¿é²Á³ı->Æä´Î32KÖĞ¿é²Á³ı->×îºó4KĞ¡ÉÈÇø²Á³ı£¬ËÙ¶È×î¿ì£¬ÇÒ¼æÈİÈÎÒâÆğÊ¼Î»ÖÃºÍÈÎÒâ³¤¶È
+  * @return W25QXX_OK-³É¹¦, ÆäËû-´íÎóÂë
   */
 int8_t W25QXX_EraseBySectorRange(uint32_t startSector, uint32_t sectorCount)
 {
@@ -744,6 +757,7 @@ int8_t W25QXX_EraseBySectorRange(uint32_t startSector, uint32_t sectorCount)
   * @param  size ÒªĞ´ÈëµÄ×Ö½ÚÊı
   * @retval W25QXX_OK-³É¹¦, ÆäËû-´íÎóÂë
   * @note   ÄÚ²¿Âß¼­Á÷³Ì£º1.²ÎÊı¼ì²é(¿ÕÖ¸Õë¡¢µØÖ·Ô½½ç) 2.¼ÆËãĞ´Èë·¶Î§¸²¸ÇµÄ"Âß¼­ÉÈÇø"(4KBÎªµ¥Î») 3.µ÷ÓÃW25QXX_EraseBySectorRange½øĞĞÖÇÄÜ²Á³ı(64K/32K/4K) 4.µ÷ÓÃW25QXX_WriteBufferĞ´ÈëĞÂÊı¾İ
+  * @return W25QXX_OK-³É¹¦, ÆäËû-´íÎóÂë
   */
 int8_t W25QXX_WriteBuffer(uint8_t *pData, uint32_t writeAddr, uint32_t size)
 {

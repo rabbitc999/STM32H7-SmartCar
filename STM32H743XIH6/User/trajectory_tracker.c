@@ -8,6 +8,7 @@
   * @param  x2 第二个点的x坐标
   * @param  y2 第二个点的y坐标
   * @retval 距离的平方
+   * @return 返回计算得到的浮点结果
   */
 static float distance_sq(float x1, float y1, float x2, float y2)
 {
@@ -24,6 +25,7 @@ static float distance_sq(float x1, float y1, float x2, float y2)
   * @param  len 需要走的路径数组的长度
   * @param  lookahead_distance 预瞄距离
   * @param  speed 设定速度
+   * @return 无返回值
   */
 void Tracker_Init(TrajectoryTracker *tracker, PointType *track, uint16_t len, float lookahead_distance, float speed)
 {
@@ -35,6 +37,7 @@ void Tracker_Init(TrajectoryTracker *tracker, PointType *track, uint16_t len, fl
     tracker->lookahead_bias.x = 0, tracker->lookahead_bias.y = 0, tracker->lookahead_bias.z = 0;
     tracker->lookahead_distance = lookahead_distance;
     tracker->target_speed = speed;
+    // 纯跟踪增益决定预瞄点横向偏差换算为角速度的强度
     tracker->k_pure_pursuit = 0.2f; // 默认增益
     tracker->state = ENABLE;
 
@@ -51,6 +54,7 @@ void Tracker_Init(TrajectoryTracker *tracker, PointType *track, uint16_t len, fl
   * @param  tracker 轨迹追踪器句柄
   * @param  current_pose 小车当前的位置
   * @note   函数会修改tracker的cmd_linear和cmd_angular
+   * @return 无返回值
   */
 void Tracker_Update(TrajectoryTracker *tracker, VectorType current_pose)
 {
@@ -66,6 +70,7 @@ void Tracker_Update(TrajectoryTracker *tracker, VectorType current_pose)
     // 问题：如果当路径出现锐角或回圈，小车在走后面节点的时候可能会很靠近之前走过的前面的节点，造成小车认为自己“进度倒退了”，结果小车开始走前面的节点去了
     // 解决方法：search_start 不再向前回溯（不再执行 -5 操作）,使得
     uint16_t search_start = nearest_index;
+    // 限制最近点只在前向窗口内搜索，避免折返路径把已走过的点误判为当前进度
     uint16_t search_end = (nearest_index + 20 < tracker->track_length) ? (nearest_index + 20) : tracker->track_length;
     for (uint16_t i = search_start; i < search_end; ++i)
     {

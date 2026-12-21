@@ -49,6 +49,9 @@
 #endif
 
 /* 内存管理控制器 */
+/**
+  * @brief  内存管理控制器
+  */
 typedef struct __MemoryManager_T
 {
     void (*memoryInit)(uint8_t);        /* 初始化 */

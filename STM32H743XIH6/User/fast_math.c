@@ -3,12 +3,56 @@
 #include <math.h>
 #include <float.h>
 
+/**
+ * @brief  用二分法求不完全贝塔函数的反函数
+ * @param  p 位姿输出指针
+ * @param  a 第一个输入值
+ * @param  b 第二个输入值
+ * @return 返回计算得到的浮点结果
+ */
 static float betainv(float p, float a, float b);
+/**
+ * @brief  计算不完全贝塔函数值
+ * @param  x X 坐标或输入值
+ * @param  a 第一个输入值
+ * @param  b 第二个输入值
+ * @return 返回计算得到的浮点结果
+ */
 static float betainc(float x, float a, float b);
+/**
+ * @brief  计算贝塔函数值
+ * @param  z Z 坐标或输入值
+ * @param  w w 浮点参数
+ * @return 返回计算得到的浮点结果
+ */
 static float beta(float z, float w);
+/**
+ * @brief  计算伽马函数的自然对数，避免直接计算溢出
+ * @param  xx xx 浮点参数
+ * @return 返回计算得到的浮点结果
+ */
 static float ln_gamma(float xx);
+/**
+ * @brief  用连分数展开计算不完全贝塔函数
+ * @param  a 第一个输入值
+ * @param  b 第二个输入值
+ * @param  x X 坐标或输入值
+ * @return 返回计算得到的浮点结果
+ */
 static float beta_cf(float a, float b, float x);
+/**
+ * @brief  计算下不完全伽马函数
+ * @param  x X 坐标或输入值
+ * @param  a 第一个输入值
+ * @return 返回计算得到的浮点结果
+ */
 static float gammainc(float x, float a);
+/**
+ * @brief  计算上不完全伽马函数
+ * @param  x X 坐标或输入值
+ * @param  a 第一个输入值
+ * @return 返回计算得到的浮点结果
+ */
 static float gammaincc(float x, float a);
 
 
@@ -20,6 +64,7 @@ float sinQuarterTable[QUARTER_TABLE_SIZE + 1] = {0};
 
 /**
   * @brief  初始化数学库，预计算正弦查找表
+   * @return 无返回值
   */
 void Math_Init(void)
 {
@@ -34,6 +79,7 @@ void Math_Init(void)
   * @brief  将角度归一化到0-360度
   * @param  x 输入角度
   * @retval 归一化后的角度
+   * @return 返回计算得到的浮点结果
   */
 static float Math_NormalizeAngle(float x)
 {
@@ -53,6 +99,7 @@ static float Math_NormalizeAngle(float x)
   * @brief  通过查表法计算正弦值
   * @param  x 输入角度值，单位为度
   * @retval 计算得到的正弦值
+   * @return 返回计算得到的浮点结果
   */
 float Math_Sin(float x)
 {
@@ -98,6 +145,7 @@ float Math_Sin(float x)
   * @param  x 输入角度值，单位为度
   * @retval 计算得到的余弦值
   * @note   利用三角函数关系 cos(x) = sin(x + 90°)
+   * @return 返回计算得到的浮点结果
   */
 float Math_Cos(float x)
 {
@@ -109,6 +157,7 @@ float Math_Cos(float x)
   * @param  x 输入角度值，单位为度
   * @retval 计算得到的正切值
   * @note   增加除零保护
+   * @return 返回计算得到的浮点结果
   */
 float Math_Tan(float x)
 {
@@ -132,6 +181,7 @@ float Math_Tan(float x)
   * @param  x 输入值
   * @retval 输入浮点数的指数函数值
   * @note   使用floor分离整数和小数部分，并用预计算表避免循环
+   * @return 返回计算得到的浮点结果
   */
 float Math_Exp(float x)
 {
@@ -177,6 +227,7 @@ float Math_Exp(float x)
   * @param  x 输入值，需为正数
   * @retval 输入浮点数的自然对数值
   * @note   使用除法将输入值转换到1-2范围内，避免递归调用
+   * @return 返回计算得到的浮点结果
   */
 float Math_Log(float x)
 {
@@ -216,6 +267,7 @@ float Math_Log(float x)
   * @brief  快速计算浮点数的倒数平方根
   * @param  x 输入的浮点数
   * @retval 输入浮点数的倒数平方根
+   * @return 返回计算得到的浮点结果
   */
 float Math_InvSqrt(float x)
 {
@@ -241,6 +293,7 @@ float Math_InvSqrt(float x)
   * @brief  快速计算浮点数的平方根
   * @param  x 输入的浮点数
   * @retval 输入浮点数的平方根近似值
+   * @return 返回计算得到的浮点结果
   */
 float Math_Sqrt(float x)
 {
@@ -257,6 +310,7 @@ float Math_Sqrt(float x)
   * @param  x X坐标分量
   * @retval 角度值 [-90, 90]
   * @note   使用多项式近似实现
+   * @return 返回计算得到的浮点结果
   */
 float Math_Atan2(float y, float x)
 {
@@ -299,6 +353,7 @@ float Math_Atan2(float y, float x)
   * @param  x 输入值，范围[-1, 1]
   * @retval 弧度值，范围[-π/2, π/2]
   * @note   使用关系式 asin(x) = atan2(x, sqrt(1 - x?))
+   * @return 返回计算得到的浮点结果
   */
 float Math_Asin(float x)
 {
@@ -322,6 +377,7 @@ float Math_Asin(float x)
   * @param  x 输入值，范围[-1, 1]
   * @retval 弧度值，范围[0, π]
   * @note   使用关系式 acos(x) = atan2(sqrt(1 - x?), x)
+   * @return 返回计算得到的浮点结果
   */
 float Math_Acos(float x)
 {
@@ -344,6 +400,7 @@ float Math_Acos(float x)
   * @param  m 自由度1
   * @param  n 自由度2
   * @retval 右尾概率p值
+   * @return 返回计算得到的浮点结果
   */
 float Math_FDist(float F, float m, float n)
 {
@@ -360,6 +417,7 @@ float Math_FDist(float F, float m, float n)
   * @param  t T统计量的值
   * @param  n 自由度
   * @retval 右尾概率p值
+   * @return 返回计算得到的浮点结果
   */
 float Math_TDist(float t, float n)
 {
@@ -376,6 +434,7 @@ float Math_TDist(float t, float n)
   * @param  x 卡方统计量的值
   * @param  n 自由度
   * @retval 右尾概率p值
+   * @return 返回计算得到的浮点结果
   */
 float Math_ChiDist(float x, float n)
 {
@@ -389,6 +448,7 @@ float Math_ChiDist(float x, float n)
   * @brief  计算标准正态分布的右尾概率
   * @param  x 正态统计量的值
   * @retval 右尾概率p值
+   * @return 返回计算得到的浮点结果
   */
 float Math_NormDist(float x)
 {
@@ -414,6 +474,7 @@ float Math_NormDist(float x)
   * @brief  计算gamma函数的对数值
   * @param  x 自变量x
   * @retval gamma函数的对数值
+   * @return 返回计算得到的浮点结果
   */
 float Math_LnGamma(float x)
 {
@@ -424,6 +485,7 @@ float Math_LnGamma(float x)
   * @brief  计算gamma函数值
   * @param  x 自变量x
   * @retval gamma函数值
+   * @return 返回计算得到的浮点结果
   */
 float Math_Gamma(float x)
 {
@@ -435,6 +497,7 @@ float Math_Gamma(float x)
   * @param  z 参数z
   * @param  w 参数w
   * @retval Beta函数值
+   * @return 返回计算得到的浮点结果
   */
 float Math_Beta(float z, float w)
 {
@@ -446,6 +509,7 @@ float Math_Beta(float z, float w)
   * @param  x 下限
   * @param  a 形状参数
   * @retval Q(a,x) = Γ(a,x)/Γ(a)
+   * @return 返回计算得到的浮点结果
   */
 static float gammaincc(float x, float a)
 {
@@ -457,6 +521,7 @@ static float gammaincc(float x, float a)
   * @param  x 上限
   * @param  a 形状参数
   * @retval P(a,x)
+   * @return 返回计算得到的浮点结果
   */
 static float gammainc_series(float x, float a)
 {
@@ -483,6 +548,7 @@ static float gammainc_series(float x, float a)
   * @param  x 下限
   * @param  a 形状参数
   * @retval Q(a,x)
+   * @return 返回计算得到的浮点结果
   */
 static float gammaincc_contfrac(float x, float a)
 {
@@ -516,6 +582,7 @@ static float gammaincc_contfrac(float x, float a)
   * @param  x 上限
   * @param  a 形状参数
   * @retval P(a,x) = γ(a,x)/Γ(a)
+   * @return 返回计算得到的浮点结果
   */
 static float gammainc(float x, float a)
 {
@@ -531,6 +598,7 @@ static float gammainc(float x, float a)
   * @param  a 参数a
   * @param  b 参数b
   * @retval 使得betainc(x,a,b)=p的x值
+   * @return 返回计算得到的浮点结果
   */
 static float betainv(float p, float a, float b)
 {
@@ -577,6 +645,7 @@ static float betainv(float p, float a, float b)
   * @param  z 参数z
   * @param  w 参数w
   * @retval Beta函数值
+   * @return 返回计算得到的浮点结果
   */
 static float beta(float z, float w)
 {
@@ -635,6 +704,7 @@ static float beta(float z, float w)
   * @param  a 参数a
   * @param  b 参数b
   * @retval 不完全Beta函数值
+   * @return 返回计算得到的浮点结果
   */
 static float betainc(float x, float a, float b) /* 不完全Beta函数 */
 {
@@ -658,6 +728,7 @@ static float betainc(float x, float a, float b) /* 不完全Beta函数 */
   * @param  b 参数b
   * @param  x 自变量x
   * @retval 连分式部分值
+   * @return 返回计算得到的浮点结果
   */
 static float beta_cf(float a, float b, float x)
 {
@@ -701,6 +772,7 @@ static float beta_cf(float a, float b, float x)
   * @brief  计算gamma函数的对数值
   * @param  x 自变量x
   * @retval gamma函数的对数值
+   * @return 返回计算得到的浮点结果
   */
 static float ln_gamma(float x)
 {

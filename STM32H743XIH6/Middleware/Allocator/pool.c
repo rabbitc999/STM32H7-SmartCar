@@ -4,29 +4,71 @@
 #include <stdlib.h>
 #include <string.h>
 
+/**
+ * @brief  内存池空闲块节点，通过 next 链接为自由链表
+ */
 typedef struct MemoryPoolBlock {
     size_t size, previousSize, payload, requested, nextFree, previousFree;
 } MemoryPoolBlock;
 #define MEMORY_POOL_ALIGNMENT ((size_t)sizeof(void *))
 #define MEMORY_POOL_NONE SIZE_MAX
+/**
+ * @brief  memory内存池ValidAlignment处理
+ * @return 返回状态码，0 表示成功
+ */
 static inline int memoryPoolValidAlignment(size_t a) { return a && !(a & (a - 1)); }
+/**
+ * @brief  memory内存池Block处理
+ * @param  p 位姿输出指针
+ * @param  at at 整数参数
+ * @return 返回MemoryPoolBlock类型结果
+ */
 static inline MemoryPoolBlock memoryPoolBlock(const MemoryPool *p, size_t at) {
     MemoryPoolBlock b; memcpy(&b, p->storage + at, sizeof(b)); return b;
 }
+/**
+ * @brief  memory内存池存储处理
+ * @param  p 位姿输出指针
+ * @param  at at 整数参数
+ * @param  at at 输入参数
+ * @param  b 第二个输入值
+ * @return 无返回值
+ */
 static inline void memoryPoolStore(MemoryPool *p, size_t at, MemoryPoolBlock b) { memcpy(p->storage + at, &b, sizeof(b)); }
 #if MEMORY_ALLOCATOR_TYPE == MEMORY_ALLOCATOR_LINKED
+/**
+ * @brief  移除Free
+ * @param  p 位姿输出指针
+ * @param  at at 整数参数
+ * @param  b 第二个输入值
+ * @return 无返回值
+ */
 static inline void memoryPoolRemoveFree(MemoryPool *p, size_t at, MemoryPoolBlock b) {
     if (b.previousFree == MEMORY_POOL_NONE) p->freeHead = b.nextFree;
     else { MemoryPoolBlock prev = memoryPoolBlock(p, b.previousFree); prev.nextFree = b.nextFree; memoryPoolStore(p, b.previousFree, prev); }
     if (b.nextFree != MEMORY_POOL_NONE) { MemoryPoolBlock next = memoryPoolBlock(p, b.nextFree); next.previousFree = b.previousFree; memoryPoolStore(p, b.nextFree, next); }
     (void)at;
 }
+/**
+ * @brief  添加Free
+ * @param  p 位姿输出指针
+ * @param  at at 整数参数
+ * @param  b 第二个输入值
+ * @return 无返回值
+ */
 static inline void memoryPoolAddFree(MemoryPool *p, size_t at, MemoryPoolBlock b) {
     b.previousFree = MEMORY_POOL_NONE; b.nextFree = p->freeHead;
     if (p->freeHead != MEMORY_POOL_NONE) { MemoryPoolBlock next = memoryPoolBlock(p, p->freeHead); next.previousFree = at; memoryPoolStore(p, p->freeHead, next); }
     p->freeHead = at; memoryPoolStore(p, at, b);
 }
 #endif
+/**
+ * @brief  初始化memory内存池
+ * @param  p 位姿输出指针
+ * @param  storage storage 数据指针
+ * @param  capacity capacity 整数参数
+ * @return 返回状态码，0 表示成功
+ */
 static inline int memoryPoolInit(MemoryPool *p, void *storage, size_t capacity) {
     uintptr_t start, aligned; size_t skipped, rawCapacity = capacity; MemoryPoolBlock b;
     if (!p) return 0;
@@ -50,6 +92,12 @@ static inline int memoryPoolInit(MemoryPool *p, void *storage, size_t capacity) 
 #endif
     return 1;
 }
+/**
+ * @brief  memory内存池Owns处理
+ * @param  p 位姿输出指针
+ * @param  pointer pointer 数据指针
+ * @return 返回状态码，0 表示成功
+ */
 static inline int memoryPoolOwns(const MemoryPool *p, const void *pointer) {
     uintptr_t address = (uintptr_t)pointer, start;
     if (!p || !p->storage || !pointer) return 0;
@@ -57,6 +105,13 @@ static inline int memoryPoolOwns(const MemoryPool *p, const void *pointer) {
     return address >= start && address - start < p->capacity;
 }
 #if MEMORY_ALLOCATOR_TYPE == MEMORY_ALLOCATOR_LINKED
+/**
+ * @brief  从静态内存池分配一个内存块
+ * @param  p 位姿输出指针
+ * @param  bytes bytes 整数参数
+ * @param  alignment alignment 整数参数
+ * @return 返回数据指针，失败时返回 NULL
+ */
 static inline void *memoryPoolAllocate(MemoryPool *p, size_t bytes, size_t alignment) {
     size_t at;
     if (!p || !p->storage || !memoryPoolValidAlignment(alignment)) return NULL;
@@ -90,6 +145,12 @@ static inline void *memoryPoolAllocate(MemoryPool *p, size_t bytes, size_t align
     }
     return NULL;
 }
+/**
+ * @brief  释放memory内存池
+ * @param  p 位姿输出指针
+ * @param  pointer pointer 数据指针
+ * @return 返回状态码，0 表示成功
+ */
 static inline int memoryPoolRelease(MemoryPool *p, void *pointer) {
     size_t at, next; MemoryPoolBlock b;
     if (!memoryPoolOwns(p, pointer) || (uintptr_t)pointer - (uintptr_t)p->storage < sizeof(b) + sizeof(size_t)) return 0;
@@ -116,6 +177,13 @@ static inline int memoryPoolRelease(MemoryPool *p, void *pointer) {
     memoryPoolAddFree(p, at, b); return 1;
 }
 #else /* MEMORY_ALLOCATOR_TYPE == MEMORY_ALLOCATOR_LINEAR */
+/**
+ * @brief  从静态内存池分配一个内存块
+ * @param  p 位姿输出指针
+ * @param  bytes bytes 整数参数
+ * @param  alignment alignment 整数参数
+ * @return 返回数据指针，失败时返回 NULL
+ */
 static inline void *memoryPoolAllocate(MemoryPool *p, size_t bytes, size_t alignment) {
     size_t at, avail, wanted; uintptr_t base, address; size_t payload; MemoryPoolBlock b;
     if (!p || !p->storage || !memoryPoolValidAlignment(alignment)) return NULL;
@@ -141,6 +209,12 @@ static inline void *memoryPoolAllocate(MemoryPool *p, size_t bytes, size_t align
     if (p->stats.liveBytes > p->stats.peakBytes) p->stats.peakBytes = p->stats.liveBytes;
     return (void *)address;
 }
+/**
+ * @brief  释放memory内存池
+ * @param  p 位姿输出指针
+ * @param  pointer pointer 数据指针
+ * @return 返回状态码，0 表示成功
+ */
 static inline int memoryPoolRelease(MemoryPool *p, void *pointer) {
     size_t at; MemoryPoolBlock b;
     if (!memoryPoolOwns(p, pointer) || (uintptr_t)pointer - (uintptr_t)p->storage < sizeof(b) + sizeof(size_t)) return 0;
@@ -174,6 +248,12 @@ static inline void *memoryPoolReallocate(MemoryPool *p, void *pointer, size_t by
     memoryPoolRelease(p, pointer);
     return result;
 }
+/**
+ * @brief  memory内存池Finish处理
+ * @param  p 位姿输出指针
+ * @param  stats 统计信息指针
+ * @return 返回状态码，0 表示成功
+ */
 static inline int memoryPoolFinish(MemoryPool *p, MemoryPoolStats *stats) {
     size_t i;
     volatile unsigned char *buffer;
@@ -184,6 +264,12 @@ static inline int memoryPoolFinish(MemoryPool *p, MemoryPoolStats *stats) {
     memset(p, 0, sizeof(*p)); p->freeHead = MEMORY_POOL_NONE;
     return 1;
 }
+/**
+ * @brief  memory堆Allocate处理
+ * @param  bytes bytes 整数参数
+ * @param  alignment alignment 整数参数
+ * @return 返回数据指针，失败时返回 NULL
+ */
 static inline void *memoryHeapAllocate(size_t bytes, size_t alignment) {
     void *raw; uintptr_t address;
     if (!memoryPoolValidAlignment(alignment)) return NULL;
@@ -194,6 +280,11 @@ static inline void *memoryHeapAllocate(size_t bytes, size_t alignment) {
     address = ((uintptr_t)raw + sizeof(void *) + alignment - 1) & ~(uintptr_t)(alignment - 1);
     memcpy((void *)(address - sizeof(void *)), &raw, sizeof(raw)); return (void *)address;
 }
+/**
+ * @brief  释放memory堆
+ * @param  pointer pointer 数据指针
+ * @return 无返回值
+ */
 static inline void memoryHeapRelease(void *pointer) {
     void *raw;
     if (!pointer) return;

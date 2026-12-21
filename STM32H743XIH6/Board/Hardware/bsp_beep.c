@@ -10,6 +10,7 @@ static volatile Beep_T s_Beep = { 0 };
 
 /**
   * @brief  初始化蜂鸣器相关的GPIO引脚
+  * @return 无返回值
   */
 void Beep_Init(void)
 {
@@ -22,6 +23,7 @@ void Beep_Init(void)
 
 /**
   * @brief  蜂鸣器开启（受使能开关s_Beep.enable控制）
+  * @return 无返回值
   */
 void Beep_On(void)
 {
@@ -30,6 +32,7 @@ void Beep_On(void)
 
 /**
   * @brief  蜂鸣器关闭
+  * @return 无返回值
   */
 void Beep_Off(void)
 {
@@ -39,6 +42,7 @@ void Beep_Off(void)
 /**
   * @brief  蜂鸣器定时器回调函数（按开/关时间交替控制蜂鸣）
   * @note   该函数应在5ms定时器中断中调用
+  * @return 无返回值
   */
 void Beep_Tick(void)
 {
@@ -78,6 +82,7 @@ void Beep_Tick(void)
   * @param  onTime 蜂鸣持续时间(ms)
   * @param  offTime 两次蜂鸣之间的间隔时间(ms)
   * @param  cycles 蜂鸣重复次数
+  * @return 无返回值
   */
 void Beep_Play(uint32_t onTime, uint32_t offTime, uint32_t cycles)
 {
@@ -93,6 +98,7 @@ void Beep_Play(uint32_t onTime, uint32_t offTime, uint32_t cycles)
 
 /**
   * @brief  立即停止蜂鸣
+  * @return 无返回值
   */
 void Beep_Stop(void)
 {
@@ -103,6 +109,7 @@ void Beep_Stop(void)
 
 /**
   * @brief  禁止蜂鸣（蜂鸣器输出恒为低电平）
+  * @return 无返回值
   */
 void Beep_Disable(void)
 {
@@ -113,6 +120,7 @@ void Beep_Disable(void)
 
 /**
   * @brief  允许蜂鸣（恢复蜂鸣器输出）
+  * @return 无返回值
   */
 void Beep_Enable(void)
 {

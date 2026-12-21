@@ -8,6 +8,13 @@
 #include <stddef.h>
 #include <stdint.h>
 
+/**
+ * @brief memcpy。
+ * @param dest 输入参数。
+ * @param src 输入参数。
+ * @param n 输入参数。
+ * @return 函数执行结果。
+ */
 void* __memcpy(void* dest, const void* src, size_t n)
 {
     if (dest == NULL || src == NULL || n == 0)
@@ -82,16 +89,31 @@ void* __memcpy(void* dest, const void* src, size_t n)
     return dest;
 }
 
+/**
+ * @brief 读取 u16。
+ * @param ptr 输入参数。
+ * @return 函数执行结果。
+ */
 uint16_t __read_u16(uint8_t* ptr)
 {
     return ptr[0] | (ptr[1] << 8);
 }
 
+/**
+ * @brief 读取 u32。
+ * @param ptr 输入参数。
+ * @return 函数执行结果。
+ */
 uint32_t __read_u32(uint8_t* ptr)
 {
     return __read_u16(&ptr[0]) | (__read_u16(&ptr[2]) << 16);
 }
 
+/**
+ * @brief 读取 float。
+ * @param ptr 输入参数。
+ * @return 函数执行结果。
+ */
 float __read_float(uint8_t* ptr)
 {
     uint32_t num = __read_u32(ptr);

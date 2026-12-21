@@ -43,6 +43,7 @@ const char __stderr_name[] = "kkl";
   * @param  Name 文件名
   * @param  openmode 打开模式
   * @retval 成功返回文件句柄，标准输入输出返回STDIN/STDOUT/STDERR，失败返回-1
+  * @return 成功返回文件句柄，标准输入输出返回STDIN/STDOUT/STDERR，失败返回-1
   */
 FILEHANDLE _sys_open(const char *Name, int openmode)
 {
@@ -109,6 +110,7 @@ FILEHANDLE _sys_open(const char *Name, int openmode)
   * @brief  关闭文件（非半主机重定向）：标准输出直接成功，其他文件经FatFs关闭
   * @param  fh 文件句柄
   * @retval 0-成功，-1-失败
+  * @return 0-成功，-1-失败
   */
 int _sys_close(FILEHANDLE fh)
 {
@@ -142,6 +144,7 @@ int _sys_close(FILEHANDLE fh)
   * @param  len 要写入的数据长度（字节）
   * @param  mode 模式参数（未使用）
   * @retval 未写入的字节数，失败返回-1
+  * @return 未写入的字节数，失败返回-1
   */
 int _sys_write(FILEHANDLE fh, const unsigned char *buf, unsigned len, int mode)
 {
@@ -179,6 +182,7 @@ int _sys_write(FILEHANDLE fh, const unsigned char *buf, unsigned len, int mode)
   * @param  len 要读取的数据长度（字节）
   * @param  mode 模式参数（未使用）
   * @retval 未读取的字节数，失败返回-1
+  * @return 未读取的字节数，失败返回-1
   */
 int _sys_read(FILEHANDLE fh, unsigned char *buf, unsigned len, int mode)
 {
@@ -211,6 +215,7 @@ int _sys_read(FILEHANDLE fh, unsigned char *buf, unsigned len, int mode)
   * @brief  检查句柄是否为终端
   * @param  fh 文件句柄
   * @retval 1-是标准输入输出终端，0-非终端
+  * @return 1-是标准输入输出终端，0-非终端
   */
 int _sys_istty(FILEHANDLE fh)
 {
@@ -222,6 +227,7 @@ int _sys_istty(FILEHANDLE fh)
   * @param  fh 文件句柄
   * @param  pos 目标偏移位置（字节）
   * @retval 0-成功，-1-失败
+  * @return 0-成功，-1-失败
   */
 int _sys_seek(FILEHANDLE fh, long pos)
 {
@@ -244,6 +250,7 @@ int _sys_seek(FILEHANDLE fh, long pos)
   * @brief  刷新句柄关联的缓冲区
   * @param  fh 文件句柄
   * @retval 0-成功
+  * @return 0-成功
   */
 int _sys_ensure(FILEHANDLE fh)
 {
@@ -254,6 +261,7 @@ int _sys_ensure(FILEHANDLE fh)
   * @brief  返回文件当前长度（非半主机重定向）：经FatFs的f_size实现
   * @param  fh 文件句柄
   * @retval 文件长度（字节），标准输入输出或失败返回-1
+  * @return 文件长度（字节），标准输入输出或失败返回-1
   */
 long _sys_flen(FILEHANDLE fh)
 {
@@ -269,6 +277,7 @@ long _sys_flen(FILEHANDLE fh)
 /**
   * @brief  退出程序（非半主机重定向，空实现）
   * @param  status 退出状态码
+  * @return 无返回值
   */
 void _sys_exit(int status)
 {
@@ -279,6 +288,7 @@ void _sys_exit(int status)
   * @param  Name 存放文件名的缓冲区
   * @param  fileno 文件编号
   * @param  maxlength 文件名最大长度
+  * @return 无返回值
   */
 void _sys_tmpnam(char *Name, int fileno, unsigned maxlength)
 {
@@ -287,6 +297,7 @@ void _sys_tmpnam(char *Name, int fileno, unsigned maxlength)
 /**
   * @brief  将一个字符写入控制台（重定向到串口1发送）
   * @param  ch 要输出的字符
+  * @return 无返回值
   */
 void _ttywrch(int ch)
 {
@@ -297,6 +308,7 @@ void _ttywrch(int ch)
   * @brief  删除文件（空实现，直接返回成功）
   * @param  filename 要删除的文件名
   * @retval 0
+  * @return 0
   */
 int remove(const char *filename)
 {
@@ -308,6 +320,7 @@ int remove(const char *filename)
   * @param  oldname 旧文件名
   * @param  newname 新文件名
   * @retval 0
+  * @return 0
   */
 int rename(const char *oldname, const char *newname)
 {
@@ -323,6 +336,7 @@ int rename(const char *oldname, const char *newname)
   * @param  cmd 命令行内容缓存区
   * @param  len 缓存区长度
   * @retval 命令行字符串指针，未使用返回NULL
+  * @return 命令行字符串指针，未使用返回NULL
   */
 char *_sys_command_string(char *cmd, int len)
 {
@@ -337,6 +351,7 @@ char *_sys_command_string(char *cmd, int len)
   * @param  sig 文件签名编号
   * @param  maxlen 文件名最大长度
   * @retval 0
+  * @return 0
   */
 int _sys_tmpnam2(char *Name, int sig, unsigned maxlen)
 {
@@ -351,6 +366,7 @@ int _sys_tmpnam2(char *Name, int sig, unsigned maxlen)
   * @param  ch 要输出的字符
   * @param  f 文件指针(这里用不到)
   * @retval 输出的字符ch
+  * @return 输出的字符ch
   */
 int fputc(int ch, FILE *f)
 {
@@ -364,6 +380,7 @@ int fputc(int ch, FILE *f)
 /**
   * @brief  获取程序运行时间（重定向标准库clock函数）
   * @retval 程序启动至今的毫秒数
+  * @return 程序启动至今的毫秒数
   */
 clock_t clock(void)
 {
@@ -374,6 +391,7 @@ clock_t clock(void)
   * @brief  获取当前时间，对应于time.h（通过RTC获取UTC时间戳）
   * @param  time 指向存储时间结果缓冲区的指针
   * @retval 当前UTC时间戳（秒）
+  * @return 当前UTC时间戳（秒）
   */
 time_t time(time_t *time)
 {
@@ -385,6 +403,7 @@ time_t time(time_t *time)
   * @brief  发送系统指令，对应于stdlib.h（空实现，仅判断指令是否为空）
   * @param  cmd 系统指令字符串
   * @retval 0-指令为NULL，-1-有指令（不支持执行）
+  * @return 0-指令为NULL，-1-有指令（不支持执行）
   */
 int system(const char *cmd)
 {

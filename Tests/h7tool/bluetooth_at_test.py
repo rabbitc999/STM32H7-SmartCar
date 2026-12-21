@@ -6,6 +6,7 @@ OUT=ROOT/'Tests/h7tool/results/bluetooth_at'
 OUT.mkdir(parents=True,exist_ok=True)
 
 def exchange(command,payload):
+    """exchange"""
     body=bytes([command,0])+len(payload).to_bytes(2,'big')+bytes(8)+payload
     frame=b'\x55\xaa'+body+zlib.crc32(body).to_bytes(4,'big')+b'\xff\xfe'
     args={'channel':1,'baudrate':115200,'send_hex':frame.hex(),'rx_length':256,'timeout_ms':500}
@@ -26,6 +27,7 @@ def exchange(command,payload):
     return frames[0]
 
 def probe(command):
+    """探测"""
     stale=exchange(9,b'\x03')
     forwarded=exchange(10,b'\x03'+command)
     time.sleep(.5)

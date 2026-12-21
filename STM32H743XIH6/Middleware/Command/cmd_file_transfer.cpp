@@ -22,14 +22,32 @@ struct Transfer
     uint8_t function, request[ChunkSize + 16], response[ChunkSize + 18];
 };
 Transfer transfer;
+/**
+ * @brief  从大端字节流读取 32 位无符号整数
+ * @param  p 指向 4 字节大端数据的指针
+ * @retval 还原得到的 32 位无符号整数
+ */
 uint32_t read32(const uint8_t *p)
 {
     return (uint32_t(p[0]) << 24) | (uint32_t(p[1]) << 16) | (uint32_t(p[2]) << 8) | p[3];
 }
+/**
+ * @brief  将 32 位无符号整数按大端序写入字节流
+ * @param  p 目标缓冲区，至少 4 字节
+ * @param  value 待写入的 32 位无符号整数
+ * @retval 无
+ */
 void write32(uint8_t *p, uint32_t value)
 {
     for (unsigned i = 0; i < 4; i++) { p[i] = uint8_t(value >> (24 - 8 * i)); }
 }
+/**
+ * @brief  按 CRC32（多项式 0xEDB88320）增量更新校验值
+ * @param  crc 上一轮校验值，首次通常传 0xFFFFFFFF
+ * @param  p 数据缓冲区指针
+ * @param  bytes 数据字节数
+ * @retval 更新后的校验值
+ */
 uint32_t crcUpdate(uint32_t crc, const uint8_t *p, size_t bytes)
 {
     while (bytes--)
@@ -39,6 +57,14 @@ uint32_t crcUpdate(uint32_t crc, const uint8_t *p, size_t bytes)
     }
     return crc;
 }
+/**
+ * @brief  解析并校验 HEX 文件传输协议中的路径字段
+ * 要求以 "0:/" 开头、长度合法、不含非法字符或 "."/".." 目录段。
+ * @param  path 输出缓冲区，用于存放解析出的合法路径
+ * @param  data 输入数据（路径原始字节）
+ * @param  bytes 输入数据长度
+ * @retval 1 路径合法；0 路径非法
+ */
 bool pathRead(char *path, const uint8_t *data, size_t bytes)
 {
     if (bytes < 4 || bytes >= 96 || memcmp(data, "0:/", 3)) { return false; }
@@ -60,11 +86,24 @@ bool pathRead(char *path, const uint8_t *data, size_t bytes)
     }
     return false;
 }
+/**
+ * @brief  通过运行时以 HEX 数据包形式回传文件传输应答
+ * @param  port 目标串口端口号
+ * @param  function 原始功能码，回复时最高位置 1
+ * @param  data 应答数据缓冲区
+ * @param  length 应答数据长度
+ * @retval 无
+ */
 void send(uint16_t port, uint8_t function, uint8_t *data, uint16_t length)
 {
     CmdHexDataPacket_T response = { 0x12, uint8_t(function | 0x80), data, length, 0 };
     CMD_RuntimeSendHex(port, &response, Timer_GetTimestampMs());
 }
+/**
+ * @brief  释放当前文件传输会话，关闭已打开的文件
+ * 上传中断时会保留 .part 临时文件，绝不将其当作完整文件发布。
+ * @retval 无
+ */
 void release(void)
 {
     if (transfer.mode) { f_close(&transfer.file); }
@@ -72,6 +111,11 @@ void release(void)
 }
 }
 
+/**
+ * @brief  文件传输会话超时轮询，超时则强制释放会话
+ * 距最后一次活动超过 30 秒时关闭文件并清除缓存应答，防止会话长期挂起。
+ * @retval 无
+ */
 extern "C" void CMD_FileTransferPoll(void)
 {
     if ((transfer.mode || transfer.cached) && uint32_t(HAL_GetTick() - transfer.lastTick) >= TimeoutMs)
@@ -81,6 +125,13 @@ extern "C" void CMD_FileTransferPoll(void)
     }
 }
 
+/**
+ * @brief  处理 HEX 文件传输命令（stat/上传/下载/分块/提交/中止）
+ * 负责路径校验、会话互斥、CRC 校验、分块读写与应答缓存（相同请求直接重发缓存应答）。
+ * @param  port 命令来源串口端口号
+ * @param  packet 指向收到的 HEX 数据包，含功能码与负载
+ * @retval 无
+ */
 extern "C" void CMD_FileTransfer(uint16_t port, CmdHexDataPacket_T *packet)
 {
     if (!packet || !packet->data || packet->dataLength < 4 || packet->dataLength > sizeof(transfer.request)) { return; }

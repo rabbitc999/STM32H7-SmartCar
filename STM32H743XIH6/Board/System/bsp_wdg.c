@@ -15,6 +15,7 @@ uint32_t g_CPU_Serial[3];
   *   @arg  分频因子 = 4 * 2^prer. 但最大值只能是256!
   * @param  rlr 自动重装载值，0~0XFFF
   * @note   时间计算(大概):Tout=((4 * 2^prer) * rlr) / 32 (ms)，同时读取CPU唯一ID到g_CPU_Serial
+  * @return 无返回值
   */
 void IWDG_Init(uint32_t prer, uint16_t rlr)
 {
@@ -37,6 +38,7 @@ void IWDG_Init(uint32_t prer, uint16_t rlr)
 
 /**
   * @brief  喂狗（重载独立看门狗计数器）
+  * @return 无返回值
   */
 void IWDG_Feed(void)
 {

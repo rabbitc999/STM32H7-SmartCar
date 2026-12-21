@@ -10,6 +10,9 @@
 static ADC_HandleTypeDef s_AdcBatteryHandle;
 
 // 3S锂电池电压-SOC特征表（可根据电芯手册/实测校准）
+/**
+  * @brief  类型定义
+  */
 typedef struct __BatterySOC_Table
 {
     float voltage;  // 电池电压（V）
@@ -33,6 +36,7 @@ BatterySOC_Table SOC_Table[] = {
 
 /**
   * @brief  初始化电池电压检测所需的ADC模块
+  * @return 无返回值
   */
 void Battery_Init(void)
 {
@@ -93,6 +97,7 @@ void Battery_Init(void)
     /* 配置规则组 */
     sConfig.Channel = BATTERY_ADC_CHANNEL;
     sConfig.Rank = ADC_REGULAR_RANK_1;
+    // 电池电压为缓变量，短采样时间即可满足转换精度
     sConfig.SamplingTime = ADC_SAMPLETIME_1CYCLE_5;
     sConfig.SingleDiff = ADC_SINGLE_ENDED;
     sConfig.OffsetNumber = ADC_OFFSET_NONE;
@@ -107,6 +112,7 @@ void Battery_Init(void)
 /**
   * @brief  获取电池电压值（启动一次ADC转换并读取）
   * @retval ADC采样换算后的电压值（V）
+  * @return ADC采样换算后的电压值（V）
   */
 float Battery_GetVoltage(void)
 {
@@ -115,6 +121,7 @@ float Battery_GetVoltage(void)
     HAL_ADC_PollForConversion(&s_AdcBatteryHandle, HAL_MAX_DELAY);
     uint16_t value = HAL_ADC_GetValue(&s_AdcBatteryHandle);
 
+    // 16位满量程对应VREF+，故按2^16和参考电压3.3V线性换算
     return value / 65536.0f * 3.3f; /* 将ADC数值转换为ADC实际的电压值 */
 }
 
@@ -122,6 +129,7 @@ float Battery_GetVoltage(void)
   * @brief  根据电压计算SOC（电池电量百分比），采用电压-SOC特征表线性插值
   * @param  voltage 电池电压
   * @retval 电池电量百分比（0-100）
+  * @return 电池电量百分比（0-100）
   */
 uint8_t Battery_GetPercent(float voltage)
 {

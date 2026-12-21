@@ -11,6 +11,7 @@ static ESP8266_T s_ESP8266 = {
   * @brief  设置WiFi连接参数
   * @param  ssid WiFi名称
   * @param  password WiFi密码
+  * @return 无返回值
   */
 void ESP8266_SetWifiConfig(const char *ssid, const char *password)
 {
@@ -22,6 +23,7 @@ void ESP8266_SetWifiConfig(const char *ssid, const char *password)
   * @brief  设置TCP配置
   * @param  serverIp 服务器IP
   * @param  serverPort 服务器端口
+  * @return 无返回值
   */
 void ESP8266_SetTcpConfig(const char *serverIp, const char *serverPort)
 {
@@ -35,6 +37,7 @@ void ESP8266_SetTcpConfig(const char *serverIp, const char *serverPort)
   * @param  serverIp 服务器IP
   * @param  serverPort 服务器端口
   * @param  localPort 本地端口
+  * @return 无返回值
   */
 void ESP8266_SetUdpConfig(const char *serverIp, const char *serverPort, const char *localPort)
 {
@@ -67,6 +70,7 @@ void ESP8266_SetMqttConfig(const char *serverIp, const char *serverPort,
   * @brief  设置SSL配置
   * @param  serverIp 服务器IP
   * @param  serverPort 服务器端口
+  * @return 无返回值
   */
 void ESP8266_SetSslConfig(const char *serverIp, const char *serverPort)
 {
@@ -79,6 +83,7 @@ void ESP8266_SetSslConfig(const char *serverIp, const char *serverPort)
   * @brief  构建MQTT连接包
   * @param  buffer 输出缓冲区
   * @retval 数据包长度
+  * @return 数据包长度
   */
 static uint16_t ESP8266_BuildMqttConnectPacket(uint8_t *buffer)
 {
@@ -159,6 +164,7 @@ static uint16_t ESP8266_BuildMqttConnectPacket(uint8_t *buffer)
 
 /**
   * @brief  ESP8266状态机处理
+  * @return 无返回值
   */
 void ESP8266_StateMachine(void)
 {
@@ -361,6 +367,7 @@ void ESP8266_StateMachine(void)
 
 /**
   * @brief  初始化ESP8266模块GPIO状态
+  * @return 无返回值
   */
 void ESP8266_Init(void)
 {
@@ -393,6 +400,7 @@ void ESP8266_Init(void)
 /**
   * @brief  检查初始化是否完成
   * @retval 完成返回1，未完成返回0
+  * @return 完成返回1，未完成返回0
   */
 uint8_t ESP8266_IsInitComplete(void)
 {

@@ -360,12 +360,36 @@ typedef struct tagTaskList_T {
  * @note 任务添加后默认处于 READY 状态，需设置周期才会参与调度
  */
 #if TASK_USE_TASK_NAME && TASK_USE_USER_PARAM
+/**
+ * @brief  添加任务
+ * @param  callback 回调函数指针
+ * @param  taskName 任务名称
+ * @param  userParam 用户参数指针
+ * @return 返回数据指针，失败时返回 NULL
+ */
 Task_T *Task_Add(TaskCallback callback, const char *taskName, void *userParam);
 #elif TASK_USE_TASK_NAME
+/**
+ * @brief  添加任务
+ * @param  callback 回调函数指针
+ * @param  taskName 任务名称
+ * @return 返回数据指针，失败时返回 NULL
+ */
 Task_T *Task_Add(TaskCallback callback, const char *taskName);
 #elif TASK_USE_USER_PARAM
+/**
+ * @brief  添加任务
+ * @param  callback 回调函数指针
+ * @param  userParam 用户参数指针
+ * @return 返回数据指针，失败时返回 NULL
+ */
 Task_T *Task_Add(TaskCallback callback, void *userParam);
 #else
+/**
+ * @brief  添加任务
+ * @param  callback 回调函数指针
+ * @return 返回数据指针，失败时返回 NULL
+ */
 Task_T *Task_Add(TaskCallback callback);
 #endif
 
@@ -373,18 +397,21 @@ Task_T *Task_Add(TaskCallback callback);
  * @brief 删除任务
  * @param taskPtr 任务控制块指针
  * @note 删除后不再参与调度，任务槽可复用
+  * @return 无返回值
  */
 void Task_Delete(Task_T *taskPtr);
 
 /**
  * @brief 初始化调度器
  * @note 必须在所有其他 API 之前调用
+  * @return 无返回值
  */
 void Task_Init(void);
 
 /**
  * @brief 系统节拍处理（在定时器中断中调用）
  * @note 更新任务计时，将到期任务置为就绪状态并加入队列
+  * @return 无返回值
  */
 void Task_Tick(void);
 
@@ -399,6 +426,7 @@ uint16_t Task_Loop(void);
  * @brief 立即执行指定任务（强制变为就绪状态）
  * @param taskPtr 任务控制块指针
  * @note 任务将在下次 Task_Loop 中被调度
+  * @return 无返回值
  */
 void Task_RunImmediately(Task_T *taskPtr);
 
@@ -407,11 +435,17 @@ void Task_RunImmediately(Task_T *taskPtr);
  * @param taskPtr 任务控制块指针
  */
 #if TASK_USE_STATE_DISABLE
+/**
+ * @brief  使能任务
+ * @param  taskPtr 任务指针
+ * @return 无返回值
+ */
 void Task_Enable(Task_T *taskPtr);
 
 /**
  * @brief 禁用任务（不参与调度）
  * @param taskPtr 任务控制块指针
+  * @return 无返回值
  */
 void Task_Disable(Task_T *taskPtr);
 
@@ -419,6 +453,7 @@ void Task_Disable(Task_T *taskPtr);
 /**
  * @brief 单次执行任务（执行后自动禁用）
  * @param taskPtr 任务控制块指针
+  * @return 无返回值
  */
 void Task_RunOnce(Task_T *taskPtr);
 #endif
@@ -497,6 +532,7 @@ uint8_t Task_IsIdle(void);
  * @param delayMs 延时时间（单位：ms）
  * @param callback 每次循环调用的心跳回调（可选）
  * @note 仅限在普通任务回调中使用，硬实时任务中禁止调用
+  * @return 无返回值
  */
 void Task_DelayUntil(uint32_t delayMs, TimerDelayCallback callback);
 
@@ -512,6 +548,7 @@ uint8_t Task_DelayInterrupt(uint32_t delayMs, TimerDelayCallback callback);
 /**
  * @brief 启动调度器（无限循环执行 Task_Loop）
  * @note 调用后不会返回
+  * @return 无返回值
  */
 void Task_Schedule(void);
 
@@ -520,6 +557,7 @@ void Task_Schedule(void);
  * @param info 输出缓冲区
  * @param len 缓冲区大小
  * @note 输出任务列表、CPU占用率、运行时间等
+  * @return 无返回值
  */
 void Task_GetInfo(char *info, uint32_t len);
 
@@ -527,6 +565,7 @@ void Task_GetInfo(char *info, uint32_t len);
 /**
  * @brief 设置队列超时错误回调
  * @param callback 错误回调函数指针
+  * @return 无返回值
  */
 void Task_SetErrorCallback(TaskErrorCallback callback);
 #endif
@@ -534,25 +573,67 @@ void Task_SetErrorCallback(TaskErrorCallback callback);
 #if TASK_USE_USER_STATE
 /**
  * @brief 设置任务用户状态
+  * @param  taskPtr 任务指针
+  * @param  state 状态值
+  * @return 无返回值
  */
 void Task_SetUserState(Task_T *taskPtr, uint16_t state);
+/**
+ * @brief  获取用户状态
+ * @param  taskPtr 任务指针
+ * @return 返回状态码，0 表示成功
+ */
 uint16_t Task_GetUserState(Task_T *taskPtr);
 #define T_STA(x) ((x)->currentTask->userState)
 #endif
 
 #if TASK_USE_USER_PARAM
+/**
+ * @brief  设置用户参数
+ * @param  taskPtr 任务指针
+ * @param  userParam 用户参数指针
+ * @return 无返回值
+ */
 void Task_SetUserParam(Task_T *taskPtr, void *userParam);
+/**
+ * @brief  获取用户参数
+ * @param  taskPtr 任务指针
+ * @return 返回数据指针，失败时返回 NULL
+ */
 void *Task_GetUserParam(Task_T *taskPtr);
 #endif
 
 #if TASK_USE_TASK_NAME
+/**
+ * @brief  设置任务名称
+ * @param  taskPtr 任务指针
+ * @param  taskName 任务名称
+ * @return 无返回值
+ */
 void Task_SetTaskName(Task_T *taskPtr, const char *taskName);
+/**
+ * @brief  获取任务名称
+ * @param  taskPtr 任务指针
+ * @return 无返回值
+ */
 const char *Task_GetTaskName(Task_T *taskPtr);
 #endif
 
 #if TASK_USE_REAL_TASK_TIMER
+/**
+ * @brief  读取时间任务Begin
+ * @return 无返回值
+ */
 void Task_ReadTimeTaskBegin(void);
+/**
+ * @brief  读取时间任务End
+ * @return 无返回值
+ */
 void Task_ReadTimeTaskEnd(void);
+/**
+ * @brief  获取Read时间任务Run节拍
+ * @return 返回TaskTick_T类型结果
+ */
 TaskTick_T Task_GetReadTimeTaskRunTick(void);
 #endif
 
@@ -577,18 +658,43 @@ TaskTick_T Task_GetReadTimeTaskRunTick(void);
  * @note 回调中禁止调用 Task_DelayUntil 等阻塞函数
  */
 #if TASK_USE_TASK_NAME && TASK_USE_USER_PARAM
+/**
+ * @brief  添加硬实时实时时间
+ * @param  callback 回调函数指针
+ * @param  taskName 任务名称
+ * @param  userParam 用户参数指针
+ * @return 返回数据指针，失败时返回 NULL
+ */
 HardRealTimeTask_T* Task_AddHardRealTime(TaskCallback callback, const char *taskName, void *userParam);
 #elif TASK_USE_TASK_NAME
+/**
+ * @brief  添加硬实时实时时间
+ * @param  callback 回调函数指针
+ * @param  taskName 任务名称
+ * @return 返回数据指针，失败时返回 NULL
+ */
 HardRealTimeTask_T* Task_AddHardRealTime(TaskCallback callback, const char *taskName);
 #elif TASK_USE_USER_PARAM
+/**
+ * @brief  添加硬实时实时时间
+ * @param  callback 回调函数指针
+ * @param  userParam 用户参数指针
+ * @return 返回数据指针，失败时返回 NULL
+ */
 HardRealTimeTask_T* Task_AddHardRealTime(TaskCallback callback, void *userParam);
 #else
+/**
+ * @brief  添加硬实时实时时间
+ * @param  callback 回调函数指针
+ * @return 返回数据指针，失败时返回 NULL
+ */
 HardRealTimeTask_T* Task_AddHardRealTime(TaskCallback callback);
 #endif
 
 /**
  * @brief 删除硬实时任务
  * @param task 硬实时任务控制块指针
+  * @return 无返回值
  */
 void Task_DeleteHardRealTime(HardRealTimeTask_T *task);
 
@@ -597,20 +703,48 @@ void Task_DeleteHardRealTime(HardRealTimeTask_T *task);
  * @param task 任务指针
  * @param period 周期（单位：ms，最小为1）
  * @note 立即生效（重置 tickCount）
+  * @return 无返回值
  */
 void Task_SetHardRealTimePeriod(HardRealTimeTask_T *task, uint16_t period);
 
 #if TASK_USE_USER_STATE
+/**
+ * @brief  设置硬实时实时时间用户状态
+ * @param  task 任务指针
+ * @param  state 状态值
+ * @return 无返回值
+ */
 void Task_SetHardRealTimeUserState(HardRealTimeTask_T *task, uint32_t state);
+/**
+ * @brief  获取硬实时实时时间用户状态
+ * @param  task 任务指针
+ * @return 返回状态码，0 表示成功
+ */
 uint32_t Task_GetHardRealTimeUserState(HardRealTimeTask_T *task);
 #endif
 
 #if TASK_USE_USER_PARAM
+/**
+ * @brief  设置硬实时实时时间用户参数
+ * @param  task 任务指针
+ * @param  userParam 用户参数指针
+ * @return 无返回值
+ */
 void Task_SetHardRealTimeUserParam(HardRealTimeTask_T *task, void *userParam);
+/**
+ * @brief  获取硬实时实时时间用户参数
+ * @param  task 任务指针
+ * @return 返回数据指针，失败时返回 NULL
+ */
 void *Task_GetHardRealTimeUserParam(HardRealTimeTask_T *task);
 #endif
 
 #if TASK_USE_TASK_NAME
+/**
+ * @brief  获取硬实时实时时间任务名称
+ * @param  task 任务指针
+ * @return 无返回值
+ */
 const char *Task_GetHardRealTimeTaskName(HardRealTimeTask_T *task);
 #endif
 

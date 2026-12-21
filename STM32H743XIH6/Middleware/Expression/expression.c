@@ -1,8 +1,23 @@
 #include "expression.h"
 #include "expression_var.h"
 
+/**
+ * @brief  初始化Parser
+ * @param  parser parser 数据指针
+ * @param  input 输入数据
+ * @return 无返回值
+ */
 void Expr_InitParser(Parser_T *parser, const char *input);
+/**
+ * @brief  解析表达式
+ * @param  parser parser 数据指针
+ * @return 返回数据指针，失败时返回 NULL
+ */
 Node_T *Expr_ParseExpression(Parser_T *parser);
+/**
+ * @brief  复位节点内存池
+ * @return 无返回值
+ */
 void Expr_ResetNodePool(void);
 
 /**
@@ -11,6 +26,7 @@ void Expr_ResetNodePool(void);
  * @param buffer 输出缓冲区
  * @param length 缓冲区长度
  * @param offset 当前偏移量指针
+  * @return 无返回值
  */
 static void Expr_PrintIndent(uint32_t depth, char *buffer, uint32_t length, uint32_t *offset)
 {
@@ -31,6 +47,11 @@ static void Expr_PrintIndent(uint32_t depth, char *buffer, uint32_t length, uint
 
 /**
  * @brief 
+  * @param  currentNode currentNode 数据指针
+  * @param  buffer 数据缓冲区
+  * @param  length 缓冲区长度
+  * @param  offset 偏移地址
+  * @return 返回状态码，0 表示成功
  */
 uint32_t Expr_PrintUnaryOp(Node_T *currentNode, char *buffer, uint32_t length, uint32_t offset)
 {
@@ -68,6 +89,11 @@ uint32_t Expr_PrintUnaryOp(Node_T *currentNode, char *buffer, uint32_t length, u
 
 /**
  * @brief 
+  * @param  currentNode currentNode 数据指针
+  * @param  buffer 数据缓冲区
+  * @param  length 缓冲区长度
+  * @param  offset 偏移地址
+  * @return 返回状态码，0 表示成功
  */
 uint32_t Expr_PrintBinaryOp(Node_T *currentNode, char *buffer, uint32_t length, uint32_t offset)
 {
@@ -141,6 +167,11 @@ uint32_t Expr_PrintBinaryOp(Node_T *currentNode, char *buffer, uint32_t length, 
 
 /**
  * @brief 
+  * @param  currentNode currentNode 数据指针
+  * @param  buffer 数据缓冲区
+  * @param  length 缓冲区长度
+  * @param  offset 偏移地址
+  * @return 返回状态码，0 表示成功
  */
 uint32_t Expr_PrintFunction(Node_T *currentNode, char *buffer, uint32_t length, uint32_t offset)
 {
@@ -176,6 +207,11 @@ uint32_t Expr_PrintFunction(Node_T *currentNode, char *buffer, uint32_t length, 
 
 /**
  * @brief 
+  * @param  currentNode currentNode 数据指针
+  * @param  buffer 数据缓冲区
+  * @param  length 缓冲区长度
+  * @param  offset 偏移地址
+  * @return 返回状态码，0 表示成功
  */
 uint32_t Expr_PrintVariable(Node_T *currentNode, char *buffer, uint32_t length, uint32_t offset)
 {
@@ -194,6 +230,11 @@ uint32_t Expr_PrintVariable(Node_T *currentNode, char *buffer, uint32_t length, 
 
 /**
  * @brief 
+  * @param  currentNode currentNode 数据指针
+  * @param  buffer 数据缓冲区
+  * @param  length 缓冲区长度
+  * @param  offset 偏移地址
+  * @return 返回状态码，0 表示成功
  */
 uint32_t Expr_PrintContast(Node_T *currentNode, char *buffer, uint32_t length, uint32_t offset)
 {
@@ -212,6 +253,11 @@ uint32_t Expr_PrintContast(Node_T *currentNode, char *buffer, uint32_t length, u
 
 /**
  * @brief 
+  * @param  currentNode currentNode 数据指针
+  * @param  buffer 数据缓冲区
+  * @param  length 缓冲区长度
+  * @param  offset 偏移地址
+  * @return 返回状态码，0 表示成功
  */
 uint32_t Expr_PrintAssignment(Node_T *currentNode, char *buffer, uint32_t length, uint32_t offset)
 {
@@ -241,6 +287,11 @@ uint32_t Expr_PrintAssignment(Node_T *currentNode, char *buffer, uint32_t length
 
 /**
  * @brief 
+  * @param  currentNode currentNode 数据指针
+  * @param  buffer 数据缓冲区
+  * @param  length 缓冲区长度
+  * @param  offset 偏移地址
+  * @return 返回状态码，0 表示成功
  */
 uint32_t Expr_PrintNumber(Node_T *currentNode, char *buffer, uint32_t length, uint32_t offset)
 {
@@ -253,6 +304,11 @@ uint32_t Expr_PrintNumber(Node_T *currentNode, char *buffer, uint32_t length, ui
 
 /**
  * @brief 
+  * @param  currentNode currentNode 数据指针
+  * @param  buffer 数据缓冲区
+  * @param  length 缓冲区长度
+  * @param  offset 偏移地址
+  * @return 返回状态码，0 表示成功
  */
 uint32_t Expr_PrintNULL(Node_T *currentNode, char *buffer, uint32_t length, uint32_t offset)
 {
@@ -269,6 +325,7 @@ uint32_t Expr_PrintNULL(Node_T *currentNode, char *buffer, uint32_t length, uint
  * @param depth 当前深度
  * @param buffer 输出缓冲区
  * @param length 缓冲区长度
+  * @return 无返回值
  */
 void Expr_PrintTree(Node_T *node, int depth, char *buffer, uint32_t length)
 {
@@ -282,6 +339,9 @@ void Expr_PrintTree(Node_T *node, int depth, char *buffer, uint32_t length)
     buffer[0] = '\0';
 
     /* 定义栈结构用于迭代遍历 */
+/**
+ * @brief  描述StackItem的数据结构
+ */
     typedef struct __StackItem_T
     {
         Node_T *node;
@@ -470,6 +530,7 @@ void Expr_PrintTree(Node_T *node, int depth, char *buffer, uint32_t length)
  * @brief 打印当前变量值到字符串缓冲区
  * @param buffer 输出缓冲区
  * @param length 缓冲区长度
+  * @return 无返回值
  */
 void Expr_PrintVariables(char *buffer, uint32_t length)
 {
@@ -551,6 +612,7 @@ static const char *Expr_GetFunctionDescription(FunctionType_T funcType)
  * @brief 打印支持的函数列表到字符串缓冲区
  * @param buffer 输出缓冲区
  * @param length 缓冲区长度
+  * @return 无返回值
  */
 void Expr_PrintFunctions(char *buffer, uint32_t length)
 {

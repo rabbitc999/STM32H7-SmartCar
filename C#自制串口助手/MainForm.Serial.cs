@@ -15,6 +15,9 @@ namespace SerialControlApp
         private CommandSender commandSender = new CommandSender(Encoding.UTF8);
 
         // 刷新可用串口列表
+        /// <summary>
+        /// 刷新可用串口列表，并尽量恢复此前选中的串口项
+        /// </summary>
         private void RefreshPorts()
         {
             string currentPort = cmbPort.Text; // 保存当前选择的串口
@@ -39,6 +42,9 @@ namespace SerialControlApp
         }
 
         // 切换串口状态（打开/关闭）
+        /// <summary>
+        /// 切换串口连接状态：已连接时关闭串口，未连接时按当前串口与波特率打开
+        /// </summary>
         private void TogglePort()
         {
             if (commandSender.IsConnected)
@@ -59,6 +65,11 @@ namespace SerialControlApp
         }
 
         // 发送文本数据
+        /// <summary>
+        /// 检查串口连接状态后发送文本数据，未连接时弹出错误提示
+        /// </summary>
+        /// <param name="text">待发送的文本或命令内容</param>
+        /// <param name="isTextInput">是否来自文本输入框</param>
         private void SendText(string text, bool isTextInput)
         {
             // 检查串口状态

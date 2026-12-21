@@ -56,6 +56,11 @@ std::string toUtf8(const std::wstring& wideText)
         return { };
     int byteCount = WideCharToMultiByte(
         CP_UTF8, 0, wideText.data(), int(wideText.size()), nullptr, 0, nullptr, nullptr);
+    /**
+     * @brief utf8Text。
+     * @param byteCount 输入参数。
+     * @return 函数执行结果。
+     */
     std::string utf8Text(byteCount, '\0');
     WideCharToMultiByte(CP_UTF8, 0, wideText.data(), int(wideText.size()), utf8Text.data(),
         byteCount, nullptr, nullptr);
@@ -353,6 +358,13 @@ public:
      */
     ByteArray performIo(bool write, ByteArray b, int ms)
     {
+        /**
+         * @brief event。
+         * @param nullptr 输入参数。
+         * @param TRUE 输入参数。
+         * @param FALSE 输入参数。
+         * @return 函数执行结果。
+         */
         WindowsHandle event(CreateEventW(nullptr, TRUE, FALSE, nullptr));
         if (!event.nativeHandle)
             throw BridgeError("Cannot create HID event");
@@ -496,6 +508,11 @@ public:
                 size_t len = (b[6] << 8) | b[7];
                 if (!isValidModbusFrame(b, 10 + len))
                     continue;
+                /**
+                 * @brief chunk。
+                 * @param len 输入参数。
+                 * @return 函数执行结果。
+                 */
                 std::string chunk(b.begin() + 8, b.begin() + 8 + len);
                 while (!chunk.empty() && static_cast<unsigned char>(chunk.back()) == 255)
                     chunk.pop_back();
@@ -603,6 +620,10 @@ print("H7TOOL_MEM_END")
 #include "h7toolschemas.h"
 #include "h7tooltests.h"
 
+/**
+ * @brief toolDefinitions。
+ * @return 函数执行结果。
+ */
 Json toolDefinitions();
 /**
  * @brief 检查工具存在、必填字段和未知参数。
@@ -904,10 +925,12 @@ Json jsonRpcError(Json id, int code, const std::string& msg)
  */
 Json dispatchRequest(H7ToolMcpServer& server, const Json& r)
 {
+    // JSON-RPC 2.0 标准错误码：-32700 解析、-32600 无效请求、-32601 方法不存在、-32602 参数非法
     if (!r.is_object() || r.value("jsonrpc", Json()) != "2.0" || !r.contains("method")
         || !r["method"].is_string())
         return jsonRpcError(
             r.is_object() ? r.value("id", Json()) : Json(), -32600, "Invalid Request");
+    // 通知（无 id）不产生响应，避免客户端等待一个永不到达的回包
     if (!r.contains("id"))
         return Json();
     auto id = r["id"];
@@ -1033,6 +1056,10 @@ int runSelfTests()
     check(isValidModbusFrame(known, 8), "CRC validation failed");
     known[0] ^= 1;
     check(!isValidModbusFrame(known, 8), "CRC corruption accepted");
+    /**
+     * @brief s。
+     * @return 函数执行结果。
+     */
     H7ToolMcpServer s(Json::object(), { });
     auto r = dispatchRequest(s,
         { { "jsonrpc", "2.0" }, { "id", 1 }, { "method", "initialize" },
@@ -1117,11 +1144,23 @@ int main(int argc, char** argv)
         if (explicitConfig && !fs::exists(configPath))
             throw BridgeError("Config file does not exist: " + configPath.u8string());
         if (fs::exists(configPath)) {
+            /**
+             * @brief 文件。
+             * @param configPath 输入参数。
+             * @param binary 输入参数。
+             * @return 函数执行结果。
+             */
             std::ifstream file(configPath, std::ios::binary);
             if (!file)
                 throw BridgeError("Cannot read config");
             file >> config;
         }
+        /**
+         * @brief 服务。
+         * @param config 输入参数。
+         * @param configPath 输入参数。
+         * @return 函数执行结果。
+         */
         H7ToolMcpServer server(config, configPath);
         if (action == "--list-hid-devices")
             std::cout << hidDeviceList(config).dump(2, ' ', false, Json::error_handler_t::replace) << '\n';
@@ -1132,8 +1171,17 @@ int main(int argc, char** argv)
         else if (action == "--lua-file") {
             // 本地显式CLI调试入口，不作为自动发现的MCP工具暴露。
             // Lua可能修改目标状态，因此不在读取文件时隐式执行，也不代替调用者的授权范围判断。
+            /**
+             * @brief 文件。
+             * @param binary 输入参数。
+             * @return 函数执行结果。
+             */
             std::ifstream file(fs::u8path(luaPath), std::ios::binary);
             if (!file) throw BridgeError("Cannot read Lua file");
+            /**
+             * @brief 脚本。
+             * @return 函数执行结果。
+             */
             const std::string script((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
             if (script.empty() || script.size() > 1005) throw BridgeError("Lua file must contain 1..1005 bytes");
             if (script.find('\0') != std::string::npos) throw BridgeError("Lua file contains NUL");

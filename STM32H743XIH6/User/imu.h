@@ -18,6 +18,9 @@ extern "C" {
 #endif
 
 /* 陀螺仪运行状态结构体 */
+/**
+ * @brief  描述ImuRun状态的数据结构
+ */
 typedef enum __ImuRunState_T
 {
     IMU_FIX_STATE_READY = 1,      /* 准备校准状态 */
@@ -32,6 +35,9 @@ typedef enum __ImuRunState_T
 } ImuRunState_T;
 
 /* 陀螺仪数据处理结构体 */
+/**
+ * @brief  IMU 姿态、加速度及里程计数据集合
+ */
 typedef struct __ImuControl_T
 {
     /* 数据处理信息 */
@@ -59,7 +65,15 @@ typedef struct __ImuControl_T
 extern ImuControl_T g_IMU;
 
 /* 原有函数声明 */
+/**
+ * @brief  复位姿态
+ * @return 无返回值
+ */
 void IMU_ResetOrientation(void);
+/**
+ * @brief  循环处理惯性测量单元
+ * @return 无返回值
+ */
 void IMU_Loop(void);
 
 #ifdef __cplusplus

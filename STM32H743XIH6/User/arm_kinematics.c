@@ -1,6 +1,12 @@
 #include "arm_kinematics.h"
 #include <math.h>
 #include <string.h>
+/**
+ * @brief  校验滤波器状态与协方差是否有限
+ * @param  m 模型指针
+ * @param  q 关节角数组
+ * @return 返回状态码，0 表示成功
+ */
 static int valid(const ArmModel *m, const float *q) {
     unsigned i;
     if (!m || !q) return 0;
@@ -12,6 +18,13 @@ static int valid(const ArmModel *m, const float *q) {
     }
     return 1;
 }
+/**
+ * @brief  根据关节角计算机械臂末端位姿（正运动学）
+ * @param  m 模型指针
+ * @param  q 关节角数组
+ * @param  p 位姿输出指针
+ * @return 无返回值
+ */
 static void forward(const ArmModel *m,const float *q,ArmPose *p,float jac[6][7]) {
     float t[4][4]={{1,0,0,0},{0,1,0,0},{0,0,1,0},{0,0,0,1}};
     float origins[7][3],axes[7][3]; unsigned i,x,y,k;
@@ -32,10 +45,22 @@ static void forward(const ArmModel *m,const float *q,ArmPose *p,float jac[6][7])
         jac[x+3][i]=axes[i][x];
     }
 }
+/**
+ * @brief  正解机械臂
+ * @param  m 模型指针
+ * @param  q 关节角数组
+ * @param  p 位姿输出指针
+ * @return 机械臂操作状态，0 表示成功
+ */
 ArmStatus Arm_Forward(const ArmModel *m,const float q[7],ArmPose *p) {
     if(!p||!valid(m,q))return ARM_INVALID;
     forward(m,q,p,0);return ARM_OK;
 }
+/**
+ * @brief  校验旋转矩阵是否满足正交归一约束
+ * @param  p 位姿输出指针
+ * @return 返回状态码，0 表示成功
+ */
 static int rotation_valid(const ArmPose *p) {
     unsigned i,j,k; float det;
     for(i=0;i<3;i++) {
@@ -52,6 +77,13 @@ static int rotation_valid(const ArmPose *p) {
     return fabsf(det-1)<0.001f;
 }
 /* SO(3) logarithm, including rotations close to pi. */
+/**
+ * @brief  计算旋转矩阵与单位阵的偏差
+ * @param  a 第一个输入值
+ * @param  b 第二个输入值
+ * @param  e e 数据指针
+ * @return 无返回值
+ */
 static void rotation_error(const ArmPose *a,const ArmPose *b,float *e) {
     float r[3][3]={{0}},c,angle,s;unsigned i,j,k;
     for(i=0;i<3;i++)for(j=0;j<3;j++)for(k=0;k<3;k++)r[i][j]+=a->r[i][k]*b->r[j][k];
@@ -70,6 +102,14 @@ static void rotation_error(const ArmPose *a,const ArmPose *b,float *e) {
         e[0]=s*(r[2][1]-r[1][2]);e[1]=s*(r[0][2]-r[2][0]);e[2]=s*(r[1][0]-r[0][1]);
     }
 }
+/**
+ * @brief  逆解机械臂
+ * @param  m 模型指针
+ * @param  target 目标位姿指针
+ * @param  seed 迭代初值数组
+ * @param  result 结果指针
+ * @return 机械臂操作状态，0 表示成功
+ */
 ArmStatus Arm_Inverse(const ArmModel *m,const ArmPose *target,const float seed[7],float result[7]) {
     float q[7];unsigned iteration,i,j,k;
     if(!target||!result||!valid(m,seed)||!rotation_valid(target))return ARM_INVALID;

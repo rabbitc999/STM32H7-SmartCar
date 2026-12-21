@@ -409,6 +409,10 @@ void BSP_NVIC_Init(IRQn_Type irq, uint8_t preemption, uint8_t sub)
  * @param _SubPriority : 子优先级
  * @note TIM定时中断服务程序范例，必须清中断标志
     // 定时器中断服务函数
+    /**
+     * @brief TIM3IRQHandler。
+     * @return 无返回值
+     */
     void TIM3_IRQHandler(void)
     {
         // 判断 TINM3 中的中断更新事件是否被触发

@@ -13,6 +13,7 @@
 #include "condition_task.h"
 #include "simple_task.h"
 
+// 命令关键字大小写不敏感，长度由字面量推导以免遗漏结尾符
 #define CMD_COMPARE_WITHOUT_CASE(str1, str2) String_CompareWithoutCase(str1, str2, sizeof(str2) - 1)
 #define CMD_STR_ADD(STR, FUN, NUM, DETAIL) assert(CMD_StrAdd(STR, FUN, NUM, DETAIL) == CMD_NO_ERROR)
 
@@ -24,6 +25,7 @@ extern uint8_t g_WirelessControlFlag;
  * @param vars: 变量参数
  * @param count: 变量数量
  * @return 命令执行结果
+  * @param  packet packet 数据指针
  */
 static uint16_t CMD_Beep(uint8_t comX, CmdStringDataPacket_T *packet)
 {
@@ -51,6 +53,7 @@ static uint16_t CMD_Beep(uint8_t comX, CmdStringDataPacket_T *packet)
  * @param vars: 变量参数
  * @param count: 变量数量
  * @return 命令执行结果
+  * @param  packet packet 数据指针
  */
 static uint16_t CMD_RTC(uint8_t comX, CmdStringDataPacket_T *packet)
 {
@@ -90,6 +93,7 @@ static uint16_t CMD_RTC(uint8_t comX, CmdStringDataPacket_T *packet)
  * @param vars: 变量参数
  * @param count: 变量数量
  * @return 命令执行结果
+  * @param  packet packet 数据指针
  */
 static uint16_t CMD_SetKey(uint8_t comX, CmdStringDataPacket_T *packet)
 {
@@ -159,6 +163,7 @@ static uint16_t CMD_SetKey(uint8_t comX, CmdStringDataPacket_T *packet)
  * @param vars: 变量参数
  * @param count: 变量数量
  * @return 命令执行结果
+  * @param  packet packet 数据指针
  */
 static uint16_t CMD_GetMemory(uint8_t comX, CmdStringDataPacket_T *packet)
 {
@@ -181,6 +186,7 @@ static uint16_t CMD_GetMemory(uint8_t comX, CmdStringDataPacket_T *packet)
  * @param vars: 变量参数
  * @param count: 变量数量
  * @return 命令执行结果
+  * @param  packet packet 数据指针
  */
 static uint16_t CMD_Mode(uint8_t comX, CmdStringDataPacket_T *packet)
 {
@@ -221,6 +227,7 @@ static uint16_t CMD_Mode(uint8_t comX, CmdStringDataPacket_T *packet)
  * @param vars: 变量参数
  * @param count: 变量数量
  * @return 命令执行结果
+  * @param  packet packet 数据指针
  */
 static uint16_t CMD_Show(uint8_t comX, CmdStringDataPacket_T *packet)
 {
@@ -280,6 +287,7 @@ static uint16_t CMD_Show(uint8_t comX, CmdStringDataPacket_T *packet)
  * @param vars: 变量参数
  * @param count: 变量数量
  * @return 命令执行结果
+  * @param  packet packet 数据指针
  */
 static uint16_t CMD_Remote(uint8_t comX, CmdStringDataPacket_T *packet)
 {
@@ -316,6 +324,7 @@ static uint16_t CMD_Remote(uint8_t comX, CmdStringDataPacket_T *packet)
  * @param vars: 变量参数
  * @param count: 变量数量
  * @return 命令执行结果
+  * @param  packet packet 数据指针
  */
 static uint16_t CMD_Stop(uint8_t comX, CmdStringDataPacket_T *packet)
 {
@@ -529,6 +538,7 @@ static uint16_t CMD_Set(uint8_t comX, CmdStringDataPacket_T *packet)
  * @param vars: 变量参数
  * @param count: 变量数量
  * @return 命令执行结果
+  * @param  packet packet 数据指针
  */
 static uint16_t CMD_Receive(uint8_t comX, CmdStringDataPacket_T *packet)
 {
@@ -590,6 +600,7 @@ static uint16_t CMD_Receive(uint8_t comX, CmdStringDataPacket_T *packet)
  * @param vars: 变量参数
  * @param count: 变量数量
  * @return 命令执行结果
+  * @param  packet packet 数据指针
  */
 static uint16_t CMD_Send(uint8_t comX, CmdStringDataPacket_T *packet)
 {
@@ -666,6 +677,7 @@ static uint16_t CMD_TaskInfo(uint8_t comX, CmdStringDataPacket_T *packet)
  * @param vars: 变量参数
  * @param count: 变量数量
  * @return 命令执行结果
+  * @param  packet packet 数据指针
  */
 static uint16_t CMD_Reboot(uint8_t comX, CmdStringDataPacket_T *packet)
 {
@@ -681,6 +693,7 @@ static uint16_t CMD_Reboot(uint8_t comX, CmdStringDataPacket_T *packet)
  * @param vars: 变量参数
  * @param count: 变量数量
  * @return 命令执行结果
+  * @param  packet packet 数据指针
  */
 static uint16_t CMD_ImuResetOrientation(uint8_t comX, CmdStringDataPacket_T *packet)
 {
@@ -1307,6 +1320,7 @@ static uint16_t Cmd_FileLs(uint8_t comX, CmdStringDataPacket_T *packet)
  * @param vars: 变量参数
  * @param count: 变量数量
  * @return 命令执行结果
+  * @param  packet packet 数据指针
  */
 static uint16_t CMD_SetConditionCancelFlag(uint8_t comX, CmdStringDataPacket_T *packet)
 {
@@ -1317,6 +1331,9 @@ static uint16_t CMD_SetConditionCancelFlag(uint8_t comX, CmdStringDataPacket_T *
 
 /**
  * @brief 初始化字符串命令
+  * @param  comX 串口编号
+  * @param  packet packet 数据指针
+  * @return 返回状态码，0 表示成功
  */
 static uint16_t CMD_Storage(uint8_t comX, CmdStringDataPacket_T *packet)
 {
@@ -1326,12 +1343,22 @@ static uint16_t CMD_Storage(uint8_t comX, CmdStringDataPacket_T *packet)
     return Storage_Command(comX, packet->varList[0].string, path) ? CMD_NO_ERROR : CMD_ERROR_PARAMENER_FORMAT;
 }
 
+/**
+ * @brief  CMD对数处理
+ * @param  port 端口
+ * @param  packet packet 数据指针
+ * @return 返回状态码，0 表示成功
+ */
 static uint16_t CMD_Log(uint8_t port, CmdStringDataPacket_T *packet)
 {
     if (packet->varList[0].type != CMD_STR_VAR_STRING) return CMD_ERROR_PARAMENER_FORMAT;
     return Log_Command(port, packet->varList[0].string) ? CMD_NO_ERROR : CMD_ERROR_PARAMENER_FORMAT;
 }
 
+/**
+ * @brief  初始化CMD字符串Proc
+ * @return 无返回值
+ */
 void CMD_StringProcInit(void)
 {
     CMD_StrBaseInit();

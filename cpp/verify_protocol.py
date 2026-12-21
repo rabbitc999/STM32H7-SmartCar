@@ -10,6 +10,7 @@ args=parser.parse_args()
 EXE=args.executable
 CMD = [str(EXE), '--config', str(ROOT / 'config.json')]
 def run(payload):
+    """运行"""
     p = subprocess.run(CMD, input=payload, capture_output=True, timeout=20)
     assert p.returncode == 0, p.stderr.decode(errors='replace')
     assert p.stderr == b'', p.stderr
@@ -45,6 +46,7 @@ print('PASS: MCP JSON lines, framing, UTF-8, notifications, invalid inputs and r
 registered = {tool['name']: tool for tool in responses[1]['result']['tools']}
 assert {'uart_transact','can_transact','i2c_transact','spi_transact','rtt_read'} <= registered.keys()
 def call_tool(name, arguments):
+    """call tool"""
     request = {'jsonrpc':'2.0','id':101,'method':'tools/call','params':{'name':name,'arguments':arguments}}
     response = json.loads(run(json.dumps(request).encode()+b'\n'))['result']
     return response, json.loads(response['content'][0]['text'])
@@ -87,11 +89,13 @@ spec.loader.exec_module(reference)
 adapter = reference.H7ToolHidModbusAdapter({})
 captured = {}
 def capture(script, label, begin_marker, end_marker):
+    """捕获"""
     captured['script'] = script.decode('ascii')
     return {'result':{'raw':''}}
 adapter._run_lua_script = capture
 
 def normalize(script):
+    """normalize"""
     script = '\n'.join(line.strip() for line in script.splitlines() if line.strip())
     return re.sub(r'0x0*([0-9A-Fa-f]+)',lambda match:'0x'+match[1].upper(),script)
 comparisons = [

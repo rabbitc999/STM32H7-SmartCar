@@ -24,6 +24,9 @@ extern "C" {
 #define ESP8266_PROTOCOL_MQTT   "MQTT"
 #define ESP8266_PROTOCOL_SSL    "SSL"
 
+/**
+  * @brief  Esp8266State类型定义
+  */
 typedef enum __Esp8266State_T
 {
     ESP8266_STATE_RESET,
@@ -50,6 +53,9 @@ typedef enum __Esp8266State_T
     ESP8266_STATE_COMPLETE,
 } Esp8266State_T;
 
+/**
+  * @brief  ESP8266类型定义
+  */
 typedef struct __ESP8266_T
 {
     char wifiSsid[32];         /* WiFi名称 */
@@ -66,14 +72,51 @@ typedef struct __ESP8266_T
     Esp8266State_T State;      /* 当前状态 */
 } ESP8266_T;
 
+/**
+  * @brief  设置WiFi连接参数
+  * @param  ssid WiFi名称
+  * @param  password WiFi密码
+  * @return 无返回值
+  */
 void ESP8266_SetWifiConfig(const char *ssid, const char *password);
+/**
+  * @brief  设置TCP配置
+  * @param  serverIp 服务器IP
+  * @param  serverPort 服务器端口
+  * @return 无返回值
+  */
 void ESP8266_SetTcpConfig(const char *serverIp, const char *serverPort);
+/**
+  * @brief  设置UDP配置
+  * @param  serverIp 服务器IP
+  * @param  serverPort 服务器端口
+  * @param  localPort 本地端口
+  * @return 无返回值
+  */
 void ESP8266_SetUdpConfig(const char *serverIp, const char *serverPort, const char *localPort);
 void ESP8266_SetMqttConfig(const char *serverIp, const char *serverPort, 
                           const char *clientId, const char *user, const char *password);
+/**
+  * @brief  设置SSL配置
+  * @param  serverIp 服务器IP
+  * @param  serverPort 服务器端口
+  * @return 无返回值
+  */
 void ESP8266_SetSslConfig(const char *serverIp, const char *serverPort);
+/**
+  * @brief  ESP8266状态机处理
+  * @return 无返回值
+  */
 void ESP8266_StateMachine(void);
+/**
+  * @brief  检查初始化是否完成
+  * @return 返回处理结果
+  */
 uint8_t ESP8266_IsInitComplete(void);
+/**
+  * @brief  初始化ESP8266模块GPIO状态
+  * @return 无返回值
+  */
 void ESP8266_Init(void);
     
 #ifdef __cplusplus

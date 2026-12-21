@@ -42,6 +42,7 @@ void KeySM_Init(KeySM_T *sm, uint8_t (*inputFunc)(void))
   * @brief  按键状态机处理函数
   * @param  sm 指向按键状态机的指针
   * @note   处理所有按键的状态机逻辑，应在主循环中定期调用
+  * @return 无返回值
   */
 void KeySM_Process(KeySM_T *sm)
 {
@@ -318,6 +319,7 @@ void KeySM_SetIdleCallback(KeySM_T *sm, void (*callback)(void))
   * @brief  设置连击功能使能
   * @param  sm 指向按键状态机的指针
   * @param  enable 使能标志（1-使能，0-禁用）
+  * @return 无返回值
   */
 void KeySM_SetRepeatEnable(KeySM_T *sm, uint8_t enable)
 {
@@ -331,6 +333,7 @@ void KeySM_SetRepeatEnable(KeySM_T *sm, uint8_t enable)
   * @brief  设置双击功能使能
   * @param  sm 指向按键状态机的指针
   * @param  enable 使能标志（1-使能，0-禁用）
+  * @return 无返回值
   */
 void KeySM_SetDoubleEnable(KeySM_T *sm, uint8_t enable)
 {
@@ -344,6 +347,7 @@ void KeySM_SetDoubleEnable(KeySM_T *sm, uint8_t enable)
   * @brief  检测按键单击事件
   * @param  sm 指向按键状态机的指针
   * @retval 1-检测到单击事件，0-未检测到
+  * @return 1-检测到单击事件，0-未检测到
   */
 uint8_t KeySM_IsClicked(KeySM_T *sm)
 {
@@ -360,6 +364,7 @@ uint8_t KeySM_IsClicked(KeySM_T *sm)
   * @brief  检测按键双击事件
   * @param  sm 指向按键状态机的指针
   * @retval 1-检测到双击事件，0-未检测到
+  * @return 1-检测到双击事件，0-未检测到
   */
 uint8_t KeySM_IsDoubleClicked(KeySM_T *sm)
 {
@@ -376,6 +381,7 @@ uint8_t KeySM_IsDoubleClicked(KeySM_T *sm)
   * @brief  检测按键长按事件
   * @param  sm 指向按键状态机的指针
   * @retval 1-检测到长按事件，0-未检测到
+  * @return 1-检测到长按事件，0-未检测到
   */
 uint8_t KeySM_IsLongPressed(KeySM_T *sm)
 {
@@ -392,6 +398,7 @@ uint8_t KeySM_IsLongPressed(KeySM_T *sm)
   * @brief  检测按键连击事件
   * @param  sm 指向按键状态机的指针
   * @retval 1-检测到连击事件，0-未检测到
+  * @return 1-检测到连击事件，0-未检测到
   */
 uint8_t KeySM_IsRepeated(KeySM_T *sm)
 {
@@ -409,6 +416,7 @@ uint8_t KeySM_IsRepeated(KeySM_T *sm)
   * @param  sm 指向按键状态机的指针
   * @param  event 事件类型
   * @retval 1-检测到指定事件，0-未检测到
+  * @return 1-检测到指定事件，0-未检测到
   */
 uint8_t KeySM_HasEvent(KeySM_T *sm, KeyEvent_T event)
 {
@@ -425,6 +433,7 @@ uint8_t KeySM_HasEvent(KeySM_T *sm, KeyEvent_T event)
   * @brief  检测按键是否具有事件
   * @param  sm 指向按键状态机的指针
   * @retval 1-检测到指定事件，0-未检测到
+  * @return 1-检测到指定事件，0-未检测到
   */
 uint8_t KeySM_IsAction(KeySM_T *sm)
 {
@@ -438,6 +447,7 @@ uint8_t KeySM_IsAction(KeySM_T *sm)
   * @brief  清除按键特定事件
   * @param  sm 指向按键状态机的指针
   * @param  event 要清除的事件类型
+  * @return 无返回值
   */
 void KeySM_ClearEvent(KeySM_T *sm, KeyEvent_T event)
 {
@@ -450,6 +460,7 @@ void KeySM_ClearEvent(KeySM_T *sm, KeyEvent_T event)
 /**
   * @brief  重置按键状态机为初始状态
   * @param  sm 指向按键状态机的指针
+  * @return 无返回值
   */
 void KeySM_ResetState(KeySM_T *sm)
 {
@@ -465,6 +476,7 @@ void KeySM_ResetState(KeySM_T *sm)
   * @param  sm 指向按键状态机的指针
   * @param  event 要设置的事件类型
   * @note   常用于虚拟按键的事件触发，与KeySM_ClearEvent功能相反
+  * @return 无返回值
   */
 void KeySM_SetEvent(KeySM_T *sm, KeyEvent_T event)
 {

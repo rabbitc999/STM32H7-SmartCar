@@ -326,6 +326,7 @@ static uint8_t s_UartRxBuffer[UART_BUFFER_SIZE];
   * @brief  根据串口号查找对应的控制块结构体
   * @param  comX 目标串口号
   * @retval 返回对应的串口控制块指针，若找不到返回NULL
+  * @return 返回对应的串口控制块指针，若找不到返回NULL
   */
 UartBlock_T *UART_FindBlockByPort(UartPort_T comX)
 {
@@ -378,6 +379,7 @@ UartBlock_T *UART_FindBlockByPort(UartPort_T comX)
 /**
   * @brief  串口接收数据
   * @param  block 串口控制块指针
+  * @return 无返回值
   */
 static void UART_ReceiveToIdle(UartBlock_T *block)
 {
@@ -407,6 +409,7 @@ static void UART_ReceiveToIdle(UartBlock_T *block)
   * 2. 设置前会自动读取当前UART的预分频器(Prescaler)配置
   * 3. 函数内部会自动禁用/启用UART，无需外部操作
   * 4. 波特率设置期间UART无法收发数据，建议在空闲时调用
+  * @return 无返回值
   */
 void UART_SetBaudRate(UartPort_T comX, uint32_t newBaud)
 {
@@ -451,6 +454,7 @@ void UART_SetBaudRate(UartPort_T comX, uint32_t newBaud)
   * 3. 非法的校验位参数会被忽略，保持原有配置
   * 4. 校验位更改期间UART无法收发数据
   * 5. 启用校验位后，数据位会自动调整为7位，无校验时为8位(硬件默认)
+  * @return 无返回值
   */
 void UART_SetParity(UartPort_T comX, uint32_t parity)
 {
@@ -485,6 +489,7 @@ void UART_SetParity(UartPort_T comX, uint32_t parity)
   * 3. 非法的停止位参数会被忽略，保持原有配置
   * 4. 停止位更改期间UART无法收发数据
   * 5. 0.5/1.5位停止位仅在USART工作在智能卡模式下有效(常规串口不推荐使用)
+  * @return 无返回值
   */
 void UART_SetStopBits(UartPort_T comX, uint32_t stopBits)
 {
@@ -514,6 +519,7 @@ void UART_SetStopBits(UartPort_T comX, uint32_t stopBits)
   * @brief  根据串口外设地址查找对应的控制块结构体
   * @param  usartX 目标串口外设地址
   * @retval 返回对应的串口控制块指针，若找不到返回NULL
+  * @return 返回对应的串口控制块指针，若找不到返回NULL
   */
 static UartBlock_T *UART_FindBlockByDevice(USART_TypeDef *usartX)
 {
@@ -619,6 +625,7 @@ void UART_SetTransmitFinishCallback(UartPort_T comX, void (*finishCallback)(Uart
   * @param  comX 目标串口号
   * @param  array 待发送数组指针
   * @param  size 数据大小(字节)
+  * @return 无返回值
   */
 void UART_SendArray(UartPort_T comX, uint8_t *array, uint16_t size)
 {
@@ -669,6 +676,7 @@ void UART_SendArray(UartPort_T comX, uint8_t *array, uint16_t size)
   * @param  comX 目标串口号
   * @param  string 待发送的C字符串(以'\0'结尾)
   * @note   自动计算字符串长度(不包含终止符)
+  * @return 无返回值
   */
 void UART_SendString(UartPort_T comX, const char *string)
 {
@@ -680,6 +688,7 @@ void UART_SendString(UartPort_T comX, const char *string)
   * @brief  格式化输出（类似printf）
   * @param  comX 目标串口号
   * @param  format 格式化字符串
+  * @return 无返回值
   */
 void UART_Printf(UartPort_T comX, const char *format, ...)
 {
@@ -699,6 +708,7 @@ void UART_Printf(UartPort_T comX, const char *format, ...)
   * @param  comX 目标串口号
   * @param  array 待发送数组指针
   * @param  size 数据大小(字节)
+  * @return 无返回值
   */
 void UART_SendArrayImm(UartPort_T comX, uint8_t *array, uint16_t size)
 {
@@ -726,6 +736,7 @@ void UART_SendArrayImm(UartPort_T comX, uint8_t *array, uint16_t size)
   * @param  comX 目标串口号
   * @param  string 待发送的C字符串(以'\0'结尾)
   * @note   自动计算字符串长度(不包含终止符)
+  * @return 无返回值
   */
 void UART_SendStringImm(UartPort_T comX, const char *string)
 {
@@ -737,6 +748,7 @@ void UART_SendStringImm(UartPort_T comX, const char *string)
   * @brief  格式化输出（立即发送，不使用缓冲区）
   * @param  comX 目标串口号
   * @param  format 格式化字符串
+  * @return 无返回值
   */
 void UART_PrintfImm(UartPort_T comX, const char *format, ...)
 {
@@ -756,6 +768,7 @@ void UART_PrintfImm(UartPort_T comX, const char *format, ...)
   * @param  comX 目标串口号
   * @param  format 格式化字符串
   * @param  arg 可变参数列表
+  * @return 无返回值
   */
 void UART_VaListPrintf(UartPort_T comX, const char *format, va_list arg)
 {
@@ -770,6 +783,7 @@ void UART_VaListPrintf(UartPort_T comX, const char *format, va_list arg)
 /**
   * @brief  清空指定串口的接收FIFO
   * @param  comX 目标串口号
+  * @return 无返回值
   */
 void UART_ClearRxFIFO(UartPort_T comX)
 {
@@ -783,6 +797,7 @@ void UART_ClearRxFIFO(UartPort_T comX)
 /**
   * @brief  清空指定串口的发送FIFO
   * @param  comX 目标串口号
+  * @return 无返回值
   */
 void UART_ClearTxFIFO(UartPort_T comX)
 {
@@ -798,6 +813,7 @@ void UART_ClearTxFIFO(UartPort_T comX)
   * @brief  处理发送的数据
   * @param  comX 目标串口号
   * @retval 发送状态
+  * @return 发送状态
   */
 UartTxState_T UART_ProcessTx(UartPort_T comX)
 {
@@ -869,6 +885,7 @@ UartTxState_T UART_ProcessTx(UartPort_T comX)
   * @brief  处理接收的数据
   * @param  comX 目标串口号
   * @retval 接收状态
+  * @return 接收状态
   */
 UartRxState_T UART_ProcessRx(UartPort_T comX)
 {
@@ -906,6 +923,7 @@ UartRxState_T UART_ProcessRx(UartPort_T comX)
   * @param  array 待查找的字节数组指针
   * @param  size 数组长度
   * @retval 1表示已收到，0表示未收到
+  * @return 1表示已收到，0表示未收到
   */
 uint8_t UART_IsReceivedArray(UartPort_T comX, uint8_t *array, uint16_t size)
 {
@@ -922,6 +940,7 @@ uint8_t UART_IsReceivedArray(UartPort_T comX, uint8_t *array, uint16_t size)
   * @param  comX 目标串口号
   * @param  string 待查找的C字符串
   * @retval 1表示已收到，0表示未收到
+  * @return 1表示已收到，0表示未收到
   */
 uint8_t UART_IsReceivedString(UartPort_T comX, const char *string)
 {
@@ -932,6 +951,7 @@ uint8_t UART_IsReceivedString(UartPort_T comX, const char *string)
 /**
   * @brief  串口基础初始化函数
   * @param  comX 目标串口号
+  * @return 无返回值
   */
 void UART_BaseInit(UartPort_T comX)
 {
@@ -1055,6 +1075,7 @@ void UART_BaseInit(UartPort_T comX)
 
 /**
   * @brief  初始化所有串口
+  * @return 无返回值
   */
 void UART_Init(void)
 {
@@ -1131,6 +1152,10 @@ void UART_Init(void)
   * @brief  接收事件回调函数(在使用高级接收服务后调用的Rx事件通知)
   * @param  huart UART句柄
   * @param  size 应用接收缓冲区中可用的数据量
+  * @param  block 参数说明
+  * @param  offset 参数说明
+  * @param  length 参数说明
+  * @return 无返回值
   */
 static void UART_PublishRx(UartBlock_T *block, uint32_t offset, uint32_t length)
 {
@@ -1154,6 +1179,12 @@ static void UART_PublishRx(UartBlock_T *block, uint32_t offset, uint32_t length)
     }
 }
 
+/**
+  * @brief  HALUARTExRxEventCallback（HAL_UARTEx_RxEventCallback）
+  * @param  huart 参数说明
+  * @param  size 参数说明
+  * @return 无返回值
+  */
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t size)
 {
     UartBlock_T *block = UART_FindBlockByDevice(huart->Instance);
@@ -1193,6 +1224,7 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t size)
 /**
   * @brief  发送事件回调函数(在使用发送服务后调用的Tx事件通知)
   * @param  huart UART句柄
+  * @return 无返回值
   */
 void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
 {
@@ -1206,6 +1238,7 @@ void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
 /**
   * @brief  事件错误回调函数
   * @param  huart UART句柄
+  * @return 无返回值
   */
 void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 {
@@ -1224,6 +1257,7 @@ void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 /**
   * @brief  清空标志位
   * @param  huart UART句柄
+  * @return 无返回值
   */
 void UART_ClearFlagIrq(UART_HandleTypeDef *huart)
 {
@@ -1234,6 +1268,7 @@ void UART_ClearFlagIrq(UART_HandleTypeDef *huart)
 #if defined(UART1_ENABLE) && UART1_ENABLE != 0
 /**
   * @brief  USART1全局中断处理函数
+  * @return 无返回值
   */
 void USART1_IRQHandler(void)
 {
@@ -1243,6 +1278,7 @@ void USART1_IRQHandler(void)
 
 /**
   * @brief  DMA1_Stream0全局中断处理函数
+  * @return 无返回值
   */
 void DMA1_Stream0_IRQHandler(void)
 {
@@ -1253,6 +1289,7 @@ void DMA1_Stream0_IRQHandler(void)
 #if defined(UART2_ENABLE) && UART2_ENABLE != 0
 /**
   * @brief  USART2全局中断处理函数
+  * @return 无返回值
   */
 void USART2_IRQHandler(void)
 {
@@ -1262,6 +1299,7 @@ void USART2_IRQHandler(void)
 
 /**
   * @brief  DMA1_Stream1全局中断处理函数
+  * @return 无返回值
   */
 void DMA1_Stream1_IRQHandler(void)
 {
@@ -1272,6 +1310,7 @@ void DMA1_Stream1_IRQHandler(void)
 #if defined(UART3_ENABLE) && UART3_ENABLE != 0
 /**
   * @brief  USART3全局中断处理函数
+  * @return 无返回值
   */
 void USART3_IRQHandler(void)
 {
@@ -1281,6 +1320,7 @@ void USART3_IRQHandler(void)
 
 /**
   * @brief  DMA1_Stream2全局中断处理函数
+  * @return 无返回值
   */
 void DMA1_Stream2_IRQHandler(void)
 {
@@ -1291,6 +1331,7 @@ void DMA1_Stream2_IRQHandler(void)
 #if defined(UART4_ENABLE) && UART4_ENABLE != 0
 /**
   * @brief  UART4全局中断处理函数
+  * @return 无返回值
   */
 void UART4_IRQHandler(void)
 {
@@ -1300,6 +1341,7 @@ void UART4_IRQHandler(void)
 
 /**
   * @brief  DMA1_Stream3全局中断处理函数
+  * @return 无返回值
   */
 void DMA1_Stream3_IRQHandler(void)
 {
@@ -1310,6 +1352,7 @@ void DMA1_Stream3_IRQHandler(void)
 #if defined(UART5_ENABLE) && UART5_ENABLE != 0
 /**
   * @brief  UART5全局中断处理函数
+  * @return 无返回值
   */
 void UART5_IRQHandler(void)
 {
@@ -1319,6 +1362,7 @@ void UART5_IRQHandler(void)
 
 /**
   * @brief  DMA1_Stream4全局中断处理函数
+  * @return 无返回值
   */
 void DMA1_Stream4_IRQHandler(void)
 {
@@ -1329,6 +1373,7 @@ void DMA1_Stream4_IRQHandler(void)
 #if defined(UART6_ENABLE) && UART6_ENABLE != 0
 /**
   * @brief  USART6全局中断处理函数
+  * @return 无返回值
   */
 void USART6_IRQHandler(void)
 {
@@ -1340,6 +1385,7 @@ void USART6_IRQHandler(void)
 #if defined(UART7_ENABLE) && UART7_ENABLE != 0
 /**
   * @brief  UART7全局中断处理函数
+  * @return 无返回值
   */
 void UART7_IRQHandler(void)
 {
@@ -1350,11 +1396,19 @@ void UART7_IRQHandler(void)
 
 /**
   * @brief   接收完成回调函数
+  * @param  comX 参数说明
+  * @param  buffer 参数说明
+  * @param  length 参数说明
+  * @return 返回处理结果
   */
 __WEAK void UART_RxCpltCallback(UartPort_T comX, uint8_t *buffer, uint32_t length)
 {
 }
 #if defined(UART1_ENABLE) && UART1_ENABLE != 0
+/**
+  * @brief  DMA1Stream5IRQHandler（DMA1_Stream5_IRQHandler）
+  * @return 无返回值
+  */
 void DMA1_Stream5_IRQHandler(void)
 {
     HAL_DMA_IRQHandler(&s_Uart1Block.TxDMA_IRQnHandle);
@@ -1362,6 +1416,10 @@ void DMA1_Stream5_IRQHandler(void)
 #endif
 
 #if defined(UART2_ENABLE) && UART2_ENABLE != 0
+/**
+  * @brief  DMA1Stream6IRQHandler（DMA1_Stream6_IRQHandler）
+  * @return 无返回值
+  */
 void DMA1_Stream6_IRQHandler(void)
 {
     HAL_DMA_IRQHandler(&s_Uart2Block.TxDMA_IRQnHandle);
@@ -1369,6 +1427,10 @@ void DMA1_Stream6_IRQHandler(void)
 #endif
 
 #if defined(UART3_ENABLE) && UART3_ENABLE != 0
+/**
+  * @brief  DMA1Stream7IRQHandler（DMA1_Stream7_IRQHandler）
+  * @return 无返回值
+  */
 void DMA1_Stream7_IRQHandler(void)
 {
     HAL_DMA_IRQHandler(&s_Uart3Block.TxDMA_IRQnHandle);
@@ -1376,6 +1438,10 @@ void DMA1_Stream7_IRQHandler(void)
 #endif
 
 #if defined(UART4_ENABLE) && UART4_ENABLE != 0
+/**
+  * @brief  DMA2Stream1IRQHandler（DMA2_Stream1_IRQHandler）
+  * @return 无返回值
+  */
 void DMA2_Stream1_IRQHandler(void)
 {
     HAL_DMA_IRQHandler(&s_Uart4Block.TxDMA_IRQnHandle);
@@ -1383,6 +1449,10 @@ void DMA2_Stream1_IRQHandler(void)
 #endif
 
 #if defined(UART5_ENABLE) && UART5_ENABLE != 0
+/**
+  * @brief  DMA2Stream2IRQHandler（DMA2_Stream2_IRQHandler）
+  * @return 无返回值
+  */
 void DMA2_Stream2_IRQHandler(void)
 {
     HAL_DMA_IRQHandler(&s_Uart5Block.TxDMA_IRQnHandle);
@@ -1390,6 +1460,10 @@ void DMA2_Stream2_IRQHandler(void)
 #endif
 
 #if defined(UART6_ENABLE) && UART6_ENABLE != 0
+/**
+  * @brief  DMA2Stream3IRQHandler（DMA2_Stream3_IRQHandler）
+  * @return 无返回值
+  */
 void DMA2_Stream3_IRQHandler(void)
 {
     HAL_DMA_IRQHandler(&s_Uart6Block.RxDMA_IRQnHandle);
@@ -1397,6 +1471,10 @@ void DMA2_Stream3_IRQHandler(void)
 #endif
 
 #if defined(UART7_ENABLE) && UART7_ENABLE != 0
+/**
+  * @brief  DMA2Stream4IRQHandler（DMA2_Stream4_IRQHandler）
+  * @return 无返回值
+  */
 void DMA2_Stream4_IRQHandler(void)
 {
     HAL_DMA_IRQHandler(&s_Uart7Block.RxDMA_IRQnHandle);

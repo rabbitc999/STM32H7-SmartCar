@@ -34,6 +34,14 @@ static uint32_t *s_LCD_VRAM = NULL;
 static uint32_t *s_OLED_VRAM = NULL;
 extern SemaphoreHandle_t xGuiMutex;
 
+/**
+ * @brief  绘制点Adapter
+ * @param  deviceInfo 设备信息指针
+ * @param  x X 坐标或输入值
+ * @param  y Y 坐标或输入值
+ * @param  color 颜色值
+ * @return 无返回值
+ */
 void GUI_OLED_DrawPointAdapter(GUI_DeviceInfo_T *deviceInfo, uint16_t x, uint16_t y, uint32_t color);
 
 /**
@@ -61,6 +69,7 @@ GUI_DeviceInfo_T g_OLED_DeviceInfo = {
   * @param  y 点的Y坐标
   * @param  color 点的颜色（32位RGB格式）
   * @note   调用底层LCD驱动的点绘制函数
+   * @return 无返回值
   */
 void GUI_OLED_DrawPointAdapter(GUI_DeviceInfo_T *deviceInfo, uint16_t x, uint16_t y, uint32_t color)
 {
@@ -96,6 +105,7 @@ void GUI_OLED_DrawPointAdapter(GUI_DeviceInfo_T *deviceInfo, uint16_t x, uint16_
   * @param  y 目标点Y坐标
   * @param  color 绘制颜色值
   * @note   将点绘制到内存图形缓冲区，自动进行边界检查
+   * @return 无返回值
   */
 void Screenshot_BufferDrawPoint(uint16_t x, uint16_t y, uint32_t color)
 {
@@ -132,6 +142,7 @@ void Screenshot_BufferDrawPoint(uint16_t x, uint16_t y, uint32_t color)
   * @param  Height 填充区域高度
   * @param  color 填充颜色值
   * @note   自动裁剪填充区域至缓冲区边界内
+   * @return 无返回值
   */
 void Screenshot_BufferFillColor(uint16_t x, uint16_t y, uint16_t Width, uint16_t Height, uint32_t color)
 {
@@ -154,6 +165,7 @@ void Screenshot_BufferFillColor(uint16_t x, uint16_t y, uint16_t Width, uint16_t
   * @param  Width 绘制区域宽度
   * @param  Height 绘制区域高度
   * @note   自动裁剪绘制区域至缓冲区边界内
+   * @return 无返回值
   */
 void Screenshot_BufferDrawBuffer(uint16_t x, uint16_t y, const uint8_t *buffer, uint16_t Width, uint16_t Height)
 {
@@ -172,6 +184,7 @@ void Screenshot_BufferDrawBuffer(uint16_t x, uint16_t y, const uint8_t *buffer, 
   * @brief  生成基于时间的文件名
   * @param  filename 输出文件名缓冲区
   * @param  size 缓冲区大小
+   * @return 无返回值
   */
 static void Screenshot_GenerateFilename(char *filename, uint32_t size)
 {
@@ -198,6 +211,7 @@ typedef struct tagTJE_WriteContext_T
   * @param  context 写入上下文指针
   * @param  data 待写入数据指针
   * @param  size 待写入数据大小
+   * @return 无返回值
   */
 static void TJE_WriteMemory(void *context, void *data, int size)
 {
@@ -219,6 +233,7 @@ static void TJE_WriteMemory(void *context, void *data, int size)
   * @param  selected 选择的屏幕输出
   * @retval 0 转换失败
   * @retval 非零值 转换成功，返回写入文件的大小
+   * @return 返回状态码，0 表示成功
   */
 uint32_t Screenshot_Run(char *filename, uint32_t filenameSize, uint8_t selected)
 {

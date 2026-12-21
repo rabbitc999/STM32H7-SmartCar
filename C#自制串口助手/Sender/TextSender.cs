@@ -11,6 +11,10 @@ namespace SerialControlApp.Sender
     {
         private readonly Encoding CurrentEncoding;
 
+        /// <summary>
+        /// 构造函数，指定文本编码，未指定时默认使用 UTF-8
+        /// </summary>
+        /// <param name="encoding">文本编码，为 null 时使用 UTF-8</param>
         public TextSender(Encoding encoding = null)
         {
             CurrentEncoding = encoding ?? Encoding.UTF8;

@@ -2,6 +2,7 @@
 #include "expression_parse.h"
 
 // 静态节点池
+// 语法树节点从静态池分配，避免嵌入式环境频繁进行堆分配
 static Node_T g_NodePool[EXPR_MAX_SYNTAX_NODES];
 static uint32_t g_NodeCount = 0;
 
@@ -9,6 +10,7 @@ static uint32_t g_NodeCount = 0;
  * @brief 初始化解析器
  * @param parser 指向解析器结构体的指针
  * @param input 要解析的表达式字符串
+  * @return 无返回值
  */
 void Expr_InitParser(Parser_T *parser, const char *input)
 {
@@ -26,6 +28,7 @@ void Expr_InitParser(Parser_T *parser, const char *input)
 /**
  * @brief 获取下一个词法单元
  * @param parser 指向解析器结构体的指针
+  * @return 无返回值
  */
 static void Expr_NextToken(Parser_T *parser)
 {
@@ -41,6 +44,7 @@ static void Expr_NextToken(Parser_T *parser)
     if (input[pos] == '\0')
     {
         parser->currentToken.type = EXPR_TOKEN_EOF;
+        // 记录词法位置，解析失败时可直接定位到表达式中的字符下标
         parser->currentToken.position = pos;
         return;
     }
@@ -74,6 +78,7 @@ static void Expr_NextToken(Parser_T *parser)
         parser->position = pos + 2;
         return;
     }
+    // := 是触发表达式的赋值运算符，必须先于单字符符号识别
     if (ch == ':' && input[pos + 1] == '=')
     {
         parser->currentToken.type = EXPR_TOKEN_ASSIGN;
@@ -243,6 +248,7 @@ uint8_t Expr_SetVariable(const char *Name, float value)
 
 /**
  * @brief 重置节点池
+  * @return 无返回值
  */
 void Expr_ResetNodePool(void)
 {
@@ -1505,6 +1511,12 @@ static FunctionType_T Expr_FindFunction(const char *Name, uint32_t length)
     for (uint32_t i = 0; i < FUNCTION_TABLE_SIZE; i++)
     {
         if (String_GetLength(g_FunctionTable[i].Name, EXPR_MAX_FUNCTION_LENGTH) == length
+/**
+ * @brief  不区分大小写比较字符串
+ * @param  Name 名称输出指针
+ * @param  Name 名称输出指针
+ * @return 返回&&类型结果
+ */
             && String_Compare(g_FunctionTable[i].Name, Name, length) == 0)
         {
             return g_FunctionTable[i].type;
@@ -1518,6 +1530,7 @@ static FunctionType_T Expr_FindFunction(const char *Name, uint32_t length)
  * @param parser 指向解析器结构体的指针
  * @param error 错误类型
  * @param msg 错误消息
+  * @return 无返回值
  */
 static void Expr_SetError(Parser_T *parser, ErrorType_T error, const char *msg)
 {

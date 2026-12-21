@@ -13,6 +13,7 @@
 
 /**
   * @brief  PCA9685³õÊ¼»¯º¯Êı£¨¸´Î»²¢ÉèÖÃ200Hz PWMÆµÂÊ£¬¹Ø±Õ¸÷Í¨µÀÊä³ö£©
+  * @return ÎŞ·µ»ØÖµ
   */
 void PCA9685_Init(void)
 {
@@ -70,6 +71,7 @@ void PCA9685_SetPWM(uint8_t num, uint32_t on, uint32_t off)  // num ±íÊ¾ PWM Í¨µ
 /**
   * @brief  PCA9685ÉèÖÃPWMÆµÂÊº¯Êı
   * @param  freq PWMÆµÂÊ£¬µ¥Î»ÎªºÕ×È
+  * @return ÎŞ·µ»ØÖµ
   */
 void PCA9685_SetFreq(float freq)
 {

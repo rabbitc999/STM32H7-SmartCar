@@ -37,7 +37,9 @@ static uint8_t s_ucWIT_DataBuff[WIT_DATA_BUFF_SIZE];
 static uint32_t s_uiWIT_DataCnt = 0, s_uiProtoclo = 0, s_uiReadRegIndex = 0;
 int16_t WIT_Reg[WIT_REGSIZE];
 
+// 寄存器写功能码，遵循维特智能模块协议
 #define WIT_FUNC_WR 0x06
+// 寄存器读功能码，遵循维特智能模块协议
 #define WIT_FUNC_RD 0x03
 
 static const uint8_t __auchCRCHi[256] = {
@@ -86,6 +88,7 @@ static const uint8_t __auchCRCLo[256] = {
   * @param  puchMsg 待校验数据指针
   * @param  usDataLen 待校验数据长度
   * @retval CRC16校验结果
+  * @return CRC16校验结果
   */
 static uint16_t __CRC16(uint8_t *puchMsg, uint16_t usDataLen)
 {
@@ -109,6 +112,7 @@ static uint16_t __CRC16(uint8_t *puchMsg, uint16_t usDataLen)
   * @param  data 待校验数据指针
   * @param  len 待校验数据长度
   * @retval 校验和结果
+  * @return 校验和结果
   */
 static uint8_t __CaliSum(uint8_t *data, uint32_t len)
 {
@@ -122,6 +126,7 @@ static uint8_t __CaliSum(uint8_t *data, uint32_t len)
   * @brief  串口发送函数注册
   * @param  Write_func 串口发送函数指针
   * @retval 0:成功;其他:失败
+  * @return 0:成功;其他:失败
   */
 int32_t WIT_SerialWriteRegister(SerialWrite Write_func)
 {
@@ -136,6 +141,7 @@ int32_t WIT_SerialWriteRegister(SerialWrite Write_func)
   * @param  p_data 数据指针
   * @param  uiLen 数据长度
   * @note   该函数用于处理接收到的数据，根据数据索引将数据存储
+  * @return 无返回值
   */
 static void CopeWIT_Data(uint8_t ucIndex, uint16_t *p_data, uint32_t uiLen)
 {
@@ -198,6 +204,7 @@ static void CopeWIT_Data(uint8_t ucIndex, uint16_t *p_data, uint32_t uiLen)
   * @brief  串口数据接收处理函数
   * @param  ucData 接收到的数据字节
   * @note   该函数用于处理串口接收到的数据，根据协议解析数据并调用数据处理函数
+  * @return 无返回值
   */
 void WIT_SerialDataIn(uint8_t ucData)
 {
@@ -275,6 +282,7 @@ void WIT_SerialDataIn(uint8_t ucData)
   * @param  write_func I2C写函数指针
   * @param  read_func I2C读函数指针
   * @retval 0:成功;其他:失败
+  * @return 0:成功;其他:失败
   */
 int32_t WIT_I2cFuncRegister(WIT_I2cWrite write_func, WIT_I2cRead read_func)
 {
@@ -289,6 +297,7 @@ int32_t WIT_I2cFuncRegister(WIT_I2cWrite write_func, WIT_I2cRead read_func)
   * @brief  CAN写函数注册
   * @param  Write_func CAN写函数指针
   * @retval 0:成功;其他:失败
+  * @return 0:成功;其他:失败
   */
 int32_t WIT_CanWriteRegister(WIT_CanWrite Write_func)
 {
@@ -302,6 +311,7 @@ int32_t WIT_CanWriteRegister(WIT_CanWrite Write_func)
   * @param  ucData 接收到的数据字节数组
   * @param  ucLen 数据长度
   * @note   该函数用于处理CAN接收到的数据，根据协议解析数据并调用数据处理函数
+  * @return 无返回值
   */
 void WIT_CanDataIn(uint8_t ucData[8], uint8_t ucLen)
 {
@@ -347,6 +357,7 @@ void WIT_CanDataIn(uint8_t ucData[8], uint8_t ucLen)
   * @brief  寄存器更新回调函数注册
   * @param  update_func 寄存器更新回调函数指针
   * @retval 0:成功;其他:失败
+  * @return 0:成功;其他:失败
   */
 int32_t WIT_RegisterCallBack(WIT_RegUpdateCb update_func)
 {
@@ -360,6 +371,7 @@ int32_t WIT_RegisterCallBack(WIT_RegUpdateCb update_func)
   * @param  uiReg 寄存器地址
   * @param  usData 写入的数据
   * @retval 0:成功;其他:失败
+  * @return 0:成功;其他:失败
   */
 int32_t WIT_WriteReg(uint32_t uiReg, uint16_t usData)
 {
@@ -423,6 +435,7 @@ int32_t WIT_WriteReg(uint32_t uiReg, uint16_t usData)
   * @param  uiReg 寄存器地址
   * @param  uiReadNum 读取寄存器数量
   * @retval 0:成功;其他:失败
+  * @return 0:成功;其他:失败
   */
 int32_t WIT_ReadReg(uint32_t uiReg, uint32_t uiReadNum)
 {
@@ -497,6 +510,7 @@ int32_t WIT_ReadReg(uint32_t uiReg, uint32_t uiReadNum)
   * @param  uiProtocol 通信协议类型
   * @param  ucAddr 设备地址
   * @retval 0:成功;其他:失败
+  * @return 0:成功;其他:失败
   */
 int32_t WIT_Init(uint32_t uiProtocol, uint8_t ucAddr)
 {
@@ -510,6 +524,7 @@ int32_t WIT_Init(uint32_t uiProtocol, uint8_t ucAddr)
 /**
   * @brief  反初始化函数
   * @note   该函数用于清除注册的函数指针和重置相关变量
+  * @return 无返回值
   */
 void WIT_DeInit(void)
 {
@@ -528,6 +543,7 @@ void WIT_DeInit(void)
   * @brief  延时函数注册
   * @param  delayms_func 延时函数指针
   * @retval 0:成功;其他:失败
+  * @return 0:成功;其他:失败
   */
 int32_t WIT_DelayMsRegister(WIT_DelaymsCb delayms_func)
 {
@@ -542,6 +558,7 @@ int32_t WIT_DelayMsRegister(WIT_DelaymsCb delayms_func)
   * @param  sMin 最小值
   * @param  sMax 最大值
   * @retval 1:在范围内;0:不在范围内
+  * @return 1:在范围内;0:不在范围内
   */
 static char CheckRange(short sTemp, short sMin, short sMax)
 {
@@ -555,6 +572,7 @@ static char CheckRange(short sTemp, short sMin, short sMax)
   * @brief  加速度计校准函数
   * @note   该函数用于启动加速度计的校准过程，要求设备水平放置，并发送相应的命令或设置寄存器以进入校准模式
   * @retval 0:成功;其他:失败
+  * @return 0:成功;其他:失败
   */
 int32_t WIT_StartAccCali(void)
 {
@@ -586,6 +604,7 @@ int32_t WIT_StartAccCali(void)
   * @brief  停止加速度计校准函数
   * @note   该函数用于停止加速度计的校准过程，发送相应的命令或设置寄存器以退出校准模式
   * @retval 0:成功;其他:失败
+  * @return 0:成功;其他:失败
   */
 int32_t WIT_StopAccCali(void)
 {
@@ -605,6 +624,7 @@ int32_t WIT_StopAccCali(void)
   * @brief  磁力计校准函数
   * @note   该函数用于启动磁力计的校准过程，要求设备水平放置，并发送相应的命令或设置寄存器以进入校准模式
   * @retval 0:成功;其他:失败
+  * @return 0:成功;其他:失败
   */
 int32_t WIT_StartMagCali(void)
 {
@@ -624,6 +644,7 @@ int32_t WIT_StartMagCali(void)
   * @brief  停止磁力计校准函数
   * @note   该函数用于停止磁力计的校准过程，发送相应的命令或设置寄存器以退出校准模式
   * @retval 0:成功;其他:失败
+  * @return 0:成功;其他:失败
   */
 int32_t WIT_StopMagCali(void)
 {
@@ -644,6 +665,7 @@ int32_t WIT_StopMagCali(void)
   * @param  uiBaudIndex 波特率索引，必须在指定范围内
   * @note   该函数用于设置串口通信的波特率，根据协议类型发送相应的命令或设置寄存器以更改波特率
   * @retval 0:成功;其他:失败
+  * @return 0:成功;其他:失败
   */
 int32_t WIT_SetUartBaud(int32_t uiBaudIndex)
 {
@@ -685,6 +707,7 @@ int32_t WIT_SetUartBaud(int32_t uiBaudIndex)
   * @param  uiBaudIndex 波特率索引，必须在指定范围内
   * @note   该函数用于设置CAN通信的波特率，根据协议类型发送相应的命令或设置寄存器以更改波特率
   * @retval 0:成功;其他:失败
+  * @return 0:成功;其他:失败
   */
 int32_t WIT_SetCanBaud(int32_t uiBaudIndex)
 {
@@ -709,6 +732,7 @@ int32_t WIT_SetCanBaud(int32_t uiBaudIndex)
   * @param  uiBaudWidth 带宽索引，必须在指定范围内
   * @note   该函数用于设置数据的带宽，根据协议类型发送相应的命令或设置寄存器以更改数据带宽
   * @retval 0:成功;其他:失败
+  * @return 0:成功;其他:失败
   */
 int32_t WIT_SetBandwidth(int32_t uiBaudWidth)
 {
@@ -731,6 +755,7 @@ int32_t WIT_SetBandwidth(int32_t uiBaudWidth)
   * @param  uiRate 输出频率索引，必须在指定范围内
   * @note   该函数用于设置数据的输出频率，根据协议类型发送相应的命令或设置寄存器以更改输出频率
   * @retval 0:成功;其他:失败
+  * @return 0:成功;其他:失败
   */
 int32_t WIT_SetOutputRate(int32_t uiRate)
 {
@@ -755,6 +780,7 @@ int32_t WIT_SetOutputRate(int32_t uiRate)
   * @param  uiRsw 内容索引，必须在指定范围内
   * @note   该函数用于设置数据的内容，根据协议类型发送相应的命令或设置寄存器以更改内容
   * @retval 0:成功;其他:失败
+  * @return 0:成功;其他:失败
   */
 int32_t WIT_SetContent(int32_t uiRsw)
 {
@@ -778,6 +804,7 @@ int32_t WIT_SetContent(int32_t uiRsw)
   * @brief  保存参数函数
   * @note   该函数用于保存当前的参数设置，发送相应的命令或设置寄存器以将参数保存到设备中
   * @retval 0:成功;其他:失败
+  * @return 0:成功;其他:失败
   */
 int32_t WIT_SaveParameter()
 {
@@ -797,6 +824,7 @@ int32_t WIT_SaveParameter()
   * @brief  恢复出厂设置函数
   * @note   该函数用于将设备恢复到出厂设置，发送相应的命令或设置寄存器以执行恢复操作
   * @retval 0:成功;其他:失败
+  * @return 0:成功;其他:失败
   */
 int32_t WIT_SetForReset()
 {
@@ -816,6 +844,7 @@ int32_t WIT_SetForReset()
   * @brief  参考角度校准函数
   * @note   该函数用于校准设备的参考角度，要求设备水平放置，并发送相应的命令或设置寄存器以进入参考角度校准模式
   * @retval 0:成功;其他:失败
+  * @return 0:成功;其他:失败
   */
 int32_t WIT_CaliRefAngle(void)
 {

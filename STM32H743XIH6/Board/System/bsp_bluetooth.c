@@ -13,6 +13,7 @@ static Bluetooth_T s_Bluetooth = {
   * @param  role 设备角色字符串 ("MASTER", "SLAVE", "LOOPBACK")
   * @param  baudrate 波特率数值
   * @note   传NULL（或0）的参数保持原配置不变
+  * @return 无返回值
   */
 void Bluetooth_SetConfig(char *Name, char *password, char *role, uint32_t baudrate)
 {
@@ -25,6 +26,7 @@ void Bluetooth_SetConfig(char *Name, char *password, char *role, uint32_t baudra
 /**
   * @brief  蓝牙状态机处理函数（通过AT命令依次完成初始化、名称、密码、角色及串口参数配置）
   * @note   需周期调用以推进各配置状态，配置完成后不再处理
+  * @return 无返回值
   */
 void Bluetooth_StateMachine(void)
 {
@@ -193,6 +195,7 @@ void Bluetooth_StateMachine(void)
 
 /**
   * @brief  初始化蓝牙模块GPIO（EN使能引脚、STATE状态引脚）并复位状态机
+  * @return 无返回值
   */
 void Bluetooth_Init(void)
 {
@@ -216,6 +219,7 @@ void Bluetooth_Init(void)
 /**
   * @brief  检查蓝牙初始化是否完成
   * @retval 1-初始化完成；0-未完成
+  * @return 1-初始化完成；0-未完成
   */
 uint8_t Bluetooth_IsInitComplete(void)
 {

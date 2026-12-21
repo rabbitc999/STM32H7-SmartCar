@@ -1,9 +1,30 @@
 #include "lidar_localization.h"
 #include <math.h>
 #include <string.h>
+/**
+ * @brief  把弧度角归一到 (-π, π] 区间
+ * @param  x X 坐标或输入值
+ * @param  f 滤波器指针
+ * @return 返回计算得到的浮点结果
+ */
 static float angle(float x) { return remainderf(x,6.28318530718f); }
+/**
+ * @brief  校验位姿三个分量是否均为有限值
+ * @param  p 位姿输出指针
+ * @return 返回状态码，0 表示成功
+ */
 static int finite_pose(const float *p) { return p&&isfinite(p[0])&&isfinite(p[1])&&isfinite(p[2]); }
+/**
+ * @brief  判断输入是否为有限正数
+ * @param  x X 坐标或输入值
+ * @return 返回状态码，0 表示成功
+ */
 static int positive(float x) { return isfinite(x)&&x>0; }
+/**
+ * @brief  校验配置项是否合法
+ * @param  c 配置指针
+ * @return 返回状态码，0 表示成功
+ */
 static int config_valid(const LidarLocConfig *c) {
     return c&&positive(c->correspondence_distance)&&positive(c->residual_limit)&&positive(c->huber_scale)&&
         positive(c->min_inlier_ratio)&&c->min_inlier_ratio<=1&&positive(c->max_rmse)&&
@@ -14,26 +35,53 @@ static int config_valid(const LidarLocConfig *c) {
         c->min_points>=6&&c->min_points<=LIDAR_LOC_MAX_POINTS&&c->iterations>0&&
         c->iterations<=LIDAR_LOC_MAX_ITERATIONS&&c->confirmations>0&&c->confirmations<=20;
 }
+/**
+ * @brief  将激光雷达定位恢复为默认配置
+ * @param  c 配置指针
+ * @return 无返回值
+ */
 void LidarLoc_DefaultConfig(LidarLocConfig *c) {
     if(!c)return;
     c->correspondence_distance=0.6f;c->residual_limit=0.25f;c->huber_scale=0.035f;
     c->min_inlier_ratio=0.6f;c->max_rmse=0.045f;c->normal_ratio=0.15f;c->min_geometry_ratio=0.03f;
     c->max_seed_translation=0.4f;c->max_seed_yaw=0.25f;
     c->temporal_translation_slack=0.08f;c->temporal_yaw_slack=0.05f;
+    // 11.345 为 3 自由度卡方分布的 95% 分位，作为新息门限
     c->max_update_translation=0.06f;c->max_update_yaw=0.035f;c->max_nis=11.345f;
     c->position_variance_floor=0.0004f;c->yaw_variance_floor=0.000076154f;
     c->min_points=40;c->iterations=LIDAR_LOC_MAX_ITERATIONS;c->confirmations=3;
 }
+/**
+ * @brief  初始化激光雷达定位
+ * @param  l 定位器指针
+ * @param  c 配置指针
+ * @return 无返回值
+ */
 void LidarLoc_Init(LidarLocalizer *l,const LidarLocConfig *c) {
     LidarLocConfig copy;
     if(!l)return;
     if(c)copy=*c;else LidarLoc_DefaultConfig(&copy);
     memset(l,0,sizeof(*l));l->config=copy;
 }
+/**
+ * @brief  读取参考点在指定坐标轴上的坐标
+ * @param  l 定位器指针
+ * @param  index 索引
+ * @param  axis axis 输入参数
+ * @return 返回计算得到的浮点结果
+ */
 static float coord(const LidarLocalizer *l,unsigned index,unsigned axis) {
     return axis?l->reference[index].y:l->reference[index].x;
 }
 /* Balanced implicit KD tree. Fixed memory; insertion-sort construction runs only on reference setup. */
+/**
+ * @brief  递归构建平衡 KD 树，按轴交替切分
+ * @param  l 定位器指针
+ * @param  start start 整数参数
+ * @param  end end 整数参数
+ * @param  depth depth 输入参数
+ * @return 无返回值
+ */
 static void build(LidarLocalizer *l,int start,int end,unsigned depth) {
     int i,j,mid;unsigned axis=depth%2;
     if(start>=end)return;
@@ -42,9 +90,24 @@ static void build(LidarLocalizer *l,int start,int end,unsigned depth) {
         while(j>=start&&coord(l,l->order[j],axis)>coord(l,value,axis)){l->order[j+1]=l->order[j];j--;}
         l->order[j+1]=value;
     }
+    // 按当前轴的中位数切分，保证左右子树点数均衡，从而限制最近邻搜索深度
     mid=(start+end)/2;build(l,start,mid-1,depth+1);build(l,mid+1,end,depth+1);
 }
+/**
+ * @brief  KD 树 K 近邻搜索结果，保存距离平方与节点索引
+ */
 typedef struct { float distance[5];unsigned index[5],count,capacity; } Neighbors;
+/**
+ * @brief  在 KD 树中查找 K 个最近邻点
+ * @param  l 定位器指针
+ * @param  start start 整数参数
+ * @param  end end 整数参数
+ * @param  depth depth 输入参数
+ * @param  x X 坐标或输入值
+ * @param  y Y 坐标或输入值
+ * @param  n n 数据指针
+ * @return 无返回值
+ */
 static void search(const LidarLocalizer *l,int start,int end,unsigned depth,float x,float y,Neighbors *n) {
     int mid;unsigned id,i;float dx,dy,d,split,limit;
     if(start>end)return;
@@ -57,10 +120,17 @@ static void search(const LidarLocalizer *l,int start,int end,unsigned depth,floa
     split=depth%2?dy:dx;
     if(split<0)search(l,start,mid-1,depth+1,x,y,n);else search(l,mid+1,end,depth+1,x,y,n);
     limit=n->count<n->capacity?INFINITY:n->distance[n->count-1];
+    // 分割平面距查询点小于当前第 K 近距离时，必须继续搜索另一侧子树
     if(split*split<=limit) {
         if(split<0)search(l,mid+1,end,depth+1,x,y,n);else search(l,start,mid-1,depth+1,x,y,n);
     }
 }
+/**
+ * @brief  用邻域协方差主成分估计参考点法线
+ * @param  l 定位器指针
+ * @param  id id 输入参数
+ * @return 无返回值
+ */
 static void normal(LidarLocalizer *l,unsigned id) {
     Neighbors n={{0},{0},0,5};unsigned i;float mx=0,my=0,xx=0,xy=0,yy=0,trace,disc,theta;
     search(l,0,(int)l->reference_count-1,0,l->reference[id].x,l->reference[id].y,&n);
@@ -75,6 +145,14 @@ static void normal(LidarLocalizer *l,unsigned id) {
     if(trace<1e-6f||(trace-disc)/(trace+disc)>l->config.normal_ratio)return;
     theta=0.5f*atan2f(2*xy,xx-yy);l->normals[id].x=-sinf(theta);l->normals[id].y=cosf(theta);
 }
+/**
+ * @brief  设置参考帧
+ * @param  l 定位器指针
+ * @param  p 位姿输出指针
+ * @param  count 元素数量
+ * @param  pose 位姿指针
+ * @return 雷达定位操作状态，0 表示成功
+ */
 LidarLocStatus LidarLoc_SetReference(LidarLocalizer *l,const LidarLocPoint *p,unsigned count,const float pose[3]) {
     unsigned i,usable=0;float c,s;
     if(!l||!p||!finite_pose(pose)||!config_valid(&l->config)||count>LIDAR_LOC_MAX_POINTS)return LIDAR_LOC_INVALID;
@@ -93,6 +171,10 @@ LidarLocStatus LidarLoc_SetReference(LidarLocalizer *l,const LidarLocPoint *p,un
     if(usable<l->config.min_points){l->reference_count=0;return LIDAR_LOC_DEGENERATE;}
     return LIDAR_LOC_REFERENCE;
 }
+/**
+ * @brief  用高斯消元求 3×3 矩阵的逆
+ * @return 返回状态码，0 表示成功
+ */
 static int inverse3(const float h[3][3],float inv[3][3]) {
     float a[3][6];unsigned i,j,k;
     for(i=0;i<3;i++)for(j=0;j<6;j++)a[i][j]=j<3?h[i][j]:(j-3==i?1.0f:0);
@@ -107,6 +189,10 @@ static int inverse3(const float h[3][3],float inv[3][3]) {
     for(i=0;i<3;i++)for(j=0;j<3;j++)inv[i][j]=a[i][j+3];
     return 1;
 }
+/**
+ * @brief  评估局部几何约束强度，判断是否具备可解性
+ * @return 返回计算得到的浮点结果
+ */
 static float geometry(const float h[3][3]) {
     float trace=h[0][0]+h[1][1],disc=sqrtf((h[0][0]-h[1][1])*(h[0][0]-h[1][1])+4*h[0][1]*h[0][1]);
     float det=h[0][0]*h[1][1]-h[0][1]*h[1][0],schur;
@@ -114,6 +200,17 @@ static float geometry(const float h[3][3]) {
     schur=h[2][2]-(h[0][2]*h[0][2]*h[1][1]-2*h[0][2]*h[1][2]*h[0][1]+h[1][2]*h[1][2]*h[0][0])/det;
     return fminf((trace-disc)/(trace+disc),schur/h[2][2]);
 }
+/**
+ * @brief  累加点对残差并构造最小二乘法方程
+ * @param  l 定位器指针
+ * @param  p 位姿输出指针
+ * @param  count 元素数量
+ * @param  pose 位姿指针
+ * @param  b 第二个输入值
+ * @param  squared squared 数据指针
+ * @param  final final 整数参数
+ * @return 返回unsigned类型结果
+ */
 static unsigned accumulate(const LidarLocalizer *l,const LidarLocPoint *p,unsigned count,
     const float pose[3],float h[3][3],float b[3],float *squared,int final) {
     unsigned i,j,k,n=0;float c=cosf(pose[2]),s=sinf(pose[2]);
@@ -127,6 +224,7 @@ static unsigned accumulate(const LidarLocalizer *l,const LidarLocPoint *p,unsign
         if(normal.x*normal.x+normal.y*normal.y<0.5f)continue;
         r=normal.x*(x-ref.x)+normal.y*(y-ref.y);
         if(fabsf(r)>(final?l->config.max_rmse*2:l->config.residual_limit))continue;
+        // Huber 权重降低离群点影响，避免错误对应把位姿解拉偏
         w=fabsf(r)<=l->config.huber_scale?1:l->config.huber_scale/fabsf(r);
         J[0]=normal.x;J[1]=normal.y;J[2]=-normal.x*ry+normal.y*rx;
         for(j=0;j<3;j++){b[j]+=w*J[j]*r;for(k=0;k<3;k++)h[j][k]+=w*J[j]*J[k];}
@@ -134,6 +232,15 @@ static unsigned accumulate(const LidarLocalizer *l,const LidarLocPoint *p,unsign
     }
     return n;
 }
+/**
+ * @brief  匹配激光雷达定位
+ * @param  l 定位器指针
+ * @param  p 位姿输出指针
+ * @param  count 元素数量
+ * @param  seed 迭代初值数组
+ * @param  out 输出缓冲区
+ * @return 雷达定位操作状态，0 表示成功
+ */
 LidarLocStatus LidarLoc_Match(const LidarLocalizer *l,const LidarLocPoint *p,unsigned count,const float seed[3],LidarLocResult *out) {
     float pose[3],h[3][3],b[3],inverse[3][3],squared=0;unsigned iteration,i,j,n=0;int converged=0;
     if(!out)return LIDAR_LOC_INVALID;
@@ -175,6 +282,17 @@ LidarLocStatus LidarLoc_Match(const LidarLocalizer *l,const LidarLocPoint *p,uns
     }
     return out->status=LIDAR_LOC_OK;
 }
+/**
+ * @brief  用扫描点云修正底盘 EKF 位姿
+ * @param  l 定位器指针
+ * @param  p 位姿输出指针
+ * @param  count 元素数量
+ * @param  scan_us scan_us 整数参数
+ * @param  state_us state_us 整数参数
+ * @param  f 滤波器指针
+ * @param  out 输出缓冲区
+ * @return 雷达定位操作状态，0 表示成功
+ */
 LidarLocStatus LidarLoc_Correct(LidarLocalizer *l,const LidarLocPoint *p,unsigned count,uint64_t scan_us,
     uint64_t state_us,ChassisEkf *f,LidarLocResult *out) {
     LidarLocStatus status;unsigned attempt;

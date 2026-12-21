@@ -8,6 +8,7 @@ static uint8_t s_DWT_InitFlag = 0U;  /* DWT初始化完成标志 */
   * @brief  初始化DWT定时器（使能CYCCNT计数器）
   * @retval 0-初始化成功，1-初始化失败（DWT未使能）
   * @note   需在系统初始化阶段调用，依赖HAL库初始化完成
+  * @return 0-初始化成功，1-初始化失败（DWT未使能）
   */
 uint8_t DWT_Init(void)
 {
@@ -44,6 +45,10 @@ uint8_t DWT_Init(void)
   * @note   计数器溢出后自动归零，溢出周期约8.9秒（480MHz主频）
   */
 /* Debug probe disconnect may clear TRCENA while firmware still uses DWT. */
+/**
+  * @brief  获取DWT当前计数值（32位无符号数）
+  * @return 无返回值
+  */
 static void DWT_EnsureRunning(void)
 {
     CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
@@ -52,6 +57,10 @@ static void DWT_EnsureRunning(void)
     __ISB();
 }
 
+/**
+  * @brief  DWT获取Tick（DWT_GetTick）
+  * @return 返回处理结果
+  */
 uint32_t DWT_GetTick(void)
 {
     /* 未初始化则返回0 */
@@ -69,6 +78,7 @@ uint32_t DWT_GetTick(void)
   * @param  us-延时时长（单位：μs），范围：1~DWT_MAX_DELAY_US
   * @retval 无
   * @note   基于CYCCNT计数器实现，不占用CPU中断资源
+  * @return 无返回值
   */
 void DWT_DelayUs(uint32_t us)
 {
@@ -104,6 +114,8 @@ void DWT_DelayUs(uint32_t us)
   * @param  us-延时时长（单位：μs），范围：1~DWT_MAX_DELAY_US
   * @retval 无
   * @note   基于CYCCNT计数器实现，不占用CPU中断资源
+  * @param  ns 参数说明
+  * @return 无返回值
   */
 void DWT_DelayNs(uint32_t ns)
 {
@@ -133,6 +145,7 @@ void DWT_DelayNs(uint32_t ns)
   * @param  ms-延时时长（单位：ms），范围：1~DWT_MAX_DELAY_MS
   * @retval 无
   * @note   内部调用微秒延时函数，超长延时需自行处理溢出
+  * @return 无返回值
   */
 void DWT_DelayMs(uint32_t ms)
 {
@@ -155,6 +168,7 @@ void DWT_DelayMs(uint32_t ms)
   * @param  endTick-结束计数值（DWT_GetTick()返回值）
   * @retval 时间差（单位：μs）
   * @note   自动处理计数器溢出情况，适用于测量短时间间隔
+  * @return 时间差（单位：μs）
   */
 uint32_t DWT_GetTimeDiffUs(uint32_t startTick, uint32_t endTick)
 {
@@ -186,6 +200,7 @@ uint32_t DWT_GetTimeDiffUs(uint32_t startTick, uint32_t endTick)
   * @param  startTick-起始计数值（DWT_GetTick()返回值）
   * @retval 时间差（单位：us）
   * @note   自动处理计数器溢出情况，适用于测量短时间间隔
+  * @return 时间差（单位：us）
   */
 uint32_t DWT_GetDiffUs(uint32_t startTick)
 {

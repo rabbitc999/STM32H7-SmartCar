@@ -72,19 +72,62 @@ extern GuiData_T g_GuiData;
 /* 函数声明 */
 
 /* 函数声明 */
+/**
+ * @brief 界面初始化。
+ * @return 无返回值
+ */
 void GUI_Init(void);
+/**
+ * @brief 界面显示。
+ * @return 无返回值
+ */
 void GUI_Display(void);
+/**
+ * @brief 界面 SwitchPage。
+ * @param page 输入参数。
+ * @param Param 输入参数。
+ * @return 无返回值
+ */
 void GUI_SwitchPage(GUIPage_T page, void *Param);
 
+/**
+ * @brief 界面 InitMainPage。
+ * @param Param 输入参数。
+ * @return 无返回值
+ */
 void GUI_InitMainPage(void *Param);
+/**
+ * @brief 界面 DisplayMainPage。
+ * @param Param 输入参数。
+ * @return 无返回值
+ */
 void GUI_DisplayMainPage(void *Param);
 
+/**
+ * @brief 界面 InitRemotePage。
+ * @param Param 输入参数。
+ * @return 无返回值
+ */
 void GUI_InitRemotePage(void *Param);
+/**
+ * @brief 界面 DisplayRemotePage。
+ * @param Param 输入参数。
+ * @return 无返回值
+ */
 void GUI_DisplayRemotePage(void *Param);
 
 struct tm GUI_ConvertTimestamp(time_t timestamp);
+/**
+ * @brief 界面 UpdateData。
+ * @param rxPacket 输入参数。
+ * @return 无返回值
+ */
 void GUI_UpdateData(uint8_t *rxPacket);
 
+/**
+ * @brief 界面初始化。
+ * @return 无返回值
+ */
 void GUI_Init(void);
 
 #define MIN(a, b)               ((a) < (b) ? (a) : (b))

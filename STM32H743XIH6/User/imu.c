@@ -10,13 +10,31 @@ ImuControl_T g_IMU = { 0 };
 static volatile char s_cDataUpdate = 0, s_cCmd = 0xff;
 static volatile char s_ReadFlag = 0;
 
+/**
+ * @brief  更新惯性测量单元数据
+ * @param  uiReg uiReg 整数参数
+ * @param  uiRegNum uiRegNum 整数参数
+ * @return 无返回值
+ */
 static void IMU_DataUpdate(uint32_t uiReg, uint32_t uiRegNum);
+/**
+ * @brief  发送惯性测量单元串口
+ * @param  p_data p_data 数据指针
+ * @param  uiSize uiSize 整数参数
+ * @return 无返回值
+ */
 static void IMU_UartSend(uint8_t *p_data, uint32_t uiSize);
+/**
+ * @brief  IMU 驱动的毫秒级延时实现
+ * @param  ucMs ucMs 整数参数
+ * @return 无返回值
+ */
 static void IMU_Delay_ms(uint16_t ucMs);
 
 /**
   * @brief  初始化陀螺仪
   * @note   初始化IMU硬件和相关组件，设置数据更新回调函数和串口发送函数
+   * @return 无返回值
   */
 void IMU_Init(void)
 {
@@ -33,6 +51,7 @@ void IMU_Init(void)
   * @param  uiRegNum 寄存器数量
   * @note   该函数在接收到新的IMU数据时被调用，更新全局IMU控制结构体中的数据，
   * 并进行必要的处理，如滤波等
+   * @return 无返回值
   */
 static void IMU_DataUpdate(uint32_t uiReg, uint32_t uiRegNum)
 {
@@ -69,6 +88,7 @@ static void IMU_DataUpdate(uint32_t uiReg, uint32_t uiRegNum)
   * @param  p_data 待发送数据指针
   * @param  uiSize 待发送数据长度
   * @note   该函数用于通过串口发送数据，实际发送操作由注册的串口发送函数实现
+   * @return 无返回值
   */
 static void IMU_UartSend(uint8_t *p_data, uint32_t uiSize)
 {
@@ -79,6 +99,7 @@ static void IMU_UartSend(uint8_t *p_data, uint32_t uiSize)
   * @brief  延时函数，支持FreeRTOS调度器和裸机环境
   * @param  ucMs 延时时间，单位为毫秒
   * @note   在FreeRTOS环境下使用vTaskDelay，在裸机环境下使用DWT_DelayMs实现延时
+   * @return 无返回值
   */
 static void IMU_Delay_ms(uint16_t ucMs)
 {
@@ -88,6 +109,7 @@ static void IMU_Delay_ms(uint16_t ucMs)
 /**
   * @brief  重置运动学信息
   * @note   重置速度、位置等运动相关参数
+   * @return 无返回值
   */
 void IMU_ResetOrientation(void)
 {
@@ -109,10 +131,12 @@ void IMU_ResetOrientation(void)
 /**
   * @brief  IMU主循环函数，处理数据采集和校准状态机
   * @note   处理不同运行状态下的IMU操作
+   * @return 无返回值
   */
 void IMU_Loop(void)
 {
     /* 判断是否需要更新里程计 */
+    // 只有加速度、角度、四元数三类数据都到齐后才积分，避免使用不完整帧推算里程计
     if (s_ReadFlag != (IMU_ACC_UPDATE | IMU_ANGLE_UPDATE | IMU_QUAT_UPDATE)) { return; }
     
     /* 时间计算 */
@@ -128,6 +152,7 @@ void IMU_Loop(void)
     float q0 = g_IMU.Q0, q1 = g_IMU.Q1, q2 = g_IMU.Q2, q3 = g_IMU.Q3;
     float gravity_x = 2.0f * (q1 * q3 - q0 * q2);
     float gravity_y = 2.0f * (q0 * q1 + q2 * q3);
+    // 由姿态四元数推算重力在各轴上的分量，积分前必须从加速度中扣除
     float gravity_z = 1.0f - (q1 * q1 + q2 * q2);
     float gravity = 9.80665f;  // 重力加速度
     float accel_x = gravity * (g_IMU.AccelX - gravity_x);
@@ -138,6 +163,7 @@ void IMU_Loop(void)
     float gamma = g_Car.remote.slipGamma;
     g_IMU.EncSpeedX = g_Car.remote.actualSpeedX;
     g_IMU.EncSpeedY = 0;
+    // 互补滤波：IMU 高频响应好但会漂移，编码器无漂移但滞后，gamma 决定两者权重
     g_IMU.ImuSpeedX = gamma * (g_IMU.ImuSpeedX + accel_x * dt) + (1.0f - gamma) * g_IMU.EncSpeedX;
     g_IMU.ImuSpeedY = gamma * (g_IMU.ImuSpeedY + accel_y * dt) + (1.0f - gamma) * g_IMU.EncSpeedY;
     g_IMU.OdomSpeedX = gamma * g_IMU.ImuSpeedX + (1.0f - gamma) * g_IMU.EncSpeedX;
@@ -145,6 +171,7 @@ void IMU_Loop(void)
     g_IMU.OdomAngleZ = g_IMU.Yaw - g_IMU.StartAngleZ;
 
     float combined_speed = g_IMU.OdomSpeedX;  // 这里可以根据需要选择使用哪个速度信息
+    // 角速度用于圆弧运动积分，dt 极小时需要先做除零保护
     float combined_delta = delta_theta / dt;  // 这里可以根据需要选择使用哪个角度
     float delta_x, delta_y;                   // 计算位置增量
 
@@ -184,6 +211,7 @@ void IMU_Loop(void)
 /**
   * @brief  更新FIFO数据，从串口接收缓冲区读取数据并传递给IMU数据处理函数
   * @note   该函数用于更新IMU FIFO缓冲区中的数据，确保数据的连续性和实时性
+   * @return 无返回值
   */
 void IMU_FifoUpdate(void)
 {
@@ -208,6 +236,7 @@ void IMU_FifoUpdate(void)
   * @brief  获取IMU数据并更新全局IMU控制结构体
   * @note   该函数从全局寄存器数组中读取最新的IMU数据，并根据数据更新全局IMU控制
   * 结构体中的加速度、陀螺仪、磁力计和姿态角等信息
+   * @return 无返回值
   */
 void IMU_GetData(void)
 {
@@ -258,6 +287,8 @@ void IMU_GetData(void)
 /**
   * @brief  IMU循环任务
   * @param  pvParameters FreeRTOS任务参数（未使用）
+   * @param  param param 数据指针
+   * @return 任务调度结果，0 表示成功
   */
 TaskRet_T IMU_Task(TaskParam_T *param)
 {

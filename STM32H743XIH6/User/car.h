@@ -14,6 +14,9 @@ extern "C" {
 #endif
 
 /* 电机编号定义 */
+/**
+ * @brief  底盘电机与编码器索引定义
+ */
 typedef enum __CarIndex_T
 {
     CAR_INDEX_M1 = 0, /* 电机1 */
@@ -24,6 +27,9 @@ typedef enum __CarIndex_T
 } CarIndex_T;
 
 /* 电机编号定义 */
+/**
+ * @brief  电机与编码器到底盘运动轴的映射关系
+ */
 typedef enum __CarMapper_T
 {
     CAR_MAPPER_NONE = 0, /* 保留位，不驱动任何电机 */
@@ -39,6 +45,9 @@ typedef enum __CarMapper_T
 } CarMapper_T;
 
 /* 底盘类型枚举 */
+/**
+ * @brief  底盘机械构型枚举，决定运动学解算方式
+ */
 typedef enum __ChassisType_T
 {
     CHASSIS_TYPE_DIFFERENTIAL_2, /* 两轮差速底盘 */
@@ -51,6 +60,9 @@ typedef enum __ChassisType_T
 } ChassisType_T;
 
 /* 底盘类型枚举 */
+/**
+ * @brief  小车控制状态，决定速度环是否开放
+ */
 typedef enum __CarState_T
 {
     CAR_STATE_SPEED,     /* 速度控制状态 (可以控制小车的角速度和线速度) */
@@ -58,6 +70,9 @@ typedef enum __CarState_T
 } CarState_T;
 
 /* 小车运动的状态 */
+/**
+ * @brief  小车工作模式枚举
+ */
 typedef enum __CarMode_T
 {
     CAR_MODE_STOP = 0,      /* 停止模式 */
@@ -67,6 +82,9 @@ typedef enum __CarMode_T
 } CarMode_T;
 
 /* 小车控制器的结构体 */
+/**
+ * @brief  小车运动控制器完整状态，含位置环、速度环与里程计数据
+ */
 typedef struct __CarControl_T
 {
     /* PID控制器 */
@@ -119,6 +137,9 @@ typedef struct __CarControl_T
 } CarControl_T;
 
 /* 避障模块控制结构体 */
+/**
+ * @brief  超声波避障控制器状态
+ */
 typedef struct __Avoidance_T
 {
     struct __CarControl_T *baseRemote;       /* 基础遥控指针 */
@@ -135,6 +156,9 @@ typedef struct __Avoidance_T
 } Avoidance_T;
 
 /* 小车运动的数据 */
+/**
+ * @brief  小车控制器完整状态
+ */
 typedef struct __Car_T
 {
     int16_t stopMotorSpeed[CAR_MAX_INDEX];
@@ -148,34 +172,167 @@ typedef struct __Car_T
 
 extern Car_T g_Car;
 
+/**
+ * @brief  控制Init
+ * @param  remote 小车控制器指针
+ * @return 无返回值
+ */
 void CarControl_Init(CarControl_T *remote);
+/**
+ * @brief  控制Update
+ * @param  remote 小车控制器指针
+ * @return 无返回值
+ */
 void CarControl_Update(CarControl_T *remote);
+/**
+ * @brief  控制Set底盘Type
+ * @param  remote 小车控制器指针
+ * @param  chassisType 底盘类型
+ * @return 无返回值
+ */
 void CarControl_SetChassisType(CarControl_T *remote, ChassisType_T chassisType);
+/**
+ * @brief  控制Stop
+ * @param  remote 小车控制器指针
+ * @return 无返回值
+ */
 void CarControl_Stop(CarControl_T *remote);
+/**
+ * @brief  控制Set方向
+ * @param  remote 小车控制器指针
+ * @param  directionYaw 目标航向角
+ * @return 无返回值
+ */
 void CarControl_SetDirection(CarControl_T *remote, float directionYaw);
+/**
+ * @brief  控制Set转向
+ * @param  remote 小车控制器指针
+ * @param  deltaYaw 航向角增量
+ * @return 无返回值
+ */
 void CarControl_SetTurn(CarControl_T *remote, float deltaYaw);
+/**
+ * @brief  控制Update位置
+ * @param  remote 小车控制器指针
+ * @return 无返回值
+ */
 void CarControl_UpdateLocation(CarControl_T *remote);
+/**
+ * @brief  控制Get底盘Type
+ * @param  remote 小车控制器指针
+ * @return 返回ChassisType_T类型结果
+ */
 ChassisType_T CarControl_GetChassisType(CarControl_T *remote);
 
+/**
+ * @brief  控制电机SetPWM
+ * @param  remote 小车控制器指针
+ * @param  motorIndex 电机编号
+ * @param  pwmValue PWM 占空比
+ * @return 无返回值
+ */
 void CarControl_MotorSetPWM(CarControl_T *remote, CarIndex_T motorIndex, float pwmValue);
+/**
+ * @brief  控制舵机Set角度
+ * @param  remote 小车控制器指针
+ * @param  servoIndex 舵机编号
+ * @param  angle 角度值
+ * @return 无返回值
+ */
 void CarControl_ServoSetAngle(CarControl_T *remote, ServoSelect_T servoIndex, float angle);
+/**
+ * @brief  控制编码器Get数量
+ * @param  remote 小车控制器指针
+ * @param  encoderIndex 编码器编号
+ * @return 返回状态码，0 表示成功
+ */
 int32_t CarControl_EncoderGetCount(CarControl_T *remote, CarIndex_T encoderIndex);
+/**
+ * @brief  控制Set速度
+ * @param  remote 小车控制器指针
+ * @param  speedX X 方向速度
+ * @param  speedT 转向角速度
+ * @return 无返回值
+ */
 void CarControl_SetSpeed(CarControl_T *remote, float speedX, float speedT);
 
+/**
+ * @brief  控制Is转向状态
+ * @param  remote 小车控制器指针
+ * @return 返回状态码，0 表示成功
+ */
 uint8_t CarControl_IsTurnState(CarControl_T *remote);
 
+/**
+ * @brief  初始化避障
+ * @param  avoidance 避障控制器指针
+ * @param  remote 小车控制器指针
+ * @return 无返回值
+ */
 void Avoidance_Init(Avoidance_T *avoidance, struct __CarControl_T *remote);
+/**
+ * @brief  周期处理避障
+ * @param  avoidance 避障控制器指针
+ * @return 无返回值
+ */
 void Avoidance_Tick(Avoidance_T *avoidance);
+/**
+ * @brief  检查避障UltraSonic
+ * @param  avoidance 避障控制器指针
+ * @param  frontDistance 前方测距值
+ * @return 无返回值
+ */
 void Avoidance_UltraSonicCheck(Avoidance_T *avoidance, float frontDistance);
 
+/**
+ * @brief  初始化小车
+ * @return 无返回值
+ */
 void Car_Init(void);
+/**
+ * @brief  停止小车
+ * @return 无返回值
+ */
 void Car_Stop(void);
+/**
+ * @brief  周期处理小车
+ * @return 无返回值
+ */
 void Car_Tick(void);
+/**
+ * @brief  获取模式
+ * @return 返回CarMode_T类型结果
+ */
 CarMode_T Car_GetMode(void);
+/**
+ * @brief  获取Run时间
+ * @return 返回计算得到的浮点结果
+ */
 float Car_GetRunTime(void);
+/**
+ * @brief  设置模式
+ * @param  newState 新状态
+ * @return 无返回值
+ */
 void Car_SetMode(CarMode_T newState);
+/**
+ * @brief  设置速度
+ * @param  ctrlSpeedX 控制线速度
+ * @param  ctrlSpeedT 控制角速度
+ * @return 无返回值
+ */
 void Car_SetSpeed(float ctrlSpeedX, float ctrlSpeedT);
+/**
+ * @brief  小车转向处理
+ * @param  deltaYaw 航向角增量
+ * @return 无返回值
+ */
 void Car_Turn(float deltaYaw);
+/**
+ * @brief  设置方向
+ * @param  directionYaw 目标航向角
+ * @return 无返回值
+ */
 void Car_SetDirection(float directionYaw);
 
 #ifdef __cplusplus

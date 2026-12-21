@@ -6,6 +6,8 @@ extern Task_T *g_UartRxTask, *g_UartTxTask;
 /**
   * @brief  通用串口接收处理任务
   * @param  pvParameters FreeRTOS任务参数（未使用）
+   * @param  param param 数据指针
+   * @return 任务调度结果，0 表示成功
   */
 TaskRet_T UartRx_Task(TaskParam_T *param)
 {
@@ -32,6 +34,8 @@ TaskRet_T UartRx_Task(TaskParam_T *param)
 /**
   * @brief  串口发送任务
   * @param  pvParameters FreeRTOS任务参数（未使用）
+   * @param  param param 数据指针
+   * @return 任务调度结果，0 表示成功
   */
 TaskRet_T UartTx_Task(TaskParam_T *param)
 {
@@ -56,6 +60,7 @@ TaskRet_T UartTx_Task(TaskParam_T *param)
   * @param  buffer 接收数据缓冲区指针
   * @param  length 接收数据长度
   * @note   当串口接收完成时调用，释放接收信号量以唤醒接收任务
+   * @return 无返回值
   */
 void UART_ReceiveFinishCallback(UartPort_T comX, uint8_t *buffer, uint32_t length)
 {
@@ -71,6 +76,7 @@ void UART_ReceiveFinishCallback(UartPort_T comX, uint8_t *buffer, uint32_t lengt
   * @brief  串口发送开始回调函数
   * @param  comX 串口端口号
   * @note   当有数据写入FIFO时调用，释放发送信号量以启动发送任务
+   * @return 无返回值
   */
 void UART_TransmitStartCallback(UartPort_T comX)
 {
@@ -82,6 +88,8 @@ void UART_TransmitStartCallback(UartPort_T comX)
 /**
   * @brief  数据输出任务
   * @param  pvParameters FreeRTOS任务参数（未使用）
+   * @param  param param 数据指针
+   * @return 任务调度结果，0 表示成功
   */
 TaskRet_T DataOutput_Task(TaskParam_T *param)
 {

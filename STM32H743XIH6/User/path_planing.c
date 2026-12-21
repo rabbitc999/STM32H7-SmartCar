@@ -47,6 +47,7 @@ uint16_t current_track_length;
   * @retval FIND_BACKED_SOLVE 解在历史路径上
   * @retval FIND_EDGE_SOLVE 解在障碍物边缘
   * @retval FIND_SPACIOUS_SOLVE 解在空旷位置
+   * @return 返回SolveType类型结果
   */
 static SolveType FindNearestGap(PointType start, PointType goal, PointType collision, PointType *gap)
 {
@@ -62,6 +63,7 @@ static SolveType FindNearestGap(PointType start, PointType goal, PointType colli
     int has_backup = 0;
 
     // 左右交替探测，步长 0.01m
+    // 以 1cm 步长在 1.5m 内搜索安全缝隙，兼顾避障精度与搜索耗时
     for (float offset = 0.01f; offset < 1.5f; offset += 0.01f)
     {
         for (int sign = -1; sign <= 1; sign += 2)
@@ -133,6 +135,7 @@ static SolveType FindNearestGap(PointType start, PointType goal, PointType colli
   * @param  collision 如果有碰撞，通过此参数返回障碍物信息
   * @retval FIND_CRACK 发现碰撞
   * @retval FIND_SAFE 直线安全
+   * @return 返回CrackType类型结果
   */
 static CrackType GetFirstCollision(PointType A, PointType B, PointType *collision)
 {
@@ -171,6 +174,7 @@ static CrackType GetFirstCollision(PointType A, PointType B, PointType *collisio
   * @param  path_len 求解路径结果的长度，通过这个指针返回
   * @note   直接先连接start和end，然后看中间是否穿过障碍物，如果有，
   * 则寻找新的点，需要反复迭代，直到找到可行解为止
+   * @return 无返回值
   */
 void PlanPath_Iterative(VectorType vstart, PointType goal, PointType *path, uint16_t *path_len)
 {
@@ -260,6 +264,7 @@ void PlanPath_Iterative(VectorType vstart, PointType goal, PointType *path, uint
 
     // 3. 【关键：复利思维】计算真实有效长度
     // 真实长度 = 起点(1) + 中继点总数(solves_count) + 终点(1)
+    // 有效长度包含起点与终点，避免轨迹尾部残留的旧路径点被跟踪器误读
     uint16_t actual_valid_len = solves_count + 2;
 
     // 4. 数据清洗：将数组剩余部分填充为 goal (可选，但建议保留)

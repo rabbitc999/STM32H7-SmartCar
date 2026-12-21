@@ -6,6 +6,7 @@ volatile uint32_t s_RecordTime = 0;             // 事件记录时间（单调毫秒）
 
 /**
   * @brief  记录当前时间戳，作为进入待机状态的计时起点
+  * @return 无返回值
   */
 void PWR_RecordTime(void)
 {
@@ -17,6 +18,7 @@ void PWR_RecordTime(void)
   * @brief  判断是否已超过设定的等待时间需要进入待机状态
   * @retval 1-距离上次记录时间已超过等待时间，需进入待机；0-未超时
   * @note   不依赖RTC日历转换，可从按键定时器中断调用
+  * @return 1-距离上次记录时间已超过等待时间，需进入待机；0-未超时
   */
 uint8_t PWR_IsAlarm(void)
 {
@@ -27,6 +29,7 @@ uint8_t PWR_IsAlarm(void)
 /**
   * @brief  设置进入待机状态前的等待时间
   * @param  WaitToPowerDownTime 等待时间（单位：秒）
+  * @return 无返回值
   */
 void PWR_SetPowerDownTime(uint32_t WaitToPowerDownTime)
 {

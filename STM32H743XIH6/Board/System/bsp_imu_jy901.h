@@ -307,8 +307,21 @@ extern "C" {
 #define WIT_PROTOCOL_905x_CAN    6
 
 /* serial function */
+/**
+  * @brief  Serial写入函数指针类型
+  */
 typedef void (*SerialWrite)(uint8_t *p_ucData, uint32_t uiLen);
+/**
+  * @brief  串口发送函数注册
+  * @param  write_func 参数说明
+  * @return 返回处理结果
+  */
 int32_t WIT_SerialWriteRegister(SerialWrite write_func);
+/**
+  * @brief  串口数据接收处理函数
+  * @param  ucData 接收到的数据字节
+  * @return 无返回值
+  */
 void WIT_SerialDataIn(uint8_t ucData);
 
 /* iic function */
@@ -332,6 +345,9 @@ void WIT_SerialDataIn(uint8_t ucData);
         return 1;
     }
 */
+/**
+  * @brief  WITI2c写入函数指针类型
+  */
 typedef int32_t (*WIT_I2cWrite)(uint8_t ucAddr, uint8_t ucReg, uint8_t *p_ucVal, uint32_t uiLen);
 /*
     i2c read function example
@@ -355,24 +371,85 @@ typedef int32_t (*WIT_I2cWrite)(uint8_t ucAddr, uint8_t ucReg, uint8_t *p_ucVal,
         return 1;
     }
 */
+/**
+  * @brief  WITI2c读取函数指针类型
+  */
 typedef int32_t (*WIT_I2cRead)(uint8_t ucAddr, uint8_t ucReg, uint8_t *p_ucVal, uint32_t uiLen);
+/**
+  * @brief  I2C读写函数注册
+  * @param  write_func I2C写函数指针
+  * @param  read_func I2C读函数指针
+  * @return 返回处理结果
+  */
 int32_t WIT_I2cFuncRegister(WIT_I2cWrite write_func, WIT_I2cRead read_func);
 
 /* can function */
+/**
+  * @brief  WITCan写入函数指针类型
+  */
 typedef void (*WIT_CanWrite)(uint8_t ucStdId, uint8_t *p_ucData, uint32_t uiLen);
+/**
+  * @brief  CAN写函数注册
+  * @param  write_func 参数说明
+  * @return 返回处理结果
+  */
 int32_t WIT_CanWriteRegister(WIT_CanWrite write_func);
 
 /* Delayms function */
+/**
+  * @brief  WITDelaymsCb函数指针类型
+  */
 typedef void (*WIT_DelaymsCb)(uint16_t ucMs);
+/**
+  * @brief  延时函数注册
+  * @param  delayms_func 延时函数指针
+  * @return 返回处理结果
+  */
 int32_t WIT_DelayMsRegister(WIT_DelaymsCb delayms_func);
 
+/**
+  * @brief  CAN数据接收处理函数
+  * @param  ucData 接收到的数据字节数组
+  * @param  ucLen 数据长度
+  * @return 无返回值
+  */
 void WIT_CanDataIn(uint8_t ucData[8], uint8_t ucLen);
 
+/**
+  * @brief  WITReg更新Cb函数指针类型
+  */
 typedef void (*WIT_RegUpdateCb)(uint32_t uiReg, uint32_t uiRegNum);
+/**
+  * @brief  寄存器更新回调函数注册
+  * @param  update_func 寄存器更新回调函数指针
+  * @return 返回处理结果
+  */
 int32_t WIT_RegisterCallBack(WIT_RegUpdateCb update_func);
+/**
+  * @brief  写寄存器值
+  * @param  uiReg 寄存器地址
+  * @param  usData 写入的数据
+  * @return 返回处理结果
+  */
 int32_t WIT_WriteReg(uint32_t uiReg, uint16_t usData);
+/**
+  * @brief  读取寄存器值
+  * @param  uiReg 寄存器地址
+  * @param  uiReadNum 读取寄存器数量
+  * @return 返回处理结果
+  */
 int32_t WIT_ReadReg(uint32_t uiReg, uint32_t uiReadNum);
+/**
+  * @brief  初始化函数
+  * @param  uiProtocol 通信协议类型
+  * @param  ucAddr 设备地址
+  * @return 返回处理结果
+  */
 int32_t WIT_Init(uint32_t uiProtocol, uint8_t ucAddr);
+/**
+  * @brief  反初始化函数
+  * @return 无返回值
+  */
 void WIT_DeInit(void);
 
 /**
@@ -389,17 +466,70 @@ void WIT_DeInit(void);
  *
  ******************************************************************************
  */
+/**
+  * @brief  开始加速度计校准函数
+  * @return 返回处理结果
+  */
 int32_t WIT_StartAccCali(void);
+/**
+  * @brief  停止加速度计校准函数
+  * @return 返回处理结果
+  */
 int32_t WIT_StopAccCali(void);
+/**
+  * @brief  磁力计校准函数
+  * @return 返回处理结果
+  */
 int32_t WIT_StartMagCali(void);
+/**
+  * @brief  停止磁力计校准函数
+  * @return 返回处理结果
+  */
 int32_t WIT_StopMagCali(void);
+/**
+  * @brief  设置串口波特率函数
+  * @param  uiBaudIndex 波特率索引，必须在指定范围内
+  * @return 返回处理结果
+  */
 int32_t WIT_SetUartBaud(int32_t uiBaudIndex);
+/**
+  * @brief  设置数据带宽函数
+  * @param  uiBaudWidth 带宽索引，必须在指定范围内
+  * @return 返回处理结果
+  */
 int32_t WIT_SetBandwidth(int32_t uiBaudWidth);
+/**
+  * @brief  设置输出频率函数
+  * @param  uiRate 输出频率索引，必须在指定范围内
+  * @return 返回处理结果
+  */
 int32_t WIT_SetOutputRate(int32_t uiRate);
+/**
+  * @brief  设置内容函数
+  * @param  uiRsw 内容索引，必须在指定范围内
+  * @return 返回处理结果
+  */
 int32_t WIT_SetContent(int32_t uiRsw);
+/**
+  * @brief  设置CAN波特率函数
+  * @param  uiBaudIndex 波特率索引，必须在指定范围内
+  * @return 返回处理结果
+  */
 int32_t WIT_SetCanBaud(int32_t uiBaudIndex);
+/**
+  * @brief  保存参数函数
+  * @return 返回处理结果
+  */
 int32_t WIT_SaveParameter(void);
+/**
+  * @brief  恢复出厂设置函数
+  * @return 返回处理结果
+  */
 int32_t WIT_SetForReset(void);
+/**
+  * @brief  参考角度校准函数
+  * @return 返回处理结果
+  */
 int32_t WIT_CaliRefAngle(void);
 
 extern int16_t WIT_Reg[WIT_REGSIZE];

@@ -38,6 +38,10 @@ namespace SerialControlApp.Protocol
             }
         }
 
+        /// <summary>
+        /// 按状态机逐字节解析 HEX 协议数据帧，依次处理帧头、命令码、长度、负载与校验
+        /// </summary>
+        /// <param name="b">当前待解析的字节</param>
         private void ProcessByte(byte b)
         {
             switch (_state)

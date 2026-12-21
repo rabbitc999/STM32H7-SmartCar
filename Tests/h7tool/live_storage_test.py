@@ -15,6 +15,7 @@ result={};path='0:/W25T'+datetime.now().strftime('%M%S')+'.BIN';result['testPath
 with s:
  t=s.target;t.resume()
  def snap():
+  """快照"""
   r={n:t.read32(sy[n]) for n in ['g_StoragePhase','g_StorageOffset','g_StorageResult','g_StorageMaxStepMs','g_StorageGuardCRC','g_GUIFrameCount','g_GUITransferErrors','g_RunTimerTicks']}
   r['faults']=[t.read32(a) for a in [0xe000ed28,0xe000ed2c]]
   return r

@@ -13,6 +13,7 @@ extern volatile uint32_t g_RunTimerTicks;
 
 /**
   * @brief  初始化定时器（TIM6/TIM7/TIM16/TIM17基础定时功能）
+  * @return 无返回值
   */
 void Timer_Init(void)
 {
@@ -28,6 +29,7 @@ void Timer_Init(void)
   * @param  endTick-结束计数值（HAL_GetTick()返回值）
   * @retval 时间差（单位：ms）
   * @note   自动处理计数器溢出情况，适用于测量时间间隔
+  * @return 时间差（单位：ms）
   */
 uint32_t Timer_GetDiffTick(uint32_t startTick, uint32_t endTick)
 {
@@ -53,6 +55,7 @@ uint32_t Timer_GetDiffTick(uint32_t startTick, uint32_t endTick)
   * @param  startTick-起始计数值（HAL_GetTick()返回值）
   * @retval 时间差（单位：ms）
   * @note   自动处理计数器溢出情况，适用于测量时间间隔
+  * @return 时间差（单位：ms）
   */
 uint32_t Timer_GetDiffMs(uint32_t startTick)
 {
@@ -78,6 +81,7 @@ uint32_t Timer_GetDiffMs(uint32_t startTick)
   * @param  startTick-起始计数值（HAL_GetTick()返回值）
   * @retval 时间差（单位：ms）
   * @note   自动处理计数器溢出情况，适用于测量时间间隔
+  * @return 时间差（单位：ms）
   */
 uint64_t Timer_GetDiffUs(uint64_t startTick)
 {
@@ -91,6 +95,7 @@ uint64_t Timer_GetDiffUs(uint64_t startTick)
   * @brief  获取计数器2的当前计时值（微秒）
   * @retval 当前微秒计数值
   * @note   结合溢出计数和TIM17当前计数值计算总微秒数
+  * @return 当前微秒计数值
   */
 uint64_t Timer_GetUsTicks(void)
 {
@@ -113,6 +118,7 @@ uint64_t Timer_GetUsTicks(void)
 /**
   * @brief  清空计数器2的当前计时值（微秒）
   * @note   将TIM17溢出计数和当前计数值同时清零
+  * @return 无返回值
   */
 void Timer_ClearUsTicks(void)
 {
@@ -124,6 +130,7 @@ void Timer_ClearUsTicks(void)
   * @brief  获取计数器1的当前计时值（微秒）
   * @retval 当前微秒计数值
   * @note   结合溢出计数和TIM16当前计数值计算总微秒数
+  * @return 当前微秒计数值
   */
 uint64_t Timer_GetTicks(void)
 {
@@ -141,6 +148,10 @@ uint64_t Timer_GetTicks(void)
     return overflow * 65536ULL + counter;
 }
 
+/**
+  * @brief  Timer获取TimestampMs（Timer_GetTimestampMs）
+  * @return 返回处理结果
+  */
 uint64_t Timer_GetTimestampMs(void)
 {
     uint32_t primask = __get_PRIMASK();
@@ -150,6 +161,11 @@ uint64_t Timer_GetTimestampMs(void)
     return result;
 }
 
+/**
+  * @brief  Timer设置TimestampMs（Timer_SetTimestampMs）
+  * @param  timestamp 参数说明
+  * @return 无返回值
+  */
 void Timer_SetTimestampMs(uint64_t timestamp)
 {
     uint32_t primask = __get_PRIMASK();
@@ -163,6 +179,7 @@ void Timer_SetTimestampMs(uint64_t timestamp)
   * @brief  重定向毫秒延迟函数。替换HAL中的函数
   * @param  Delay 延时时长（单位：ms）
   * @note   调度器已启动时使用FreeRTOS的vTaskDelay，否则使用DWT延时
+  * @return 无返回值
   */
 void HAL_Delay(uint32_t Delay)
 {
@@ -174,6 +191,7 @@ void HAL_Delay(uint32_t Delay)
   * @brief  重定向毫秒初始化函数。替换HAL中的函数
   * @param  TickPriority 滴答中断优先级（未使用）
   * @retval HAL_OK
+  * @return HAL_OK
   */
 HAL_StatusTypeDef HAL_InitTick(uint32_t TickPriority)
 {
@@ -183,6 +201,7 @@ HAL_StatusTypeDef HAL_InitTick(uint32_t TickPriority)
 /**
   * @brief  重定向毫秒获取函数。替换HAL中的函数
   * @retval 当前系统运行的毫秒数（单位：ms）
+  * @return 当前系统运行的毫秒数（单位：ms）
   */
 uint32_t HAL_GetTick(void)
 {
@@ -191,6 +210,7 @@ uint32_t HAL_GetTick(void)
 
 /**
   * @brief  TIM16定时器中断处理函数（更新溢出计数）
+  * @return 无返回值
   */
 void TIM16_IRQHandler(void)
 {
@@ -203,6 +223,7 @@ void TIM16_IRQHandler(void)
 
 /**
   * @brief  TIM17定时器中断处理函数（更新溢出计数）
+  * @return 无返回值
   */
 void TIM17_IRQHandler(void)
 {

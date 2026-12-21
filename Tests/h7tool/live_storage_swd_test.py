@@ -23,14 +23,17 @@ result={'transport':'SWD injection into foreground UART RX software FIFO; UART p
 with s:
  t=s.target;t.resume()
  def snap():
+  """快照"""
   r={n:t.read32(sy[n]) for n in ['g_StoragePhase','g_StorageOffset','g_StorageResult','g_StorageMaxStepMs','g_StorageGuardCRC','g_GUIFrameCount','g_GUITransferErrors','g_RunTimerTicks']}
   r['faults']=[t.read32(a) for a in [0xe000ed28,0xe000ed2c]];return r
  def text():
+  """text"""
   parts=[]
   for n,size in [('s_UartBuffer',256),('s_Uart1TxTempBuffer',1024)]:
    if n in sy:parts.append(bytes(t.read_memory_block8(sy[n],size)).split(b'\0')[0].decode('gbk',errors='replace'))
   return '\n'.join(parts)
  def submit(command):
+  """submit"""
   t.halt()
   try:
    fifo=sy['s_Uart1Block']+layout['RxFIFO'];start,end,size,count,esize,buffer=t.read_memory_block32(fifo,6)
@@ -49,6 +52,7 @@ with s:
   time.sleep(.3)
   assert t.read32(fifo)==t.read32(fifo+4),'Foreground did not consume debug command'
  def wait(expected=0,timeout=45):
+  """等待"""
   deadline=time.monotonic()+timeout
   while t.read32(sy['g_StoragePhase'])!=0 and time.monotonic()<deadline:time.sleep(.25)
   r=snap();print(json.dumps(r),flush=True);assert r['g_StoragePhase']==0 and r['g_StorageResult']==expected,r
