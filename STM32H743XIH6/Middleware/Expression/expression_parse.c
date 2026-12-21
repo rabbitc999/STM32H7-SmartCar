@@ -993,7 +993,7 @@ static Node_T *Expr_ParsePrimary(Parser_T *parser)
     else if (parser->currentToken.type == EXPR_TOKEN_CONSTANT)  // 新增：常量解析
     {
         Node_T *node = Expr_CreateNode(EXPR_NODE_CONSTANT);
-        if (node != NULL)
+        if (node == NULL)
         {
             Expr_SetError(parser, EXPR_ERROR_EXPR_NODE_POOL_EXHAUSTED, "语法树节点池耗尽");
             return NULL;

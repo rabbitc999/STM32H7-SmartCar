@@ -1,26 +1,22 @@
-#ifndef __RETARGET_H
-#define __RETARGET_H
+#ifndef __BSP_RETARGET_H
+#define __BSP_RETARGET_H
 
-#include "stm32h7xx_hal.h"
-
-#define USE_MICRO_LIB 0
-
-#if !(defined(USE_MICRO_LIB) && USE_MICRO_LIB)
-#include <stdio.h>
+#include "bsp_system.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-int _isatty(int fd);
-int _write(int fd, char *ptr, int len);
-int _close(int fd);
-int _lseek(int fd, int ptr, int dir);
-int _read(int fd, char *ptr, int len);
+/* 标准库 printf 输出使用的串口(与 UART_DEBUG 保持一致) */
+#define RETARGET_UART_PORT       UART_DEBUG
+
+/* 使用 MicroLIB 时由应用侧实现 fputc，不使用本重定向 */
+#define RETARGET_USE_MICRO_LIB   0
+
+void Retarget_Init(void);
 
 #ifdef __cplusplus
 }
-#endif /* #ifdef __cplusplus */
-#endif /* #ifndef _RETARGET_H */
+#endif
 
-#endif /* #ifndef __RETARGET_H */
+#endif
