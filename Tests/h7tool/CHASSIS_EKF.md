@@ -4,7 +4,7 @@
 
 `User/chassis_ekf.c` 为无 HAL 依赖的 C11 六状态扩展卡尔曼滤波器；`User/chassis_ekf_runtime.c` 负责现有传感器接口适配。两个文件已加入 CMake 和 Keil 工程。
 
-状态顺序：`[x, y, yaw, v, w, gyro_bias]`。
+状态顺序`[x, y, yaw, v, w, gyro_bias]`。
 
 | 状态 | 单位 | 定义 |
 | --- | --- | --- |
@@ -53,7 +53,7 @@ if (g_ChassisEKF_Ready) {
 
 ## 调参
 
-`ChassisEKF_DefaultConfig()` 给出起始值，必须通过实际数据校准：
+`ChassisEKF_DefaultConfig()` 给出起始值，必须通过实际数据校准
 
 | 参数 | 默认值 | 单位/含义 |
 | --- | --- | --- |

@@ -8,11 +8,11 @@
 
 ## 文件
 
-- `User/lidar_localization.h/.c`：无 HAL 依赖的局部扫描匹配与质量门限。
-- `User/lidar_localization_runtime.h/.c`：待测安装参数、角度转换、点云快照、任务接入和运行统计。
-- `User/chassis_ekf.h/.c`：新增完整 3×3 相关位姿观测更新 `ChassisEKF_UpdatePose()`。
-- `Tests/h7tool/test_lidar_localization.py/.c`：回归测试。
-- `Tests/h7tool/simulate_lidar_ekf.py`、`lidar_sim_bridge.c`：调用实际 C 算法的射线投射仿真。
+- `User/lidar_localization.h/.c`，无 HAL 依赖的局部扫描匹配与质量门限。
+- `User/lidar_localization_runtime.h/.c`，待测安装参数、角度转换、点云快照、任务接入和运行统计。
+- `User/chassis_ekf.h/.c`，新增完整 3×3 相关位姿观测更新 `ChassisEKF_UpdatePose()`。
+- `Tests/h7tool/test_lidar_localization.py/.c`，回归测试。
+- `Tests/h7tool/simulate_lidar_ekf.py`、`lidar_sim_bridge.c`，调用实际 C 算法的射线投射仿真。
 
 两个定位源文件已加入 CMake 与 Keil 工程。保留旧 `kd_tree.c`，新模块使用自己的有界 KD-Tree，不依赖旧定位函数的静态状态。
 
@@ -22,7 +22,7 @@
 
 参考和当前扫描均最多 256 点，固定容量数组，无堆分配。均衡 KD-Tree 用于最近邻搜索；5 近邻 PCA 得到参考表面法向。采用点到线 ICP、Huber 权重和距离/残差剔除，迭代最多 12 次。
 
-纠偏前依次检查：
+纠偏前依次检查
 
 1. 输入有限、点数有效、扫描覆盖足够；实机输入至少覆盖 24 个角度分区中的 18 个。
 2. 足够的近邻对应关系、有效匹配比例、最终残差。
@@ -34,7 +34,7 @@
 
 任何拒绝都不修改 EKF 的状态或协方差。质量差时底盘编码器/陀螺仪 EKF 继续运行。参考法向估计、参考扫描误差和光束间相关性未做完整统计建模，当前残差协方差膨胀系数和下限属于待实测调校的经验值。
 
-默认定位参数：
+默认定位参数
 
 | 参数 | 值 |
 | --- | --- |
@@ -64,7 +64,7 @@ EKF reset epoch 改变后，丢弃旧参考与待处理快照；不允许跨重�
 
 ## 安装参数填写
 
-`LidarLocMount` 中必须实测/配置的字段：
+`LidarLocMount` 中必须实测/配置的字段
 
 | 字段 | 含义 |
 | --- | --- |
@@ -78,7 +78,7 @@ EKF reset epoch 改变后，丢弃旧参考与待处理快照；不允许跨重�
 
 安装朝向已说明为正前时，`yaw_rad` 的名义值为 0，但实际装配偏差仍需测量。不得将未测的偏移直接当作 0。速度门限为算法配置，不属于安装测量；当前接口将最高允许值限制在 0.3 m/s 和 0.3 rad/s。
 
-填好配置后在协作任务中调用：
+填好配置后在协作任务中调用
 
 ```c
 #include "lidar_localization_runtime.h"
@@ -101,11 +101,11 @@ if (!LidarLoc_RuntimeEnable(&measured_mount)) {
 
 对照组是同样编码器/陀螺驱动的 EKF，实验组增加本次 C 雷达纠偏，不使用真值直接更新实验组。
 
-- 突然出现的障碍物：4～12 s 在世界坐标固定位置加入箱形障碍物，用真实射线遮挡替换远处墙面回波。点机器人路径从障碍物侧面通过，不模拟自动停车或物理碰撞。
-- 雷达抖动：4～12 s 增加距离高斯噪声（标准差 13 cm），并施加最多 12 cm/10 cm 的整体平移摆动、0.06 rad 的角摆动。另有独立回归测试验证纯整体摆动，即残差很小但时间不一致的情况。
-- EKF 抖动：4～12 s 增加轮速/角速度高频扰动，并在约 4、8、12 s 对两组估计均注入 +16 cm、-10 cm、+0.06 rad 的状态跳变，同时增大对应协方差。这是故障注入测试，不代表实际 EKF 会自动产生这种跳变。
+- 突然出现的障碍物，4～12 s 在世界坐标固定位置加入箱形障碍物，用真实射线遮挡替换远处墙面回波。点机器人路径从障碍物侧面通过，不模拟自动停车或物理碰撞。
+- 雷达抖动，4～12 s 增加距离高斯噪声（标准差 13 cm），并施加最多 12 cm/10 cm 的整体平移摆动、0.06 rad 的角摆动。另有独立回归测试验证纯整体摆动，即残差很小但时间不一致的情况。
+- EKF 抖动，4～12 s 增加轮速/角速度高频扰动，并在约 4、8、12 s 对两组估计均注入 +16 cm、-10 cm、+0.06 rad 的状态跳变，同时增大对应协方差。这是故障注入测试，不代表实际 EKF 会自动产生这种跳变。
 
-默认三组运行结果：
+默认三组运行结果
 
 | 场景 | 无雷达纠偏位置 RMSE（cm） | 加雷达纠偏位置 RMSE（cm） | 最终位置误差（cm） | 最大单帧纠偏（cm） |
 | --- | --- | --- | --- | --- |
@@ -128,6 +128,6 @@ python Tests/h7tool/simulate_lidar_ekf.py --stress
 
 仿真另将 100 组随机完整协方差的 C 位姿更新与独立 NumPy 卡尔曼计算对比，并检查协方差正定。`--stress` 再运行 3 个种子 × 3 个场景，共 9 组，均通过相同误差、恢复和单帧纠偏断言。
 
-结果输出至忽略目录 `Tests/h7tool/results/lidar_ekf/`：`simulation.png`、`summary.json`、`stress_summary.json` 和每场景 CSV。脚本只运行离线算法，不连接 H7TOOL、不烧录、不动作。
+结果输出至忽略目录 `Tests/h7tool/results/lidar_ekf/``simulation.png`、`summary.json`、`stress_summary.json` 和每场景 CSV。脚本只运行离线算法，不连接 H7TOOL、不烧录、不动作。
 
 板级接入进行了使用项目头文件的语法检查；尚未完成整套 ARM 固件链接、板上耗时测量和实机调参。

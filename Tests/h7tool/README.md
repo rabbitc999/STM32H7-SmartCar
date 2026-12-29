@@ -5,7 +5,7 @@
 
 ## 构建与依赖
 
-Windows，CMake、C++17编译器。从仓库根目录运行：
+Windows，CMake、C++17编译器。从仓库根目录运行
 
 ```powershell
 cmake -S cpp -B cpp/build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
@@ -20,13 +20,13 @@ cpp/config.json默认目标为STM32H743。cpp/mcp.config.example.json须替换�
 
 ## 常用入口
 
-- flash_coroutine.py：完整Flash备份、烧录当前CMake固件、回读校验与复位。
-- check_can_port_boot.py：启动进度、GUI、故障寄存器和CAN默认关闭检查。
-- capture_gui.py：屏幕截图；gui_virtual_key_test.py：虚拟按键测试。
-- file_transfer.py：串口HEX文件传输，使用--help查看参数。
-- inspect_stall.py、monitor_stall.py：卡顿诊断。
-- test_command_parsers_independent.py：解析器独立链接验证。
-- cpp/verify_protocol.py与C++ --self-test：不接触硬件的工具测试。
+- flash_coroutine.py，完整Flash备份、烧录当前CMake固件、回读校验与复位。
+- check_can_port_boot.py，启动进度、GUI、故障寄存器和CAN默认关闭检查。
+- capture_gui.py，屏幕截图；gui_virtual_key_test.py，虚拟按键测试。
+- file_transfer.py，串口HEX文件传输，使用--help查看参数。
+- inspect_stall.py、monitor_stall.py，卡顿诊断。
+- test_command_parsers_independent.py，解析器独立链接验证。
+- cpp/verify_protocol.py与C++ --self-test，不接触硬件的工具测试。
 
 ## 使用约定
 
