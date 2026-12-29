@@ -122,4 +122,4 @@
 
 ## 📜 许可证
 
-本项目仅用于学术研究和教育目的，未经作者许可，不得用于商业用途。如需使用，请联系作者。
+本项目采用 MIT 许可证，详见 [LICENSE](LICENSE)。第三方依赖保留各自的许可证与署名，例如 `cpp/third_party/LICENSE.nlohmann-json`。
